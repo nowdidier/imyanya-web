@@ -9,26 +9,26 @@ import Companies from '../../../components/Companies';
 import SeoBreadcrumbs from '../../../components/SeoBreadcrumbs';
 import NeedHelpSubscribe from '../../../components/NeedHelpSubscribe';
 import HiringCTA from '../../../components/HiringCTA';
+import { useLanguage } from '../../../contexts/LanguageContext';
 
 const CompanyPage = () => {
-  TabTitle('Companies Hiring in Rwanda | Imyanya');
+  const { t } = useLanguage();
+  TabTitle(`${t('pages.companiesTitle')} | Imyanya`);
 
   return (
     <Container maxWidth="xl">
       <SeoBreadcrumbs
         items={[
-          { label: 'Home', href: '/' },
-          { label: 'Companies hiring in Rwanda' },
+          { label: t('nav.home'), href: '/' },
+          { label: t('pages.companiesTitle') },
         ]}
       />
       <Box sx={{ mt: 2, mb: 6 }}>
         <Typography variant="h3" component="h1" fontWeight={800} sx={{ mb: 1 }}>
-          Companies hiring in Rwanda
+          {t('pages.companiesTitle')}
         </Typography>
         <Typography color="text.secondary" sx={{ maxWidth: 860, mb: 3, lineHeight: 1.7 }}>
-          Explore employers across Rwanda, discover open opportunities, and connect with
-          organizations that match your goals. Browse all companies, search by name or
-          location, and find jobs from each employer.
+          {t('pages.companiesSubtitle')}
         </Typography>
 
         <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5} sx={{ mb: 3 }}>
@@ -38,7 +38,7 @@ const CompanyPage = () => {
             variant="contained"
             sx={{ textTransform: 'none', fontWeight: 700, borderRadius: '20px', boxShadow: 'none' }}
           >
-            Browse all jobs
+            {t('home.browseJobs')}
           </Button>
           <Button
             component={RouterLink}
@@ -46,7 +46,7 @@ const CompanyPage = () => {
             variant="outlined"
             sx={{ textTransform: 'none', fontWeight: 700, borderRadius: '20px' }}
           >
-            Career guide
+            {t('nav.careerGuide')}
           </Button>
         </Stack>
 

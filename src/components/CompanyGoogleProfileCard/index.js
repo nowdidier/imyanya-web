@@ -7,6 +7,7 @@ import {
   Divider,
   Stack,
   Typography,
+  useTheme,
 } from "@mui/material";
 import OpenInNewIcon from "@mui/icons-material/OpenInNew";
 import DirectionsOutlinedIcon from "@mui/icons-material/DirectionsOutlined";
@@ -55,32 +56,35 @@ const GoogleGMark = ({ size = 18 }) => (
   </Box>
 );
 
-const ACTION_BUTTON_SX = {
+const getActionButtonSx = (isDark) => ({
   textTransform: "none",
   fontWeight: 600,
   fontSize: 13,
   borderRadius: 2,
   px: 1.5,
   py: 0.75,
-  borderColor: "#dadce0",
-  color: "#1a73e8",
-  background: "#ffffff",
+  borderColor: isDark ? "rgba(148, 163, 184, 0.28)" : "#dadce0",
+  color: isDark ? "#60a5fa" : "#1a73e8",
+  background: isDark ? "#182235" : "#ffffff",
   backgroundImage: "none",
   boxShadow: "none",
   whiteSpace: "nowrap",
   "&:hover": {
-    borderColor: "#1a73e8",
-    background: "#f4f8fe",
+    borderColor: isDark ? "#60a5fa" : "#1a73e8",
+    background: isDark ? "rgba(96, 165, 250, 0.14)" : "#f4f8fe",
     backgroundImage: "none",
     boxShadow: "none",
   },
-};
+});
 
 const CompanyGoogleProfileCard = ({
   profile,
   compact = false,
   showImyanyaLink = false,
 }) => {
+  const theme = useTheme();
+  const isDark = theme.palette.mode === "dark";
+  const ACTION_BUTTON_SX = React.useMemo(() => getActionButtonSx(isDark), [isDark]);
   const [logoFailed, setLogoFailed] = React.useState(false);
   const [copied, setCopied] = React.useState(false);
   const copyTimerRef = React.useRef(null);
@@ -166,9 +170,11 @@ const CompanyGoogleProfileCard = ({
         scrollMarginTop: { xs: "80px", md: "92px" },
         borderRadius: 3,
         overflow: "hidden",
-        borderColor: "#dadce0",
-        bgcolor: "#ffffff",
-        boxShadow: "0 2px 10px rgba(32, 33, 36, 0.06)",
+        borderColor: isDark ? "divider" : "#dadce0",
+        bgcolor: "background.paper",
+        boxShadow: isDark
+          ? "0 4px 18px rgba(0, 0, 0, 0.35)"
+          : "0 2px 10px rgba(32, 33, 36, 0.06)",
       }}
     >
       <Box
@@ -232,7 +238,7 @@ const CompanyGoogleProfileCard = ({
                 <GoogleGMark size={16} />
                 <Typography
                   variant="caption"
-                  sx={{ color: "#5f6368", fontWeight: 700, letterSpacing: "0.02em" }}
+                  sx={{ color: "text.secondary", fontWeight: 700, letterSpacing: "0.02em" }}
                 >
                   Google Business Profile preview
                 </Typography>
@@ -244,7 +250,7 @@ const CompanyGoogleProfileCard = ({
                   variant={compact ? "h6" : "h5"}
                   fontWeight={800}
                   sx={{
-                    color: "#202124",
+                    color: "text.primary",
                     lineHeight: 1.25,
                     wordBreak: "break-word",
                   }}
@@ -253,7 +259,7 @@ const CompanyGoogleProfileCard = ({
                 </Typography>
                 {profile.isRegistered && (
                   <VerifiedIcon
-                    sx={{ fontSize: 18, color: "#1a73e8", flexShrink: 0 }}
+                    sx={{ fontSize: 18, color: isDark ? "#60a5fa" : "#1a73e8", flexShrink: 0 }}
                     titleAccess="Verified profile"
                   />
                 )}
@@ -265,16 +271,16 @@ const CompanyGoogleProfileCard = ({
                 alignItems="center"
                 flexWrap="wrap"
                 useFlexGap
-                sx={{ mt: 0.4, color: "#5f6368", fontVariantNumeric: "tabular-nums" }}
+                sx={{ mt: 0.4, color: "text.secondary", fontVariantNumeric: "tabular-nums" }}
               >
                 {typeof profile.rating === "number" && (
                   <Stack direction="row" spacing={0.35} alignItems="center">
-                    <Typography variant="body2" fontWeight={700} sx={{ color: "#202124" }}>
+                    <Typography variant="body2" fontWeight={700} sx={{ color: "text.primary" }}>
                       {profile.rating.toFixed(1)}
                     </Typography>
                     <StarIcon sx={{ fontSize: 16, color: "#fbbc04" }} />
                     {typeof profile.reviewCount === "number" && (
-                      <Typography variant="body2" sx={{ color: "#5f6368" }}>
+                      <Typography variant="body2" sx={{ color: "text.secondary" }}>
                         ({profile.reviewCount})
                       </Typography>
                     )}
@@ -283,7 +289,7 @@ const CompanyGoogleProfileCard = ({
                     </Typography>
                   </Stack>
                 )}
-                <Typography variant="body2" sx={{ color: "#3c4043", fontWeight: 500 }}>
+                <Typography variant="body2" sx={{ color: "text.secondary", fontWeight: 500 }}>
                   {[profile.category, profile.city ? `${profile.city}, Rwanda` : ""]
                     .filter(Boolean)
                     .join(" · ")}
@@ -327,11 +333,11 @@ const CompanyGoogleProfileCard = ({
                 variant="outlined"
                 sx={{
                   ...ACTION_BUTTON_SX,
-                  color: "#441da0",
-                  borderColor: "#d6d1e8",
+                  color: "primary.main",
+                  borderColor: isDark ? "rgba(167, 139, 250, 0.35)" : "#d6d1e8",
                   "&:hover": {
-                    borderColor: "#441da0",
-                    background: "#f5f2ff",
+                    borderColor: "primary.main",
+                    background: isDark ? "rgba(167, 139, 250, 0.12)" : "#f5f2ff",
                     backgroundImage: "none",
                   },
                 }}
@@ -426,14 +432,18 @@ const CompanyGoogleProfileCard = ({
             }
             sx={{
               ...ACTION_BUTTON_SX,
-              background: copied ? "#e8f0fe" : "#ffffff",
+              background: copied
+                ? isDark
+                  ? "rgba(96, 165, 250, 0.2)"
+                  : "#e8f0fe"
+                : ACTION_BUTTON_SX.background,
             }}
           >
             {copied ? "Link copied" : "Copy link"}
           </Button>
         </Stack>
 
-        <Divider sx={{ my: 2, borderColor: "#eef0f3" }} />
+        <Divider sx={{ my: 2 }} />
 
         {/* Structured Knowledge Panel Facts */}
         <Box
@@ -449,9 +459,9 @@ const CompanyGoogleProfileCard = ({
           <Stack spacing={1.25}>
             <Stack direction="row" spacing={1.25} alignItems="flex-start">
               <LocationOnOutlinedIcon
-                sx={{ fontSize: 18, color: "#5f6368", mt: 0.2, flexShrink: 0 }}
+                sx={{ fontSize: 18, color: "text.secondary", mt: 0.2, flexShrink: 0 }}
               />
-              <Typography variant="body2" sx={{ color: "#202124", lineHeight: 1.55 }}>
+              <Typography variant="body2" sx={{ color: "text.primary", lineHeight: 1.55 }}>
                 <Box component="span" sx={{ fontWeight: 700 }}>
                   Address:{" "}
                 </Box>
@@ -462,16 +472,20 @@ const CompanyGoogleProfileCard = ({
             {profile.phone && (
               <Stack direction="row" spacing={1.25} alignItems="center">
                 <PhoneOutlinedIcon
-                  sx={{ fontSize: 18, color: "#5f6368", flexShrink: 0 }}
+                  sx={{ fontSize: 18, color: "text.secondary", flexShrink: 0 }}
                 />
-                <Typography variant="body2" sx={{ color: "#202124", fontVariantNumeric: "tabular-nums" }}>
+                <Typography variant="body2" sx={{ color: "text.primary", fontVariantNumeric: "tabular-nums" }}>
                   <Box component="span" sx={{ fontWeight: 700 }}>
                     Phone:{" "}
                   </Box>
                   <Box
                     component="a"
                     href={`tel:${profile.phone.replace(/\s+/g, "")}`}
-                    sx={{ color: "#1a73e8", textDecoration: "none", "&:hover": { textDecoration: "underline" } }}
+                    sx={{
+                      color: isDark ? "#60a5fa" : "#1a73e8",
+                      textDecoration: "none",
+                      "&:hover": { textDecoration: "underline" },
+                    }}
                   >
                     {profile.phone}
                   </Box>
@@ -482,16 +496,20 @@ const CompanyGoogleProfileCard = ({
             {profile.email && (
               <Stack direction="row" spacing={1.25} alignItems="center">
                 <EmailOutlinedIcon
-                  sx={{ fontSize: 18, color: "#5f6368", flexShrink: 0 }}
+                  sx={{ fontSize: 18, color: "text.secondary", flexShrink: 0 }}
                 />
-                <Typography variant="body2" sx={{ color: "#202124", wordBreak: "break-word" }}>
+                <Typography variant="body2" sx={{ color: "text.primary", wordBreak: "break-word" }}>
                   <Box component="span" sx={{ fontWeight: 700 }}>
                     Email:{" "}
                   </Box>
                   <Box
                     component="a"
                     href={`mailto:${profile.email}`}
-                    sx={{ color: "#1a73e8", textDecoration: "none", "&:hover": { textDecoration: "underline" } }}
+                    sx={{
+                      color: isDark ? "#60a5fa" : "#1a73e8",
+                      textDecoration: "none",
+                      "&:hover": { textDecoration: "underline" },
+                    }}
                   >
                     {profile.email}
                   </Box>
@@ -502,9 +520,9 @@ const CompanyGoogleProfileCard = ({
             {(profile.sizeLabel || profile.foundedLabel || profile.jobPostNumber > 0) && (
               <Stack direction="row" spacing={1.25} alignItems="flex-start">
                 <BusinessCenterOutlinedIcon
-                  sx={{ fontSize: 18, color: "#5f6368", mt: 0.2, flexShrink: 0 }}
+                  sx={{ fontSize: 18, color: "text.secondary", mt: 0.2, flexShrink: 0 }}
                 />
-                <Typography variant="body2" sx={{ color: "#202124", fontVariantNumeric: "tabular-nums" }}>
+                <Typography variant="body2" sx={{ color: "text.primary", fontVariantNumeric: "tabular-nums" }}>
                   {[
                     profile.sizeLabel,
                     profile.foundedLabel ? `Founded ${profile.foundedLabel}` : "",
@@ -521,9 +539,9 @@ const CompanyGoogleProfileCard = ({
             {urls.websiteUrl && (
               <Stack direction="row" spacing={1.25} alignItems="center">
                 <LanguageIcon
-                  sx={{ fontSize: 18, color: "#5f6368", flexShrink: 0 }}
+                  sx={{ fontSize: 18, color: "text.secondary", flexShrink: 0 }}
                 />
-                <Typography variant="body2" sx={{ color: "#202124" }}>
+                <Typography variant="body2" sx={{ color: "text.primary" }}>
                   <Box component="span" sx={{ fontWeight: 700 }}>
                     Website:{" "}
                   </Box>
@@ -532,7 +550,11 @@ const CompanyGoogleProfileCard = ({
                     href={urls.websiteUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    sx={{ color: "#1a73e8", textDecoration: "none", "&:hover": { textDecoration: "underline" } }}
+                    sx={{
+                      color: isDark ? "#60a5fa" : "#1a73e8",
+                      textDecoration: "none",
+                      "&:hover": { textDecoration: "underline" },
+                    }}
                   >
                     {urls.websiteHost}
                   </Box>
@@ -546,19 +568,20 @@ const CompanyGoogleProfileCard = ({
               sx={{
                 p: 1.75,
                 borderRadius: 2,
-                bgcolor: "#f8f9fa",
-                border: "1px solid #eceef1",
+                bgcolor: isDark ? "rgba(148, 163, 184, 0.08)" : "#f8f9fa",
+                border: 1,
+                borderColor: "divider",
               }}
             >
               {summaryText && (
                 <>
                   <Typography
                     variant="caption"
-                    sx={{ color: "#5f6368", fontWeight: 700, display: "block", mb: 0.5 }}
+                    sx={{ color: "text.secondary", fontWeight: 700, display: "block", mb: 0.5 }}
                   >
                     Profile overview
                   </Typography>
-                  <Typography variant="body2" sx={{ color: "#3c4043", lineHeight: 1.6 }}>
+                  <Typography variant="body2" sx={{ color: "text.primary", lineHeight: 1.6 }}>
                     {summaryText}
                   </Typography>
                 </>
@@ -567,13 +590,13 @@ const CompanyGoogleProfileCard = ({
                 <Box sx={{ mt: summaryText ? 1.25 : 0 }}>
                   <Typography
                     variant="caption"
-                    sx={{ color: "#5f6368", fontWeight: 700, display: "block", mb: 0.5 }}
+                    sx={{ color: "text.secondary", fontWeight: 700, display: "block", mb: 0.5 }}
                   >
                     Reviewer highlights
                   </Typography>
                   <Stack spacing={0.35}>
                     {profile.pros.map((item) => (
-                      <Typography key={item} variant="caption" sx={{ color: "#3c4043", display: "block" }}>
+                      <Typography key={item} variant="caption" sx={{ color: "text.secondary", display: "block" }}>
                         • {item}
                       </Typography>
                     ))}

@@ -32,6 +32,7 @@ import {
 import OrganisationsMap from "../../../components/OrganisationsMap";
 import SeoBreadcrumbs from "../../../components/SeoBreadcrumbs";
 import NeedHelpSubscribe from "../../../components/NeedHelpSubscribe";
+import { useLanguage } from "../../../contexts/LanguageContext";
 
 const GuideCard = ({ title, body }) => (
   <Card variant="outlined" sx={{ height: "100%", borderRadius: 1 }}>
@@ -68,7 +69,8 @@ const Section = ({ icon, title, intro, items }) => (
 );
 
 const CareerGuidePage = () => {
-  TabTitle(`Rwanda Career Guide | Job Search Advice | ${APP_NAME}`);
+  const { t } = useLanguage();
+  TabTitle(`${t("pages.careerGuideTitle")} | ${APP_NAME}`);
   const nav = useNavigate();
   const location = useLocation();
   // Preserve shared ?q=&sector=&district=&hiring=&view= when jumping to
@@ -79,32 +81,30 @@ const CareerGuidePage = () => {
     <Container maxWidth="lg">
       <SeoBreadcrumbs
         items={[
-          { label: "Home", href: "/" },
-          { label: "Rwanda Career Guide" },
+          { label: t("nav.home"), href: "/" },
+          { label: t("pages.careerGuideTitle") },
         ]}
       />
       <Box sx={{ py: { xs: 2, md: 4 } }}>
         <Stack spacing={2} sx={{ maxWidth: 920 }}>
           <Typography variant="h3" component="h1" fontWeight={800}>
-            Rwanda Career Guide
+            {t("pages.careerGuideTitle")}
           </Typography>
           <Typography variant="h6" color="text.secondary" sx={{ lineHeight: 1.75 }}>
-            Practical job-search guidance for candidates comparing opportunities in
-            Kigali and across Rwanda — plus a live map of hiring organisations.
-            Filter by sector or district and click any pin to see open roles.
+            {t("pages.careerGuideSubtitle")}
           </Typography>
           <Stack direction={{ xs: "column", sm: "row" }} spacing={1.5}>
             <Button
               variant="contained"
               onClick={() => nav(`/${ROUTES.JOB_SEEKER.JOBS_EN}`)}
             >
-              Browse Jobs
+              {t("home.browseJobs")}
             </Button>
             <Button
               variant="outlined"
               onClick={() => nav(`/${ROUTES.JOB_SEEKER.COMPANY_EN}${preservedSearch}`)}
             >
-              Explore Employers
+              {t("home.exploreEmployers")}
             </Button>
           </Stack>
         </Stack>

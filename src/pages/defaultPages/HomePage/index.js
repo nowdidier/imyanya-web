@@ -25,6 +25,7 @@ import {
   APP_NAME,
 } from "../../../configs/constants";
 import { rwandaJobSearchSteps } from "../../../data/rwandaCareerContent";
+import { useLanguage } from "../../../contexts/LanguageContext";
 import AllCompaniesCarousel from "../../../components/AllCompaniesCarousel";
 import SectionHeader from "../../../components/SectionHeader";
 import CareerCarousel from "../../../components/CareerCarousel";
@@ -37,11 +38,13 @@ import TicketsPromo from "../../../components/TicketsPromo";
 import SignupNudge from "../../../components/SignupNudge";
 import SeoContent from "../../../components/SeoContent";
 import NeedHelpSubscribe from "../../../components/NeedHelpSubscribe";
+import RwandaOpportunitiesHub from "../../../components/RwandaOpportunitiesHub";
 
 export default function HomePage() {
   TabTitle(`#1 Jobs in Rwanda | Kigali Vacancies, NGOs & Internships | ${APP_NAME}`);
   const { isAuthenticated, currentUser } = useSelector((state) => state.user);
   const nav = useNavigate();
+  const { t } = useLanguage();
   const isGuest = !isAuthenticated;
 
   return (
@@ -52,10 +55,9 @@ export default function HomePage() {
         </Box>
       )}
       <Box sx={{ mt: 6 }}>
-        {/* Start: All companies slides — top employers mixed with every company */}
         <SectionHeader
-          eyebrow="Employers"
-          title="Explore All Companies"
+          eyebrow={t("home.eyebrowEmployers")}
+          title={t("home.titleEmployers")}
           subtitle={
             <>
               Top employers first, then every employer on {APP_NAME} in one place —
@@ -72,26 +74,24 @@ export default function HomePage() {
           }
         />
         <AllCompaniesCarousel />
-        {/* End: All companies slides */}
       </Box>
 
       <Box sx={{ mt: 10 }}>
-        {/* Start: Urgent jobs */}
         <Card variant="outlined" sx={{ boxShadow: 0, overflow: "hidden" }}>
           <CardHeader
             avatar={
-              <Avatar sx={{ bgcolor: "white" }} aria-label="recipe">
+              <Avatar sx={{ bgcolor: "white" }} aria-label="urgent">
                 <AccessTimeIcon color="secondary" />
               </Avatar>
             }
             title={
               <Typography variant="h5" sx={{ color: "white", fontWeight: 800 }}>
-                Urgent Jobs in Rwanda
+                {t("home.urgentTitle")}
               </Typography>
             }
             subheader={
               <Typography variant="body2" sx={{ color: "rgba(255,255,255,0.85)" }}>
-                Employers hiring right now — apply before deadlines pass
+                {t("home.urgentSubtitle")}
               </Typography>
             }
             sx={{
@@ -104,20 +104,22 @@ export default function HomePage() {
             <Box sx={{ p: { xs: 0, sm: 0, md: 0, lg: 2, xl: 2 } }}>
               <FilterJobPostCard
                 params={{
-                  isUrgent:true,
+                  isUrgent: true,
                 }}
               />
             </Box>
           </CardContent>
         </Card>
-        {/* End: Urgent jobs */}
       </Box>
 
       <Box sx={{ mt: 10 }}>
-        {/* Start: Careers */}
+        <RwandaOpportunitiesHub compact showOpenHubLink />
+      </Box>
+
+      <Box sx={{ mt: 10 }}>
         <SectionHeader
-          eyebrow="Careers"
-          title="Popular Job Categories in Rwanda"
+          eyebrow={t("home.eyebrowCareers")}
+          title={t("home.titleCareers")}
           subtitle={
             <>
               Browse the most active career areas and jump straight into the jobs that fit your background.
@@ -134,14 +136,12 @@ export default function HomePage() {
           }
         />
         <CareerCarousel />
-        {/* End: Careers */}
       </Box>
 
       <Box sx={{ mt: 10 }}>
-        {/* Start: How it works */}
         <SectionHeader
-          eyebrow="How it works"
-          title="How Imyanya Works"
+          eyebrow={t("home.eyebrowHow")}
+          title={t("home.titleHow")}
           subtitle={
             <>
               From search to signed offer — follow these four steps, then read the
@@ -205,7 +205,7 @@ export default function HomePage() {
             size="large"
             startIcon={<SearchIcon />}
           >
-            Browse Jobs in Rwanda
+            {t("home.browseJobs")}
           </Button>
           <Button
             component={RouterLink}
@@ -214,10 +214,9 @@ export default function HomePage() {
             color="primary"
             size="large"
           >
-            Build a Free CV
+            {t("home.buildCv")}
           </Button>
         </Box>
-        {/* End: How it works */}
       </Box>
 
       {isAuthenticated && currentUser?.roleName === ROLES_NAME.JOB_SEEKER && (
@@ -225,13 +224,13 @@ export default function HomePage() {
           <Card variant="outlined">
             <CardHeader
               avatar={
-                <Avatar sx={{ bgcolor: "white" }} aria-label="recipe">
+                <Avatar sx={{ bgcolor: "white" }} aria-label="recommended">
                   <TipsAndUpdatesIcon color="secondary" />
                 </Avatar>
               }
               title={
-                <Typography variant="h5" sx={{ color: "#441da0" }}>
-                  Recommended jobs for you
+                <Typography variant="h5" sx={{ color: "primary.main", fontWeight: 700 }}>
+                  {t("home.recommendedTitle")}
                 </Typography>
               }
               sx={{
@@ -241,7 +240,14 @@ export default function HomePage() {
                 p: { xs: 0.75, sm: 1, md: 1.5, lg: 1.5, xl: 1.5 },
               }}
             />
-            <CardContent sx={{ backgroundColor: "#e0f0ff" }}>
+            <CardContent
+              sx={{
+                backgroundColor: (theme) =>
+                  theme.palette.mode === "dark"
+                    ? "rgba(30, 58, 138, 0.2)"
+                    : "#e0f0ff",
+              }}
+            >
               <Box sx={{ p: { xs: 0, sm: 0, md: 0, lg: 2, xl: 2 } }}>
                 <SuggestedJobPostCard />
               </Box>
@@ -252,8 +258,8 @@ export default function HomePage() {
 
       <Box sx={{ mt: 10 }}>
         <SectionHeader
-          eyebrow="All jobs"
-          title="Latest jobs in Rwanda"
+          eyebrow={t("home.eyebrowAllJobs")}
+          title={t("home.titleLatestJobs")}
           subtitle={
             <>
               Browse all available opportunities across Rwanda. Use filters and search on the{" "}
@@ -275,7 +281,7 @@ export default function HomePage() {
               startIcon={<SearchIcon />}
               sx={{ textTransform: "none", fontWeight: 700, borderRadius: "20px", boxShadow: "none" }}
             >
-              View all jobs
+              {t("home.viewAllJobs")}
             </Button>
           }
         />
@@ -312,10 +318,10 @@ export default function HomePage() {
         >
           <Box>
             <Typography fontSize={{ xs: 24, sm: 32 }} fontWeight="bold" color="white">
-              Looking for the right opportunity in Rwanda?
+              {t("home.ctaBannerTitle")}
             </Typography>
             <Typography sx={{ color: "rgba(255,255,255,0.9)", mt: 0.5 }}>
-              Search all jobs, explore companies, and get help whenever you need it.
+              {t("home.ctaBannerSubtitle")}
             </Typography>
           </Box>
           <Stack direction={{ xs: "column", sm: "row" }} spacing={1.5}>
@@ -326,7 +332,7 @@ export default function HomePage() {
               startIcon={<SearchIcon />}
               onClick={() => nav(`/${ROUTES.JOB_SEEKER.JOBS_EN}`)}
             >
-              Browse all jobs
+              {t("home.viewAllJobs")}
             </Button>
             <Button
               variant="outlined"
@@ -335,7 +341,7 @@ export default function HomePage() {
               onClick={() => nav(`/${ROUTES.JOB_SEEKER.COMPANY_EN}`)}
               sx={{ color: "white", borderColor: "rgba(255,255,255,0.7)", "&:hover": { borderColor: "white" } }}
             >
-              Explore companies
+              {t("home.exploreCompanies")}
             </Button>
           </Stack>
         </Stack>
@@ -352,7 +358,6 @@ export default function HomePage() {
       </Box>
 
       <Box sx={{ mt: 10 }}>
-        {/* Start: YouTube videos */}
         <YouTubeVideoSection
           title="Places for sale on video"
           subtitle="Watch recent Imyanya videos for plots, houses, land, and places for sale in Rwanda."
@@ -361,22 +366,18 @@ export default function HomePage() {
           contactMessagePrefix="Hello Imyanya, I am interested in this plot/place for sale."
           tagLabel="Place for sale"
         />
-        {/* End: YouTube videos */}
       </Box>
 
       <Box sx={{ mt: 10 }}>
-        {/* Start: Feedback */}
         <SectionHeader
-          eyebrow="Community"
-          title="User Ratings"
-          subtitle="Real feedback from job seekers and employers using Imyanya across Rwanda."
+          eyebrow={t("home.eyebrowCommunity")}
+          title={t("home.ratingsTitle")}
+          subtitle={t("home.ratingsSubtitle")}
         />
         <FeedbackCarousel />
-        {/* End: Feedback */}
       </Box>
 
       <Box sx={{ mt: 10 }}>
-        {/* Start: Job by category */}
         <Box
           sx={{
             backgroundColor: "background.paper",
@@ -385,10 +386,8 @@ export default function HomePage() {
         >
           <JobByCategory />
         </Box>
-        {/* End: Job by category */}
       </Box>
 
-      {/* SEO: crawlable Rwanda keyword content + internal links for #1 ranking */}
       <Box sx={{ mt: 6 }}>
         <SeoContent />
       </Box>

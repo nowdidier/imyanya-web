@@ -5,12 +5,12 @@ import {
   EyeOutlined,
   HeartOutlined,
 } from '@ant-design/icons';
-import { Grid } from '@mui/material';
+import { Grid, useTheme } from '@mui/material';
 import { Card, Statistic } from 'antd';
-import defaultTheme from '../../../../themeConfigs/defaultTheme';
 import statisticService from '../../../../services/statisticService';
 
 const JobSeekerQuantityStatistics = () => {
+  const theme = useTheme();
   const [isLoading, setIsLoading] = React.useState(true);
   const [data, setData] = React.useState(null);
 
@@ -38,9 +38,9 @@ const JobSeekerQuantityStatistics = () => {
           bordered={false} 
           style={{ 
             borderRadius: 12,
-            boxShadow: defaultTheme.customShadows.small,
+            boxShadow: theme.customShadows.small,
             height: '100%',
-            background: `linear-gradient(135deg, ${defaultTheme.palette.success.background} 0%, rgba(46, 125, 50, 0.1) 100%)`
+            background: `linear-gradient(135deg, ${theme.palette.success.background} 0%, rgba(46, 125, 50, 0.1) 100%)`
           }}
         >
           <Statistic
@@ -48,7 +48,7 @@ const JobSeekerQuantityStatistics = () => {
               <span style={{ 
                 fontWeight: '600',
                 fontSize: '1rem',
-                color: defaultTheme.palette.grey[700],
+                color: theme.palette.grey[700],
                 marginBottom: '8px',
                 display: 'block'
               }}>
@@ -58,7 +58,7 @@ const JobSeekerQuantityStatistics = () => {
             value={data?.totalApply}
             precision={0}
             valueStyle={{ 
-              color: defaultTheme.palette.success.main,
+              color: theme.palette.success.main,
               fontSize: '2rem',
               fontWeight: '700'
             }}
@@ -74,9 +74,9 @@ const JobSeekerQuantityStatistics = () => {
           bordered={false} 
           style={{ 
             borderRadius: 12,
-            boxShadow: defaultTheme.customShadows.small,
+            boxShadow: theme.customShadows.small,
             height: '100%',
-            background: `linear-gradient(135deg, ${defaultTheme.palette.primary.background} 0%, ${defaultTheme.palette.primary.background} 100%)`
+            background: `linear-gradient(135deg, ${theme.palette.primary.background} 0%, ${theme.palette.primary.background} 100%)`
           }}
         >
           <Statistic
@@ -84,7 +84,7 @@ const JobSeekerQuantityStatistics = () => {
               <span style={{ 
                 fontWeight: '600',
                 fontSize: '1rem',
-                color: defaultTheme.palette.grey[700],
+                color: theme.palette.grey[700],
                 marginBottom: '8px',
                 display: 'block'
               }}>
@@ -94,7 +94,7 @@ const JobSeekerQuantityStatistics = () => {
             value={data?.totalSave}
             precision={0}
             valueStyle={{ 
-              color: defaultTheme.palette.primary.main,
+              color: theme.palette.primary.main,
               fontSize: '2rem',
               fontWeight: '700'
             }}
@@ -110,9 +110,9 @@ const JobSeekerQuantityStatistics = () => {
           bordered={false} 
           style={{ 
             borderRadius: 12,
-            boxShadow: defaultTheme.customShadows.small,
+            boxShadow: theme.customShadows.small,
             height: '100%',
-            background: `linear-gradient(135deg, ${defaultTheme.palette.info.background} 0%, ${defaultTheme.palette.info.background} 100%)`
+            background: `linear-gradient(135deg, ${theme.palette.info.background} 0%, ${theme.palette.info.background} 100%)`
           }}
         >
           <Statistic
@@ -120,7 +120,7 @@ const JobSeekerQuantityStatistics = () => {
               <span style={{ 
                 fontWeight: '600',
                 fontSize: '1rem',
-                color: defaultTheme.palette.grey[700],
+                color: theme.palette.grey[700],
                 marginBottom: '8px',
                 display: 'block'
               }}>
@@ -130,7 +130,7 @@ const JobSeekerQuantityStatistics = () => {
             value={data?.totalView}
             precision={0}
             valueStyle={{ 
-              color: defaultTheme.palette.info.main,
+              color: theme.palette.info.main,
               fontSize: '2rem',
               fontWeight: '700'
             }}
@@ -146,9 +146,9 @@ const JobSeekerQuantityStatistics = () => {
           bordered={false} 
           style={{ 
             borderRadius: 12,
-            boxShadow: defaultTheme.customShadows.small,
+            boxShadow: theme.customShadows.small,
             height: '100%',
-            background: `linear-gradient(135deg, ${defaultTheme.palette.hot.background} 0%, ${defaultTheme.palette.hot.background} 100%)`
+            background: `linear-gradient(135deg, ${theme.palette.hot.background} 0%, ${theme.palette.hot.background} 100%)`
           }}
         >
           <Statistic
@@ -156,7 +156,7 @@ const JobSeekerQuantityStatistics = () => {
               <span style={{ 
                 fontWeight: '600',
                 fontSize: '1rem',
-                color: defaultTheme.palette.grey[700],
+                color: theme.palette.grey[700],
                 marginBottom: '8px',
                 display: 'block'
               }}>
@@ -166,7 +166,7 @@ const JobSeekerQuantityStatistics = () => {
             value={data?.totalFollow}
             precision={0}
             valueStyle={{ 
-              color: defaultTheme.palette.hot.main,
+              color: theme.palette.hot.main,
               fontSize: '2rem',
               fontWeight: '700'
             }}

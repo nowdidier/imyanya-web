@@ -25,7 +25,7 @@ import { salaryString } from '../../utils/customData';
 import { useSelector } from 'react-redux';
 import { CV_TYPES, ROUTES } from '../../configs/constants';
 import { formatRoute } from '../../utils/funcUtils';
-import defaultTheme from '../../themeConfigs/defaultTheme';
+import { useTheme } from '@mui/material/styles';
 
 const JobSeekerProfile = ({
   slug,
@@ -44,20 +44,21 @@ const JobSeekerProfile = ({
   handleSave,
 }) => {
   const nav = useNavigate();
+  const theme = useTheme();
   const { allConfig } = useSelector((state) => state.config);
 
   return (
     <Card
       sx={{
         p: 2,
-       transition: 'all 0.3s ease',
-        border: `1px solid ${defaultTheme.palette.grey[200]}`,
-        backgroundColor: defaultTheme.palette.background.paper,
+        transition: 'all 0.3s ease',
+        border: `1px solid ${theme.palette.divider}`,
+        backgroundColor: theme.palette.background.paper,
         '&:hover': {
-          borderColor: defaultTheme.palette.primary.main,
-          backgroundColor: defaultTheme.palette.primary.background,
-         transform: 'translateY(-2px)',
-          boxShadow: defaultTheme.customShadows.card,
+          borderColor: theme.palette.primary.main,
+          backgroundColor: theme.palette.primary.background,
+          transform: 'translateY(-2px)',
+          boxShadow: theme.customShadows.card,
         },
       }}
       variant="outlined"
@@ -80,9 +81,9 @@ const JobSeekerProfile = ({
               sx={{ 
                 fontSize: '1rem',
                 fontWeight: 600,
-                color: defaultTheme.palette.grey[800],
+                color: theme.palette.text.primary,
                 '&:hover': {
-                  color: defaultTheme.palette.primary.main,
+                  color: theme.palette.primary.main,
                 }
               }}
             >
@@ -94,9 +95,9 @@ const JobSeekerProfile = ({
                   <Typography
                     component="span"
                     sx={{
-                      color: defaultTheme.palette.text.placeholder,
+                      color: theme.palette.text.placeholder,
                       fontStyle: 'italic',
-                      ...defaultTheme.palette.text.italic
+                      ...theme.palette.text.italic
                     }}
                   >
                     Not updated
@@ -105,14 +106,14 @@ const JobSeekerProfile = ({
                 <Typography
                   component="span"
                   sx={{
-                    color: defaultTheme.palette.grey[600],
+                    color: theme.palette.text.secondary,
                     ml: 0.5,
                     fontSize: '0.95rem'
                   }}
                 >
                   (
                   {jobSeekerProfile?.old || (
-                    <span style={defaultTheme.palette.text.italic}>
+                    <span style={theme.palette.text.italic}>
                       Not updated
                     </span>
                   )}{' '}
@@ -131,8 +132,8 @@ const JobSeekerProfile = ({
                 size="small"
                 sx={{
                   borderRadius: '6px',
-                  backgroundColor: defaultTheme.palette.success.background,
-                  borderColor: defaultTheme.palette.success.light,
+                  backgroundColor: theme.palette.success.background,
+                  borderColor: theme.palette.success.light,
                   '& .MuiChip-label': {
                     px: 1,
                   }
@@ -145,10 +146,10 @@ const JobSeekerProfile = ({
             variant="h6"
             sx={{
               cursor: 'pointer',
-              color: defaultTheme.palette.primary.main,
+              color: theme.palette.primary.main,
               fontWeight: 500,
               '&:hover': {
-                color: defaultTheme.palette.primary.dark,
+                color: theme.palette.primary.dark,
               }
             }}
             onClick={() => nav(`/${formatRoute(ROUTES.EMPLOYER.PROFILE_DETAIL, slug)}`)}
@@ -157,13 +158,13 @@ const JobSeekerProfile = ({
               <FontAwesomeIcon
                 icon={faFilePdf}
                 style={{ marginRight: 8 }}
-                color={defaultTheme.palette.error.main}
+                color={theme.palette.error.main}
               />
             )}
             {title || (
               <Typography
                 component="span"
-                sx={defaultTheme.palette.text.italic}
+                sx={theme.palette.text.italic}
               >
                 Not updated
               </Typography>
@@ -176,16 +177,16 @@ const JobSeekerProfile = ({
               icon={<MonetizationOnIcon />}
               label={
                 salaryString(salaryMin, salaryMax) || (
-                  <Typography component="span" sx={defaultTheme.palette.text.italic}>
+                  <Typography component="span" sx={theme.palette.text.italic}>
                     Not updated
                   </Typography>
                 )
               }
               sx={{
-                backgroundColor: defaultTheme.palette.secondary.background,
-                color: defaultTheme.palette.secondary.dark,
+                backgroundColor: theme.palette.secondary.background,
+                color: theme.palette.secondary.dark,
                 '&:hover': {
-                  backgroundColor: defaultTheme.palette.secondary.backgroundHover,
+                  backgroundColor: theme.palette.secondary.backgroundHover,
                 }
               }}
             />
@@ -194,14 +195,14 @@ const JobSeekerProfile = ({
               icon={<WorkOutlineOutlinedIcon />}
               label={
                 allConfig.experienceDict[experience] || (
-                  <Typography component="span" sx={defaultTheme.palette.text.italic}>
+                  <Typography component="span" sx={theme.palette.text.italic}>
                     Not updated
                   </Typography>
                 )
               }
               sx={{
-                backgroundColor: defaultTheme.palette.primary.background,
-                color: defaultTheme.palette.primary.main,
+                backgroundColor: theme.palette.primary.background,
+                color: theme.palette.primary.main,
               }}
             />
             <Chip
@@ -209,14 +210,14 @@ const JobSeekerProfile = ({
               icon={<RoomIcon />}
               label={
                 allConfig.cityDict[city] || (
-                  <Typography component="span" sx={defaultTheme.palette.text.italic}>
+                  <Typography component="span" sx={theme.palette.text.italic}>
                     Not updated
                   </Typography>
                 )
               }
               sx={{
-                backgroundColor: defaultTheme.palette.info.background,
-                color: defaultTheme.palette.info.main,
+                backgroundColor: theme.palette.info.background,
+                color: theme.palette.info.main,
               }}
             />
           </Stack>
@@ -239,9 +240,9 @@ const JobSeekerProfile = ({
                 size="small"
                 onClick={() => handleSave(slug)}
                 sx={{
-                  color: isSaved ? defaultTheme.palette.error.main : defaultTheme.palette.grey[400],
+                  color: isSaved ? theme.palette.error.main : theme.palette.grey[400],
                   '&:hover': {
-                    backgroundColor: defaultTheme.palette.error.background,
+                    backgroundColor: theme.palette.error.background,
                   }
                 }}
               >
@@ -258,9 +259,9 @@ const JobSeekerProfile = ({
                 size="small"
                 onClick={() => nav(`/${formatRoute(ROUTES.EMPLOYER.PROFILE_DETAIL, slug)}`)}
                 sx={{
-                  color: defaultTheme.palette.primary.main,
+                  color: theme.palette.primary.main,
                   '&:hover': {
-                    backgroundColor: defaultTheme.palette.primary.background,
+                    backgroundColor: theme.palette.primary.background,
                   }
                 }}
               >
@@ -272,7 +273,7 @@ const JobSeekerProfile = ({
           <Typography 
             variant="caption"
             sx={{
-              color: defaultTheme.palette.grey[600],
+              color: theme.palette.text.secondary,
               display: 'flex',
               alignItems: 'center',
               gap: 0.5
@@ -284,7 +285,7 @@ const JobSeekerProfile = ({
           <Typography
             variant="caption"
             sx={{
-              color: defaultTheme.palette.grey[600],
+              color: theme.palette.text.secondary,
               display: 'flex',
               alignItems: 'center',
               gap: 0.5
@@ -293,7 +294,7 @@ const JobSeekerProfile = ({
             <RemoveRedEyeOutlinedIcon 
               sx={{ 
                 fontSize: '1rem',
-                color: defaultTheme.palette.grey[500]
+                color: theme.palette.grey[500]
               }} 
             />
             {viewEmployerNumber} Employers interested

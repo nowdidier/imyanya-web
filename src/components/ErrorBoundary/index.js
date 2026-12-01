@@ -101,6 +101,14 @@ class ErrorBoundary extends React.Component {
     if (this.state.hasError) {
       const { error, errorInfo } = this.state;
       const chunkError = isChunkLoadError(error);
+      let isDark = false;
+      try {
+        isDark =
+          document.documentElement.classList.contains("dark") ||
+          window.localStorage.getItem("imyanya-theme-mode-v1") === "dark";
+      } catch (e) {
+        isDark = false;
+      }
 
       return (
         <div
@@ -113,11 +121,14 @@ class ErrorBoundary extends React.Component {
             padding: 24,
             fontFamily: "Open Sans, Arial, sans-serif",
             textAlign: "center",
-            background: "#fafafa",
+            background: isDark ? "#0b0f19" : "#fafafa",
+            color: isDark ? "#f1f5f9" : "#212529",
           }}
         >
-          <h1 style={{ color: "#441da0", marginBottom: 8 }}>Something went wrong</h1>
-          <p style={{ color: "#666", marginBottom: 8, maxWidth: 560 }}>
+          <h1 style={{ color: isDark ? "#a78bfa" : "#441da0", marginBottom: 8 }}>
+            Something went wrong
+          </h1>
+          <p style={{ color: isDark ? "#94a3b8" : "#666", marginBottom: 8, maxWidth: 560 }}>
             {chunkError
               ? "The app was just updated. Please reload the page to load the latest version."
               : "An unexpected error occurred. Please reload the page to continue."}
@@ -146,9 +157,9 @@ class ErrorBoundary extends React.Component {
                 padding: "10px 24px",
                 fontSize: 16,
                 fontWeight: 600,
-                color: "#441da0",
-                backgroundColor: "#fff",
-                border: "1px solid #441da0",
+                color: isDark ? "#c4b5fd" : "#441da0",
+                backgroundColor: isDark ? "#121826" : "#fff",
+                border: `1px solid ${isDark ? "#a78bfa" : "#441da0"}`,
                 borderRadius: 8,
                 cursor: "pointer",
               }}
@@ -162,8 +173,8 @@ class ErrorBoundary extends React.Component {
                 padding: "10px 24px",
                 fontSize: 16,
                 fontWeight: 600,
-                color: "#333",
-                backgroundColor: "#eee",
+                color: isDark ? "#e2e8f0" : "#333",
+                backgroundColor: isDark ? "#1e293b" : "#eee",
                 border: "none",
                 borderRadius: 8,
                 cursor: "pointer",
@@ -173,7 +184,7 @@ class ErrorBoundary extends React.Component {
             </button>
           </div>
           {this.state.copyFailed && (
-            <p style={{ color: "#b00", fontSize: 13 }}>
+            <p style={{ color: isDark ? "#f87171" : "#b00", fontSize: 13 }}>
               Copy failed — please screenshot this page instead.
             </p>
           )}
@@ -182,12 +193,12 @@ class ErrorBoundary extends React.Component {
               maxWidth: 720,
               width: "100%",
               textAlign: "left",
-              background: "#fff",
-              border: "1px solid #e0e0e0",
+              background: isDark ? "#121826" : "#fff",
+              border: `1px solid ${isDark ? "#334155" : "#e0e0e0"}`,
               borderRadius: 8,
               padding: "12px 16px",
               fontSize: 13,
-              color: "#333",
+              color: isDark ? "#e2e8f0" : "#333",
             }}
           >
             <summary style={{ cursor: "pointer", fontWeight: 700 }}>
@@ -201,7 +212,7 @@ class ErrorBoundary extends React.Component {
                 style={{
                   whiteSpace: "pre-wrap",
                   wordBreak: "break-word",
-                  background: "#f5f5f5",
+                  background: isDark ? "#0f172a" : "#f5f5f5",
                   padding: 8,
                   borderRadius: 4,
                   maxHeight: 200,
@@ -216,7 +227,7 @@ class ErrorBoundary extends React.Component {
                 style={{
                   whiteSpace: "pre-wrap",
                   wordBreak: "break-word",
-                  background: "#f5f5f5",
+                  background: isDark ? "#0f172a" : "#f5f5f5",
                   padding: 8,
                   borderRadius: 4,
                   maxHeight: 200,

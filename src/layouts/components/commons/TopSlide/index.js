@@ -17,6 +17,7 @@ import MuiImageCustom from '../../../../components/MuiImageCustom';
 import myjobService from '../../../../services/myjobService';
 import { BANNER_TYPES, ROUTES } from '../../../../configs/constants';
 import { searchJobPost } from '../../../../redux/filterSlice';
+import { useLanguage } from '../../../../contexts/LanguageContext';
 
 const styles = {
   ".swiper-pagination-bullet": {
@@ -45,8 +46,6 @@ const TRENDING = [
   "Teaching",
 ];
 
-const TRUST = ["100% Free", "Verified employers", "New jobs daily"];
-
 const RenderItem = ({ item }) => {
   return (
     <MuiImageCustom
@@ -62,14 +61,19 @@ const TopSlide = () => {
   const [banners, setBanners] = React.useState([]);
   const dispatch = useDispatch();
   const nav = useNavigate();
+  const { t } = useLanguage();
+
+  const trustChips = [
+    t("hero.trustFree"),
+    t("hero.trustVerified"),
+    t("hero.trustDaily"),
+  ];
 
   React.useEffect(() => {
     const getBanners = async () => {
-     try {
-        const resData = await myjobService.getBanners({type: BANNER_TYPES.HOME});
-
+      try {
+        const resData = await myjobService.getBanners({ type: BANNER_TYPES.HOME });
         const data = resData?.data || [];
-
         setBanners(data);
       } catch (error) {
         console.error(error);
@@ -104,19 +108,17 @@ const TopSlide = () => {
         border: "1px solid rgba(255, 255, 255, 0.14)",
       }}
     >
-      {/* Decorative glows — pure visual attention, zero layout cost */}
       <Box sx={{ position: "absolute", inset: 0, pointerEvents: "none", zIndex: 1 }}>
         <Box sx={{ position: "absolute", top: -80, right: -60, width: 320, height: 320, borderRadius: "50%", background: "radial-gradient(circle, rgba(255,152,0,0.35), transparent 65%)" }} />
         <Box sx={{ position: "absolute", bottom: -100, left: -60, width: 360, height: 360, borderRadius: "50%", background: "radial-gradient(circle, rgba(139,92,246,0.4), transparent 65%)" }} />
       </Box>
 
-      {/* Banner slideshow stays behind the search overlay */}
       {banners.length > 0 && (
         <Box sx={{ position: "absolute", inset: 0, opacity: 0.35, zIndex: 0 }}>
           <Box sx={styles}>
             <Swiper
               spaceBetween={30}
-              pagination={{ clickable:true, dynamicBullets:true }}
+              pagination={{ clickable: true, dynamicBullets: true }}
               autoplay={{ delay: 6000, disableOnInteraction: false }}
               modules={[Autoplay, Pagination]}
               className="mySwiper"
@@ -136,7 +138,6 @@ const TopSlide = () => {
         </Box>
       )}
 
-      {/* Legibility gradient under the search + pagination */}
       <Box
         sx={{
           position: 'absolute',
@@ -156,7 +157,7 @@ const TopSlide = () => {
         <Box sx={{ width: '100%', maxWidth: 860, textAlign: "center" }}>
           <Chip
             icon={<BoltIcon sx={{ fontSize: 14 }} />}
-            label="LIVE • RWANDA'S #1 JOB PORTAL"
+            label={t("hero.badge")}
             size="small"
             sx={{
               bgcolor: "rgba(255,152,0,0.16)", color: "#ffd54f",
@@ -169,7 +170,6 @@ const TopSlide = () => {
               },
             }}
           />
-          {/* THE H1 — critical for ranking #1 on "jobs in Rwanda" */}
           <Typography
             component="h1"
             variant="h1"
@@ -179,17 +179,16 @@ const TopSlide = () => {
               textShadow: "0 4px 30px rgba(0,0,0,0.4)",
             }}
           >
-            Find Jobs in Rwanda{" "}
+            {t("hero.titlePrefix")}{" "}
             <Box component="span" sx={{ backgroundImage: "linear-gradient(90deg,#ffb74d,#ff9800)", WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent" }}>
-              — Imyanya y&apos;akazi
+              {t("hero.titleHighlight")}
             </Box>
           </Typography>
           <Typography
             variant="body1"
             sx={{ color: "rgba(255,255,255,0.88)", mt: 1.5, mb: 2.5, fontSize: { xs: 15, sm: 17 }, lineHeight: 1.65, maxWidth: 680, mx: "auto" }}
           >
-            Daily <strong>Kigali vacancies</strong>, <strong>NGO jobs</strong>, internships & remote roles.
-            Build a free CV, get alerts before deadlines — and apply in 1 click.
+            {t("hero.subtitle")}
           </Typography>
 
           <Box sx={{ textAlign: "left" }}>
@@ -198,7 +197,7 @@ const TopSlide = () => {
 
           <Stack direction="row" spacing={1} alignItems="center" justifyContent="center" sx={{ mt: 2, flexWrap: "wrap", rowGap: 1 }}>
             <Typography variant="caption" sx={{ color: "rgba(255,255,255,0.7)", fontWeight: 700, display: "flex", alignItems: "center", gap: 0.5 }}>
-              <TrendingUpIcon sx={{ fontSize: 14 }} /> Trending:
+              <TrendingUpIcon sx={{ fontSize: 14 }} /> {t("hero.trending")}
             </Typography>
             {TRENDING.map((kw) => (
               <Chip
@@ -217,11 +216,11 @@ const TopSlide = () => {
           </Stack>
 
           <Stack direction="row" spacing={1} justifyContent="center" sx={{ mt: 1.5, flexWrap: "wrap", rowGap: 1 }}>
-            {TRUST.map((t) => (
+            {trustChips.map((item) => (
               <Chip
-                key={t}
+                key={item}
                 icon={<VerifiedIcon sx={{ fontSize: 14, color: "#4caf50 !important" }} />}
-                label={t}
+                label={item}
                 size="small"
                 sx={{ bgcolor: "rgba(255,255,255,0.95)", fontWeight: 700, color: "#2f1578" }}
               />
@@ -229,7 +228,7 @@ const TopSlide = () => {
             <Chip
               component={RouterLink}
               to={`/${ROUTES.AUTH.REGISTER}`}
-              label="Join free in 60s →"
+              label={t("hero.joinFree")}
               size="small"
               clickable
               sx={{ bgcolor: "#ff9800", color: "#2f1578", fontWeight: 800, "&:hover": { bgcolor: "#ffb74d" } }}

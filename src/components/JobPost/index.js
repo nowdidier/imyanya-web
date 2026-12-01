@@ -55,38 +55,41 @@ const JobPost = ({
   salaryMin,
   salaryMax,
   imageUrl,
+  onSelect,
 }) => {
-  const myRef = React.useRef(null);
-  const [width, setWidth] = React.useState('95%');
   const nav = useNavigate();
   const { allConfig } = useSelector((state) => state.config);
   const theme = useTheme();
   const jobDetailPath = slug ? `/${formatRoute(ROUTES.JOB_SEEKER.JOB_DETAIL, slug)}` : null;
-  const hasExternalLink = Boolean(href);
-  const isInteractive = hasExternalLink || Boolean(jobDetailPath);
+  const hasCustomSelect = typeof onSelect === 'function';
+  const hasExternalLink = Boolean(href) && !hasCustomSelect;
+  const isInteractive = hasCustomSelect || hasExternalLink || Boolean(jobDetailPath);
   const deadlineText =
     dateLabel ||
     (deadline && dayjs(deadline).isValid()
       ? dayjs(deadline).format('DD/MM/YYYY')
       : 'Open now');
 
-  React.useEffect(() => {
-    const elementWidth = myRef.current?.offsetWidth;
-    setWidth(Math.max(0, (elementWidth || 0) - 70));
-  }, []);
-
-  const handleCardClick = () => {
+  const handleCardClick = (event) => {
+    if (hasCustomSelect) {
+      onSelect(event);
+      return;
+    }
     if (jobDetailPath) {
       nav(jobDetailPath);
     }
   };
 
   const handleCardKeyDown = (event) => {
-    if (!jobDetailPath) return;
+    if (!hasCustomSelect && !jobDetailPath) return;
 
     if (event.key === 'Enter' || event.key === ' ') {
       event.preventDefault();
-      nav(jobDetailPath);
+      if (hasCustomSelect) {
+        onSelect(event);
+      } else if (jobDetailPath) {
+        nav(jobDetailPath);
+      }
     }
   };
 
@@ -101,7 +104,7 @@ const JobPost = ({
             rel,
           }
         : {
-            role: isInteractive ? 'link' : undefined,
+            role: isInteractive ? (hasCustomSelect ? 'button' : 'link') : undefined,
             tabIndex: isInteractive ? 0 : undefined,
             onClick: isInteractive ? handleCardClick : undefined,
             onKeyDown: isInteractive ? handleCardKeyDown : undefined,
@@ -207,8 +210,8 @@ const JobPost = ({
         </Tooltip>
       )}
 
-      <Stack direction="row" spacing={2} alignItems="center" ref={myRef}>
-        <Stack>
+      <Stack direction="row" spacing={2} alignItems="center">
+        <Stack sx={{ flexShrink: 0 }}>
           <Box sx={{ position: 'relative' }}>
             {(imageUrl || companyImageUrl) ? (
               <MuiImageCustom
@@ -218,7 +221,7 @@ const JobPost = ({
                 sx={{
                   border: 1,
                   borderRadius: 2,
-                  borderColor: theme.palette.grey[200],
+                  borderColor: theme.palette.divider,
                   p: 1,
                   backgroundColor: theme.palette.common.white,
                   transition: 'transform 0.2s ease',
@@ -234,7 +237,7 @@ const JobPost = ({
                   height: 65,
                   border: 1,
                   borderRadius: 2,
-                  borderColor: theme.palette.grey[200],
+                  borderColor: theme.palette.divider,
                   p: 1,
                   background: `linear-gradient(135deg, ${theme.palette.primary.main} 0%, ${theme.palette.secondary.main} 100%)`,
                   display: 'flex',
@@ -259,7 +262,7 @@ const JobPost = ({
                     position: 'absolute',
                     top: -6,
                     left: -6,
-                    backgroundColor: theme.palette.common.white,
+                    backgroundColor: theme.palette.background.paper,
                     borderRadius: '50%',
                     width: 20,
                     height: 20,
@@ -284,7 +287,7 @@ const JobPost = ({
         </Stack>
         <Stack
           spacing={0.5}
-          width={width}
+          sx={{ flex: 1, minWidth: 0 }}
         >
           <Stack
             direction="row"
@@ -299,7 +302,7 @@ const JobPost = ({
                   fontSize: 14,
                   fontWeight: 600,
                   fontFamily: 'Open Sans',
-                  color: theme.palette.grey[800],
+                  color: theme.palette.text.primary,
                 }}
                 noWrap
                 style={{
@@ -319,7 +322,7 @@ const JobPost = ({
                 overflow: 'hidden',
                 textOverflow: 'ellipsis',
                 fontSize: 13,
-                color: theme.palette.grey[600],
+                color: theme.palette.text.secondary,
                 fontWeight: 500,
               }}
             >
@@ -349,8 +352,10 @@ const JobPost = ({
 
       <Stack
         direction="row"
-        spacing={2}
-        sx={{ mt: 2 }}
+        spacing={1.5}
+        useFlexGap
+        flexWrap="wrap"
+        sx={{ mt: 2, rowGap: 0.75 }}
         justifyContent="flex-start"
       >
         <Box
@@ -358,7 +363,7 @@ const JobPost = ({
             display: 'flex',
             alignItems: 'center',
             gap: 0.8,
-            color: theme.palette.grey[600],
+            color: theme.palette.text.secondary,
           }}
         >
           <FontAwesomeIcon icon={faCircleDollarToSlot} color={theme.palette.primary.main} />
@@ -371,13 +376,13 @@ const JobPost = ({
             display: 'flex',
             alignItems: 'center',
             gap: 0.8,
-            color: theme.palette.grey[600],
+            color: theme.palette.text.secondary,
           }}
         >
           <FontAwesomeIcon icon={faLocationDot} color={theme.palette.primary.main} />
           <Typography sx={{ fontWeight: 500, fontSize: 13 }} variant="body2">
             {locationLabel || allConfig?.cityDict?.[cityId] || (
-              <span style={{ fontStyle: 'italic', color: theme.palette.grey[500] }}>
+              <span style={{ fontStyle: 'italic', color: theme.palette.text.disabled }}>
                 Not updated
               </span>
             )}
@@ -388,7 +393,7 @@ const JobPost = ({
             display: 'flex',
             alignItems: 'center',
             gap: 0.8,
-            color: theme.palette.grey[600],
+            color: theme.palette.text.secondary,
           }}
         >
           <FontAwesomeIcon icon={faCalendarDays} color={theme.palette.primary.main} />
@@ -398,7 +403,7 @@ const JobPost = ({
         </Box>
       </Stack>
 
-      <Divider sx={{ mt: 1, mb: 0.75, borderColor: theme.palette.grey[400] }} />
+      <Divider sx={{ mt: 1, mb: 0.75, borderColor: theme.palette.divider }} />
       
       <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
         <Box
@@ -406,19 +411,19 @@ const JobPost = ({
             display: 'flex',
             alignItems: 'center',
             gap: 0.8,
-            color: theme.palette.grey[600],
+            color: theme.palette.text.secondary,
           }}
         >
           <FontAwesomeIcon 
             icon={faClock} 
             style={{ fontSize: '14px' }}
-            color={theme.palette.grey[400]}
+            color={theme.palette.text.disabled}
           />
           <Typography 
             sx={{ 
               fontWeight: 500, 
               fontSize: 13,
-              color: theme.palette.grey[600]
+              color: theme.palette.text.secondary
             }} 
             variant="body2"
           >

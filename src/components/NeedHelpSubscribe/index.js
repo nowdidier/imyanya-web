@@ -1,4 +1,4 @@
-﻿import React from "react";
+import React from "react";
 import {
   Alert,
   Box,
@@ -76,8 +76,14 @@ const NeedHelpSubscribe = ({
       variant="outlined"
       sx={{
         borderRadius: 3,
-        borderColor: "#d2e3fc",
-        background: "linear-gradient(135deg, #f8fbff 0%, #ffffff 60%, #f3efff 100%)",
+        borderColor: (theme) =>
+          theme.palette.mode === "dark"
+            ? "rgba(167, 139, 250, 0.25)"
+            : "#d2e3fc",
+        background: (theme) =>
+          theme.palette.mode === "dark"
+            ? "linear-gradient(135deg, #121826 0%, #172033 60%, #1e1b4b 100%)"
+            : "linear-gradient(135deg, #f8fbff 0%, #ffffff 60%, #f3efff 100%)",
       }}
     >
       <CardContent sx={{ p: { xs: 2, sm: 3 } }}>
@@ -99,7 +105,7 @@ const NeedHelpSubscribe = ({
               <NotificationsActiveIcon fontSize="small" />
             </Box>
             <Box>
-              <Typography variant={compact ? "h6" : "h5"} fontWeight={800} color="#202124">
+              <Typography variant={compact ? "h6" : "h5"} fontWeight={800} color="text.primary">
                 {title}
               </Typography>
               <Typography variant="body2" color="text.secondary" sx={{ mt: 0.25 }}>
@@ -155,8 +161,6 @@ const NeedHelpSubscribe = ({
                       fontWeight: 700,
                       borderRadius: "20px",
                       boxShadow: "none",
-                      backgroundColor: "#441da0",
-                      "&:hover": { backgroundColor: "#35177d", boxShadow: "none" },
                     }}
                   >
                     {isSubmitting ? "Submitting..." : "Subscribe for help"}
@@ -173,9 +177,18 @@ const NeedHelpSubscribe = ({
                         textTransform: "none",
                         fontWeight: 700,
                         borderRadius: "20px",
-                        color: "#128C7E",
-                        borderColor: "#128C7E",
-                        "&:hover": { borderColor: "#075E54", backgroundColor: "#f0fdf4" },
+                        color: (theme) =>
+                          theme.palette.mode === "dark" ? "#4ade80" : "#128C7E",
+                        borderColor: (theme) =>
+                          theme.palette.mode === "dark" ? "#4ade80" : "#128C7E",
+                        "&:hover": {
+                          borderColor: (theme) =>
+                            theme.palette.mode === "dark" ? "#86efac" : "#075E54",
+                          backgroundColor: (theme) =>
+                            theme.palette.mode === "dark"
+                              ? "rgba(74, 222, 128, 0.1)"
+                              : "#f0fdf4",
+                        },
                       }}
                     >
                       Chat on WhatsApp

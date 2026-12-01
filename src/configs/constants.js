@@ -397,6 +397,7 @@ const ROUTES = {
     HOME: "",
     JOBS: "viec-lam",
     JOBS_EN: "jobs-in-rwanda",
+    OPPORTUNITIES: "opportunities",
     JOB_DETAIL: "viec-lam/:slug",
     COMPANY: "cong-ty",
     COMPANY_EN: "companies",

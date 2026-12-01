@@ -612,7 +612,7 @@ const JobPostForm = ({ handleAddOrUpdate, editData, serverErrors }) => {
           {step}
         </Box>
         <Box>
-          <Typography variant="subtitle1" fontWeight={700} sx={{ color: '#202124' }}>
+          <Typography variant="subtitle1" fontWeight={700} color="text.primary">
             {title}
           </Typography>
           {subtitle && (
@@ -637,10 +637,10 @@ const JobPostForm = ({ handleAddOrUpdate, editData, serverErrors }) => {
           jobTitle={jobTitle}
         />
         {/* Readiness: visualize what's missing for a pro + Google Jobs post */}
-        <Card sx={{ border: '1px solid #dadce0', borderRadius: 2, boxShadow: 'none' }}>
+        <Card sx={{ border: '1px solid', borderColor: 'divider', borderRadius: 2, boxShadow: 'none' }}>
           <CardContent>
             <Stack direction="row" alignItems="center" justifyContent="space-between" spacing={2} sx={{ mb: 1 }}>
-              <Typography variant="subtitle1" fontWeight={700} sx={{ color: '#202124' }}>
+              <Typography variant="subtitle1" fontWeight={700} color="text.primary">
                 Pro post readiness — {readinessPct}%
               </Typography>
               <Chip
@@ -652,7 +652,7 @@ const JobPostForm = ({ handleAddOrUpdate, editData, serverErrors }) => {
             <LinearProgress
               variant="determinate"
               value={readinessPct}
-              sx={{ height: 8, borderRadius: 4, mb: 1.5, bgcolor: '#e8eaed' }}
+              sx={{ height: 8, borderRadius: 4, mb: 1.5, bgcolor: 'action.hover' }}
             />
             <Grid container spacing={1}>
               {readinessChecks.map((check) => (
@@ -674,14 +674,27 @@ const JobPostForm = ({ handleAddOrUpdate, editData, serverErrors }) => {
               ))}
             </Grid>
             {/* Live Google preview: what Google Jobs / search will show */}
-            <Box sx={{ mt: 1.5, border: '1px solid #dadce0', borderRadius: 2, p: 1.5, bgcolor: '#f8f9fa' }}>
-              <Typography variant="caption" sx={{ fontWeight: 700, color: '#202124', display: 'block', mb: 0.5 }}>
+            <Box sx={{ mt: 1.5, border: '1px solid', borderColor: 'divider', borderRadius: 2, p: 1.5, bgcolor: 'action.hover' }}>
+              <Typography variant="caption" sx={{ fontWeight: 700, color: 'text.primary', display: 'block', mb: 0.5 }}>
                 Google preview — live
               </Typography>
-              <Typography variant="body2" sx={{ color: '#1a0dab', fontSize: 16, lineHeight: 1.3 }}>
+              <Typography
+                variant="body2"
+                sx={{
+                  color: (theme) => (theme.palette.mode === 'dark' ? '#8ab4f8' : '#1a0dab'),
+                  fontSize: 16,
+                  lineHeight: 1.3,
+                }}
+              >
                 {jobTitle || 'Your job title'} - Jobs in Rwanda | Imyanya
               </Typography>
-              <Typography variant="caption" sx={{ color: '#006621', display: 'block' }}>
+              <Typography
+                variant="caption"
+                sx={{
+                  color: (theme) => (theme.palette.mode === 'dark' ? '#81c995' : '#006621'),
+                  display: 'block',
+                }}
+              >
                 https://imyanya.rw/viec-lam/…
               </Typography>
               <Typography variant="body2" color="text.secondary" sx={{ fontSize: 13 }}>
@@ -730,7 +743,7 @@ const JobPostForm = ({ handleAddOrUpdate, editData, serverErrors }) => {
         </Alert>
 
         {/* Section 1: Basics */}
-        <Card sx={{ border: '1px solid #dadce0', borderRadius: 2, boxShadow: 'none' }}>
+        <Card sx={{ border: '1px solid', borderColor: 'divider', borderRadius: 2, boxShadow: 'none' }}>
           <CardContent>
             <SectionHeader
               step="1"
@@ -836,7 +849,7 @@ const JobPostForm = ({ handleAddOrUpdate, editData, serverErrors }) => {
         </Card>
 
         {/* Section 2: Compensation & schedule */}
-        <Card sx={{ border: '1px solid #dadce0', borderRadius: 2, boxShadow: 'none' }}>
+        <Card sx={{ border: '1px solid', borderColor: 'divider', borderRadius: 2, boxShadow: 'none' }}>
           <CardContent>
             <SectionHeader
               step="2"
@@ -920,7 +933,7 @@ const JobPostForm = ({ handleAddOrUpdate, editData, serverErrors }) => {
         </Card>
 
         {/* Section 3: Content */}
-        <Card sx={{ border: '1px solid #dadce0', borderRadius: 2, boxShadow: 'none' }}>
+        <Card sx={{ border: '1px solid', borderColor: 'divider', borderRadius: 2, boxShadow: 'none' }}>
           <CardContent>
             <SectionHeader
               step="3"
@@ -972,7 +985,7 @@ const JobPostForm = ({ handleAddOrUpdate, editData, serverErrors }) => {
         </Card>
 
         {/* Section 4: Media */}
-        <Card sx={{ border: '1px solid #dadce0', borderRadius: 2, boxShadow: 'none' }}>
+        <Card sx={{ border: '1px solid', borderColor: 'divider', borderRadius: 2, boxShadow: 'none' }}>
           <CardContent>
             <SectionHeader
               step="4"
@@ -993,21 +1006,22 @@ const JobPostForm = ({ handleAddOrUpdate, editData, serverErrors }) => {
             </Typography>
             {imgTrimmed && !imagePreviewError ? (
               <Box sx={{ mb: 1.5, display: 'flex', gap: 2, alignItems: 'flex-start', flexWrap: 'wrap' }}>
-                <img
+                <Box
+                  component="img"
                   src={imgTrimmed}
                   alt="Job post preview"
                   onError={() => setImagePreviewError(true)}
-                  style={{ maxWidth: 320, maxHeight: 180, objectFit: 'cover', borderRadius: 8, border: '1px solid #dadce0' }}
+                  sx={{ maxWidth: 320, maxHeight: 180, objectFit: 'cover', borderRadius: 2, border: '1px solid', borderColor: 'divider' }}
                 />
                 {/* Mini Google-style preview */}
-                <Box sx={{ border: '1px solid #dadce0', borderRadius: 2, p: 1.5, maxWidth: 280, bgcolor: '#f8f9fa' }}>
-                  <Typography variant="caption" sx={{ fontWeight: 700, color: '#202124', display: 'block' }}>
+                <Box sx={{ border: '1px solid', borderColor: 'divider', borderRadius: 2, p: 1.5, maxWidth: 280, bgcolor: 'action.hover' }}>
+                  <Typography variant="caption" sx={{ fontWeight: 700, color: 'text.primary', display: 'block' }}>
                     {jobTitle || 'Your job title'}
                   </Typography>
                   <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>
                     {companyName || 'Your company'} · Kigali
                   </Typography>
-                  <Typography variant="caption" sx={{ color: '#1a73e8', fontWeight: 600 }}>
+                  <Typography variant="caption" sx={{ color: 'info.main', fontWeight: 600 }}>
                     How it looks on Google Jobs
                   </Typography>
                 </Box>
@@ -1048,7 +1062,7 @@ const JobPostForm = ({ handleAddOrUpdate, editData, serverErrors }) => {
         </Card>
 
         {/* Section 5: Location */}
-        <Card sx={{ border: '1px solid #dadce0', borderRadius: 2, boxShadow: 'none' }}>
+        <Card sx={{ border: '1px solid', borderColor: 'divider', borderRadius: 2, boxShadow: 'none' }}>
           <CardContent>
             <SectionHeader
               step="5"
@@ -1165,7 +1179,16 @@ const JobPostForm = ({ handleAddOrUpdate, editData, serverErrors }) => {
         </Card>
 
         {/* Section 6: Contact & payment */}
-        <Card sx={{ border: '1px solid #eab308', borderRadius: 2, boxShadow: 'none', bgcolor: '#fffbeb' }}>
+        <Card
+          sx={{
+            border: '1px solid',
+            borderColor: 'warning.main',
+            borderRadius: 2,
+            boxShadow: 'none',
+            bgcolor: (theme) =>
+              theme.palette.mode === 'dark' ? 'rgba(234, 179, 8, 0.08)' : '#fffbeb',
+          }}
+        >
           <CardContent>
             <SectionHeader
               step="6"

@@ -20,6 +20,7 @@ import {
   Stack,
   TextField,
   Typography,
+  useTheme,
 } from "@mui/material";
 import WhatsAppIcon from "@mui/icons-material/WhatsApp";
 import ContentCopyIcon from "@mui/icons-material/ContentCopy";
@@ -85,7 +86,7 @@ export const helpPriceLabel = (value) =>
 const applicantServices = Object.values(HELP_TO_APPLY_CONFIG.SERVICES);
 const employerServices = Object.values(EMPLOYER_HELP_CONFIG.SERVICES);
 
-const getHelpMode = (mode) => {
+const getHelpMode = (mode, isDark = false) => {
   const isEmployer = mode === "employer";
   const config = isEmployer ? EMPLOYER_HELP_CONFIG : HELP_TO_APPLY_CONFIG;
 
@@ -102,8 +103,20 @@ const getHelpMode = (mode) => {
     subtitle: isEmployer
       ? "We help you hire — pick the service you want."
       : "We apply for you — pick the service you want.",
-    accentColor: isEmployer ? "#441da0" : "#1a73e8",
-    accentBackground: isEmployer ? "#f0ebfa" : "#e8f0fe",
+    accentColor: isEmployer
+      ? isDark
+        ? "#a78bfa"
+        : "#441da0"
+      : isDark
+        ? "#60a5fa"
+        : "#1a73e8",
+    accentBackground: isEmployer
+      ? isDark
+        ? "rgba(167, 139, 250, 0.16)"
+        : "#f0ebfa"
+      : isDark
+        ? "rgba(96, 165, 250, 0.16)"
+        : "#e8f0fe",
   };
 };
 
@@ -175,6 +188,8 @@ const buildWhatsAppMessage = ({ isEmployer, ...options }) =>
     : buildApplicantMessage(options);
 
 const HelpToApplyModal = () => {
+  const theme = useTheme();
+  const isDark = theme.palette.mode === "dark";
   const { request, closeHelp } = useHelpToApply();
   const [serviceId, setServiceId] = React.useState(
     HELP_TO_APPLY_CONFIG.SERVICES.SUBMIT_ONLY.id
@@ -184,7 +199,7 @@ const HelpToApplyModal = () => {
   React.useEffect(() => {
     if (!request) return;
 
-    const requestMode = getHelpMode(request.mode);
+    const requestMode = getHelpMode(request.mode, isDark);
 
     setServiceId(
       request.preselectService ||
@@ -192,13 +207,13 @@ const HelpToApplyModal = () => {
         requestMode.defaultServiceId
     );
     setCompany(request.company || "");
-  }, [request]);
+  }, [request, isDark]);
 
   if (!request) {
     return null;
   }
 
-  const mode = getHelpMode(request.mode);
+  const mode = getHelpMode(request.mode, isDark);
   const { config, isEmployer } = mode;
   const service =
     mode.services.find((item) => item.id === serviceId) || mode.services[0];
@@ -291,10 +306,8 @@ const HelpToApplyModal = () => {
                       alignItems: "flex-start",
                       p: 1.5,
                       cursor: "pointer",
-                      borderColor: isSelected
-                        ? mode.accentColor
-                        : "#dadce0",
-                      bgcolor: isSelected ? mode.accentBackground : "white",
+                      borderColor: isSelected ? mode.accentColor : "divider",
+                      bgcolor: isSelected ? mode.accentBackground : "background.paper",
                       "&:hover": { borderColor: mode.accentColor },
                     }}
                   >
@@ -320,7 +333,7 @@ const HelpToApplyModal = () => {
                       sx={{
                         pt: 0.75,
                         whiteSpace: "nowrap",
-                        color: isSelected ? mode.accentColor : "#202124",
+                        color: isSelected ? mode.accentColor : "text.primary",
                       }}
                     >
                       {item.price ? helpPriceLabel(item.price) : "Tuvugane"}

@@ -16,8 +16,14 @@ const Banner = () => (
       py: { xs: 4, md: 4 },
       borderRadius: 2,
       border: '1px solid',
-      borderColor: 'rgba(68,29,160,0.15)',
-      bgcolor: '#f6f1ff',
+      borderColor: (theme) =>
+        theme.palette.mode === 'dark'
+          ? 'rgba(167, 139, 250, 0.25)'
+          : 'rgba(68,29,160,0.15)',
+      bgcolor: (theme) =>
+        theme.palette.mode === 'dark'
+          ? 'rgba(124, 58, 237, 0.14)'
+          : '#f6f1ff',
       textAlign: 'center',
     }}
   >
@@ -37,8 +43,14 @@ const Banner = () => (
     >
       <ConfirmationNumberIcon />
     </Box>
-    <Typography variant="h5" component="h2" fontWeight={700} color="#441da0" gutterBottom>
-      Events, concerts & sports across Rwanda
+    <Typography
+      variant="h5"
+      component="h2"
+      fontWeight={700}
+      color="primary.main"
+      gutterBottom
+    >
+      Events, concerts &amp; sports across Rwanda
     </Typography>
     <Typography variant="body1" color="text.secondary" sx={{ maxWidth: 720, mx: 'auto' }}>
       Discover what&apos;s happening in Kigali and beyond, buy your ticket online, and get in
@@ -59,6 +71,7 @@ const Banner = () => (
       </Button>
       <Button
         variant="outlined"
+        color="primary"
         size="large"
         href={TICKETS_URL}
         target="_blank"
@@ -67,12 +80,6 @@ const Banner = () => (
         sx={{
           textTransform: 'none',
           fontWeight: 700,
-          color: '#441da0',
-          borderColor: 'rgba(68,29,160,0.5)',
-          '&:hover': {
-            borderColor: '#441da0',
-            bgcolor: 'rgba(68,29,160,0.06)',
-          },
         }}
       >
         Sell Tickets

@@ -238,8 +238,7 @@ const InputBaseSearchHomeCustom = ({
                 sx={{ ml: 1, flex: 1 }}
                 placeholder={placeholder}
                 inputProps={{ 'aria-label': 'search' }}
-                defaultValue=""
-                value={field.value}
+                value={field.value ?? ''}
                 onFocus={() => setShowResult(true)}
                 onChange={(e) => {
                   const textValue = e.target.value;
@@ -257,7 +256,9 @@ const InputBaseSearchHomeCustom = ({
                     position="end"
                     sx={{
                       visibility:
-                        field.value !== '' && field.value !== null
+                        field.value !== '' &&
+                        field.value !== null &&
+                        field.value !== undefined
                           ? 'visible'
                           : 'hidden',
                     }}

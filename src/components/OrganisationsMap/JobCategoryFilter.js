@@ -98,7 +98,10 @@ const JobCategoryFilter = ({
                   inputProps={{ "aria-label": category.label }}
                   sx={{
                     p: 0.5,
-                    color: "rgba(68, 29, 160, 0.45)",
+                    color: (t) =>
+                      t.palette.mode === "dark"
+                        ? "rgba(167, 139, 250, 0.7)"
+                        : "rgba(68, 29, 160, 0.45)",
                     "&.Mui-checked": {
                       color: category.color,
                     },
@@ -113,7 +116,7 @@ const JobCategoryFilter = ({
                     sx={{
                       fontSize: 13,
                       fontWeight: checked ? 700 : 500,
-                      color: checked ? "#1a1a2e" : "text.primary",
+                      color: "text.primary",
                       lineHeight: 1.2,
                     }}
                   >
@@ -143,15 +146,19 @@ const JobCategoryFilter = ({
                 border: "1px solid",
                 borderColor: checked
                   ? `${category.color}66`
-                  : "rgba(68, 29, 160, 0.14)",
-                bgcolor: checked ? `${category.color}12` : "#ffffff",
+                  : "divider",
+                bgcolor: (t) =>
+                  checked
+                    ? `${category.color}${t.palette.mode === "dark" ? "26" : "12"}`
+                    : "background.paper",
                 transition:
                   "background-color 0.15s ease, border-color 0.15s ease",
                 "&:hover": {
                   borderColor: `${category.color}88`,
-                  bgcolor: checked
-                    ? `${category.color}1a`
-                    : "rgba(109, 40, 217, 0.04)",
+                  bgcolor: (t) =>
+                    checked
+                      ? `${category.color}30`
+                      : t.palette.action.hover,
                 },
               }}
             />

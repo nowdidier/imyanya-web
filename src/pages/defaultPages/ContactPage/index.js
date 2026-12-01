@@ -26,6 +26,7 @@ import {
   useEmployerHelp,
   useHelpToApply,
 } from "../../../components/HelpToApply";
+import { useLanguage } from "../../../contexts/LanguageContext";
 
 const supportAreas = [
   {
@@ -49,7 +50,8 @@ const supportAreas = [
 ];
 
 const ContactPage = () => {
-  TabTitle(`Contact ${APP_NAME} | Rwanda Job Platform Support`);
+  const { t } = useLanguage();
+  TabTitle(`${t("pages.contactTitle", { brand: APP_NAME })} | Rwanda Job Platform Support`);
   const { openHelp } = useHelpToApply();
   const { openEmployerHelp } = useEmployerHelp();
   const employerOrigin = `https://${HOST_NAME.EMPLOYER_MYJOB}`;
@@ -69,11 +71,10 @@ const ContactPage = () => {
       <Box sx={{ py: { xs: 4, md: 7 } }}>
         <Stack spacing={2} sx={{ maxWidth: 880, mb: 5 }}>
           <Typography variant="h3" component="h1" fontWeight={800}>
-            Contact {APP_NAME}
+            {t("pages.contactTitle", { brand: APP_NAME })}
           </Typography>
           <Typography variant="h6" color="text.secondary" sx={{ lineHeight: 1.75 }}>
-            We support job seekers and employers using Imyanya for Rwanda job
-            discovery, applications, recruitment, and account management.
+            {t("pages.contactSubtitle")}
           </Typography>
         </Stack>
 

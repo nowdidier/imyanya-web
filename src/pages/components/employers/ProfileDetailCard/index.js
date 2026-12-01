@@ -29,7 +29,6 @@ import CheckCircleRoundedIcon from "@mui/icons-material/CheckCircleRounded";
 import MarkEmailReadRoundedIcon from "@mui/icons-material/MarkEmailReadRounded";
 import { useMediaQuery } from "@mui/material";
 
-import defaultTheme from "../../../../themeConfigs/defaultTheme";
 import { CV_TYPES } from "../../../../configs/constants";
 import BackdropLoading from "../../../../components/loading/BackdropLoading";
 import {
@@ -734,14 +733,14 @@ const ProfileDetailCard = () => {
                       <Typography
                         sx={{
                           color: profileDetail?.description
-                            ? defaultTheme.palette.text.primary
-                            : defaultTheme.palette.text.disabled,
+                            ? "text.primary"
+                            : "text.disabled",
                           fontStyle: profileDetail?.description
                             ? "normal"
                             : "italic",
                           fontSize: profileDetail?.description
                             ? "0.95rem"
-                            : defaultTheme.palette.text.disabled.fontSize,
+                            : "0.813rem",
                           lineHeight: 1.6,
                         }}
                       >
@@ -794,15 +793,16 @@ const ProfileDetailCard = () => {
                               <Grid item xs={7}>
                                 <Typography>
                                   {value?.description || (
-                                    <span
-                                      style={{
-                                        color: "#e0e0e0",
+                                    <Typography
+                                      component="span"
+                                      sx={{
+                                        color: "text.disabled",
                                         fontStyle: "italic",
                                         fontSize: 13,
                                       }}
                                     >
                                       Not updated
-                                    </span>
+                                    </Typography>
                                   )}
                                 </Typography>
                               </Grid>

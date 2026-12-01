@@ -347,8 +347,15 @@ const DirectoryCompanyView = ({ company }) => {
                   sx={{
                     p: 3,
                     borderRadius: 2,
-                    bgcolor: "#faf9ff",
-                    border: "1px solid #e6defc",
+                    bgcolor: (theme) =>
+                      theme.palette.mode === "dark"
+                        ? "rgba(167, 139, 250, 0.1)"
+                        : "#faf9ff",
+                    border: "1px solid",
+                    borderColor: (theme) =>
+                      theme.palette.mode === "dark"
+                        ? "rgba(167, 139, 250, 0.28)"
+                        : "#e6defc",
                     textAlign: "center",
                   }}
                 >

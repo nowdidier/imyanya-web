@@ -15,7 +15,12 @@ import ErrorOutlineIcon from "@mui/icons-material/ErrorOutline";
 
 import { geocodeRwandaLocation } from "./mapGeocodeUtils";
 
-const MapLocationSearchOverlay = ({ activeLocation, onLocate, onClear }) => {
+const MapLocationSearchOverlay = ({
+  activeLocation,
+  onLocate,
+  onClear,
+  inline = false,
+}) => {
   const [inputValue, setInputValue] = React.useState("");
   const [isSearching, setIsSearching] = React.useState(false);
   const [errorMsg, setErrorMsg] = React.useState("");
@@ -77,16 +82,24 @@ const MapLocationSearchOverlay = ({ activeLocation, onLocate, onClear }) => {
   return (
     <Box
       data-testid="map-location-search-overlay"
-      sx={{
-        position: "absolute",
-        top: 12,
-        right: 12,
-        left: { xs: 56, sm: "auto" },
-        width: { sm: 360 },
-        maxWidth: { sm: "calc(100% - 72px)" },
-        zIndex: 1000,
-        pointerEvents: "auto",
-      }}
+      sx={
+        inline
+          ? {
+              width: { xs: "100%", sm: 340 },
+              maxWidth: "100%",
+              pointerEvents: "auto",
+            }
+          : {
+              position: "absolute",
+              top: 12,
+              right: 12,
+              left: { xs: 56, sm: "auto" },
+              width: { sm: 360 },
+              maxWidth: { sm: "calc(100% - 72px)" },
+              zIndex: 1000,
+              pointerEvents: "auto",
+            }
+      }
     >
       <Paper
         component="form"
@@ -100,14 +113,20 @@ const MapLocationSearchOverlay = ({ activeLocation, onLocate, onClear }) => {
           gap: 0.5,
           p: "4px 6px 4px 10px",
           borderRadius: 2.5,
-          bgcolor: "rgba(255, 255, 255, 0.96)",
+          bgcolor: (t) =>
+            t.palette.mode === "dark"
+              ? "rgba(18, 24, 38, 0.96)"
+              : "rgba(255, 255, 255, 0.96)",
           backdropFilter: "blur(8px)",
-          border: "1px solid rgba(109, 40, 217, 0.28)",
+          border: (t) =>
+            t.palette.mode === "dark"
+              ? "1px solid rgba(167, 139, 250, 0.35)"
+              : "1px solid rgba(109, 40, 217, 0.28)",
           boxShadow: "0 8px 24px -6px rgba(34, 15, 92, 0.28)",
         }}
       >
         <TravelExploreIcon
-          sx={{ fontSize: 19, color: "#441da0", flexShrink: 0 }}
+          sx={{ fontSize: 19, color: "primary.main", flexShrink: 0 }}
           aria-hidden="true"
         />
         <InputBase
@@ -125,11 +144,11 @@ const MapLocationSearchOverlay = ({ activeLocation, onLocate, onClear }) => {
             flex: 1,
             fontSize: 13.5,
             fontWeight: 500,
-            color: "#1a1a2e",
+            color: "text.primary",
             minWidth: 0,
             "& input::placeholder": {
-              color: "#5f6368",
-              opacity: 1,
+              color: "text.secondary",
+              opacity: 0.85,
             },
           }}
         />
@@ -139,7 +158,7 @@ const MapLocationSearchOverlay = ({ activeLocation, onLocate, onClear }) => {
             size="small"
             onClick={handleClear}
             aria-label="Clear searched location"
-            sx={{ color: "#5f6368", p: 0.5 }}
+            sx={{ color: "text.secondary", p: 0.5 }}
           >
             <CloseIcon sx={{ fontSize: 16 }} />
           </IconButton>
@@ -159,16 +178,17 @@ const MapLocationSearchOverlay = ({ activeLocation, onLocate, onClear }) => {
             textTransform: "none",
             fontWeight: 700,
             fontSize: 13,
-            background: "#441da0",
-            backgroundImage: "none",
-            color: "#ffffff",
-            boxShadow: "none",
-            flexShrink: 0,
-            "&:hover": {
+            "&&": {
+              background: "#441da0",
+              backgroundImage: "none",
+              color: "#ffffff",
+            },
+            "&&:hover": {
               background: "#351680",
               backgroundImage: "none",
-              boxShadow: "none",
             },
+            boxShadow: "none",
+            flexShrink: 0,
           }}
         >
           {isSearching ? (
@@ -194,25 +214,30 @@ const MapLocationSearchOverlay = ({ activeLocation, onLocate, onClear }) => {
             alignItems: "center",
             justifyContent: "space-between",
             gap: 1,
-            bgcolor: errorMsg ? "#fef2f2" : "rgba(255, 255, 255, 0.96)",
+            bgcolor: (t) =>
+              errorMsg
+                ? t.palette.mode === "dark"
+                  ? "rgba(185, 28, 28, 0.2)"
+                  : "#fef2f2"
+                : "background.paper",
             border: errorMsg
-              ? "1px solid #fecaca"
-              : "1px solid rgba(19, 115, 51, 0.3)",
+              ? "1px solid rgba(248, 113, 113, 0.45)"
+              : "1px solid rgba(74, 222, 128, 0.35)",
             boxShadow: "0 4px 14px -4px rgba(20, 10, 60, 0.2)",
           }}
         >
           <Box sx={{ display: "flex", alignItems: "center", gap: 0.75, minWidth: 0 }}>
             {errorMsg ? (
-              <ErrorOutlineIcon sx={{ fontSize: 16, color: "#b91c1c", flexShrink: 0 }} />
+              <ErrorOutlineIcon sx={{ fontSize: 16, color: "error.main", flexShrink: 0 }} />
             ) : (
               <CheckCircleOutlineIcon
-                sx={{ fontSize: 16, color: "#137333", flexShrink: 0 }}
+                sx={{ fontSize: 16, color: "success.main", flexShrink: 0 }}
               />
             )}
             <Typography
               variant="caption"
               sx={{
-                color: errorMsg ? "#991b1b" : "#1f2937",
+                color: errorMsg ? "error.main" : "text.primary",
                 fontWeight: 600,
                 lineHeight: 1.35,
               }}
@@ -232,7 +257,7 @@ const MapLocationSearchOverlay = ({ activeLocation, onLocate, onClear }) => {
                 fontSize: 11.5,
                 fontWeight: 700,
                 textTransform: "none",
-                color: "#441da0",
+                color: "primary.main",
                 flexShrink: 0,
               }}
             >

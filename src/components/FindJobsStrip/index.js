@@ -19,13 +19,8 @@ import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
 import { ROUTES } from "../../configs/constants";
 import { searchJobPost } from "../../redux/filterSlice";
 import jobService from "../../services/jobService";
+import { useLanguage } from "../../contexts/LanguageContext";
 
-// Open-source "find jobs" strip — 100% built on OSS (React, MUI, Redux).
-// Rendered inside the public layouts so EVERY page helps visitors find a
-// job, and every page links to the 3 focus routes for SEO + traffic:
-//   /jobs-in-rwanda  (jobs hub)
-//   /companies       (employers hub)
-//   /viec-lam/:slug  (job details — canonical detail path, matches sitemap)
 const QUICK_LINKS = [
   { kw: "Kigali jobs", label: "Kigali" },
   { kw: "NGO jobs", label: "NGO" },
@@ -36,14 +31,13 @@ const QUICK_LINKS = [
 const FindJobsStrip = () => {
   const dispatch = useDispatch();
   const nav = useNavigate();
+  const { t } = useLanguage();
   const [kw, setKw] = React.useState("");
   const [latest, setLatest] = React.useState([]);
 
-  // Latest vacancies for direct /viec-lam/:slug deep links. Fails silently —
-  // the strip must never break a page if the API is down.
   React.useEffect(() => {
     let alive = true;
-    const t = setTimeout(async () => {
+    const timer = setTimeout(async () => {
       try {
         const res = await jobService.getJobPosts({ page: 1, pageSize: 4 });
         if (alive) setLatest(res?.data?.results || []);
@@ -53,7 +47,7 @@ const FindJobsStrip = () => {
     }, 2500);
     return () => {
       alive = false;
-      clearTimeout(t);
+      clearTimeout(timer);
     };
   }, []);
 
@@ -66,7 +60,7 @@ const FindJobsStrip = () => {
   return (
     <Card
       component="section"
-      aria-label="Find jobs in Rwanda"
+      aria-label={t("strip.title")}
       variant="outlined"
       sx={{ borderRadius: 4, overflow: "hidden" }}
     >
@@ -79,7 +73,7 @@ const FindJobsStrip = () => {
         >
           <Box sx={{ flex: 1.2, minWidth: 0 }}>
             <Typography component="h2" variant="h6" fontWeight={800}>
-              Find jobs in Rwanda
+              {t("strip.title")}
             </Typography>
             <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
               Search vacancies, browse{" "}
@@ -112,8 +106,8 @@ const FindJobsStrip = () => {
                     goSearch();
                   }
                 }}
-                placeholder="Try “accountant Kigali”…"
-                aria-label="Search jobs in Rwanda"
+                placeholder={t("strip.placeholder")}
+                aria-label={t("strip.title")}
                 sx={{ "& .MuiOutlinedInput-root": { borderRadius: 999 } }}
               />
               <Button
@@ -122,7 +116,7 @@ const FindJobsStrip = () => {
                 startIcon={<SearchIcon />}
                 sx={{ borderRadius: 999, px: 3, flexShrink: 0, fontWeight: 800 }}
               >
-                Search
+                {t("strip.search")}
               </Button>
             </Stack>
             <Stack direction="row" spacing={1} sx={{ mt: 1.25, flexWrap: "wrap", rowGap: 1 }}>
@@ -179,7 +173,7 @@ const FindJobsStrip = () => {
                   color="primary"
                   sx={{ letterSpacing: 1, textTransform: "uppercase" }}
                 >
-                  Fresh vacancies
+                  {t("strip.freshVacancies")}
                 </Typography>
                 <Stack spacing={0.75} sx={{ mt: 0.75 }}>
                   {latest.map((job) => (

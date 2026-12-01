@@ -3,7 +3,15 @@ import { useSelector } from "react-redux";
 
 import companyService from "../../services/companyService";
 import jobService from "../../services/jobService";
+import {
+  fetchAllRwandaOpportunities,
+  readCachedAggregatedItems,
+} from "../../services/opportunitiesAggregatorService";
 import { getRwandaCoords } from "../../data/rwandaDistricts";
+import {
+  getCountryCapitalCoords,
+  resolveOpportunityLocationCoords,
+} from "../../data/countryCapitals";
 import { sampleCompanies } from "../../data/content/companies";
 import { IMAGES } from "../../configs/constants";
 import {
@@ -324,7 +332,11 @@ const useOrganisations = () => {
           }
           if (lat === null || lng === null || isNullIsland(lat, lng)) {
             const coords =
-              getRwandaCoords(districtName) || getRwandaCoords(cityName);
+              getRwandaCoords(districtName) ||
+              getRwandaCoords(cityName) ||
+              getCountryCapitalCoords(address, { allowProgramHints: false }) ||
+              getCountryCapitalCoords(districtName, { allowProgramHints: false }) ||
+              getCountryCapitalCoords(cityName, { allowProgramHints: false });
             if (!coords) continue;
             const key = `${coords.lat},${coords.lng}`;
             cityCounters[key] = (cityCounters[key] || 0) + 1;
@@ -472,98 +484,223 @@ const useOrganisations = () => {
   // no posted job is ever invisible.
   React.useEffect(() => {
     let mounted = true;
+    let latestApiJobs = [];
+    let latestAggregatedItems = readCachedAggregatedItems();
+
+    const buildMergedSpots = (apiJobs, aggregatedItems) => {
+      const groups = new Map();
+      const cityCounters = {};
+      const seenNativeSlugs = new Set();
+
+      const resolveJobPlace = (raw) => {
+        if (raw === null || raw === undefined || raw === "") return "";
+        const mapped = allConfig?.cityDict?.[raw];
+        if (mapped) return String(mapped).trim();
+        const asStr = String(raw).trim();
+        if (/^\d+$/.test(asStr)) {
+          const provinceFallbacks = {
+            30001: "City of Kigali",
+            30002: "Eastern Province",
+            30003: "Northern Province",
+            30004: "Southern Province",
+            30005: "Western Province",
+          };
+          return provinceFallbacks[asStr] || "";
+        }
+        return asStr;
+      };
+
+      for (const job of apiJobs) {
+        if (!job?.slug) continue;
+        seenNativeSlugs.add(job.slug);
+        const loc = job?.location || {};
+        const locDict = job?.locationDict || {};
+        const rawCity = loc.city ?? locDict.city ?? "";
+        const rawDistrict = loc.district ?? locDict.district ?? "";
+        const cityName = resolveJobPlace(rawCity);
+        const districtName = resolveJobPlace(rawDistrict);
+        const cachedGeo = readJobGeo(job.slug);
+        let lat = toCoord(loc.lat ?? loc.latitude);
+        let lng = toCoord(loc.lng ?? loc.longitude);
+        let exact = true;
+        let address = loc.address || "";
+        let capitalMeta = null;
+        if (
+          (lat === null || lng === null || isNullIsland(lat, lng)) &&
+          cachedGeo?.ok &&
+          cachedGeo.lat !== null &&
+          cachedGeo.lng !== null
+        ) {
+          lat = cachedGeo.lat;
+          lng = cachedGeo.lng;
+          address = cachedGeo.address || address;
+        }
+        if (lat === null || lng === null || isNullIsland(lat, lng)) {
+          exact = false;
+          const rwandaCoords =
+            getRwandaCoords(districtName) || getRwandaCoords(cityName);
+          const capitalCoords =
+            !rwandaCoords
+              ? getCountryCapitalCoords(address, { allowProgramHints: false }) ||
+                getCountryCapitalCoords(districtName, { allowProgramHints: false }) ||
+                getCountryCapitalCoords(cityName, { allowProgramHints: false })
+              : null;
+          const coords = rwandaCoords || capitalCoords;
+          if (!coords) continue;
+          if (capitalCoords) capitalMeta = capitalCoords;
+          const spreadKey = `${coords.lat},${coords.lng}`;
+          cityCounters[spreadKey] = (cityCounters[spreadKey] || 0) + 1;
+          const spread = cityCounters[spreadKey] - 1;
+          const angle = spread * 1.1;
+          const radius = 0.012 * Math.ceil(spread / 6);
+          lat = coords.lat + Math.sin(angle) * radius;
+          lng = coords.lng + Math.cos(angle) * radius;
+        }
+        const key = `${lat.toFixed(4)},${lng.toFixed(4)}`;
+        if (!groups.has(key)) {
+          groups.set(key, {
+            key: `job-spot-${key}`,
+            kind: "job",
+            lat,
+            lng,
+            exact,
+            isCapitalPin: Boolean(capitalMeta?.precision === "capital"),
+            country: capitalMeta?.country || "Rwanda",
+            address:
+              address ||
+              (capitalMeta ? `${capitalMeta.capital}, ${capitalMeta.country} (Capital)` : ""),
+            cityName: capitalMeta?.capital || cityName || districtName || "",
+            district: capitalMeta?.country || districtName || cityName || "",
+            jobs: [],
+          });
+        }
+        const spot = groups.get(key);
+        if (!spot.address && address) spot.address = address;
+        const jobName = job.jobName || "Job opportunity";
+        const companyName = job?.companyDict?.companyName || "Employer";
+        const fieldOperation = job?.companyDict?.fieldOperation || "";
+        const jobCategories = classifyJobCategories({
+          jobName,
+          jobDescription: job.jobDescription,
+          companyName,
+          fieldOperation,
+          jobType: job.jobType,
+        });
+        spot.jobs.push({
+          slug: job.slug,
+          jobName,
+          companyName,
+          companySlug: job?.companyDict?.slug || null,
+          logo: job?.companyDict?.companyImageUrl || null,
+          categories: jobCategories,
+        });
+      }
+
+      // Merge aggregated opportunities from free public sources & portals onto the map
+      // (Rwanda roles pin by district; country-addressed opportunities pin on their national capital).
+      for (const opp of aggregatedItems) {
+        if (!opp?.slug || opp.sourceName === "Imyanya" || seenNativeSlugs.has(opp.slug)) {
+          continue;
+        }
+        const geo = opp.geo || resolveOpportunityLocationCoords(opp);
+        if (!geo || !Number.isFinite(Number(geo.lat)) || !Number.isFinite(Number(geo.lng))) {
+          continue;
+        }
+
+        const spreadKey = `${geo.lat},${geo.lng}`;
+        cityCounters[spreadKey] = (cityCounters[spreadKey] || 0) + 1;
+        const spread = cityCounters[spreadKey] - 1;
+        const angle = spread * 1.1;
+        const radius = 0.012 * Math.ceil(spread / 6);
+        const lat = Number(geo.lat) + (spread > 0 ? Math.sin(angle) * radius : 0);
+        const lng = Number(geo.lng) + (spread > 0 ? Math.cos(angle) * radius : 0);
+
+        const isCapitalPin = geo.precision === "capital" && geo.country !== "Rwanda";
+        const key = `${lat.toFixed(4)},${lng.toFixed(4)}`;
+        if (!groups.has(key)) {
+          groups.set(key, {
+            key: `job-spot-${key}`,
+            kind: "job",
+            lat,
+            lng,
+            exact: false,
+            isCapitalPin,
+            isAggregated: true,
+            country: geo.country || "Rwanda",
+            address: isCapitalPin
+              ? `${geo.capital}, ${geo.country} (Capital)`
+              : opp.locationLabel || `${geo.cityName || "Kigali"}, Rwanda`,
+            cityName: geo.capital || geo.cityName || "Kigali",
+            district: geo.country && geo.country !== "Rwanda" ? geo.country : geo.cityName || "Kigali",
+            jobs: [],
+          });
+        }
+        const spot = groups.get(key);
+        spot.jobs.push({
+          slug: opp.slug,
+          jobName: opp.title,
+          companyName: opp.organization || opp.sourceName || "Opportunity",
+          companySlug: null,
+          logo: opp.companyImageUrl || null,
+          isAggregated: true,
+          opportunityKind: opp.kind,
+          sourceName: opp.sourceName,
+          country: geo.country || "Rwanda",
+          capital: geo.capital || "Kigali",
+          isCapitalPin,
+          categories: classifyJobCategories({
+            jobName: opp.title,
+            jobDescription: opp.summary,
+            companyName: opp.organization,
+            opportunityKind: opp.kind,
+          }),
+        });
+      }
+
+      return Array.from(groups.values());
+    };
+
+    const commitSpots = () => {
+      if (!mounted) return;
+      const spots = buildMergedSpots(latestApiJobs, latestAggregatedItems);
+      setJobSpots(spots);
+      writeSharedCache({ jobSpots: spots });
+    };
+
     const loadJobs = async () => {
       try {
-        const list = await fetchAllPages((page) =>
+        if (latestAggregatedItems.length > 0) {
+          commitSpots();
+          setIsLoadingJobs(false);
+        }
+
+        const apiPromise = fetchAllPages((page) =>
           jobService.getJobPosts({ page, pageSize: PAGE_SIZE })
-        );
+        )
+          .then((list) => {
+            if (!mounted) return [];
+            if (Array.isArray(list) && list.length > 0) {
+              latestApiJobs = list;
+              commitSpots();
+            }
+            return Array.isArray(list) ? list : [];
+          })
+          .catch(() => []);
+
+        const aggPromise = fetchAllRwandaOpportunities({
+          cityDict: allConfig?.cityDict || {},
+        })
+          .then((result) => {
+            if (!mounted) return;
+            if (Array.isArray(result?.items) && result.items.length > 0) {
+              latestAggregatedItems = result.items;
+              commitSpots();
+            }
+          })
+          .catch(() => {});
+
+        const [list] = await Promise.all([apiPromise, aggPromise]);
         if (!mounted) return;
-        const groups = new Map();
-        const cityCounters = {};
-        for (const job of list) {
-          if (!job?.slug) continue;
-          const loc = job?.location || {};
-          const locDict = job?.locationDict || {};
-          // location.city/district are option IDs (the list endpoint only
-          // carries locationDict.city) — resolve display names for fallback.
-          const rawCity = loc.city ?? locDict.city ?? "";
-          const rawDistrict = loc.district ?? locDict.district ?? "";
-          const cityName = String(
-            allConfig?.cityDict?.[rawCity] ?? rawCity ?? ""
-          );
-          const districtName = String(
-            allConfig?.cityDict?.[rawDistrict] ?? rawDistrict ?? ""
-          );
-          // Exact position, if the list item — or a previous detail
-          // hydration — already carries coordinates.
-          const cachedGeo = readJobGeo(job.slug);
-          let lat = toCoord(loc.lat ?? loc.latitude);
-          let lng = toCoord(loc.lng ?? loc.longitude);
-          let exact = true;
-          let address = loc.address || "";
-          if (
-            (lat === null || lng === null || isNullIsland(lat, lng)) &&
-            cachedGeo?.ok &&
-            cachedGeo.lat !== null &&
-            cachedGeo.lng !== null
-          ) {
-            lat = cachedGeo.lat;
-            lng = cachedGeo.lng;
-            address = cachedGeo.address || address;
-          }
-          if (lat === null || lng === null || isNullIsland(lat, lng)) {
-            exact = false;
-            const coords =
-              getRwandaCoords(districtName) || getRwandaCoords(cityName);
-            if (!coords) continue;
-            const spreadKey = `${coords.lat},${coords.lng}`;
-            cityCounters[spreadKey] = (cityCounters[spreadKey] || 0) + 1;
-            const spread = cityCounters[spreadKey] - 1;
-            const angle = spread * 1.1;
-            const radius = 0.012 * Math.ceil(spread / 6);
-            lat = coords.lat + Math.sin(angle) * radius;
-            lng = coords.lng + Math.cos(angle) * radius;
-          }
-          const key = `${lat.toFixed(4)},${lng.toFixed(4)}`;
-          if (!groups.has(key)) {
-            groups.set(key, {
-              key: `job-spot-${key}`,
-              kind: "job",
-              lat,
-              lng,
-              exact,
-              address: loc.address || "",
-              cityName: cityName || districtName || "",
-              district: districtName || cityName || "",
-              jobs: [],
-            });
-          }
-          const spot = groups.get(key);
-          if (!spot.address && address) spot.address = address;
-          const jobName = job.jobName || "Job opportunity";
-          const companyName = job?.companyDict?.companyName || "Employer";
-          const fieldOperation = job?.companyDict?.fieldOperation || "";
-          const jobCategories = classifyJobCategories({
-            jobName,
-            jobDescription: job.jobDescription,
-            companyName,
-            fieldOperation,
-            jobType: job.jobType,
-          });
-          spot.jobs.push({
-            slug: job.slug,
-            jobName,
-            companyName,
-            companySlug: job?.companyDict?.slug || null,
-            logo: job?.companyDict?.companyImageUrl || null,
-            categories: jobCategories,
-          });
-        }
-        if (mounted) {
-          const spots = Array.from(groups.values());
-          setJobSpots(spots);
-          writeSharedCache({ jobSpots: spots });
-        }
         // Exact-position upgrade: fetch each uncached job's detail once
         // (bounded per refresh) and move its spot to the rooftop point.
         if (mounted) {

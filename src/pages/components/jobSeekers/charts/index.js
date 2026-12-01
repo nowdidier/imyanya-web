@@ -14,8 +14,8 @@ import {
 import { Line } from "react-chartjs-2";
 
 import { Empty } from "antd";
+import { useTheme } from "@mui/material/styles";
 import statisticService from "../../../../services/statisticService";
-import defaultTheme from "../../../../themeConfigs/defaultTheme";
 
 ChartJS.register(
   CategoryScale,
@@ -26,51 +26,17 @@ ChartJS.register(
   Tooltip,
   Legend
 );
-export const options = {
-  responsive:true,
-  maintainAspectRatio: false,
-  plugins: {
-    legend: {
-      position: "bottom",
-      labels: {
-        padding: 20,
-        usePointStyle:true,
-        pointStyle: "circle",
-      },
-    },
-    tooltip: {
-      backgroundColor: "rgba(255, 255, 255, 0.95)",
-      titleColor: "#212529",
-      bodyColor: "#212529",
-      borderColor: "#e9ecef",
-      borderWidth: 1,
-      padding: 12,
-      boxPadding: 6,
-      usePointStyle:true,
-    },
-  },
-  scales: {
-    x: {
-      grid: {
-        display: false,
-      },
-    },
-    y: {
-      grid: {
-        color: "#f0f1f5",
-      },
-    },
-  },
-};
 
 const ActivityChart = () => {
+  const theme = useTheme();
+  const isDark = theme.palette.mode === "dark";
   const [isLoading, setIsLoading] = React.useState(true);
   const [data, setData] = React.useState([]);
 
   React.useEffect(() => {
     const statistics = async () => {
       setIsLoading(true);
-     try {
+      try {
         const resData = await statisticService.jobSeekerActivityStatistics();
         setData(resData.data);
       } catch (error) {
@@ -82,6 +48,51 @@ const ActivityChart = () => {
     statistics();
   }, []);
 
+  const options = React.useMemo(
+    () => ({
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: {
+          position: "bottom",
+          labels: {
+            color: theme.palette.text.secondary,
+            padding: 20,
+            usePointStyle: true,
+            pointStyle: "circle",
+          },
+        },
+        tooltip: {
+          backgroundColor: isDark
+            ? "rgba(17, 24, 39, 0.96)"
+            : "rgba(255, 255, 255, 0.95)",
+          titleColor: theme.palette.text.primary,
+          bodyColor: theme.palette.text.secondary,
+          borderColor: theme.palette.divider,
+          borderWidth: 1,
+          padding: 12,
+          boxPadding: 6,
+          usePointStyle: true,
+        },
+      },
+      scales: {
+        x: {
+          ticks: { color: theme.palette.text.secondary },
+          grid: {
+            display: false,
+          },
+        },
+        y: {
+          ticks: { color: theme.palette.text.secondary },
+          grid: {
+            color: isDark ? "rgba(148, 163, 184, 0.14)" : "#f0f1f5",
+          },
+        },
+      },
+    }),
+    [isDark, theme]
+  );
+
   const dataOptions = React.useMemo(() => {
     const d = {
       labels: data?.labels || [],
@@ -89,41 +100,41 @@ const ActivityChart = () => {
         {
           label: data?.title1,
           data: data?.data1 || [],
-          borderColor: defaultTheme.palette.primary.main,
-          backgroundColor: defaultTheme.palette.primary.light,
+          borderColor: theme.palette.primary.main,
+          backgroundColor: theme.palette.primary.light,
           tension: 0.4,
           borderWidth: 2,
           pointRadius: 3,
           pointHoverRadius: 5,
-          pointBackgroundColor: defaultTheme.palette.primary.main,
+          pointBackgroundColor: theme.palette.primary.main,
         },
         {
           label: data?.title2,
           data: data?.data2 || [],
-          borderColor: defaultTheme.palette.secondary.main,
-          backgroundColor: defaultTheme.palette.secondary.light,
+          borderColor: theme.palette.secondary.main,
+          backgroundColor: theme.palette.secondary.light,
           tension: 0.4,
           borderWidth: 2,
           pointRadius: 3,
           pointHoverRadius: 5,
-          pointBackgroundColor: defaultTheme.palette.secondary.main,
+          pointBackgroundColor: theme.palette.secondary.main,
         },
         {
           label: data?.title3,
           data: data?.data3 || [],
-          borderColor: defaultTheme.palette.info.main,
-          backgroundColor: defaultTheme.palette.info.light,
+          borderColor: theme.palette.info.main,
+          backgroundColor: theme.palette.info.light,
           tension: 0.4,
           borderWidth: 2,
           pointRadius: 3,
           pointHoverRadius: 5,
-          pointBackgroundColor: defaultTheme.palette.info.main,
+          pointBackgroundColor: theme.palette.info.main,
         },
       ],
     };
 
     return d;
-  }, [data]);
+  }, [data, theme]);
 
   return (
     <>

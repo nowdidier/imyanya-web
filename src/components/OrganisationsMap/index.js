@@ -7,6 +7,7 @@ import {
   Button,
   Card,
   Chip,
+  CircularProgress,
   Divider,
   FormControlLabel,
   Grid,
@@ -23,15 +24,23 @@ import LocationOnIcon from "@mui/icons-material/LocationOn";
 import BusinessIcon from "@mui/icons-material/Business";
 import WorkOutlineIcon from "@mui/icons-material/WorkOutline";
 import MyLocationIcon from "@mui/icons-material/MyLocation";
-import { MapContainer, Marker, Popup, TileLayer, useMap } from "react-leaflet";
+import PublicIcon from "@mui/icons-material/Public";
+import { Circle, MapContainer, Marker, Popup, TileLayer, useMap } from "react-leaflet";
 import L from "leaflet";
 
 import jobService from "../../services/jobService";
 import { IMAGES } from "../../configs/constants";
+import { isInRwandaBounds } from "../../data/countryCapitals";
 import ClaimOrganisationButton, { buildClaimUrl } from "../ClaimOrganisationButton";
 import MarkerClusterGroup from "./MarkerClusterGroup";
 import JobCategoryFilter from "./JobCategoryFilter";
 import MapLocationSearchOverlay from "./MapLocationSearchOverlay";
+import NearbyJobsPanel from "./NearbyJobsPanel";
+import {
+  DEFAULT_NEARBY_RADIUS_KM,
+  extractNearbyOpportunities,
+  requestBrowserLocation,
+} from "./nearbyJobsUtils";
 import {
   classifyJobCategories,
   classifyOrgCategories,
@@ -41,6 +50,15 @@ import {
 } from "./categoryFilterUtils";
 import useOrganisations, { colorFor } from "./useOrganisations";
 import useOrgFilters from "./useOrgFilters";
+
+const formatSpotLocation = (spot) => {
+  if (!spot) return "Rwanda";
+  if (spot.address) return spot.address;
+  if (spot.country && spot.country !== "Rwanda") {
+    return spot.cityName ? `${spot.cityName}, ${spot.country}` : spot.country;
+  }
+  return spot.cityName ? `${spot.cityName}, Rwanda` : "Rwanda";
+};
 
 const RWANDA_CENTER = [-1.9441, 30.0619];
 
@@ -108,18 +126,18 @@ const jobSpotPin = (spot) => {
   });
 };
 
-// Popup for a job spot: every opportunity posted at that address.
+// Popup for a job spot: every opportunity posted at that address (opens natively on JobDetailPage).
 const JobSpotPopup = ({ spot }) => (
-  <Box sx={{ minWidth: 230, maxWidth: 280 }}>
-    <Typography fontWeight={800} sx={{ color: "#1a1a2e" }}>
+  <Box sx={{ minWidth: 230, maxWidth: 290 }}>
+    <Typography fontWeight={800} sx={{ color: "text.primary" }}>
       {spot.jobs.length > 1 ? `${spot.jobs.length} opportunities here` : spot.jobs[0]?.jobName}
     </Typography>
     <Typography
       variant="caption"
-      sx={{ display: "flex", alignItems: "center", gap: 0.5, color: "#5f6368", mt: 0.25 }}
+      sx={{ display: "flex", alignItems: "center", gap: 0.5, color: "text.secondary", mt: 0.25 }}
     >
       <LocationOnIcon sx={{ fontSize: 14 }} />
-      {spot.address || `${spot.cityName}, Rwanda`}
+      {formatSpotLocation(spot)}
     </Typography>
     <Stack spacing={0.5} sx={{ mt: 1, mb: 0.5 }}>
       {spot.jobs.slice(0, 4).map((job) => (
@@ -129,7 +147,7 @@ const JobSpotPopup = ({ spot }) => (
             to={`/viec-lam/${job.slug}`}
             variant="body2"
             fontWeight={700}
-            sx={{ color: "#1a73e8", textDecoration: "none", "&:hover": { textDecoration: "underline" } }}
+            sx={{ color: "info.main", textDecoration: "none", "&:hover": { textDecoration: "underline" } }}
           >
             {job.jobName}
           </Typography>
@@ -143,19 +161,20 @@ const JobSpotPopup = ({ spot }) => (
                 component={RouterLink}
                 to={`/companies/${job.companySlug}`}
                 variant="caption"
-                sx={{ color: "#137333", textDecoration: "none", fontWeight: 700 }}
+                sx={{ color: "success.main", textDecoration: "none", fontWeight: 700 }}
               >
                 {job.companyName}
               </Typography>
             ) : (
               job.companyName
             )}
+            {job.sourceName ? ` · ${job.sourceName}` : ""}
           </Typography>
         </Box>
       ))}
       {spot.jobs.length > 4 && (
         <Typography variant="caption" color="text.secondary">
-          + {spot.jobs.length - 4} more at this address
+          + {spot.jobs.length - 4} more at this location
         </Typography>
       )}
     </Stack>
@@ -227,11 +246,13 @@ const JobSpotPinMarker = React.memo(function JobSpotPinMarker({ spot, onRegister
   );
 });
 
-const FitPins = ({ pins, filterKey, resetKey }) => {
+const FitPins = ({ pins, filterKey, resetKey, fitWorld = false }) => {
   const map = useMap();
   const flyingRef = React.useRef(null);
   const latestPinsRef = React.useRef(pins);
   latestPinsRef.current = pins;
+  const latestFitWorldRef = React.useRef(fitWorld);
+  latestFitWorldRef.current = fitWorld;
   const lastFitTriggerRef = React.useRef(null);
 
   const fitAll = React.useCallback(() => {
@@ -240,20 +261,26 @@ const FitPins = ({ pins, filterKey, resetKey }) => {
       map.setView(RWANDA_CENTER, 8, { animate: true });
       return;
     }
-    if (currentPins.length === 1) {
-      map.flyTo([currentPins[0].lat, currentPins[0].lng], 13, { duration: 0.8 });
+    const rwandaOnly = currentPins.filter((p) => isInRwandaBounds(p.lat, p.lng));
+    const targetPins =
+      latestFitWorldRef.current || rwandaOnly.length === 0
+        ? currentPins
+        : rwandaOnly;
+
+    if (targetPins.length === 1) {
+      map.flyTo([targetPins[0].lat, targetPins[0].lng], 11, { duration: 0.8 });
       return;
     }
-    const bounds = L.latLngBounds(currentPins.map((p) => [p.lat, p.lng]));
+    const bounds = L.latLngBounds(targetPins.map((p) => [p.lat, p.lng]));
     map.flyToBounds(bounds.pad(0.22), { duration: 0.8 });
   }, [map]);
 
   React.useEffect(() => {
-    const trigger = `${filterKey}::${resetKey}`;
+    const trigger = `${filterKey}::${resetKey}::${fitWorld}`;
     if (lastFitTriggerRef.current === trigger) return;
     lastFitTriggerRef.current = trigger;
     fitAll();
-  }, [fitAll, filterKey, resetKey]);
+  }, [fitAll, filterKey, resetKey, fitWorld]);
 
   React.useEffect(() => {
     flyingRef.current = fitAll;
@@ -293,6 +320,14 @@ const searchedLocationPin = L.divIcon({
   popupAnchor: [0, -18],
 });
 
+const userLocationPin = L.divIcon({
+  className: "map-user-location-pin",
+  html: '<div class="map-user-location-wrap"><span class="map-user-location-ring"></span><span class="map-user-location-dot"></span></div>',
+  iconSize: [38, 38],
+  iconAnchor: [19, 19],
+  popupAnchor: [0, -20],
+});
+
 const LocationFocusController = ({ location }) => {
   const map = useMap();
   const lastTsRef = React.useRef(null);
@@ -322,6 +357,29 @@ const LocationFocusController = ({ location }) => {
 
     map.flyTo([location.lat, location.lng], location.zoom || 12, { duration: 0.9 });
   }, [map, location]);
+
+  return null;
+};
+
+const UserLocationController = ({ userLocation, hasSearchFocus }) => {
+  const map = useMap();
+  const lastTsRef = React.useRef(null);
+
+  React.useEffect(() => {
+    if (!userLocation) {
+      if (lastTsRef.current !== null) {
+        lastTsRef.current = null;
+        if (!hasSearchFocus && typeof map.fitAllPins === "function") {
+          map.fitAllPins();
+        }
+      }
+      return;
+    }
+    if (lastTsRef.current === userLocation.ts) return;
+    lastTsRef.current = userLocation.ts;
+
+    map.flyTo([userLocation.lat, userLocation.lng], 13, { duration: 0.9 });
+  }, [map, userLocation, hasSearchFocus]);
 
   return null;
 };
@@ -374,7 +432,7 @@ const OrgPinPopup = ({ org }) => {
           }}
         />
         <Box sx={{ minWidth: 0 }}>
-          <Typography fontWeight={800} noWrap sx={{ color: "#1a1a2e" }}>
+          <Typography fontWeight={800} noWrap sx={{ color: "text.primary" }}>
             {org.companyName}
           </Typography>
           <Stack direction="row" spacing={0.5} sx={{ flexWrap: "wrap", rowGap: 0.5 }}>
@@ -397,8 +455,8 @@ const OrgPinPopup = ({ org }) => {
                 height: 20,
                 fontSize: 11,
                 fontWeight: 700,
-                bgcolor: org.hasProfile ? "#13733314" : "#441da014",
-                color: org.hasProfile ? "#137333" : "#441da0",
+                bgcolor: org.hasProfile ? "success.background" : "primary.background",
+                color: org.hasProfile ? "success.main" : "primary.main",
                 border: `1px solid ${org.hasProfile ? "#13733333" : "#441da033"}`,
               }}
             />
@@ -407,12 +465,12 @@ const OrgPinPopup = ({ org }) => {
       </Stack>
       <Typography
         variant="caption"
-        sx={{ display: "flex", alignItems: "center", gap: 0.5, color: "#5f6368", mt: 1 }}
+        sx={{ display: "flex", alignItems: "center", gap: 0.5, color: "text.secondary", mt: 1 }}
       >
         <LocationOnIcon sx={{ fontSize: 14 }} />
         {org.address || `${org.cityName}, Rwanda`}
       </Typography>
-      <Typography variant="caption" fontWeight={800} sx={{ display: "block", mt: 0.75, color: "#441da0" }}>
+      <Typography variant="caption" fontWeight={800} sx={{ display: "block", mt: 0.75, color: "primary.main" }}>
         {org.jobPostNumber > 0
           ? `${org.jobPostNumber} open role${org.jobPostNumber === 1 ? "" : "s"}`
           : "Explore employer profile"}
@@ -463,7 +521,7 @@ const OrgPinPopup = ({ org }) => {
 };
 
 const OrganisationsMap = ({ title, subtitle, compact = false, hideHeader = false, hideFilters = false, defaultShow = "all" }) => {
-  const { orgs, jobSpots } = useOrganisations();
+  const { orgs, jobSpots, isLoadingJobs } = useOrganisations();
   // Shared URL-synced filters so /companies and /rwanda-career-guide
   // always meet on the same query/sector/district/hiring state.
   const {
@@ -486,6 +544,11 @@ const OrganisationsMap = ({ title, subtitle, compact = false, hideHeader = false
   } = useOrgFilters({ defaultShow });
   const [flyTarget, setFlyTarget] = React.useState(null);
   const [searchedLocation, setSearchedLocation] = React.useState(null);
+  const [userLocation, setUserLocation] = React.useState(null);
+  const [isLocatingUser, setIsLocatingUser] = React.useState(false);
+  const [geoError, setGeoError] = React.useState("");
+  const [nearbyRadiusKm, setNearbyRadiusKm] = React.useState(DEFAULT_NEARBY_RADIUS_KM);
+  const [regionView, setRegionView] = React.useState("rwanda");
   const [resetKey, setResetKey] = React.useState(0);
   const mapCardRef = React.useRef(null);
   const clusterGroupRef = React.useRef(null);
@@ -520,11 +583,66 @@ const OrganisationsMap = ({ title, subtitle, compact = false, hideHeader = false
     resetSharedFilters();
     setFlyTarget(null);
     setSearchedLocation(null);
+    setUserLocation(null);
+    setGeoError("");
+    setIsLocatingUser(false);
+    setRegionView("rwanda");
     setResetKey((k) => k + 1);
   };
 
   const flyToOrg = (org) => {
-    setFlyTarget({ lat: org.lat, lng: org.lng, key: org.key });
+    setFlyTarget({ lat: org.lat, lng: org.lng, key: org.key, ts: Date.now() });
+    mapCardRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+  };
+
+  const handleLocateCity = (location) => {
+    setUserLocation(null);
+    setGeoError("");
+    setSearchedLocation(location);
+  };
+
+  const handleFindJobsNearMe = async () => {
+    setGeoError("");
+    setIsLocatingUser(true);
+    const result = await requestBrowserLocation();
+    setIsLocatingUser(false);
+
+    if (!result.ok) {
+      setGeoError(result.message);
+      return;
+    }
+
+    setSearchedLocation(null);
+    setFlyTarget(null);
+    setUserLocation({
+      lat: result.lat,
+      lng: result.lng,
+      accuracy: result.accuracy,
+      ts: Date.now(),
+    });
+  };
+
+  const handleCenterOnUser = () => {
+    if (!userLocation) return;
+    setSearchedLocation(null);
+    setFlyTarget(null);
+    setUserLocation((prev) => (prev ? { ...prev, ts: Date.now() } : prev));
+  };
+
+  const handleClearUserLocation = () => {
+    setUserLocation(null);
+    setGeoError("");
+    setIsLocatingUser(false);
+  };
+
+  const handleFocusNearbyOpp = (opp) => {
+    if (!opp) return;
+    setFlyTarget({
+      lat: opp.lat,
+      lng: opp.lng,
+      key: opp.pinKey,
+      ts: Date.now(),
+    });
     mapCardRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
   };
 
@@ -534,9 +652,21 @@ const OrganisationsMap = ({ title, subtitle, compact = false, hideHeader = false
   }, [orgs]);
 
   const districts = React.useMemo(() => {
-    const set = new Set(orgs.map((o) => o.cityName || o.district).filter(Boolean));
+    const set = new Set();
+    for (const o of orgs) {
+      const label = o.cityName || o.district;
+      if (label) set.add(label);
+    }
+    for (const s of jobSpots) {
+      if (s.isCapitalPin && s.country && s.country !== "Rwanda") {
+        set.add(s.cityName ? `${s.cityName}, ${s.country}` : s.country);
+      } else {
+        const label = s.cityName || s.district;
+        if (label) set.add(label);
+      }
+    }
     return ["All", ...Array.from(set).sort()];
-  }, [orgs]);
+  }, [orgs, jobSpots]);
 
   const orgCategoriesByKey = React.useMemo(() => {
     const linkedBySlug = new Map();
@@ -577,13 +707,25 @@ const OrganisationsMap = ({ title, subtitle, compact = false, hideHeader = false
   const baseFilteredJobs = React.useMemo(() => {
     const q = query.trim().toLowerCase();
     return jobSpots.filter((spot) => {
-      if (district !== "All" && (spot.cityName !== district && spot.district !== district)) return false;
+      if (district !== "All") {
+        const capitalLabel =
+          spot.cityName && spot.country && spot.country !== "Rwanda"
+            ? `${spot.cityName}, ${spot.country}`
+            : "";
+        const matchesPlace =
+          spot.cityName === district ||
+          spot.district === district ||
+          spot.country === district ||
+          (capitalLabel && capitalLabel === district);
+        if (!matchesPlace) return false;
+      }
       if (!q) return true;
       const haystack = [
         spot.address,
         spot.cityName,
         spot.district,
-        ...spot.jobs.flatMap((j) => [j.jobName, j.companyName]),
+        spot.country,
+        ...spot.jobs.flatMap((j) => [j.jobName, j.companyName, j.sourceName]),
       ]
         .join(" ")
         .toLowerCase();
@@ -631,6 +773,27 @@ const OrganisationsMap = ({ title, subtitle, compact = false, hideHeader = false
     ],
     [visibleOrgs, visibleJobs]
   );
+  const globalCapitalCount = React.useMemo(
+    () =>
+      visibleJobs
+        .filter((s) => !isInRwandaBounds(s.lat, s.lng))
+        .reduce((sum, s) => sum + (s.jobs?.length || 0), 0),
+    [visibleJobs]
+  );
+  const shouldFitWorld =
+    regionView === "world" ||
+    Boolean(query.trim()) ||
+    district !== "All";
+  const nearbyOpportunities = React.useMemo(
+    () =>
+      extractNearbyOpportunities({
+        userLocation,
+        jobSpots: filteredJobs,
+        orgs: filtered,
+        radiusKm: nearbyRadiusKm,
+      }),
+    [userLocation, filteredJobs, filtered, nearbyRadiusKm]
+  );
   const filterKey = `${query}|${sector}|${district}|${hiringOnly}|${show}|${categories.join(",")}`;
   const showingJobs = show !== "orgs";
 
@@ -676,8 +839,14 @@ const OrganisationsMap = ({ title, subtitle, compact = false, hideHeader = false
           borderRadius: 3,
           p: { xs: 1.5, md: 2 },
           mb: 2,
-          bgcolor: "linear-gradient(180deg, #fbfaff 0%, #f6f1ff 100%)",
-          borderColor: "rgba(109, 40, 217, 0.22)",
+          backgroundImage: (t) =>
+            t.palette.mode === "dark"
+              ? "linear-gradient(180deg, #121826 0%, #171f33 100%)"
+              : "linear-gradient(180deg, #fbfaff 0%, #f6f1ff 100%)",
+          borderColor: (t) =>
+            t.palette.mode === "dark"
+              ? "rgba(167, 139, 250, 0.25)"
+              : "rgba(109, 40, 217, 0.22)",
           boxShadow: "0 8px 28px -12px rgba(109, 40, 217, 0.35)",
         }}
       >
@@ -764,11 +933,150 @@ const OrganisationsMap = ({ title, subtitle, compact = false, hideHeader = false
           scrollMarginTop: 80,
         }}
       >
-        <MapLocationSearchOverlay
-          activeLocation={searchedLocation}
-          onLocate={setSearchedLocation}
-          onClear={() => setSearchedLocation(null)}
-        />
+        <Box
+          sx={{
+            position: "absolute",
+            top: 12,
+            right: 12,
+            left: { xs: 56, sm: "auto" },
+            maxWidth: { sm: "calc(100% - 76px)" },
+            zIndex: 1000,
+            display: "flex",
+            flexDirection: "column",
+            alignItems: { xs: "stretch", sm: "flex-end" },
+            gap: 0.75,
+            pointerEvents: "none",
+          }}
+        >
+          <Stack
+            direction={{ xs: "column", sm: "row" }}
+            spacing={1}
+            alignItems={{ xs: "stretch", sm: "flex-start" }}
+            sx={{ pointerEvents: "auto" }}
+          >
+            <Button
+              type="button"
+              color="success"
+              variant={userLocation ? "contained" : "outlined"}
+              disabled={isLocatingUser}
+              onClick={handleFindJobsNearMe}
+              data-testid="find-jobs-near-me-btn"
+              aria-label="Find jobs near me"
+              startIcon={
+                isLocatingUser ? (
+                  <CircularProgress size={16} color="inherit" />
+                ) : (
+                  <MyLocationIcon sx={{ fontSize: 18 }} />
+                )
+              }
+              sx={(t) => ({
+                "&&": {
+                  height: 42,
+                  minHeight: 42,
+                  px: 2,
+                  borderRadius: "10px",
+                  textTransform: "none",
+                  fontWeight: 700,
+                  fontSize: 13.5,
+                  whiteSpace: "nowrap",
+                  flexShrink: 0,
+                  backgroundColor: userLocation
+                    ? "#137333"
+                    : t.palette.mode === "dark"
+                      ? "rgba(18, 24, 38, 0.94)"
+                      : "rgba(255, 255, 255, 0.96)",
+                  backgroundImage: "none",
+                  color: userLocation
+                    ? "#ffffff"
+                    : t.palette.mode === "dark"
+                      ? "#4ade80"
+                      : "#137333",
+                  border: userLocation
+                    ? "1px solid #137333"
+                    : t.palette.mode === "dark"
+                      ? "1px solid rgba(74, 222, 128, 0.5)"
+                      : "1px solid rgba(19, 115, 51, 0.45)",
+                  boxShadow: "0 8px 24px -6px rgba(20, 40, 28, 0.24)",
+                  backdropFilter: "blur(8px)",
+                },
+                "&&:hover": {
+                  backgroundColor: userLocation
+                    ? "#0f5c28"
+                    : t.palette.mode === "dark"
+                      ? "rgba(30, 41, 59, 0.98)"
+                      : "#f0faf3",
+                  backgroundImage: "none",
+                  borderColor: "#137333",
+                  boxShadow: "0 8px 24px -6px rgba(20, 40, 28, 0.3)",
+                },
+              })}
+            >
+              {isLocatingUser ? "Locating…" : "Find jobs near me"}
+            </Button>
+            {globalCapitalCount > 0 && (
+              <Button
+                type="button"
+                variant={regionView === "world" ? "contained" : "outlined"}
+                onClick={() =>
+                  setRegionView((prev) => (prev === "world" ? "rwanda" : "world"))
+                }
+                startIcon={<PublicIcon sx={{ fontSize: 18 }} />}
+                sx={(t) => ({
+                  "&&": {
+                    height: 42,
+                    minHeight: 42,
+                    px: 2,
+                    borderRadius: "10px",
+                    textTransform: "none",
+                    fontWeight: 700,
+                    fontSize: 13.5,
+                    whiteSpace: "nowrap",
+                    flexShrink: 0,
+                    backgroundColor:
+                      regionView === "world"
+                        ? "#441da0"
+                        : t.palette.mode === "dark"
+                          ? "rgba(18, 24, 38, 0.94)"
+                          : "rgba(255, 255, 255, 0.96)",
+                    backgroundImage: "none",
+                    color:
+                      regionView === "world"
+                        ? "#ffffff"
+                        : t.palette.mode === "dark"
+                          ? "#c4b5fd"
+                          : "#441da0",
+                    border:
+                      t.palette.mode === "dark"
+                        ? "1px solid rgba(167, 139, 250, 0.45)"
+                        : "1px solid rgba(68, 29, 160, 0.35)",
+                    boxShadow: "0 8px 24px -6px rgba(68, 29, 160, 0.22)",
+                    backdropFilter: "blur(8px)",
+                  },
+                  "&&:hover": {
+                    backgroundColor:
+                      regionView === "world"
+                        ? "#351580"
+                        : t.palette.mode === "dark"
+                          ? "rgba(30, 41, 59, 0.98)"
+                          : "#f6f2ff",
+                    backgroundImage: "none",
+                    borderColor: "#441da0",
+                  },
+                })}
+              >
+                {regionView === "world"
+                  ? "Focus Rwanda"
+                  : `World capitals (${globalCapitalCount})`}
+              </Button>
+            )}
+            <MapLocationSearchOverlay
+              inline
+              activeLocation={searchedLocation}
+              onLocate={handleLocateCity}
+              onClear={() => setSearchedLocation(null)}
+            />
+          </Stack>
+        </Box>
         <MapContainer
           center={RWANDA_CENTER}
           zoom={8}
@@ -782,13 +1090,22 @@ const OrganisationsMap = ({ title, subtitle, compact = false, hideHeader = false
             attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
             url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
           />
-          <FitPins pins={visiblePins} filterKey={filterKey} resetKey={resetKey} />
+          <FitPins
+            pins={visiblePins}
+            filterKey={filterKey}
+            resetKey={resetKey}
+            fitWorld={shouldFitWorld}
+          />
           <FlyController
             target={flyTarget}
             clusterGroupRef={clusterGroupRef}
             markersByKeyRef={markersByKeyRef}
           />
           <LocationFocusController location={searchedLocation} />
+          <UserLocationController
+            userLocation={userLocation}
+            hasSearchFocus={Boolean(searchedLocation)}
+          />
           {searchedLocation && (
             <Marker
               position={[searchedLocation.lat, searchedLocation.lng]}
@@ -805,6 +1122,40 @@ const OrganisationsMap = ({ title, subtitle, compact = false, hideHeader = false
                 </Box>
               </Popup>
             </Marker>
+          )}
+          {userLocation && (
+            <>
+              {nearbyRadiusKm !== null && (
+                <Circle
+                  center={[userLocation.lat, userLocation.lng]}
+                  radius={nearbyRadiusKm * 1000}
+                  pathOptions={{
+                    color: "#137333",
+                    weight: 1.5,
+                    dashArray: "6 6",
+                    fillColor: "#137333",
+                    fillOpacity: 0.06,
+                  }}
+                />
+              )}
+              <Marker
+                position={[userLocation.lat, userLocation.lng]}
+                icon={userLocationPin}
+              >
+                <Popup>
+                  <Box sx={{ minWidth: 170 }}>
+                    <Typography variant="subtitle2" fontWeight={800} sx={{ color: "#137333" }}>
+                      Your current location
+                    </Typography>
+                    <Typography variant="caption" color="text.secondary" sx={{ display: "block" }}>
+                      {nearbyOpportunities.withinRadius.length} nearby job opportunit
+                      {nearbyOpportunities.withinRadius.length === 1 ? "y" : "ies"}
+                      {nearbyRadiusKm === null ? "" : ` within ${nearbyRadiusKm} km`}
+                    </Typography>
+                  </Box>
+                </Popup>
+              </Marker>
+            </>
           )}
           <MarkerClusterGroup ref={clusterGroupRef}>
             {visibleOrgs.map((org) => (
@@ -824,6 +1175,20 @@ const OrganisationsMap = ({ title, subtitle, compact = false, hideHeader = false
           </MarkerClusterGroup>
         </MapContainer>
       </Card>
+      <NearbyJobsPanel
+        userLocation={userLocation}
+        isLocating={isLocatingUser}
+        geoError={geoError}
+        radiusKm={nearbyRadiusKm}
+        onChangeRadius={setNearbyRadiusKm}
+        opportunities={nearbyOpportunities}
+        isLoadingJobs={isLoadingJobs}
+        activeFlyKey={flyTarget?.key || null}
+        onFocusPin={handleFocusNearbyOpp}
+        onCenterOnUser={handleCenterOnUser}
+        onRetryLocate={handleFindJobsNearMe}
+        onClear={handleClearUserLocation}
+      />
       <Stack direction="row" spacing={1} sx={{ mt: 1.5, flexWrap: "wrap" }} alignItems="center">
         <Typography variant="caption" color="text.secondary" fontWeight={700}>
           Legend:
@@ -927,7 +1292,7 @@ const OrganisationsMap = ({ title, subtitle, compact = false, hideHeader = false
                             </Typography>
                             <Typography variant="caption" color="text.secondary" noWrap sx={{ display: "flex", alignItems: "center", gap: 0.4 }}>
                               <LocationOnIcon sx={{ fontSize: 12 }} />
-                              {spot.address || `${spot.cityName}, Rwanda`}
+                              {formatSpotLocation(spot)}
                             </Typography>
                           </Box>
                         </Stack>

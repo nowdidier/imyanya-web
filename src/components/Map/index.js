@@ -16,6 +16,7 @@ import { Box, Paper, Typography } from '@mui/material';
 
 import { ICONS } from '../../configs/constants';
 import { getRwandaCoords } from '../../data/rwandaDistricts';
+import { getCountryCapitalCoords } from '../../data/countryCapitals';
 import { geocodeAddress } from '../../utils/geocodeAddress';
 
 delete L.Icon.Default.prototype._getIconUrl;
@@ -68,12 +69,10 @@ const Map = ({
   subTitle,
   latitude,
   longitude,
-  // Free-text fallback (address / city / district) resolved offline against
-  // Rwanda district centers, so an address without pinned coordinates still
-  // renders an area-level map instead of the empty state.
+  // Free-text fallback (address / city / district / country -> capital)
   fallbackQuery = '',
-  // When set (non-editable mode only), the address is forward-geocoded into
-  // an exact rooftop pin; the district fallback only shows while resolving.
+  // When set (non-editable mode only), street addresses are forward-geocoded into
+  // rooftop pins; country-only addresses remain pinned on their capital.
   addressForGeocode = '',
   editable = false,
   onLocationChange,
@@ -89,12 +88,25 @@ const Map = ({
     normalizedLatitude !== null && normalizedLongitude !== null;
 
   const fallbackCoords = !hasCoordinates
-    ? getRwandaCoords(fallbackQuery)
+    ? getRwandaCoords(fallbackQuery) ||
+      getCountryCapitalCoords(addressForGeocode, { allowProgramHints: false }) ||
+      getCountryCapitalCoords(fallbackQuery, { allowProgramHints: false })
     : null;
 
-  // Rooftop pin resolved from the written address (cached — quota-safe).
+  const isCountryCapitalFallback = fallbackCoords?.precision === 'capital';
+  const trimmedAddress = String(addressForGeocode || '').trim();
+  const isCountryOnlyAddress = Boolean(
+    trimmedAddress &&
+      !getRwandaCoords(trimmedAddress) &&
+      getCountryCapitalCoords(trimmedAddress, { allowRwanda: true }) &&
+      trimmedAddress.split(/[\s,]+/).filter(Boolean).length <= 4
+  );
+
+  // Rooftop pin resolved from a written street address (skip if country-only so it stays on the capital).
   const geocodeTarget =
-    !editable && !hasCoordinates ? String(addressForGeocode || "") : "";
+    !editable && !hasCoordinates && !isCountryOnlyAddress
+      ? String(addressForGeocode || '')
+      : '';
   const [geocoded, setGeocoded] = React.useState(null);
   React.useEffect(() => {
     let active = true;
@@ -126,14 +138,15 @@ const Map = ({
           alignItems: 'center',
           justifyContent: 'center',
           height,
-          backgroundColor: '#f8f9fa',
+          bgcolor: 'grey.50',
           borderRadius: 2,
-          border: '1px dashed #ced4da',
+          border: '1px dashed',
+          borderColor: 'divider',
         }}
       >
         <Typography
           sx={{
-            color: '#9e9e9e',
+            color: 'text.secondary',
             fontStyle: 'italic',
             fontSize: '0.875rem',
             display: 'flex',
@@ -153,9 +166,12 @@ const Map = ({
   const markerPosition = hasPosition
     ? [effectiveLatitude, effectiveLongitude]
     : null;
-  // Area-level fallback zooms out so the marker reads as approximate;
-  // geocoded rooftop pins zoom like exact ones.
-  const mapZoom = hasCoordinates || usedGeocoded ? zoom : fallbackZoom;
+  const mapZoom =
+    hasCoordinates || usedGeocoded
+      ? zoom
+      : isCountryCapitalFallback
+        ? Math.min(fallbackZoom, 10)
+        : fallbackZoom;
 
   return (
     <Paper
@@ -212,7 +228,7 @@ const Map = ({
                 {!hasCoordinates && !usedGeocoded && fallbackCoords && (
                   <Typography
                     variant="caption"
-                    sx={{ display: "block", mt: 0.5, color: "#5f6368", fontStyle: "italic" }}
+                    sx={{ display: "block", mt: 0.5, color: "text.secondary", fontStyle: "italic" }}
                   >
                     Approximate area — exact pin not set
                   </Typography>

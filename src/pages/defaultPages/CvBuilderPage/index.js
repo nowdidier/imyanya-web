@@ -646,12 +646,21 @@ const CvBuilderPage = () => {
 
           <Grid item xs={12} md={5}>
             <Box sx={{ position: { md: "sticky" }, top: 16 }}>
-              <Card variant="outlined" sx={{ borderRadius: 3, borderColor: "#dadce0", bgcolor: "#f8f9fa" }}>
+              <Card variant="outlined" sx={{ borderRadius: 3, borderColor: "divider", bgcolor: "background.default" }}>
                 <CardContent sx={{ p: { xs: 2, md: 3 } }}>
                   <Typography variant="h6" fontWeight={700} gutterBottom>
                     Preview
                   </Typography>
-                  <Box sx={{ bgcolor: "white", border: "1px solid #e8eaed", borderRadius: 2, p: 2.5 }}>
+                  <Box
+                    sx={{
+                      bgcolor: "#ffffff",
+                      color: "#111827",
+                      border: "1px solid #e8eaed",
+                      borderRadius: 2,
+                      p: 2.5,
+                      "& .MuiTypography-colorTextSecondary": { color: "#4b5563" },
+                    }}
+                  >
                     <Typography variant="h5" fontWeight={800} align="center" gutterBottom>
                       {form.fullName || "Your Name"}
                     </Typography>

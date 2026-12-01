@@ -36,6 +36,12 @@ const RWANDA_DISTRICT_COORDS = [
   { names: ["ngororero"], lat: -1.85, lng: 29.63 },
   { names: ["nyabihu"], lat: -1.65, lng: 29.5 },
   { names: ["nyamasheke"], lat: -2.35, lng: 29.15 },
+  // Provinces (fallback when only a province is specified)
+  { names: ["city of kigali", "kigali city", "kigali province"], lat: -1.9441, lng: 30.0619 },
+  { names: ["eastern province", "east province"], lat: -1.95, lng: 30.43 },
+  { names: ["northern province", "north province"], lat: -1.5, lng: 29.63 },
+  { names: ["southern province", "south province"], lat: -2.6, lng: 29.75 },
+  { names: ["western province", "west province"], lat: -2.05, lng: 29.35 },
 ];
 
 const normalize = (value = "") =>

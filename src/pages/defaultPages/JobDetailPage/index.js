@@ -19,6 +19,7 @@ import {
   Tab,
   Tabs,
   Typography,
+  useTheme,
 } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
 import { LoadingButton } from "@mui/lab";
@@ -48,6 +49,12 @@ import NoDataCard from "../../../components/NoDataCard";
 import Map from "../../../components/Map";
 import jobService from "../../../services/jobService";
 import companyService from "../../../services/companyService";
+import {
+  getAggregatedOpportunityBySlug,
+  isAggregatedOpportunitySaved,
+  toggleSavedAggregatedOpportunity,
+} from "../../../services/opportunitiesAggregatorService";
+import { opportunityToJobDetail } from "../../../components/RwandaOpportunitiesHub/opportunitiesAggregatorUtils";
 import ApplyCard from "../../../components/ApplyCard";
 import OrganisationImagesCard from "../../../components/OrganisationImagesCard";
 import SocialNetworkSharingPopup from "../../../components/SocialNetworkSharingPopup/SocialNetworkSharingPopup";
@@ -74,6 +81,12 @@ import EmailIcon from "@mui/icons-material/Email";
 import PhoneIcon from "@mui/icons-material/Phone";
 import LocationOnIcon from "@mui/icons-material/LocationOn";
 import ContentCopyIcon from "@mui/icons-material/ContentCopy";
+
+const getOrgInitials = (value = "") => {
+  const parts = String(value || "").trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return "OP";
+  return parts.slice(0, 2).map((p) => p[0]).join("").toUpperCase();
+};
 
 const Loading = (
   <>
@@ -316,11 +329,12 @@ const ContactRow = ({ icon, label, value, actions }) => (
       gap: 2,
       p: 2,
       borderRadius: 2,
-      border: "1px solid #e8eaed",
-      bgcolor: "white",
+      border: "1px solid",
+      borderColor: "divider",
+      bgcolor: "background.paper",
       flexWrap: "wrap",
       transition: "border-color 0.2s",
-      "&:hover": { borderColor: "#1a73e8" },
+      "&:hover": { borderColor: "primary.main" },
     }}
   >
     <Box
@@ -328,7 +342,8 @@ const ContactRow = ({ icon, label, value, actions }) => (
         width: 42,
         height: 42,
         borderRadius: 2,
-        bgcolor: "#e8f0fe",
+        bgcolor: (theme) =>
+          theme.palette.mode === "dark" ? "rgba(96, 165, 250, 0.16)" : "#e8f0fe",
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
@@ -346,7 +361,7 @@ const ContactRow = ({ icon, label, value, actions }) => (
           fontSize: 11,
           letterSpacing: 0.6,
           textTransform: "uppercase",
-          color: "#5f6368",
+          color: "text.secondary",
           mb: 0.25,
         }}
       >
@@ -355,7 +370,7 @@ const ContactRow = ({ icon, label, value, actions }) => (
       <Typography
         variant="body1"
         fontWeight={600}
-        sx={{ color: "#202124", wordBreak: "break-word" }}
+        sx={{ color: "text.primary", wordBreak: "break-word" }}
       >
         {value || "Not updated"}
       </Typography>
@@ -375,7 +390,7 @@ const SectionTitle = ({ children, sx = {} }) => (
     sx={{
       fontSize: "1.15rem",
       fontWeight: 700,
-      color: "#202124",
+      color: "text.primary",
       mb: 2,
       "&::after": {
         content: '""',
@@ -394,6 +409,7 @@ const SectionTitle = ({ children, sx = {} }) => (
 );
 
 const ActionComponent = ({
+  isAggregated = false,
   isApplied,
   isSaved,
   isLoadingSave,
@@ -410,10 +426,12 @@ const ActionComponent = ({
   currentUser,
   shareLabel = "Share job",
 }) => {
+  const theme = useTheme();
+  const isDark = theme.palette.mode === "dark";
   const isJobSeeker =
     isAuthenticated && currentUser?.roleName === ROLES_NAME.JOB_SEEKER;
+  const actionBlue = isDark ? "#60a5fa" : "#1a73e8";
 
-  // Google Jobs style: solid blue Apply, outlined Save/External, icon Share.
   return (
     <Stack spacing={1.5}>
       {!isJobSeeker && (
@@ -429,49 +447,56 @@ const ActionComponent = ({
         spacing={1.5}
         sx={{ flexWrap: "wrap", rowGap: 1.5, alignItems: "center" }}
       >
-        {isJobSeeker ? (
-          <Button
-            variant="contained"
-            size="large"
-            sx={{
-              textTransform: "none",
-              borderRadius: "20px",
-              px: 4,
-              fontWeight: 600,
-              backgroundColor: "#1a73e8",
-              boxShadow: "none",
-              "&:hover": { backgroundColor: "#1b66c9", boxShadow: "none" },
-              "&.Mui-disabled": { backgroundColor: "#e8f0fe", color: "#1a73e8" },
-            }}
-            disabled={isApplied}
-            onClick={handleShowApplyForm}
-          >
-            {isApplied ? "Applied" : "Apply on Imyanya"}
-          </Button>
-        ) : (
-          <Stack
-            direction={{ xs: "column", sm: "row" }}
-            spacing={1.5}
-            sx={{ width: { xs: "100%", sm: "auto" }, flexWrap: "wrap" }}
-            useFlexGap
-          >
-            <Button
-              variant="contained"
+        {isAggregated ? (
+          <>
+            {companyWebsiteUrl && (
+              <Button
+                variant="contained"
+                size="large"
+                component="a"
+                href={companyWebsiteUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                endIcon={<OpenInNewIcon sx={{ fontSize: 16 }} />}
+                sx={{
+                  textTransform: "none",
+                  borderRadius: "20px",
+                  px: 3.5,
+                  fontWeight: 700,
+                  backgroundColor: "#1a73e8",
+                  backgroundImage: "none",
+                  color: "#ffffff",
+                  boxShadow: "none",
+                  "&:hover": { backgroundColor: "#1b66c9", backgroundImage: "none", boxShadow: "none" },
+                }}
+              >
+                Apply via official link
+              </Button>
+            )}
+            <LoadingButton
+              onClick={handleSave}
+              startIcon={isSaved ? <FavoriteIcon /> : <FavoriteBorderIcon />}
+              loading={isLoadingSave}
+              loadingPosition="start"
+              variant="outlined"
               size="large"
-              startIcon={<LoginIcon />}
               sx={{
                 textTransform: "none",
                 borderRadius: "20px",
                 px: 3,
                 fontWeight: 600,
-                backgroundColor: "#1a73e8",
-                boxShadow: "none",
-                "&:hover": { backgroundColor: "#1b66c9", boxShadow: "none" },
+                borderColor: "divider",
+                color: isSaved ? actionBlue : "text.primary",
+                backgroundColor: isSaved
+                  ? isDark
+                    ? "rgba(96, 165, 250, 0.16)"
+                    : "#e8f0fe"
+                  : "background.paper",
+                "&:hover": { borderColor: actionBlue, bgcolor: "action.hover" },
               }}
-              onClick={handleSignIn}
             >
-              Sign in to apply
-            </Button>
+              <span>{isSaved ? "Saved" : "Save"}</span>
+            </LoadingButton>
             <Button
               variant="outlined"
               size="large"
@@ -480,61 +505,136 @@ const ActionComponent = ({
                 borderRadius: "20px",
                 px: 3,
                 fontWeight: 600,
-                borderColor: "#1a73e8",
-                color: "#1a73e8",
-                "&:hover": { borderColor: "#1b66c9", backgroundColor: "#f6fafe" },
+                borderColor: actionBlue,
+                color: actionBlue,
+                "&:hover": { borderColor: actionBlue, bgcolor: "action.hover" },
               }}
               onClick={handleOpenHelp}
             >
               Help to apply
             </Button>
-          </Stack>
-        )}
+          </>
+        ) : (
+          <>
+            {isJobSeeker ? (
+              <Button
+                variant="contained"
+                size="large"
+                sx={{
+                  textTransform: "none",
+                  borderRadius: "20px",
+                  px: 4,
+                  fontWeight: 600,
+                  backgroundColor: "#1a73e8",
+                  backgroundImage: "none",
+                  color: "#ffffff",
+                  boxShadow: "none",
+                  "&:hover": { backgroundColor: "#1b66c9", backgroundImage: "none", boxShadow: "none" },
+                  "&.Mui-disabled": {
+                    backgroundColor: isDark ? "rgba(96, 165, 250, 0.16)" : "#e8f0fe",
+                    color: actionBlue,
+                  },
+                }}
+                disabled={isApplied}
+                onClick={handleShowApplyForm}
+              >
+                {isApplied ? "Applied" : "Apply on Imyanya"}
+              </Button>
+            ) : (
+              <Stack
+                direction={{ xs: "column", sm: "row" }}
+                spacing={1.5}
+                sx={{ width: { xs: "100%", sm: "auto" }, flexWrap: "wrap" }}
+                useFlexGap
+              >
+                <Button
+                  variant="contained"
+                  size="large"
+                  startIcon={<LoginIcon />}
+                  sx={{
+                    textTransform: "none",
+                    borderRadius: "20px",
+                    px: 3,
+                    fontWeight: 600,
+                    backgroundColor: "#1a73e8",
+                    backgroundImage: "none",
+                    color: "#ffffff",
+                    boxShadow: "none",
+                    "&:hover": { backgroundColor: "#1b66c9", backgroundImage: "none", boxShadow: "none" },
+                  }}
+                  onClick={handleSignIn}
+                >
+                  Sign in to apply
+                </Button>
+                <Button
+                  variant="outlined"
+                  size="large"
+                  sx={{
+                    textTransform: "none",
+                    borderRadius: "20px",
+                    px: 3,
+                    fontWeight: 600,
+                    borderColor: actionBlue,
+                    color: actionBlue,
+                    "&:hover": { borderColor: actionBlue, bgcolor: "action.hover" },
+                  }}
+                  onClick={handleOpenHelp}
+                >
+                  Help to apply
+                </Button>
+              </Stack>
+            )}
 
-        {isJobSeeker && (
-          <LoadingButton
-            onClick={handleSave}
-            startIcon={isSaved ? <FavoriteIcon /> : <FavoriteBorderIcon />}
-            loading={isLoadingSave}
-            loadingPosition="start"
-            variant="outlined"
-            size="large"
-            sx={{
-              textTransform: "none",
-              borderRadius: "20px",
-              px: 3,
-              fontWeight: 600,
-              borderColor: "#dadce0",
-              color: isSaved ? "#1a73e8" : "#3c4043",
-              backgroundColor: isSaved ? "#e8f0fe" : "white",
-              "&:hover": { borderColor: "#1a73e8", backgroundColor: "#f6fafe" },
-            }}
-          >
-            <span>{isSaved ? "Saved" : "Save"}</span>
-          </LoadingButton>
-        )}
+            {isJobSeeker && (
+              <LoadingButton
+                onClick={handleSave}
+                startIcon={isSaved ? <FavoriteIcon /> : <FavoriteBorderIcon />}
+                loading={isLoadingSave}
+                loadingPosition="start"
+                variant="outlined"
+                size="large"
+                sx={{
+                  textTransform: "none",
+                  borderRadius: "20px",
+                  px: 3,
+                  fontWeight: 600,
+                  borderColor: "divider",
+                  color: isSaved ? actionBlue : "text.primary",
+                  backgroundColor: isSaved
+                    ? isDark
+                      ? "rgba(96, 165, 250, 0.16)"
+                      : "#e8f0fe"
+                    : "background.paper",
+                  "&:hover": { borderColor: actionBlue, bgcolor: "action.hover" },
+                }}
+              >
+                <span>{isSaved ? "Saved" : "Save"}</span>
+              </LoadingButton>
+            )}
 
-        {companyWebsiteUrl && (
-          <Button
-            variant="outlined"
-            size="large"
-            component="a"
-            href={companyWebsiteUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            endIcon={<OpenInNewIcon sx={{ fontSize: 16 }} />}
-            sx={{
-              textTransform: "none",
-              borderRadius: "20px",
-              px: 3,
-              fontWeight: 600,
-              borderColor: "#dadce0",
-              color: "#1a73e8",
-              "&:hover": { borderColor: "#1a73e8", backgroundColor: "#f6fafe" },
-            }}
-          >
-            Apply via official link
-          </Button>
+            {companyWebsiteUrl && (
+              <Button
+                variant="outlined"
+                size="large"
+                component="a"
+                href={companyWebsiteUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                endIcon={<OpenInNewIcon sx={{ fontSize: 16 }} />}
+                sx={{
+                  textTransform: "none",
+                  borderRadius: "20px",
+                  px: 3,
+                  fontWeight: 600,
+                  borderColor: "divider",
+                  color: actionBlue,
+                  "&:hover": { borderColor: actionBlue, bgcolor: "action.hover" },
+                }}
+              >
+                Apply via official link
+              </Button>
+            )}
+          </>
         )}
 
         <Button
@@ -546,8 +646,8 @@ const ActionComponent = ({
             borderRadius: "20px",
             px: 2,
             fontWeight: 600,
-            color: "#1a73e8",
-            "&:hover": { backgroundColor: "#f6fafe" },
+            color: actionBlue,
+            "&:hover": { bgcolor: "action.hover" },
           }}
           onClick={() => setOpenSharePopup(true)}
         >
@@ -579,6 +679,9 @@ const fetchCompanyWebsiteUrl = async (jobData) => {
 };
 
 const JobDetailPage = () => {
+  const theme = useTheme();
+  const isDark = theme.palette.mode === "dark";
+  const linkBlue = isDark ? "#60a5fa" : "#1a73e8";
   const { slug } = useParams();
   const nav = useNavigate();
   const location = useLocation();
@@ -680,30 +783,56 @@ const JobDetailPage = () => {
         jobName: jobPostDetail?.jobName,
         companyName: jobPostDetail?.companyDict?.companyName,
         locationName:
-          allConfig?.cityDict[jobPostDetail?.location?.city] ||
+          allConfig?.cityDict?.[jobPostDetail?.location?.city] ||
           jobPostDetail?.location?.address ||
           "",
         deadline: jobPostDetail?.deadline,
-        salaryLabel: salaryString(
-          jobPostDetail?.salaryMin,
-          jobPostDetail?.salaryMax
-        ),
-        jobTypeLabel: allConfig?.jobTypeDict[jobPostDetail?.jobType],
+        salaryLabel:
+          jobPostDetail?.salaryLabel ||
+          salaryString(jobPostDetail?.salaryMin, jobPostDetail?.salaryMax),
+        jobTypeLabel:
+          jobPostDetail?.opportunityMeta?.kindLabel ||
+          allConfig?.jobTypeDict?.[jobPostDetail?.jobType],
       }),
     [allConfig, jobPostDetail, shareUrl]
   );
 
   React.useEffect(() => {
+    let active = true;
+    setIsLoading(true);
+    setCompanyWebsiteUrl(null);
+
     const getJobPostDetail = async (jobPostSlug) => {
       try {
-        const resData = await jobService.getJobPostDetailById(jobPostSlug);
-        const data = resData.data;
+        let data = null;
+        const isPrefixedAggregated = String(jobPostSlug || "").startsWith("opp-");
+
+        if (!isPrefixedAggregated) {
+          try {
+            const resData = await jobService.getJobPostDetailById(jobPostSlug);
+            data = resData?.data || null;
+          } catch (primaryErr) {
+            data = null;
+          }
+        }
+
+        if (!data) {
+          const aggItem = await getAggregatedOpportunityBySlug(jobPostSlug, {
+            cityDict: allConfig?.cityDict || {},
+          });
+          if (aggItem) {
+            data = {
+              ...opportunityToJobDetail(aggItem),
+              isSaved: isAggregatedOpportunitySaved(jobPostSlug),
+            };
+          }
+        }
+
+        if (!active) return;
 
         setJobPostDetail(data);
-        TabTitle(data?.jobName);
-        // Expired posts must not stay indexed: Google drops them via
-        // validThrough, and we noindex so search results stay fresh.
-        // Frontend-only: no backend change, display banner handles UX.
+        TabTitle(data?.jobName || "Opportunity details");
+
         if (!data) {
           setContentNoindex("not-found");
         } else if (data?.deadline && dayjs(data.deadline).endOf("day").isBefore(dayjs())) {
@@ -713,11 +842,11 @@ const JobDetailPage = () => {
         }
 
         fetchCompanyWebsiteUrl(data).then((websiteUrl) => {
-          if (websiteUrl) setCompanyWebsiteUrl(websiteUrl);
+          if (active && websiteUrl) setCompanyWebsiteUrl(websiteUrl);
         });
 
         const cityName =
-          allConfig?.cityDict[data?.location?.city] ||
+          allConfig?.cityDict?.[data?.location?.city] ||
           data?.location?.address ||
           "Rwanda";
 
@@ -735,24 +864,39 @@ const JobDetailPage = () => {
               .replace(/\s+/g, " ")
               .trim() || ""),
           location: cityName,
-          salaryLabel: salaryString(data?.salaryMin, data?.salaryMax),
+          salaryLabel:
+            data?.salaryLabel || salaryString(data?.salaryMin, data?.salaryMax),
           imageUrl: data?.imageUrl || data?.companyDict?.companyImageUrl || "",
           deadline: data?.deadline || "",
-          jobType: allConfig?.jobTypeDict[data?.jobType] || "",
-          experience: allConfig?.experienceDict[data?.experience] || "",
-          academicLevel: allConfig?.academicLevelDict[data?.academicLevel] || "",
-          career: allConfig?.careerDict[data?.career] || "",
+          jobType:
+            data?.opportunityMeta?.kindLabel ||
+            allConfig?.jobTypeDict?.[data?.jobType] ||
+            "",
+          experience:
+            data?.opportunityMeta?.sourceName ||
+            allConfig?.experienceDict?.[data?.experience] ||
+            "",
+          academicLevel: allConfig?.academicLevelDict?.[data?.academicLevel] || "",
+          career:
+            data?.opportunityMeta?.scopeLabel ||
+            allConfig?.careerDict?.[data?.career] ||
+            "",
         });
       } catch (error) {
         console.error(error);
+        if (!active) return;
+        setJobPostDetail(null);
         setContentNoindex("not-found");
         setJobSeo(null);
       } finally {
-        setIsLoading(false);
+        if (active) setIsLoading(false);
       }
     };
 
     getJobPostDetail(slug);
+    return () => {
+      active = false;
+    };
   }, [slug, allConfig]);
 
   React.useEffect(() => {
@@ -806,10 +950,11 @@ const JobDetailPage = () => {
     };
 
     const cityName =
-      allConfig?.cityDict[jobPostDetail?.location?.city] ||
+      allConfig?.cityDict?.[jobPostDetail?.location?.city] ||
       jobPostDetail?.location?.address ||
       "Rwanda";
     const streetAddress = String(jobPostDetail?.location?.address || "").trim() || undefined;
+    const countryName = String(jobPostDetail?.location?.country || "Rwanda").trim();
 
     // Do NOT overwrite address: keep locality + country (required by Google).
     const jobLocation = {
@@ -819,7 +964,7 @@ const JobDetailPage = () => {
         ...(streetAddress ? { streetAddress } : {}),
         addressLocality: cityName,
         addressRegion: cityName,
-        addressCountry: "RW",
+        addressCountry: countryName === "Rwanda" ? "RW" : countryName,
       },
       ...(jobPostDetail?.location?.lat && jobPostDetail?.location?.lng
         ? {
@@ -848,10 +993,12 @@ const JobDetailPage = () => {
 
     const canonicalJobUrl = `https://imyanya.rw/viec-lam/${jobPostDetail?.slug || slug}`;
     const employmentType = mapJobTypeToGoogleSchema(
-      allConfig?.jobTypeDict[jobPostDetail?.jobType]
+      allConfig?.jobTypeDict?.[jobPostDetail?.jobType] || jobPostDetail?.opportunityMeta?.kindLabel
     );
     const workplaceLabel = String(
-      allConfig?.typeOfWorkplaceDict?.[jobPostDetail?.typeOfWorkplace] || ""
+      allConfig?.typeOfWorkplaceDict?.[jobPostDetail?.typeOfWorkplace] ||
+        jobPostDetail?.opportunityMeta?.scopeLabel ||
+        ""
     ).toLowerCase();
     const isRemote = workplaceLabel.includes("remote") || workplaceLabel.includes("home");
 
@@ -980,9 +1127,18 @@ const JobDetailPage = () => {
   }, [jobPostDetail, allConfig, slug]);
 
   const handleSave = () => {
+    if (jobPostDetail?.isAggregated) {
+      const nextSaved = toggleSavedAggregatedOpportunity(slug);
+      setJobPostDetail((prev) => (prev ? { ...prev, isSaved: nextSaved } : prev));
+      toastMessages.success(
+        nextSaved ? "Saved to your opportunities list." : "Removed from saved list."
+      );
+      return;
+    }
+
     const saveJobPost = async () => {
       setIsLoadingSave(true);
-     try {
+      try {
         const resData = await jobService.saveJobPost(slug);
         const isSaved = resData.data.isSaved;
 
@@ -1136,7 +1292,8 @@ const JobDetailPage = () => {
                 sx={{
                   py: 3,
                   px: { xs: 2, sm: 2.5, md: 3, lg: 3.5, xl: 3.5 },
-                  border: "1px solid #dadce0",
+                  border: "1px solid",
+                  borderColor: "divider",
                   borderRadius: 3,
                   boxShadow: "none",
                 }}
@@ -1150,7 +1307,7 @@ const JobDetailPage = () => {
                           sx={{
                             fontSize: { xs: 22, sm: 24, md: 26 },
                             fontWeight: 700,
-                            color: "#202124",
+                            color: "text.primary",
                             lineHeight: 1.3,
                             mb: 0.5,
                           }}
@@ -1159,26 +1316,36 @@ const JobDetailPage = () => {
                         </Typography>
                         <Typography
                           variant="body1"
-                          sx={{ color: "#3c4043", fontSize: 15, mb: 0.5 }}
+                          sx={{ color: "text.secondary", fontSize: 15, mb: 0.5 }}
                         >
-                          <Box
-                            component={Link}
-                            to={`/companies/${jobPostDetail?.companyDict.slug}`}
-                            sx={{
-                              color: "#1a73e8",
-                              textDecoration: "none",
-                              fontWeight: 600,
-                              "&:hover": { textDecoration: "underline" },
-                            }}
-                          >
-                            {jobPostDetail?.companyDict.companyName}
-                          </Box>
+                          {jobPostDetail?.companyDict?.slug ? (
+                            <Box
+                              component={Link}
+                              to={`/companies/${jobPostDetail.companyDict.slug}`}
+                              sx={{
+                                color: linkBlue,
+                                textDecoration: "none",
+                                fontWeight: 600,
+                                "&:hover": { textDecoration: "underline" },
+                              }}
+                            >
+                              {jobPostDetail?.companyDict?.companyName}
+                            </Box>
+                          ) : (
+                            <Box component="span" sx={{ color: linkBlue, fontWeight: 600 }}>
+                              {jobPostDetail?.companyDict?.companyName}
+                            </Box>
+                          )}
                           {" · "}
                           <Box
                             component={Link}
-                            to={`/${ROUTES.JOB_SEEKER.JOBS_BY_CITY_EN}`}
+                            to={
+                              jobPostDetail?.isAggregated
+                                ? `/${ROUTES.JOB_SEEKER.JOBS_EN}?tab=opportunities`
+                                : `/${ROUTES.JOB_SEEKER.JOBS_BY_CITY_EN}`
+                            }
                             sx={{
-                              color: "#1a73e8",
+                              color: linkBlue,
                               textDecoration: "none",
                               "&:hover": { textDecoration: "underline" },
                             }}
@@ -1188,29 +1355,67 @@ const JobDetailPage = () => {
                               "Rwanda"}
                           </Box>
                         </Typography>
-                        <Typography variant="body2" sx={{ color: "#5f6368", fontSize: 13 }}>
-                          {allConfig?.employeeSizeDict?.[jobPostDetail?.companyDict.employeeSize]
+                        <Typography variant="body2" sx={{ color: "text.secondary", fontSize: 13 }}>
+                          {allConfig?.employeeSizeDict?.[jobPostDetail?.companyDict?.employeeSize]
                             ? `${allConfig.employeeSizeDict[jobPostDetail.companyDict.employeeSize]} · `
                             : ""}
-                          Posted {dayjs(jobPostDetail?.createAt).format("DD MMM YYYY")} ·{" "}
-                          {jobPostDetail?.views} views
+                          {jobPostDetail?.opportunityMeta?.sourceName
+                            ? `Source: ${jobPostDetail.opportunityMeta.sourceName} · `
+                            : ""}
+                          Posted {dayjs(jobPostDetail?.createAt).isValid() ? dayjs(jobPostDetail.createAt).format("DD MMM YYYY") : "Current"}
+                          {!jobPostDetail?.isAggregated && typeof jobPostDetail?.views === "number"
+                            ? ` · ${jobPostDetail.views} views`
+                            : ""}
                         </Typography>
                       </Box>
                       <Box sx={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 1 }}>
-                        <MuiImageCustom
-                          width={104}
-                          height={104}
-                          src={jobPostDetail?.companyDict.companyImageUrl}
-                          sx={{
-                            bgcolor: "white",
-                            borderRadius: 2,
-                            border: "1px solid #dadce0",
-                            p: 0.5,
-                          }}
-                        />
+                        {jobPostDetail?.companyDict?.companyImageUrl ? (
+                          <MuiImageCustom
+                            width={104}
+                            height={104}
+                            src={jobPostDetail.companyDict.companyImageUrl}
+                            alt={jobPostDetail?.companyDict?.companyName || "Employer"}
+                            sx={{
+                              bgcolor: "#ffffff",
+                              borderRadius: 2,
+                              border: "1px solid",
+                              borderColor: "divider",
+                              p: 0.5,
+                            }}
+                          />
+                        ) : (
+                          <Box
+                            sx={{
+                              width: 104,
+                              height: 104,
+                              borderRadius: 2,
+                              border: "1px solid",
+                              borderColor: "divider",
+                              background: "linear-gradient(135deg, #441da0 0%, #6d28d9 100%)",
+                              display: "flex",
+                              alignItems: "center",
+                              justifyContent: "center",
+                              color: "#fff",
+                              fontWeight: 800,
+                              fontSize: 28,
+                              letterSpacing: 0.5,
+                            }}
+                          >
+                            {getOrgInitials(jobPostDetail?.companyDict?.companyName)}
+                          </Box>
+                        )}
                         <Box sx={{ textAlign: "center" }}>
                           <Space direction="vertical" align="center">
-                            <QRCode value={shareUrl || "-"} size={128} />
+                            <Box
+                              sx={{
+                                p: 0.75,
+                                borderRadius: 2,
+                                bgcolor: "#ffffff",
+                                display: "inline-flex",
+                              }}
+                            >
+                              <QRCode value={shareUrl || "-"} size={120} bordered={false} />
+                            </Box>
                           </Space>
                           <Typography
                             variant="caption"
@@ -1229,7 +1434,7 @@ const JobDetailPage = () => {
                               textTransform: "none",
                               fontWeight: 600,
                               borderRadius: 999,
-                              borderColor: "#dadce0",
+                              borderColor: "divider",
                             }}
                           >
                             Search this position online
@@ -1306,22 +1511,38 @@ const JobDetailPage = () => {
                       />
                     </DialogContent>
                   </Dialog>
-                  <Divider sx={{ my: 2, borderColor: "#dadce0" }} />
+                  <Divider sx={{ my: 2 }} />
                   <Box>
                     {/* Google Jobs style attribute chips */}
                     <Stack direction="row" spacing={1} sx={{ flexWrap: "wrap", rowGap: 1, mb: 1.5 }}>
-                      {allConfig?.jobTypeDict?.[jobPostDetail?.jobType] && (
+                      {(allConfig?.jobTypeDict?.[jobPostDetail?.jobType] ||
+                        jobPostDetail?.opportunityMeta?.kindLabel) && (
                         <Chip
-                          label={allConfig.jobTypeDict[jobPostDetail.jobType]}
+                          label={
+                            allConfig?.jobTypeDict?.[jobPostDetail?.jobType] ||
+                            jobPostDetail?.opportunityMeta?.kindLabel
+                          }
                           size="small"
-                          sx={{ bgcolor: "#e8f0fe", color: "#1a73e8", fontWeight: 600 }}
+                          sx={{
+                            bgcolor: isDark ? "rgba(96, 165, 250, 0.16)" : "#e8f0fe",
+                            color: linkBlue,
+                            fontWeight: 600,
+                          }}
                         />
                       )}
-                      {allConfig?.typeOfWorkplaceDict?.[jobPostDetail?.typeOfWorkplace] && (
+                      {(allConfig?.typeOfWorkplaceDict?.[jobPostDetail?.typeOfWorkplace] ||
+                        jobPostDetail?.opportunityMeta?.scopeLabel) && (
                         <Chip
-                          label={allConfig.typeOfWorkplaceDict[jobPostDetail.typeOfWorkplace]}
+                          label={
+                            allConfig?.typeOfWorkplaceDict?.[jobPostDetail?.typeOfWorkplace] ||
+                            jobPostDetail?.opportunityMeta?.scopeLabel
+                          }
                           size="small"
-                          sx={{ bgcolor: "#e6f4ea", color: "#137333", fontWeight: 600 }}
+                          sx={{
+                            bgcolor: isDark ? "rgba(74, 222, 128, 0.16)" : "#e6f4ea",
+                            color: isDark ? "#4ade80" : "#137333",
+                            fontWeight: 600,
+                          }}
                         />
                       )}
                       {allConfig?.careerDict?.[jobPostDetail?.career] && (
@@ -1333,110 +1554,138 @@ const JobDetailPage = () => {
                           size="small"
                           variant="outlined"
                           sx={{
-                            borderColor: "#dadce0",
-                            color: "#3c4043",
-                            "&:hover": { borderColor: "#1a73e8", color: "#1a73e8" },
+                            borderColor: "divider",
+                            color: "text.primary",
+                            "&:hover": { borderColor: linkBlue, color: linkBlue },
                           }}
                         />
                       )}
-                      <Chip
-                        icon={
-                          <FontAwesomeIcon
-                            icon={faCalendarDay}
-                            style={{ fontSize: 12, color: "#5f6368" }}
-                          />
-                        }
-                        label={`Apply by ${dayjs(jobPostDetail?.deadline).format("DD MMM YYYY")}`}
-                        size="small"
-                        variant="outlined"
-                        sx={{ borderColor: "#dadce0", color: "#3c4043" }}
-                      />
+                      {jobPostDetail?.opportunityMeta?.sourceName && (
+                        <Chip
+                          label={jobPostDetail.opportunityMeta.sourceName}
+                          size="small"
+                          variant="outlined"
+                          sx={{ borderColor: "divider", color: "text.primary", fontWeight: 600 }}
+                        />
+                      )}
+                      {(jobPostDetail?.deadline && dayjs(jobPostDetail.deadline).isValid()) ||
+                      jobPostDetail?.deadlineLabel ? (
+                        <Chip
+                          icon={
+                            <FontAwesomeIcon
+                              icon={faCalendarDay}
+                              style={{ fontSize: 12 }}
+                            />
+                          }
+                          label={
+                            jobPostDetail?.deadline && dayjs(jobPostDetail.deadline).isValid()
+                              ? `Apply by ${dayjs(jobPostDetail.deadline).format("DD MMM YYYY")}`
+                              : jobPostDetail.deadlineLabel
+                          }
+                          size="small"
+                          variant="outlined"
+                          sx={{ borderColor: "divider", color: "text.primary" }}
+                        />
+                      ) : null}
                       <DeadlineBadge deadline={jobPostDetail?.deadline} />
                     </Stack>
 
                     <Stack direction="row" spacing={2.5} sx={{ mb: 2, flexWrap: "wrap", rowGap: 0.5 }}>
+                      {!jobPostDetail?.isAggregated && (
+                        <Typography
+                          variant="body2"
+                          sx={{ display: "flex", alignItems: "center", color: "text.secondary", fontSize: 13 }}
+                        >
+                          <FontAwesomeIcon icon={faEye} style={{ marginRight: 6, fontSize: 13 }} />
+                          {jobPostDetail?.views} views
+                        </Typography>
+                      )}
                       <Typography
                         variant="body2"
-                        sx={{ display: "flex", alignItems: "center", color: "#5f6368", fontSize: 13 }}
-                      >
-                        <FontAwesomeIcon icon={faEye} style={{ marginRight: 6, fontSize: 13 }} />
-                        {jobPostDetail?.views} views
-                      </Typography>
-                      <Typography
-                        variant="body2"
-                        sx={{ display: "flex", alignItems: "center", color: "#5f6368", fontSize: 13 }}
+                        sx={{ display: "flex", alignItems: "center", color: "text.secondary", fontSize: 13 }}
                       >
                         <FontAwesomeIcon icon={faClockFour} style={{ marginRight: 6, fontSize: 13 }} />
-                        Posted {dayjs(jobPostDetail?.createAt).format("DD MMM YYYY")}
+                        Posted{" "}
+                        {dayjs(jobPostDetail?.createAt).isValid()
+                          ? dayjs(jobPostDetail.createAt).format("DD MMM YYYY")
+                          : "Current"}
                       </Typography>
                     </Stack>
 
                     <ActionComponent
+                      isAggregated={Boolean(jobPostDetail?.isAggregated)}
                       isApplied={jobPostDetail.isApplied}
                       isSaved={jobPostDetail.isSaved}
                       isLoadingSave={isLoadingSave}
-                    handleSave={handleSave}
-                    handleShowApplyForm={handleShowApplyForm}
-                    handleSignIn={handleSignIn}
-                    handleOpenHelp={handleOpenHelpToApply}
-                    companyWebsiteUrl={companyWebsiteUrl}
-                    imageSearchName={jobPostDetail?.jobName || ""}
-                    companyName={
-                      jobPostDetail?.companyDict?.companyName ||
-                      jobPostDetail?.contactPersonName ||
-                      ""
-                    }
-                    employerImages={employerLogos}
-                    setOpenSharePopup={setOpenSharePopup}
-                    isAuthenticated={isAuthenticated}
-                    currentUser={currentUser}
-                    shareLabel="Share job"
-                  />
-                </Box>
+                      handleSave={handleSave}
+                      handleShowApplyForm={handleShowApplyForm}
+                      handleSignIn={handleSignIn}
+                      handleOpenHelp={handleOpenHelpToApply}
+                      companyWebsiteUrl={companyWebsiteUrl}
+                      imageSearchName={jobPostDetail?.jobName || ""}
+                      companyName={
+                        jobPostDetail?.companyDict?.companyName ||
+                        jobPostDetail?.contactPersonName ||
+                        ""
+                      }
+                      employerImages={employerLogos}
+                      setOpenSharePopup={setOpenSharePopup}
+                      isAuthenticated={isAuthenticated}
+                      currentUser={currentUser}
+                      shareLabel="Share job"
+                    />
+                  </Box>
 
-                  <Divider sx={{ my: 2, borderColor: "#dadce0" }} />
+                  <Divider sx={{ my: 2 }} />
 
-                  {/* Job highlights - Google Jobs "Job details" panel style */}
+                  {/* Job highlights - native highlights grid */}
                   <Box
                     sx={{
-                      bgcolor: "#f8f9fa",
+                      bgcolor: isDark ? "rgba(148, 163, 184, 0.08)" : "#f8f9fa",
                       borderRadius: 2,
                       p: 2,
-                      border: "1px solid #e8eaed",
+                      border: "1px solid",
+                      borderColor: "divider",
                     }}
                   >
                     <Typography
                       variant="subtitle2"
-                      sx={{ fontWeight: 700, color: "#202124", mb: 1.5, fontSize: 14 }}
+                      sx={{ fontWeight: 700, color: "text.primary", mb: 1.5, fontSize: 14 }}
                     >
                       Job highlights
                     </Typography>
                     <Grid container spacing={2}>
                       <Grid item xs={12} sm={6} md={3}>
                         {item(
-                          "Salary",
-                          salaryString(
-                            jobPostDetail?.salaryMin,
-                            jobPostDetail?.salaryMax
-                          )
+                          jobPostDetail?.isAggregated ? "Salary / Award" : "Salary",
+                          jobPostDetail?.salaryLabel ||
+                            (jobPostDetail?.isAggregated
+                              ? "See official call"
+                              : salaryString(
+                                  jobPostDetail?.salaryMin,
+                                  jobPostDetail?.salaryMax
+                                ))
                         )}
                       </Grid>
                       <Grid item xs={12} sm={6} md={3}>
                         {item(
-                          "Experience",
-                          allConfig?.experienceDict[jobPostDetail?.experience]
+                          jobPostDetail?.isAggregated ? "Feed / Source" : "Experience",
+                          jobPostDetail?.opportunityMeta?.sourceName ||
+                            allConfig?.experienceDict?.[jobPostDetail?.experience]
                         )}
                       </Grid>
                       <Grid item xs={12} sm={6} md={3}>
                         {item(
-                          "Level",
-                          allConfig?.positionDict[jobPostDetail?.position]
+                          jobPostDetail?.isAggregated ? "Eligibility Scope" : "Level",
+                          jobPostDetail?.opportunityMeta?.scopeLabel ||
+                            allConfig?.positionDict?.[jobPostDetail?.position]
                         )}
                       </Grid>
                       <Grid item xs={12} sm={6} md={3}>
                         {item(
-                          "Job Type",
-                          allConfig?.jobTypeDict[jobPostDetail?.jobType]
+                          jobPostDetail?.isAggregated ? "Opportunity Type" : "Job Type",
+                          jobPostDetail?.opportunityMeta?.kindLabel ||
+                            allConfig?.jobTypeDict?.[jobPostDetail?.jobType]
                         )}
                       </Grid>
                     </Grid>
@@ -1450,13 +1699,14 @@ const JobDetailPage = () => {
                 sx={{
                   mt: 2,
                   px: { xs: 1, sm: 1.5, md: 2, lg: 2, xl: 2 },
-                  border: "1px solid #dadce0",
+                  border: "1px solid",
+                  borderColor: "divider",
                   borderRadius: 3,
                   boxShadow: "none",
                   position: "sticky",
                   top: 8,
                   zIndex: 500,
-                  bgcolor: "white",
+                  bgcolor: "background.paper",
                 }}
               >
                 <Tabs
@@ -1468,11 +1718,11 @@ const JobDetailPage = () => {
                     "& .MuiTab-root": {
                       textTransform: "none",
                       fontWeight: 600,
-                      color: "#5f6368",
+                      color: "text.secondary",
                       minHeight: 48,
                     },
-                    "& .Mui-selected": { color: "#1a73e8" },
-                    "& .MuiTabs-indicator": { backgroundColor: "#1a73e8" },
+                    "& .Mui-selected": { color: linkBlue },
+                    "& .MuiTabs-indicator": { backgroundColor: linkBlue },
                   }}
                 >
                   <Tab label="Job details" />
@@ -1490,7 +1740,8 @@ const JobDetailPage = () => {
                 sx={{
                   p: { xs: 2, md: 3 },
                   mt: 2,
-                  border: "1px solid #dadce0",
+                  border: "1px solid",
+                  borderColor: "divider",
                   borderRadius: 3,
                   boxShadow: "none",
                 }}
@@ -1519,8 +1770,8 @@ const JobDetailPage = () => {
                     <Grid container spacing={2}>
                       <Grid item xs={12} sm={6}>
                         {item(
-                          "Occupation",
-                          allConfig.careerDict[jobPostDetail?.career] ? (
+                          jobPostDetail?.isAggregated ? "Category" : "Occupation",
+                          allConfig?.careerDict?.[jobPostDetail?.career] ? (
                             <Typography
                               component={Link}
                               to={`/${ROUTES.JOB_SEEKER.JOBS_BY_CAREER_EN}`}
@@ -1533,32 +1784,37 @@ const JobDetailPage = () => {
                             >
                               {allConfig.careerDict[jobPostDetail?.career]}
                             </Typography>
-                          ) : null
+                          ) : (
+                            jobPostDetail?.opportunityMeta?.kindLabel || null
+                          )
                         )}
                       </Grid>
                       <Grid item xs={12} sm={6}>
                         {item(
                           "Work Location",
-                          allConfig.typeOfWorkplaceDict[
+                          allConfig?.typeOfWorkplaceDict?.[
                             jobPostDetail?.typeOfWorkplace
-                          ]
+                          ] || jobPostDetail?.opportunityMeta?.scopeLabel
                         )}
                       </Grid>
                       <Grid item xs={12} sm={6}>
                         {item(
-                          "Education",
-                          allConfig.academicLevelDict[
+                          jobPostDetail?.isAggregated ? "Official Source" : "Education",
+                          allConfig?.academicLevelDict?.[
                             jobPostDetail?.academicLevel
-                          ]
+                          ] || jobPostDetail?.opportunityMeta?.sourceName
                         )}
                       </Grid>
                       <Grid item xs={12} sm={6}>
-                        {item("Vacancies", jobPostDetail?.quantity)}
+                        {item(
+                          jobPostDetail?.isAggregated ? "Deadline / Call" : "Vacancies",
+                          jobPostDetail?.quantity || jobPostDetail?.deadlineLabel
+                        )}
                       </Grid>
                       <Grid item xs={12} sm={6}>
                         {item(
                           "Hiring Area",
-                          allConfig.cityDict[jobPostDetail?.location?.city] ? (
+                          allConfig?.cityDict?.[jobPostDetail?.location?.city] ? (
                             <Typography
                               component={Link}
                               to={`/${ROUTES.JOB_SEEKER.JOBS_BY_CITY_EN}`}
@@ -1571,13 +1827,20 @@ const JobDetailPage = () => {
                             >
                               {allConfig.cityDict[jobPostDetail?.location?.city]}
                             </Typography>
-                          ) : null
+                          ) : (
+                            jobPostDetail?.location?.address || null
+                          )
                         )}
                       </Grid>
                       <Grid item xs={12} sm={6}>
                         {item(
-                          "Gender Requirement",
-                          allConfig.genderDict[jobPostDetail?.genderRequired]
+                          jobPostDetail?.isAggregated ? "Country / Capital" : "Gender Requirement",
+                          allConfig?.genderDict?.[jobPostDetail?.genderRequired] ||
+                            (jobPostDetail?.location?.country
+                              ? `${jobPostDetail.location.capital || ""}${
+                                  jobPostDetail.location.capital ? ", " : ""
+                                }${jobPostDetail.location.country}`
+                              : null)
                         )}
                       </Grid>
                     </Grid>
@@ -1591,7 +1854,8 @@ const JobDetailPage = () => {
                 sx={{
                   p: { xs: 2, md: 3 },
                   mt: 2,
-                  border: "1px solid #dadce0",
+                  border: "1px solid",
+                  borderColor: "divider",
                   borderRadius: 3,
                   boxShadow: "none",
                 }}
@@ -1606,7 +1870,7 @@ const JobDetailPage = () => {
 
                       <Stack spacing={1.5}>
                         <ContactRow
-                          icon={<PersonIcon sx={{ color: "#1a73e8", fontSize: 22 }} />}
+                          icon={<PersonIcon sx={{ color: linkBlue, fontSize: 22 }} />}
                           label="Contact Person"
                           value={jobPostDetail?.contactPersonName || "Not updated"}
                           actions={
@@ -1625,7 +1889,9 @@ const JobDetailPage = () => {
                                   borderRadius: 999,
                                   boxShadow: "none",
                                   backgroundColor: "#1a73e8",
-                                  "&:hover": { backgroundColor: "#1b66c9", boxShadow: "none" },
+                                  backgroundImage: "none",
+                                  color: "#ffffff",
+                                  "&:hover": { backgroundColor: "#1b66c9", backgroundImage: "none", boxShadow: "none" },
                                 }}
                               >
                                 Apply on official website
@@ -1635,14 +1901,14 @@ const JobDetailPage = () => {
                         />
 
                         <ContactRow
-                          icon={<EmailIcon sx={{ color: "#1a73e8", fontSize: 22 }} />}
+                          icon={<EmailIcon sx={{ color: linkBlue, fontSize: 22 }} />}
                           label="Contact Email"
                           value={
                             jobPostDetail?.contactPersonEmail ? (
                               <Box
                                 component="a"
                                 href={`mailto:${jobPostDetail.contactPersonEmail}`}
-                                sx={{ color: "#1a73e8", fontWeight: 600, textDecoration: "none", "&:hover": { textDecoration: "underline" } }}
+                                sx={{ color: linkBlue, fontWeight: 600, textDecoration: "none", "&:hover": { textDecoration: "underline" } }}
                               >
                                 {jobPostDetail.contactPersonEmail}
                               </Box>
@@ -1656,7 +1922,7 @@ const JobDetailPage = () => {
                                 <IconButton
                                   size="small"
                                   onClick={() => handleCopyText(jobPostDetail.contactPersonEmail, "Email")}
-                                  sx={{ border: "1px solid #dadce0", borderRadius: 2 }}
+                                  sx={{ border: "1px solid", borderColor: "divider", borderRadius: 2 }}
                                   aria-label="Copy email"
                                 >
                                   <ContentCopyIcon sx={{ fontSize: 16 }} />
@@ -1675,14 +1941,14 @@ const JobDetailPage = () => {
                         />
 
                         <ContactRow
-                          icon={<PhoneIcon sx={{ color: "#1a73e8", fontSize: 22 }} />}
+                          icon={<PhoneIcon sx={{ color: linkBlue, fontSize: 22 }} />}
                           label="Phone Number"
                           value={
                             jobPostDetail?.contactPersonPhone ? (
                               <Box
                                 component="a"
                                 href={`tel:${String(jobPostDetail.contactPersonPhone).replace(/\s+/g, "")}`}
-                                sx={{ color: "#1a73e8", fontWeight: 600, textDecoration: "none", "&:hover": { textDecoration: "underline" } }}
+                                sx={{ color: linkBlue, fontWeight: 600, textDecoration: "none", "&:hover": { textDecoration: "underline" } }}
                               >
                                 {jobPostDetail.contactPersonPhone}
                               </Box>
@@ -1696,7 +1962,7 @@ const JobDetailPage = () => {
                                 <IconButton
                                   size="small"
                                   onClick={() => handleCopyText(jobPostDetail.contactPersonPhone, "Phone number")}
-                                  sx={{ border: "1px solid #dadce0", borderRadius: 2 }}
+                                  sx={{ border: "1px solid", borderColor: "divider", borderRadius: 2 }}
                                   aria-label="Copy phone number"
                                 >
                                   <ContentCopyIcon sx={{ fontSize: 16 }} />
@@ -1718,7 +1984,7 @@ const JobDetailPage = () => {
                         />
 
                         <ContactRow
-                          icon={<LocationOnIcon sx={{ color: "#1a73e8", fontSize: 22 }} />}
+                          icon={<LocationOnIcon sx={{ color: linkBlue, fontSize: 22 }} />}
                           label="Address"
                           value={jobPostDetail?.location?.address || "Not updated"}
                           actions={
@@ -1726,7 +1992,7 @@ const JobDetailPage = () => {
                               <IconButton
                                 size="small"
                                 onClick={() => handleCopyText(jobPostDetail.location.address, "Address")}
-                                sx={{ border: "1px solid #dadce0", borderRadius: 2 }}
+                                sx={{ border: "1px solid", borderColor: "divider", borderRadius: 2 }}
                                 aria-label="Copy address"
                               >
                                 <ContentCopyIcon sx={{ fontSize: 16 }} />
@@ -1749,9 +2015,9 @@ const JobDetailPage = () => {
                               textTransform: "none",
                               borderRadius: "20px",
                               fontWeight: 700,
-                              borderColor: "#1a73e8",
-                              color: "#1a73e8",
-                              "&:hover": { backgroundColor: "#f6fafe", borderColor: "#1b66c9" },
+                              borderColor: linkBlue,
+                              color: linkBlue,
+                              "&:hover": { bgcolor: "action.hover", borderColor: linkBlue },
                             }}
                           >
                             Apply on official website
@@ -1764,10 +2030,10 @@ const JobDetailPage = () => {
                             textTransform: "none",
                             borderRadius: "20px",
                             fontWeight: 600,
-                            borderColor: "#441da0",
-                            color: "#441da0",
-                            backgroundColor: "white",
-                            "&:hover": { backgroundColor: "#f3efff", borderColor: "#35177d" },
+                            borderColor: "primary.main",
+                            color: "primary.main",
+                            bgcolor: "background.paper",
+                            "&:hover": { bgcolor: "action.hover", borderColor: "primary.main" },
                           }}
                         >
                           Get help applying
@@ -1782,7 +2048,8 @@ const JobDetailPage = () => {
                       <Box sx={{
                         borderRadius: 2,
                         overflow: "hidden",
-                        border: "1px solid #e8eaed",
+                        border: "1px solid",
+                        borderColor: "divider",
                       }}>
                         <Map
                           title={jobPostDetail?.jobName}
@@ -1797,6 +2064,8 @@ const JobDetailPage = () => {
                           ]
                             .filter(Boolean)
                             .join(" ")}
+                          zoom={jobPostDetail?.location?.precision === "capital" ? 11 : 15}
+                          fallbackZoom={jobPostDetail?.location?.precision === "capital" ? 10 : 12}
                           height={420}
                         />
                       </Box>
@@ -1805,8 +2074,9 @@ const JobDetailPage = () => {
                           mt: 1.5,
                           p: 2,
                           borderRadius: 2,
-                          border: "1px solid #e8eaed",
-                          bgcolor: "white",
+                          border: "1px solid",
+                          borderColor: "divider",
+                          bgcolor: "background.paper",
                         }}
                       >
                         <Stack
@@ -1817,7 +2087,7 @@ const JobDetailPage = () => {
                           sx={{ flexWrap: "wrap", rowGap: 1 }}
                         >
                           <Stack direction="row" spacing={1.5} alignItems="center" sx={{ flex: 1, minWidth: 180 }}>
-                            <LocationOnIcon sx={{ color: "#1a73e8", fontSize: 22 }} />
+                            <LocationOnIcon sx={{ color: linkBlue, fontSize: 22 }} />
                             <Box>
                               <Typography
                                 variant="caption"
@@ -1827,12 +2097,12 @@ const JobDetailPage = () => {
                                   fontSize: 11,
                                   letterSpacing: 0.6,
                                   textTransform: "uppercase",
-                                  color: "#5f6368",
+                                  color: "text.secondary",
                                 }}
                               >
                                 Work location
                               </Typography>
-                              <Typography variant="body2" fontWeight={600} sx={{ color: "#202124" }}>
+                              <Typography variant="body2" fontWeight={600} sx={{ color: "text.primary" }}>
                                 {jobPostDetail?.location?.address || "Not updated"}
                                 {allConfig?.cityDict?.[jobPostDetail?.location?.city]
                                   ? ` · ${allConfig.cityDict[jobPostDetail.location.city]}`
@@ -1845,7 +2115,7 @@ const JobDetailPage = () => {
                               <IconButton
                                 size="small"
                                 onClick={() => handleCopyText(jobPostDetail.location.address, "Address")}
-                                sx={{ border: "1px solid #dadce0", borderRadius: 2 }}
+                                sx={{ border: "1px solid", borderColor: "divider", borderRadius: 2 }}
                                 aria-label="Copy address"
                               >
                                 <ContentCopyIcon sx={{ fontSize: 16 }} />
@@ -1871,7 +2141,7 @@ const JobDetailPage = () => {
 
               {/* Start: Editorial Note */}
               {(() => {
-                const careerName = allConfig?.careerDict[jobPostDetail?.career];
+                const careerName = allConfig?.careerDict?.[jobPostDetail?.career];
                 const guide = careerName
                   ? rwandaCareerCategoryGuides.find((g) =>
                       g.title.toLowerCase().includes(careerName.toLowerCase()) ||
@@ -1884,10 +2154,11 @@ const JobDetailPage = () => {
                     sx={{
                       mt: 2,
                       p: { xs: 2, md: 3 },
-                      border: "1px solid #dadce0",
+                      border: "1px solid",
+                      borderColor: "divider",
                       borderRadius: 3,
                       boxShadow: "none",
-                      bgcolor: "#f6fafe",
+                      bgcolor: isDark ? "rgba(56, 189, 248, 0.08)" : "#f6fafe",
                     }}
                   >
                     <Stack spacing={1.5}>
@@ -1928,7 +2199,8 @@ const JobDetailPage = () => {
                 sx={{
                   p: { xs: 2, md: 3 },
                   mt: 2,
-                  border: "1px solid #dadce0",
+                  border: "1px solid",
+                  borderColor: "divider",
                   borderRadius: 3,
                   boxShadow: "none",
                 }}
@@ -1963,7 +2235,8 @@ const JobDetailPage = () => {
                 sx={{
                   p: { xs: 2, md: 3 },
                   mt: 2,
-                  border: "1px solid #dadce0",
+                  border: "1px solid",
+                  borderColor: "divider",
                   borderRadius: 3,
                   boxShadow: "none",
                 }}
@@ -2004,7 +2277,8 @@ const JobDetailPage = () => {
                 sx={{
                   mt: 2,
                   p: { xs: 2, md: 3 },
-                  border: "1px solid #dadce0",
+                  border: "1px solid",
+                  borderColor: "divider",
                   borderRadius: 3,
                   boxShadow: "none",
                 }}
@@ -2072,8 +2346,8 @@ const JobDetailPage = () => {
                                 borderRadius: 2,
                                 overflow: "hidden",
                                 border: "1px solid",
-                                borderColor: "grey.200",
-                                bgcolor: "white",
+                                borderColor: "divider",
+                                bgcolor: isDark ? "#182235" : "#ffffff",
                                 p: 1,
                                 textAlign: "center",
                               }}
@@ -2104,8 +2378,8 @@ const JobDetailPage = () => {
                                 borderRadius: 2,
                                 overflow: "hidden",
                                 border: "1px solid",
-                                borderColor: "grey.200",
-                                bgcolor: "white",
+                                borderColor: "divider",
+                                bgcolor: isDark ? "#182235" : "#ffffff",
                                 p: 1,
                                 textAlign: "center",
                                 "&:hover": { boxShadow: 1 },
@@ -2147,7 +2421,8 @@ const JobDetailPage = () => {
               <Card
                 sx={{
                   p: { xs: 2, md: 3 },
-                  border: "1px solid #dadce0",
+                  border: "1px solid",
+                  borderColor: "divider",
                   borderRadius: 3,
                   boxShadow: "none",
                 }}
@@ -2232,16 +2507,18 @@ const JobDetailPage = () => {
         </Box>
       )}
       {/* Start: ApplyCard */}
-      <ApplyCard
-        title={jobPostDetail?.jobName}
-        jobPostId={jobPostDetail?.id}
-        openPopup={openPopup}
-        setOpenPopup={setOpenPopup}
-        setIsApplySuccess={setIsApplySuccess}
-        contactPhone={jobPostDetail?.contactPersonPhone}
-        contactEmail={jobPostDetail?.contactPersonEmail}
-        jobUrl={shareUrl}
-      />
+      {!jobPostDetail?.isAggregated && (
+        <ApplyCard
+          title={jobPostDetail?.jobName}
+          jobPostId={jobPostDetail?.id}
+          openPopup={openPopup}
+          setOpenPopup={setOpenPopup}
+          setIsApplySuccess={setIsApplySuccess}
+          contactPhone={jobPostDetail?.contactPersonPhone}
+          contactEmail={jobPostDetail?.contactPersonEmail}
+          jobUrl={shareUrl}
+        />
+      )}
       {/* End: ApplyCard */}
 
       {/* Start: SocialNetworkSharingPopup */}
@@ -2252,7 +2529,7 @@ const JobDetailPage = () => {
       />
       {/* End: SocialNetworkSharingPopup */}
 
-      {/* Sticky mobile apply bar: frontend-only miss, no backend change */}
+      {/* Sticky mobile apply bar */}
       {!isLoading && jobPostDetail && !isExpired && (
         <Box
           sx={{
@@ -2267,33 +2544,61 @@ const JobDetailPage = () => {
             px: 1.5,
             py: 1,
             pb: "calc(8px + env(safe-area-inset-bottom))",
-            bgcolor: "white",
-            borderTop: "1px solid #dadce0",
-            boxShadow: "0 -2px 12px rgba(0,0,0,0.08)",
+            bgcolor: "background.paper",
+            borderTop: "1px solid",
+            borderColor: "divider",
+            boxShadow: "0 -2px 12px rgba(0,0,0,0.16)",
           }}
         >
-          <Button
-            variant="contained"
-            fullWidth
-            size="large"
-            disabled={isJobSeekerUser && jobPostDetail?.isApplied}
-            onClick={isJobSeekerUser ? handleShowApplyForm : handleSignIn}
-            sx={{
-              textTransform: "none",
-              borderRadius: "20px",
-              fontWeight: 700,
-              backgroundColor: "#1a73e8",
-              boxShadow: "none",
-              "&:hover": { backgroundColor: "#1b66c9", boxShadow: "none" },
-            }}
-          >
-            {isJobSeekerUser
-              ? jobPostDetail?.isApplied
-                ? "Applied"
-                : "Apply now"
-              : "Sign in to apply"}
-          </Button>
-          {isJobSeekerUser && (
+          {jobPostDetail?.isAggregated && companyWebsiteUrl ? (
+            <Button
+              variant="contained"
+              fullWidth
+              size="large"
+              component="a"
+              href={companyWebsiteUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              endIcon={<OpenInNewIcon sx={{ fontSize: 16 }} />}
+              sx={{
+                textTransform: "none",
+                borderRadius: "20px",
+                fontWeight: 700,
+                backgroundColor: "#1a73e8",
+                backgroundImage: "none",
+                color: "#ffffff",
+                boxShadow: "none",
+                "&:hover": { backgroundColor: "#1b66c9", backgroundImage: "none", boxShadow: "none" },
+              }}
+            >
+              Apply via official link
+            </Button>
+          ) : (
+            <Button
+              variant="contained"
+              fullWidth
+              size="large"
+              disabled={isJobSeekerUser && jobPostDetail?.isApplied}
+              onClick={isJobSeekerUser ? handleShowApplyForm : handleSignIn}
+              sx={{
+                textTransform: "none",
+                borderRadius: "20px",
+                fontWeight: 700,
+                backgroundColor: "#1a73e8",
+                backgroundImage: "none",
+                color: "#ffffff",
+                boxShadow: "none",
+                "&:hover": { backgroundColor: "#1b66c9", backgroundImage: "none", boxShadow: "none" },
+              }}
+            >
+              {isJobSeekerUser
+                ? jobPostDetail?.isApplied
+                  ? "Applied"
+                  : "Apply now"
+                : "Sign in to apply"}
+            </Button>
+          )}
+          {(isJobSeekerUser || jobPostDetail?.isAggregated) && (
             <LoadingButton
               onClick={handleSave}
               loading={isLoadingSave}
@@ -2304,9 +2609,13 @@ const JobDetailPage = () => {
                 borderRadius: "20px",
                 minWidth: 110,
                 fontWeight: 600,
-                borderColor: "#dadce0",
-                color: jobPostDetail?.isSaved ? "#1a73e8" : "#3c4043",
-                backgroundColor: jobPostDetail?.isSaved ? "#e8f0fe" : "white",
+                borderColor: "divider",
+                color: jobPostDetail?.isSaved ? linkBlue : "text.primary",
+                backgroundColor: jobPostDetail?.isSaved
+                  ? isDark
+                    ? "rgba(96, 165, 250, 0.16)"
+                    : "#e8f0fe"
+                  : "background.paper",
               }}
             >
               {jobPostDetail?.isSaved ? "Saved" : "Save"}

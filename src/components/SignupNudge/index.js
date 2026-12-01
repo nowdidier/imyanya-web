@@ -18,9 +18,8 @@ import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 import BoltIcon from "@mui/icons-material/Bolt";
 import { ROUTES } from "../../configs/constants";
 import { shouldShowSignupNudge, dismissSignupNudge, getReferredBy } from "../../utils/referral";
+import { useLanguage } from "../../contexts/LanguageContext";
 
-// Attention-grabbing signup nudge. Shows only to guests.
-// Variants: "banner" (in-feed CTA), "sticky" (bottom bar), "hero" (compact strip).
 const BENEFITS = [
   "1-click apply to Kigali & Rwanda jobs",
   "Free CV + cover-letter builder (Word & PDF)",
@@ -28,6 +27,7 @@ const BENEFITS = [
 ];
 
 const SignupNudge = ({ variant = "banner" }) => {
+  const { t } = useLanguage();
   const { isAuthenticated } = useSelector((state) => state.user || {});
   const [visible, setVisible] = React.useState(false);
   const [referredBy, setReferredBy] = React.useState(null);
@@ -60,7 +60,7 @@ const SignupNudge = ({ variant = "banner" }) => {
           <Card
             sx={{
               pointerEvents: "auto", maxWidth: 720, mx: "auto", borderRadius: 4, overflow: "hidden",
-              border: "1px solid rgba(255,152,0,0.4)",
+              border: "1px solid rgba(255,152,0,0.45)",
               backgroundImage: "linear-gradient(120deg,#2f1578 0%,#441da0 55%,#6d28d9 100%)",
               color: "white", boxShadow: "0 18px 50px -12px rgba(47,21,120,0.7)",
             }}
@@ -68,11 +68,11 @@ const SignupNudge = ({ variant = "banner" }) => {
             <Box sx={{ height: 3, background: "linear-gradient(90deg,#ff9800,#ffb74d,#8b5cf6)" }} />
             <CardContent sx={{ p: 2, display: "flex", gap: 1.5, alignItems: "center" }}>
               <Box sx={{ flex: 1, minWidth: 0 }}>
-                <Typography fontWeight={800} sx={{ fontSize: 15, lineHeight: 1.35 }}>
-                  Free account = 3× more interviews 🇷🇼
+                <Typography fontWeight={800} sx={{ fontSize: 15, lineHeight: 1.35, color: "#ffffff" }}>
+                  {t("nudge.stickyHeadline")}
                 </Typography>
-                <Typography variant="caption" sx={{ color: "rgba(255,255,255,0.82)" }}>
-                  Join free in 60 seconds — CV builder + alerts included.
+                <Typography variant="caption" sx={{ color: "rgba(255,255,255,0.85)" }}>
+                  {t("nudge.stickySubline")}
                 </Typography>
               </Box>
               <Button
@@ -80,11 +80,25 @@ const SignupNudge = ({ variant = "banner" }) => {
                 to={`/${ROUTES.AUTH.REGISTER}`}
                 variant="contained"
                 size="small"
-                sx={{ bgcolor: "#ff9800", color: "#2f1578", fontWeight: 800, borderRadius: 999, px: 2.5, flexShrink: 0, "&:hover": { bgcolor: "#ffb74d" } }}
+                sx={{
+                  borderRadius: 999,
+                  px: 2.5,
+                  flexShrink: 0,
+                  fontWeight: 800,
+                  "&&": {
+                    background: "#ff9800",
+                    backgroundImage: "none",
+                    color: "#2f1578",
+                  },
+                  "&&:hover": {
+                    background: "#ffb74d",
+                    backgroundImage: "none",
+                  },
+                }}
               >
-                Sign up free
+                {t("nudge.signUpFree")}
               </Button>
-              <IconButton size="small" aria-label="Dismiss signup bar" onClick={handleDismiss} sx={{ color: "rgba(255,255,255,0.7)", flexShrink: 0 }}>
+              <IconButton size="small" aria-label="Dismiss signup bar" onClick={handleDismiss} sx={{ color: "rgba(255,255,255,0.78)", flexShrink: 0 }}>
                 <CloseIcon fontSize="small" />
               </IconButton>
             </CardContent>
@@ -100,8 +114,14 @@ const SignupNudge = ({ variant = "banner" }) => {
       aria-label="Create a free Imyanya account"
       sx={{
         position: "relative", overflow: "hidden", borderRadius: 4,
-        border: "1px solid rgba(109,40,217,0.22)",
-        backgroundImage: "linear-gradient(135deg,#ffffff 0%,#f5f0ff 55%,#fff7ed 100%)",
+        border: (theme) =>
+          theme.palette.mode === "dark"
+            ? "1px solid rgba(167, 139, 250, 0.28)"
+            : "1px solid rgba(109,40,217,0.22)",
+        backgroundImage: (theme) =>
+          theme.palette.mode === "dark"
+            ? "linear-gradient(135deg, #121826 0%, #1e1b4b 60%, #2b1d3d 100%)"
+            : "linear-gradient(135deg,#ffffff 0%,#f5f0ff 55%,#fff7ed 100%)",
         boxShadow: (theme) => theme.customShadows.glow,
       }}
     >
@@ -122,16 +142,16 @@ const SignupNudge = ({ variant = "banner" }) => {
           </Box>
           <Box sx={{ flex: 1, minWidth: 0 }}>
             <Stack direction="row" spacing={1} alignItems="center" sx={{ flexWrap: "wrap", rowGap: 1 }}>
-              <Chip icon={<BoltIcon sx={{ fontSize: 14 }} />} label="FREE FOREVER" size="small" sx={{ bgcolor: "#ff9800", color: "#2f1578", fontWeight: 800, fontSize: 11 }} />
+              <Chip icon={<BoltIcon sx={{ fontSize: 14 }} />} label={t("nudge.freeForever")} size="small" sx={{ bgcolor: "#ff9800", color: "#2f1578", fontWeight: 800, fontSize: 11 }} />
               {referredBy && (
                 <Chip label={`Invited by ${referredBy} — claim your bonus`} size="small" variant="outlined" sx={{ fontWeight: 700 }} />
               )}
             </Stack>
-            <Typography variant="h5" fontWeight={800} sx={{ mt: 1, lineHeight: 1.25 }}>
-              Stop scrolling jobs. Start getting hired.
+            <Typography variant="h5" fontWeight={800} color="text.primary" sx={{ mt: 1, lineHeight: 1.25 }}>
+              {t("nudge.headline")}
             </Typography>
             <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5, lineHeight: 1.65 }}>
-              Create your free account in 60 seconds and apply faster than everyone else.
+              {t("nudge.subline")}
             </Typography>
             <Stack direction="row" spacing={1} sx={{ mt: 1.25, flexWrap: "wrap", rowGap: 1 }}>
               {BENEFITS.map((b) => (
@@ -147,13 +167,13 @@ const SignupNudge = ({ variant = "banner" }) => {
               size="large"
               sx={{ fontWeight: 800, borderRadius: 999, px: 3.5, py: 1.4 }}
             >
-              Create free account
+              {t("nudge.createAccount")}
             </Button>
             <Button component={RouterLink} to={`/${ROUTES.AUTH.LOGIN}`} variant="outlined" size="large" sx={{ fontWeight: 700, borderRadius: 999 }}>
-              I already have an account
+              {t("nudge.haveAccount")}
             </Button>
             <Typography variant="caption" color="text.secondary" textAlign="center">
-              No fees • No spam • Unsubscribe anytime
+              {t("nudge.footerNote")}
             </Typography>
           </Stack>
         </Stack>

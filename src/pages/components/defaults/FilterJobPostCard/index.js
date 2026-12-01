@@ -17,10 +17,8 @@ const FilterJobPostCard = ({ params = {}}) => {
 
   React.useEffect(() => {
     const handleResize = () => {
-      const newWidth = document.getElementById(
-        'filter-job-post-card'
-      ).offsetWidth;
-      setParentWidth(newWidth);
+      const el = document.getElementById('filter-job-post-card');
+      if (el) setParentWidth(el.offsetWidth);
     };
 
     handleResize();

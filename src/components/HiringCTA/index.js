@@ -39,9 +39,18 @@ const BannerCTA = () => (
         sx={{
           textTransform: 'none',
           fontWeight: 700,
-          color: '#441da0',
-          bgcolor: 'white',
-          '&:hover': { bgcolor: 'rgba(255,255,255,0.85)' },
+          boxShadow: 'none',
+          '&&': {
+            color: '#441da0',
+            backgroundColor: '#ffffff',
+            backgroundImage: 'none',
+            boxShadow: 'none',
+          },
+          '&&:hover': {
+            backgroundColor: 'rgba(255,255,255,0.9)',
+            backgroundImage: 'none',
+            boxShadow: 'none',
+          },
         }}
       >
         Post a Job
@@ -101,9 +110,18 @@ const CardCTA = () => (
         sx={{
           textTransform: 'none',
           fontWeight: 700,
-          color: '#441da0',
-          bgcolor: 'white',
-          '&:hover': { bgcolor: 'rgba(255,255,255,0.85)' },
+          boxShadow: 'none',
+          '&&': {
+            color: '#441da0',
+            backgroundColor: '#ffffff',
+            backgroundImage: 'none',
+            boxShadow: 'none',
+          },
+          '&&:hover': {
+            backgroundColor: 'rgba(255,255,255,0.9)',
+            backgroundImage: 'none',
+            boxShadow: 'none',
+          },
         }}
       >
         Post a Job

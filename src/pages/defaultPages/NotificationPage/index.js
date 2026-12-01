@@ -17,8 +17,10 @@ const NotificationPage = () => {
             variant="h5"
             sx={{
               fontWeight: 800,
-              background:
-                "linear-gradient(120deg, #2f1578 20%, #6d28d9 60%, #b45309 110%)",
+              background: (theme) =>
+                theme.palette.mode === "dark"
+                  ? "linear-gradient(120deg, #c4b5fd 20%, #a78bfa 60%, #fbbf24 110%)"
+                  : "linear-gradient(120deg, #2f1578 20%, #6d28d9 60%, #b45309 110%)",
               backgroundClip: "text",
               WebkitBackgroundClip: "text",
               color: "transparent",

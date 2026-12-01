@@ -168,10 +168,18 @@ const InstallAppBanner = () => {
               onClick={handleInstall}
               sx={{
                 flexShrink: 0,
-                bgcolor: "white",
-                color: "#441da0",
                 fontWeight: 800,
-                "&:hover": { bgcolor: "#ede9fe" },
+                boxShadow: "none",
+                "&&": {
+                  backgroundColor: "#ffffff",
+                  backgroundImage: "none",
+                  color: "#441da0",
+                  boxShadow: "none",
+                },
+                "&&:hover": {
+                  backgroundColor: "#ede9fe",
+                  backgroundImage: "none",
+                },
               }}
             >
               {isIos ? "How" : "Install"}

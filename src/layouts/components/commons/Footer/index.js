@@ -15,10 +15,12 @@ import {
 import { ICONS, IMAGES, LINKS, ROUTES, APP_NAME, HOST_NAME } from '../../../../configs/constants';
 import MuiImageCustom from '../../../../components/MuiImageCustom';
 import { useEmployerHelp } from '../../../../components/HelpToApply';
+import { useLanguage } from '../../../../contexts/LanguageContext';
 
 const Footer = () => {
   const nav = useNavigate();
   const { openEmployerHelp } = useEmployerHelp();
+  const { t } = useLanguage();
   const employerOrigin = `https://${HOST_NAME.EMPLOYER_MYJOB}`;
   const ticketsUrl = `https://tickets.${HOST_NAME.MYJOB}`;
 
@@ -46,56 +48,56 @@ const Footer = () => {
                 <ListItemText
                   sx={{ cursor: 'pointer' }}
                   onClick={() => nav(`/${ROUTES.JOB_SEEKER.ABOUT_US_EN}`)}
-                  primary={`About ${APP_NAME}`}
+                  primary={t('footer.aboutImyanya')}
                 />
               </ListItem>
               <ListItem>
                 <ListItemText
                   sx={{ cursor: 'pointer' }}
                   onClick={() => nav(`/${ROUTES.JOB_SEEKER.CAREER_GUIDE}`)}
-                  primary="Rwanda Career Guide"
+                  primary={t('footer.careerGuide')}
                 />
               </ListItem>
               <ListItem>
                 <ListItemText
                   sx={{ cursor: 'pointer' }}
                   onClick={() => nav(`/${ROUTES.JOB_SEEKER.CAREER_ADVICE}`)}
-                  primary="Career Advice Articles"
+                  primary={t('footer.careerAdvice')}
                 />
               </ListItem>
               <ListItem>
                 <ListItemText
                   sx={{ cursor: 'pointer' }}
                   onClick={() => nav(`/${ROUTES.JOB_SEEKER.CONTACT}`)}
-                  primary="Contact"
+                  primary={t('footer.contact')}
                 />
               </ListItem>
               <ListItem>
                 <ListItemText
                   sx={{ cursor: 'pointer' }}
                   onClick={() => nav(`/${ROUTES.JOB_SEEKER.FAQ}`)}
-                  primary="FAQ"
+                  primary={t('footer.faq')}
                 />
               </ListItem>
               <ListItem>
                 <ListItemText
                   sx={{ cursor: 'pointer' }}
                   onClick={() => nav(`/${ROUTES.JOB_SEEKER.EDITORIAL_POLICY}`)}
-                  primary="Editorial Policy"
+                  primary={t('footer.editorial')}
                 />
               </ListItem>
               <ListItem>
                 <ListItemText
                   sx={{ cursor: 'pointer' }}
                   onClick={() => nav(`/${ROUTES.JOB_SEEKER.CORRECTION_POLICY}`)}
-                  primary="Correction Policy"
+                  primary={t('footer.correction')}
                 />
               </ListItem>
               <ListItem>
                 <ListItemText
                   sx={{ cursor: 'pointer' }}
                   onClick={() => nav(`/${ROUTES.JOB_SEEKER.VERIFICATION_POLICY}`)}
-                  primary="Verification Policy"
+                  primary={t('footer.verification')}
                 />
               </ListItem>
               <ListItem>
@@ -107,7 +109,7 @@ const Footer = () => {
                       color="inherit"
                       underline="hover"
                     >
-                      Terms of Use
+                      {t('footer.terms')}
                     </Link>
                   }
                 />
@@ -121,7 +123,7 @@ const Footer = () => {
                       color="inherit"
                       underline="hover"
                     >
-                      Privacy Policy
+                      {t('footer.privacy')}
                     </Link>
                   }
                 />
@@ -149,7 +151,7 @@ const Footer = () => {
                     },
                   }}
                 >
-                  For Employers
+                  {t('footer.forEmployers')}
                 </Typography>
               </ListItem>
               <ListItem>
@@ -160,7 +162,7 @@ const Footer = () => {
                       color="inherit"
                       underline="hover"
                     >
-                      Post a Job
+                      {t('footer.postJob')}
                     </Link>
                   }
                 />
@@ -173,7 +175,7 @@ const Footer = () => {
                       color="inherit"
                       underline="hover"
                     >
-                      Search Resumes
+                      {t('footer.searchResumes')}
                     </Link>
                   }
                 />
@@ -182,7 +184,7 @@ const Footer = () => {
                 <ListItemText
                   primary={
                     <Link href={employerOrigin} color="inherit" underline="hover">
-                      Employer Management
+                      {t('footer.employerMgmt')}
                     </Link>
                   }
                 />
@@ -195,7 +197,7 @@ const Footer = () => {
                       color="inherit"
                       underline="hover"
                     >
-                      Messages
+                      {t('footer.messages')}
                     </Link>
                   }
                 />
@@ -208,7 +210,7 @@ const Footer = () => {
                       color="inherit"
                       underline="hover"
                     >
-                      Notifications
+                      {t('footer.notifications')}
                     </Link>
                   }
                 />
@@ -221,10 +223,10 @@ const Footer = () => {
                       type="button"
                       color="inherit"
                       underline="hover"
-                      onClick={() => openEmployerHelp({ source: "footer" })}
-                      sx={{ textAlign: "left" }}
+                      onClick={() => openEmployerHelp({ source: 'footer' })}
+                      sx={{ textAlign: 'left' }}
                     >
-                      Recruitment help — Dukeneye gufashwa gushaka umukozi
+                      {t('footer.recruitmentHelp')}
                     </Link>
                   }
                 />
@@ -252,21 +254,28 @@ const Footer = () => {
                     },
                   }}
                 >
-                  For Job Seekers
+                  {t('footer.forJobSeekers')}
                 </Typography>
               </ListItem>
               <ListItem>
                 <ListItemText
                   sx={{ cursor: 'pointer' }}
                   onClick={() => nav(`/${ROUTES.JOB_SEEKER.JOBS_EN}`)}
-                  primary="Jobs"
+                  primary={t('footer.jobs')}
+                />
+              </ListItem>
+              <ListItem>
+                <ListItemText
+                  sx={{ cursor: 'pointer' }}
+                  onClick={() => nav(`/${ROUTES.JOB_SEEKER.JOBS_EN}?tab=opportunities`)}
+                  primary={t('opp.all')}
                 />
               </ListItem>
               <ListItem>
                 <ListItemText
                   sx={{ cursor: 'pointer' }}
                   onClick={() => nav(`/${ROUTES.JOB_SEEKER.COMPANY_EN}`)}
-                  primary="Company"
+                  primary={t('footer.company')}
                 />
               </ListItem>
               <ListItem>
@@ -279,7 +288,7 @@ const Footer = () => {
                       color="inherit"
                       underline="hover"
                     >
-                      Events &amp; Tickets
+                      {t('footer.eventsTickets')}
                     </Link>
                   }
                 />
@@ -288,21 +297,21 @@ const Footer = () => {
                 <ListItemText
                   sx={{ cursor: 'pointer' }}
                   onClick={() => nav(`/${ROUTES.JOB_SEEKER.DASHBOARD}`)}
-                  primary="Candidate Management"
+                  primary={t('footer.candidateMgmt')}
                 />
               </ListItem>
               <ListItem>
                 <ListItemText
                   sx={{ cursor: 'pointer' }}
                   onClick={() => nav(`/${ROUTES.JOB_SEEKER.CHAT}`)}
-                  primary="Messages"
+                  primary={t('footer.messages')}
                 />
               </ListItem>
               <ListItem>
                 <ListItemText
                   sx={{ cursor: 'pointer' }}
                   onClick={() => nav(`/${ROUTES.JOB_SEEKER.DASHBOARD}/${ROUTES.JOB_SEEKER.NOTIFICATION}`)}
-                  primary="Notifications"
+                  primary={t('footer.notifications')}
                 />
               </ListItem>
               <ListItem sx={{ mt: 2 }}>
@@ -324,7 +333,7 @@ const Footer = () => {
                     },
                   }}
                 >
-                  Popular Searches
+                  {t('footer.popularSearches')}
                 </Typography>
               </ListItem>
               <ListItem>
@@ -344,8 +353,8 @@ const Footer = () => {
               <ListItem>
                 <ListItemText
                   sx={{ cursor: 'pointer' }}
-                  onClick={() => nav(`/${ROUTES.JOB_SEEKER.JOBS_EN}`)}
-                  primary="NGO Jobs in Rwanda"
+                  onClick={() => nav(`/${ROUTES.JOB_SEEKER.JOBS_EN}?tab=opportunities`)}
+                  primary="Scholarships, Grants & Tenders"
                 />
               </ListItem>
               <ListItem>
@@ -358,22 +367,8 @@ const Footer = () => {
               <ListItem>
                 <ListItemText
                   sx={{ cursor: 'pointer' }}
-                  onClick={() => nav(`/${ROUTES.JOB_SEEKER.JOBS_BY_TYPE_EN}`)}
-                  primary="Remote Jobs Rwanda"
-                />
-              </ListItem>
-              <ListItem>
-                <ListItemText
-                  sx={{ cursor: 'pointer' }}
                   onClick={() => nav(`/${ROUTES.JOB_SEEKER.JOBS_BY_CITY_EN}`)}
                   primary="Jobs by Location"
-                />
-              </ListItem>
-              <ListItem>
-                <ListItemText
-                  sx={{ cursor: 'pointer' }}
-                  onClick={() => nav(`/${ROUTES.JOB_SEEKER.JOBS_BY_TYPE_EN}`)}
-                  primary="Jobs by Employment Type"
                 />
               </ListItem>
               <ListItem>
@@ -413,34 +408,34 @@ const Footer = () => {
                     },
                   }}
                 >
-                  Mobile App
+                  {t('footer.mobileApp')}
                 </Typography>
               </ListItem>
               <ListItem>
                 <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
                   <Link href={LINKS.CHPLAY_LINK} target="_blank">
-                    <MuiImageCustom 
-                      width={140} 
+                    <MuiImageCustom
+                      width={140}
                       src={IMAGES.chPlayDownload}
-                      sx={{ 
-                       transition: 'transform 0.2s',
-                        '&:hover': {transform: 'scale(1.05)' }
-                      }} 
+                      sx={{
+                        transition: 'transform 0.2s',
+                        '&:hover': { transform: 'scale(1.05)' },
+                      }}
                     />
                   </Link>
                   <Link href={LINKS.APPSTORE_LINK} target="_blank">
-                    <MuiImageCustom 
-                      width={140} 
+                    <MuiImageCustom
+                      width={140}
                       src={IMAGES.appStoreDownload}
-                      sx={{ 
-                       transition: 'transform 0.2s',
-                        '&:hover': {transform: 'scale(1.05)' }
-                      }} 
+                      sx={{
+                        transition: 'transform 0.2s',
+                        '&:hover': { transform: 'scale(1.05)' },
+                      }}
                     />
                   </Link>
                 </Stack>
               </ListItem>
-              
+
               <ListItem sx={{ mt: 3 }}>
                 <Typography
                   variant="subtitle1"
@@ -460,13 +455,12 @@ const Footer = () => {
                     },
                   }}
                 >
-                  Connect with {APP_NAME}
+                  {t('footer.connectWith')}
                 </Typography>
               </ListItem>
               <ListItem sx={{ pt: 0 }}>
-                <Typography variant="body2" color="text.secondary">
-                  Follow us for daily jobs, CV tips, and interview advice — and
-                  tell a friend: good jobs deserve good sharing.
+                <Typography variant="body2" sx={{ color: 'rgba(255,255,255,0.78)' }}>
+                  {t('footer.followUs')}
                 </Typography>
               </ListItem>
               <ListItem>
@@ -479,9 +473,9 @@ const Footer = () => {
                     { name: 'YouTube', icon: ICONS.YOUTUBE, link: LINKS.YOUTUBE_LINK },
                     { name: 'Twitter', icon: ICONS.TWITTER, link: LINKS.TWITTER_LINK },
                   ].map((social) => (
-                    <Link 
-                      key={social.link} 
-                      href={social.link} 
+                    <Link
+                      key={social.name}
+                      href={social.link}
                       target="_blank"
                       rel="noopener noreferrer"
                       aria-label={social.name}
@@ -491,7 +485,7 @@ const Footer = () => {
                         '&:hover': {
                           transform: 'scale(1.12)',
                           boxShadow: '0 6px 18px -4px rgba(109, 40, 217, 0.55)',
-                        }
+                        },
                       }}
                     >
                       <img height="35" width="35" src={social.icon} alt="" loading="lazy" />
@@ -503,19 +497,21 @@ const Footer = () => {
           </Grid>
         </Grid>
 
-        <Divider sx={{ my: 4 }} />
+        <Divider sx={{ my: 4, borderColor: 'rgba(255,255,255,0.16)' }} />
 
-        <Typography variant="body2" color="grey.300" align="center" sx={{ maxWidth: 900, mx: "auto", lineHeight: 1.8, px: 2 }}>
-          {APP_NAME} (Imyanya y&apos;akazi) — Rwanda&apos;s #1 job portal for jobs in Rwanda: Kigali vacancies,
-          NGO jobs, internships, remote & government roles. Free CV builder, job alerts & 1-click apply.
-          Share Imyanya with friends to unlock free career boosts — no money needed.
-        </Typography>
-        
-        <Typography 
-          variant="body2" 
-          color="grey.400" 
+        <Typography
+          variant="body2"
           align="center"
-          sx={{ pt: 2 }}
+          sx={{ color: 'rgba(255,255,255,0.8)', maxWidth: 900, mx: 'auto', lineHeight: 1.8, px: 2 }}
+        >
+          {APP_NAME} (Imyanya y&apos;akazi) — Rwanda&apos;s #1 job portal for jobs in Rwanda: Kigali vacancies,
+          NGO jobs, internships, scholarships, grants, tenders, remote &amp; government roles. Free CV builder, job alerts &amp; 1-click apply.
+        </Typography>
+
+        <Typography
+          variant="body2"
+          align="center"
+          sx={{ pt: 2, color: 'rgba(255,255,255,0.65)' }}
         >
           Copyright {new Date().getFullYear()} {APP_NAME}. All rights reserved.
         </Typography>

@@ -10,8 +10,10 @@ import { TabTitle } from "../../../utils/generalFunction";
 import AppIntroductionCard from "../../../components/AppIntroductionCard";
 import SeoBreadcrumbs from "../../../components/SeoBreadcrumbs";
 import { APP_NAME, ROUTES } from "../../../configs/constants";
+import { useLanguage } from "../../../contexts/LanguageContext";
 
 const AboutUsPage = () => {
+  const { t } = useLanguage();
   TabTitle(`About ${APP_NAME} | Jobs and Career Opportunities in Rwanda`);
 
   const features = [
@@ -66,8 +68,8 @@ const AboutUsPage = () => {
       />
 
       <Box sx={{ mb: 5 }}>
-        <Typography variant="h3" component="h1" fontWeight={800} sx={{ mb: 1.5, color: "#202124" }}>
-          About {APP_NAME}
+        <Typography variant="h3" component="h1" fontWeight={800} sx={{ mb: 1.5, color: "text.primary" }}>
+          {t("pages.aboutTitle")}
         </Typography>
         <Typography sx={{ maxWidth: 860, color: "text.secondary", lineHeight: 1.8 }}>
           {APP_NAME} helps people find jobs and career opportunities in Rwanda while enabling
@@ -149,7 +151,22 @@ const AboutUsPage = () => {
         </Grid>
       </Box>
 
-      <Card variant="outlined" sx={{ p: 3, borderRadius: 2, mb: 4, bgcolor: "#f8fbff", borderColor: "#d2e3fc" }}>
+      <Card
+        variant="outlined"
+        sx={{
+          p: 3,
+          borderRadius: 2,
+          mb: 4,
+          bgcolor: (theme) =>
+            theme.palette.mode === "dark"
+              ? "rgba(56, 189, 248, 0.1)"
+              : "#f8fbff",
+          borderColor: (theme) =>
+            theme.palette.mode === "dark"
+              ? "rgba(56, 189, 248, 0.25)"
+              : "#d2e3fc",
+        }}
+      >
         <Typography variant="h5" fontWeight={700} sx={{ mb: 1 }}>
           Get started
         </Typography>

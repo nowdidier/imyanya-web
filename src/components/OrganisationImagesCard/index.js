@@ -112,7 +112,7 @@ const OrganisationImagesCard = ({ name = '', secondaryName = '', maxImages = 4, 
           target="_blank"
           rel="noopener noreferrer"
           endIcon={<OpenInNewIcon sx={{ fontSize: 14 }} />}
-          sx={{ textTransform: "none", fontWeight: 600 }}
+          sx={{ textTransform: "none", fontWeight: 600, whiteSpace: "nowrap", flexShrink: 0 }}
         >
           Google Images
         </Button>
@@ -124,8 +124,7 @@ const OrganisationImagesCard = ({ name = '', secondaryName = '', maxImages = 4, 
             <Skeleton
               key={index}
               variant="rounded"
-              width={{ xs: 64, sm: 72 }}
-              height={{ xs: 48, sm: 56 }}
+              sx={{ width: { xs: 64, sm: 72 }, height: { xs: 48, sm: 56 } }}
             />
           ))}
         </Stack>

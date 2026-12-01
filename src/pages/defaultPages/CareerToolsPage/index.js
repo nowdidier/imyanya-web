@@ -38,6 +38,7 @@ import BuildCircleOutlinedIcon from "@mui/icons-material/BuildCircleOutlined";
 import { TabTitle } from "../../../utils/generalFunction";
 import { APP_NAME, ROUTES } from "../../../configs/constants";
 import { getAllTools, getCategories } from "../../../data/content/tools";
+import { useLanguage } from "../../../contexts/LanguageContext";
 
 const TOOL_ICONS = {
   CalculateIcon: <CalculateOutlinedIcon sx={{ fontSize: 32, color: "#1a73e8" }} />,
@@ -84,7 +85,8 @@ const TOOLS = [
 ];
 
 const CareerToolsPage = () => {
-  TabTitle(`CV yo mu Rwanda — Free CV & Cover Letter Builders (Word & PDF) | ${APP_NAME}`);
+  const { t } = useLanguage();
+  TabTitle(`${t("pages.careerToolsTitle")} | ${APP_NAME}`);
   const [category, setCategory] = React.useState("All");
   const categories = ["All", ...getCategories()];
   const visibleTools =
@@ -95,18 +97,16 @@ const CareerToolsPage = () => {
       <Box sx={{ py: { xs: 4, md: 7 } }}>
         <Stack spacing={2} sx={{ maxWidth: 920, mb: 2 }}>
           <Chip
-            label="Free career tools"
+            label={t("pages.careerToolsBadge")}
             color="primary"
             variant="outlined"
             sx={{ alignSelf: "flex-start", fontWeight: 700 }}
           />
           <Typography variant="h3" component="h1" fontWeight={800}>
-            Build it, don&apos;t just read about it
+            {t("pages.careerToolsTitle")}
           </Typography>
           <Typography variant="h6" color="text.secondary" sx={{ lineHeight: 1.75 }}>
-            Create a professional CV or cover letter in minutes and download it
-            as a Word (.docx) file — free, no account needed, your data never
-            leaves your browser.
+            {t("pages.careerToolsSubtitle")}
           </Typography>
         </Stack>
 
@@ -118,7 +118,7 @@ const CareerToolsPage = () => {
                 sx={{
                   height: "100%",
                   borderRadius: 3,
-                  borderColor: "#dadce0",
+                  borderColor: "divider",
                   boxShadow: "none",
                 }}
               >
@@ -193,9 +193,9 @@ const CareerToolsPage = () => {
                 sx={{
                   height: "100%",
                   borderRadius: 3,
-                  borderColor: "#dadce0",
+                  borderColor: "divider",
                   transition: "all 0.2s ease-in-out",
-                  "&:hover": { borderColor: "#1a73e8", boxShadow: 1 },
+                  "&:hover": { borderColor: "primary.main", boxShadow: 1 },
                 }}
               >
                 <CardActionArea
@@ -227,7 +227,13 @@ const CareerToolsPage = () => {
 
         <Card
           variant="outlined"
-          sx={{ mt: 4, borderRadius: 3, borderColor: "#dadce0", bgcolor: "#f6fafe" }}
+          sx={{
+            mt: 4,
+            borderRadius: 3,
+            borderColor: "divider",
+            bgcolor: (theme) =>
+              theme.palette.mode === "dark" ? "rgba(56, 189, 248, 0.08)" : "#f6fafe",
+          }}
         >
           <CardContent sx={{ p: { xs: 2.5, md: 3 } }}>
             <Stack
@@ -250,7 +256,7 @@ const CareerToolsPage = () => {
                   textTransform: "none",
                   fontWeight: 600,
                   borderRadius: "20px",
-                  borderColor: "#dadce0",
+                  borderColor: "divider",
                   whiteSpace: "nowrap",
                 }}
               >

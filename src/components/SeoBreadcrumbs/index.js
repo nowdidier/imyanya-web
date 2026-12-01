@@ -59,7 +59,7 @@ const SeoBreadcrumbs = ({ items = [], schemaId = "imyanya-list-breadcrumb-schema
   return (
     <Breadcrumbs
       aria-label="breadcrumb"
-      sx={{ mb: 1.5, fontSize: 13, color: "#5f6368" }}
+      sx={{ mb: 1.5, fontSize: 13, color: "text.secondary" }}
     >
       {items.map((item, index) =>
         item.href && index < items.length - 1 ? (
@@ -67,14 +67,14 @@ const SeoBreadcrumbs = ({ items = [], schemaId = "imyanya-list-breadcrumb-schema
             key={index}
             component={RouterLink}
             to={item.href}
-            sx={{ color: "#1a73e8", textDecoration: "none", fontSize: 13 }}
+            sx={{ color: "primary.main", textDecoration: "none", fontSize: 13, fontWeight: 600 }}
           >
             {item.label}
           </Typography>
         ) : (
           <Typography
             key={index}
-            sx={{ fontSize: 13, color: "#5f6368" }}
+            sx={{ fontSize: 13, color: "text.secondary" }}
             noWrap={index === items.length - 1}
           >
             {item.label}

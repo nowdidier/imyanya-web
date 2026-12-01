@@ -130,6 +130,15 @@ export const classifyJobCategories = (job = {}) => {
   if (Number(job?.jobType) === 6) {
     matched.add("Internship");
   }
+  if (job?.opportunityKind === "internships" || job?.opportunityKind === "fellowships") {
+    matched.add("Internship");
+  }
+  if (job?.opportunityKind === "scholarships") {
+    matched.add("Education");
+  }
+  if (job?.opportunityKind === "remote") {
+    matched.add("Technology");
+  }
 
   for (const rule of CATEGORY_RULES) {
     if (

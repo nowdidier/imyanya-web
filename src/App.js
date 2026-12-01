@@ -12,13 +12,21 @@ import { getAllConfig } from "./redux/configSlice";
 
 import { createTheme, ThemeProvider } from "@mui/material/styles";
 import { CssBaseline } from "@mui/material";
-import { enUS } from "@mui/material/locale";
+import { enUS, frFR } from "@mui/material/locale";
 
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 
-import defaultTheme from "./themeConfigs/defaultTheme";
-import { ConfigProvider } from "antd";
+import { buildThemeOptions } from "./themeConfigs/defaultTheme";
+import { ConfigProvider, theme as antdTheme } from "antd";
+import antdEnUS from "antd/locale/en_US";
+import antdFrFR from "antd/locale/fr_FR";
+import dayjs from "dayjs";
+import "dayjs/locale/fr";
+import "dayjs/locale/en";
+
+import { ColorModeProvider, useColorMode } from "./contexts/ColorModeContext";
+import { LanguageProvider, useLanguage } from "./contexts/LanguageContext";
 
 import AppRoutes from "./routes/AppRouter";
 
@@ -76,53 +84,46 @@ const removeInitialLoader = () => {
   }
 };
 
-function App() {
+function AppShell() {
   const dispatch = useDispatch();
   const location = useLocation();
+  const { mode, isDark } = useColorMode();
+  const { lang } = useLanguage();
 
-  const [isInitializing, setIsInitializing] =
-    React.useState(true);
-  const bootstrapStartedRef =
-    React.useRef(false);
+  const [isInitializing, setIsInitializing] = React.useState(true);
+  const bootstrapStartedRef = React.useRef(false);
 
-  const { isAllowVerifyEmail } = useSelector(
-    (state) => state.auth || {}
-  );
+  const { isAllowVerifyEmail } = useSelector((state) => state.auth || {});
 
   const {
     isAuthenticated = false,
     currentUser = null,
   } = useSelector((state) => state.user || {});
 
-  // Hide floating contact widgets on chat pages
   const hideChatFeatures =
-    location.pathname.startsWith(
-      `/${ROUTES.JOB_SEEKER.CHAT}`
-    ) ||
-    location.pathname.startsWith(
-      `/${ROUTES.EMPLOYER.CHAT}`
-    );
+    location.pathname.startsWith(`/${ROUTES.JOB_SEEKER.CHAT}`) ||
+    location.pathname.startsWith(`/${ROUTES.EMPLOYER.CHAT}`);
 
   const settings = {
     isAuthenticated,
-
-    isJobSeekerRole:
-      currentUser?.roleName ===
-      ROLES_NAME.JOB_SEEKER,
-
-    isEmployerRole:
-      currentUser?.roleName ===
-      ROLES_NAME.EMPLOYER,
-
+    isJobSeekerRole: currentUser?.roleName === ROLES_NAME.JOB_SEEKER,
+    isEmployerRole: currentUser?.roleName === ROLES_NAME.EMPLOYER,
     isAllowVerifyEmail,
   };
 
+  React.useEffect(() => {
+    dayjs.locale(lang === "fr" ? "fr" : "en");
+  }, [lang]);
+
   const theme = React.useMemo(
-    () => createTheme(defaultTheme, enUS),
-    []
+    () =>
+      createTheme(
+        buildThemeOptions(mode),
+        lang === "fr" ? frFR : enUS
+      ),
+    [mode, lang]
   );
 
-  // Capture inbound ?ref= viral visits once (share-to-redeem loop).
   React.useEffect(() => {
     captureInboundReferral();
   }, []);
@@ -148,16 +149,10 @@ function App() {
         try {
           await dispatch(getUserInfo()).unwrap();
         } catch (authError) {
-          console.warn(
-            "User not authenticated",
-            authError
-          );
+          console.warn("User not authenticated", authError);
         }
       } catch (err) {
-        console.error(
-          "Initialization failed:",
-          err
-        );
+        console.error("Initialization failed:", err);
       }
     };
 
@@ -174,7 +169,6 @@ function App() {
     };
   }, [dispatch, location.pathname]);
 
-  // Prevent white screen during initialization
   if (isInitializing) {
     return null;
   }
@@ -182,9 +176,11 @@ function App() {
   return (
     <>
       <ConfigProvider
+        locale={lang === "fr" ? antdFrFR : antdEnUS}
         theme={{
+          algorithm: isDark ? antdTheme.darkAlgorithm : antdTheme.defaultAlgorithm,
           token: {
-            colorPrimary: "#441da0",
+            colorPrimary: isDark ? "#a78bfa" : "#441da0",
           },
         }}
       >
@@ -194,24 +190,18 @@ function App() {
           <HelpToApplyProvider>
             <SeoManager />
 
-            {/* Routes */}
             <AppRoutes settings={settings} />
 
-            {/* Toast */}
-            <ToastContainer autoClose={1300} />
+            <ToastContainer autoClose={1300} theme={isDark ? "dark" : "light"} />
 
-            {/* Contact widgets + Feedback */}
             {!hideChatFeatures && (
               <>
-                {isAuthenticated && (
-                  <Feedback />
-                )}
+                {isAuthenticated && <Feedback />}
 
                 {!isEmployerHost() && <LiveActivityToast />}
 
                 <WhatsAppContactButton />
 
-                {/* Sticky guest signup bar — always visible until dismissed */}
                 {!isAuthenticated && !isEmployerHost() && (
                   <SignupNudge variant="sticky" />
                 )}
@@ -223,6 +213,16 @@ function App() {
 
       <ScrollToTop />
     </>
+  );
+}
+
+function App() {
+  return (
+    <ColorModeProvider>
+      <LanguageProvider>
+        <AppShell />
+      </LanguageProvider>
+    </ColorModeProvider>
   );
 }
 

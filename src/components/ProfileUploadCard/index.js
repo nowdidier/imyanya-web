@@ -19,7 +19,6 @@ import DownloadIcon from '@mui/icons-material/Download';
 import DeleteForever from '@mui/icons-material/DeleteForever';
 import downloadPdf, { formatRoute } from '../../utils/funcUtils';
 import { ROUTES } from '../../configs/constants';
-import defaultTheme from '../../themeConfigs/defaultTheme';
 
 const ProfileUploadCard = ({
   resumeImage,
@@ -158,7 +157,7 @@ const ProfileUploadCard = ({
                   }
                 }}
                 size="small"
-                icon={<DownloadIcon sx={{ color: defaultTheme.palette.secondary.main }} />}
+                icon={<DownloadIcon sx={{ color: (theme) => theme.palette.secondary.main }} />}
                 label="Download"
                 onClick={() => downloadPdf(fileUrl, title)}
               />

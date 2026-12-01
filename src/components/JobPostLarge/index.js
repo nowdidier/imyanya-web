@@ -27,6 +27,21 @@ import MuiImageCustom from "../MuiImageCustom";
 import { formatRoute, normalizeExternalUrl } from "../../utils/funcUtils";
 import { ROUTES } from "../../configs/constants";
 
+const getCompanyInitials = (value = "") => {
+  const parts = String(value)
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean);
+
+  if (parts.length === 0) return "OP";
+
+  return parts
+    .slice(0, 2)
+    .map((part) => part[0])
+    .join("")
+    .toUpperCase();
+};
+
 const JobPostLarge = ({
   slug,
   companyImageUrl,
@@ -40,24 +55,39 @@ const JobPostLarge = ({
   salaryMax,
   imageUrl,
   applyUrl,
+  categoryLabel,
+  sourceLabel,
+  locationLabel,
+  dateLabel,
+  salaryLabel,
+  summary,
+  applyButtonLabel = "Apply on official website",
+  onSelect,
 }) => {
   const theme = useTheme();
   const nav = useNavigate();
   const { allConfig } = useSelector((state) => state.config);
   const thumbSrc = imageUrl || companyImageUrl;
-  const location = allConfig?.cityDict?.[cityId];
+  const location = locationLabel || allConfig?.cityDict?.[cityId];
   const officialApplyUrl = normalizeExternalUrl(applyUrl);
   const deadlineDate = deadline && dayjs(deadline).isValid() ? dayjs(deadline) : null;
   const daysLeft = deadlineDate ? deadlineDate.diff(dayjs(), "day") : null;
-  const deadlineLabel = deadlineDate
-    ? daysLeft < 0
-      ? "Expired"
-      : daysLeft === 0
-        ? "Closes today"
-        : `Closes ${deadlineDate.format("DD MMM YYYY")}`
-    : "Open";
+  const deadlineLabel = dateLabel
+    ? dateLabel
+    : deadlineDate
+      ? daysLeft < 0
+        ? "Expired"
+        : daysLeft === 0
+          ? "Closes today"
+          : `Closes ${deadlineDate.format("DD MMM YYYY")}`
+      : "Open";
+  const hasCustomSelect = typeof onSelect === "function";
 
-  const handleOpen = () => {
+  const handleOpen = (event) => {
+    if (hasCustomSelect) {
+      onSelect(event);
+      return;
+    }
     if (!slug) return;
     nav(`/${formatRoute(ROUTES.JOB_SEEKER.JOB_DETAIL, slug)}`);
   };
@@ -65,20 +95,20 @@ const JobPostLarge = ({
   const handleKeyDown = (event) => {
     if (event.key === "Enter" || event.key === " ") {
       event.preventDefault();
-      handleOpen();
+      handleOpen(event);
     }
   };
 
   return (
     <Card
       variant="outlined"
-      role="link"
+      role={hasCustomSelect ? "button" : "link"}
       tabIndex={0}
       onClick={handleOpen}
       onKeyDown={handleKeyDown}
       sx={{
         boxShadow: 0,
-        cursor: slug ? "pointer" : "default",
+        cursor: slug || hasCustomSelect ? "pointer" : "default",
         p: 2,
         borderRadius: 2.5,
         border: `1px solid ${theme.palette.divider}`,
@@ -98,20 +128,42 @@ const JobPostLarge = ({
     >
       <Stack direction={{ xs: "column", sm: "row" }} spacing={2} alignItems="flex-start">
         <Box sx={{ position: "relative", flexShrink: 0 }}>
-          <MuiImageCustom
-            width={88}
-            height={88}
-            src={thumbSrc}
-            loading="lazy"
-            sx={{
-              border: 1,
-              borderRadius: 2,
-              borderColor: theme.palette.grey[200],
-              p: 0.75,
-              backgroundColor: theme.palette.common.white,
-              objectFit: "cover",
-            }}
-          />
+          {thumbSrc ? (
+            <MuiImageCustom
+              width={88}
+              height={88}
+              src={thumbSrc}
+              loading="lazy"
+              sx={{
+                border: 1,
+                borderRadius: 2,
+                borderColor: theme.palette.grey[200],
+                p: 0.75,
+                backgroundColor: theme.palette.common.white,
+                objectFit: "cover",
+              }}
+            />
+          ) : (
+            <Box
+              sx={{
+                width: 88,
+                height: 88,
+                borderRadius: 2,
+                border: 1,
+                borderColor: theme.palette.grey[200],
+                background: `linear-gradient(135deg, ${theme.palette.primary.main} 0%, ${theme.palette.secondary.main} 100%)`,
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                color: theme.palette.common.white,
+                fontWeight: 800,
+                fontSize: 22,
+                letterSpacing: 0.5,
+              }}
+            >
+              {getCompanyInitials(companyName)}
+            </Box>
+          )}
           {isUrgent && (
             <Box
               title="Urgent hiring"
@@ -143,7 +195,7 @@ const JobPostLarge = ({
                 sx={{
                   fontSize: { xs: 16, sm: 18 },
                   fontWeight: 700,
-                  color: theme.palette.grey[900],
+                  color: theme.palette.text.primary,
                   lineHeight: 1.35,
                   mb: 0.25,
                   display: "-webkit-box",
@@ -163,9 +215,19 @@ const JobPostLarge = ({
                 noWrap
               >
                 {companyName || "Company"}
+                {sourceLabel ? ` · ${sourceLabel}` : ""}
               </Typography>
             </Box>
-            <Stack direction="row" spacing={0.75} flexShrink={0}>
+            <Stack direction="row" spacing={0.75} flexShrink={0} flexWrap="wrap" useFlexGap>
+              {categoryLabel && (
+                <Chip
+                  label={categoryLabel}
+                  size="small"
+                  color="primary"
+                  variant="outlined"
+                  sx={{ height: 24, fontWeight: 700 }}
+                />
+              )}
               {isHot && (
                 <Chip
                   icon={<FontAwesomeIcon icon={faFire} />}
@@ -174,9 +236,9 @@ const JobPostLarge = ({
                   sx={{
                     height: 24,
                     fontWeight: 700,
-                    color: "#b54708",
-                    bgcolor: "#fffaeb",
-                    border: "1px solid #fedf89",
+                    color: theme.palette.mode === "dark" ? "#fde68a" : "#b54708",
+                    bgcolor: theme.palette.mode === "dark" ? "rgba(245, 158, 11, 0.2)" : "#fffaeb",
+                    border: theme.palette.mode === "dark" ? "1px solid rgba(251, 191, 36, 0.45)" : "1px solid #fedf89",
                     "& .MuiChip-icon": { color: "#f79009", fontSize: 12, ml: 0.75 },
                   }}
                 />
@@ -192,6 +254,22 @@ const JobPostLarge = ({
               )}
             </Stack>
           </Stack>
+
+          {summary && (
+            <Typography
+              variant="body2"
+              color="text.secondary"
+              sx={{
+                display: "-webkit-box",
+                WebkitLineClamp: 2,
+                WebkitBoxOrient: "vertical",
+                overflow: "hidden",
+                lineHeight: 1.55,
+              }}
+            >
+              {summary}
+            </Typography>
+          )}
 
           <Stack
             direction="row"
@@ -216,7 +294,7 @@ const JobPostLarge = ({
               }}
             >
               <FontAwesomeIcon icon={faCircleDollarToSlot} />
-              <span>{salaryString(salaryMin, salaryMax)}</span>
+              <span>{salaryLabel || salaryString(salaryMin, salaryMax)}</span>
             </Box>
             <Box
               sx={{
@@ -243,7 +321,7 @@ const JobPostLarge = ({
                 px: 1.25,
                 py: 0.5,
                 borderRadius: 1.5,
-                bgcolor: daysLeft !== null && daysLeft < 0 ? "error.lighter" : "success.background",
+                bgcolor: daysLeft !== null && daysLeft < 0 ? "error.background" : "success.background",
                 color: daysLeft !== null && daysLeft < 0 ? "error.main" : "success.main",
                 fontSize: 13,
                 fontWeight: 600,
@@ -270,11 +348,9 @@ const JobPostLarge = ({
                   py: 0.25,
                   minHeight: 30,
                   boxShadow: "none",
-                  backgroundColor: "#1a73e8",
-                  "&:hover": { backgroundColor: "#1b66c9", boxShadow: "none" },
                 }}
               >
-                Apply on official website
+                {applyButtonLabel}
               </Button>
             )}
           </Stack>

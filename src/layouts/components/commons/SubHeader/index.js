@@ -21,12 +21,12 @@ const listItems = (items, handleFilter) => (
     direction="row"
     spacing={2}
     alignContent="center"
-    sx={{ 
+    sx={{
       overflow: 'hidden',
       '& .MuiTypography-root:hover': {
-       transform: 'translateY(-2px)',
-       transition: 'transform 0.2s ease-in-out'
-      }
+        transform: 'translateY(-2px)',
+        transition: 'transform 0.2s ease-in-out',
+      },
     }}
   >
     {items.map((item) => (
@@ -39,11 +39,11 @@ const listItems = (items, handleFilter) => (
           whiteSpace: 'nowrap',
           padding: '6px 12px',
           borderRadius: '16px',
-         transition: 'all 0.2s ease-in-out',
+          transition: 'all 0.2s ease-in-out',
           '&:hover': {
             backgroundColor: (theme) => theme.palette.primary.background,
             color: (theme) => theme.palette.primary.main,
-          }
+          },
         }}
         onClick={() => handleFilter(item.id)}
       >
@@ -63,9 +63,8 @@ const SubHeader = () => {
 
   React.useEffect(() => {
     const getTopCarreers = async () => {
-     try {
+      try {
         const resData = await commonService.getTop10Careers();
-
         setTopCareers(resData.data);
       } catch (error) {
         errorHandling(error);
@@ -77,7 +76,6 @@ const SubHeader = () => {
 
   const handleFilter = (id) => {
     dispatch(searchJobPost({ ...jobPostFilter, careerId: id }));
-
     nav(`/${ROUTES.JOB_SEEKER.JOBS_EN}`);
   };
 
@@ -87,26 +85,24 @@ const SubHeader = () => {
         <AppBar
           position="static"
           sx={{
-            bgcolor: (theme) =>
-              theme.palette.mode === 'light' ? 'white' : 'black',
+            bgcolor: (t) =>
+              t.palette.mode === 'light' ? '#ffffff' : '#121826',
             boxShadow: 0,
             borderBottom: 1,
-            borderColor: (theme) =>
-              theme.palette.mode === 'light' ? theme.palette.grey[200] : theme.palette.primary.dark,
+            borderColor: 'divider',
           }}
         >
           <Container maxWidth="xl">
             <Toolbar
               variant="dense"
               sx={{
-                color: (theme) =>
-                  theme.palette.mode === 'light' ? 'black' : 'white',
+                color: 'text.primary',
                 py: 0.5,
-                gap: 1
+                gap: 1,
               }}
             >
               <Box
-                sx={{ 
+                sx={{
                   cursor: 'pointer',
                   width: 40,
                   height: 40,
@@ -114,19 +110,19 @@ const SubHeader = () => {
                   alignItems: 'center',
                   justifyContent: 'center',
                   borderRadius: '12px',
-                 transition: 'all 0.2s ease-in-out',
+                  transition: 'all 0.2s ease-in-out',
                   '&:hover': {
                     backgroundColor: theme.palette.primary.background,
-                   transform: 'scale(1.05)'
-                  }
+                    transform: 'scale(1.05)',
+                  },
                 }}
                 onClick={() => setOpen(true)}
               >
                 <FontAwesomeIcon
                   icon={faListUl}
                   fontSize={20}
-                  style={{ 
-                    color: theme.palette.primary.main
+                  style={{
+                    color: theme.palette.primary.main,
                   }}
                 />
               </Box>
@@ -136,14 +132,12 @@ const SubHeader = () => {
         </AppBar>
       </Box>
 
-      {/* Start: Subheader Dialog */}
       <SubHeaderDialog
         open={open}
         setOpen={setOpen}
         topCareers={topCareers}
         handleFilter={handleFilter}
       />
-      {/* End: Subheader Dialog */}
     </>
   );
 };

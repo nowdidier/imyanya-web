@@ -96,6 +96,9 @@ const VerificationPolicyPage = lazy(() =>
 const YouTubeVideosPage = lazy(() =>
   import("../pages/defaultPages/YouTubeVideosPage")
 );
+const OpportunitiesPage = lazy(() =>
+  import("../pages/defaultPages/OpportunitiesPage")
+);
 
 const AccountPage = lazy(() =>
   import("../pages/jobSeekerPages/AccountPage")
@@ -190,6 +193,14 @@ const routesConfig = {
             {
               path: "kigali-jobs",
               element: JobPage,
+            },
+            {
+              path: ROUTES.JOB_SEEKER.OPPORTUNITIES,
+              element: OpportunitiesPage,
+            },
+            {
+              path: "opportunities-rwanda",
+              element: OpportunitiesPage,
             },
             {
               path: ROUTES.JOB_SEEKER.JOB_DETAIL,

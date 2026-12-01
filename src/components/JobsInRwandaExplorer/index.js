@@ -11,6 +11,7 @@ import {
   Stack,
   TextField,
   Typography,
+  useTheme,
 } from "@mui/material";
 import SearchIcon from "@mui/icons-material/Search";
 import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
@@ -120,6 +121,8 @@ const CompanyLogoAvatar = ({ src, companyName }) => {
 };
 
 const JobsInRwandaExplorer = ({ compact = false, showViewAllLink = false }) => {
+  const theme = useTheme();
+  const isDark = theme.palette.mode === "dark";
   const { allConfig } = useSelector((state) => state.config);
   const cityDict = React.useMemo(() => allConfig?.cityDict || {}, [allConfig]);
   const jobTypeDict = React.useMemo(
@@ -335,9 +338,11 @@ const JobsInRwandaExplorer = ({ compact = false, showViewAllLink = false }) => {
       sx={{
         borderRadius: 3,
         overflow: "hidden",
-        borderColor: "#e2e0eb",
-        bgcolor: "#ffffff",
-        boxShadow: "0 6px 24px -12px rgba(68, 29, 160, 0.16)",
+        borderColor: isDark ? "divider" : "#e2e0eb",
+        bgcolor: "background.paper",
+        boxShadow: isDark
+          ? "0 8px 28px rgba(0, 0, 0, 0.35)"
+          : "0 6px 24px -12px rgba(68, 29, 160, 0.16)",
       }}
     >
       {/* Search & Filter Header */}
@@ -345,8 +350,9 @@ const JobsInRwandaExplorer = ({ compact = false, showViewAllLink = false }) => {
         sx={{
           px: { xs: 2, sm: 2.5 },
           py: 2,
-          bgcolor: "#faf9fe",
-          borderBottom: "1px solid #e6e3f0",
+          bgcolor: isDark ? "rgba(167, 139, 250, 0.06)" : "#faf9fe",
+          borderBottom: "1px solid",
+          borderColor: "divider",
         }}
       >
         <Stack
@@ -361,8 +367,9 @@ const JobsInRwandaExplorer = ({ compact = false, showViewAllLink = false }) => {
                 width: 34,
                 height: 34,
                 borderRadius: 2,
-                bgcolor: "#ffffff",
-                border: "1px solid #dadce0",
+                bgcolor: isDark ? "#182235" : "#ffffff",
+                border: "1px solid",
+                borderColor: isDark ? "divider" : "#dadce0",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
@@ -376,11 +383,11 @@ const JobsInRwandaExplorer = ({ compact = false, showViewAllLink = false }) => {
                 component="h2"
                 variant="h6"
                 fontWeight={800}
-                sx={{ color: "#202124", lineHeight: 1.25 }}
+                sx={{ color: "text.primary", lineHeight: 1.25 }}
               >
                 Jobs near Rwanda · Google Jobs
               </Typography>
-              <Typography variant="caption" sx={{ color: "#5f6368", display: "block" }}>
+              <Typography variant="caption" sx={{ color: "text.secondary", display: "block" }}>
                 Open vacancies in Kigali and across districts ·{" "}
                 <Box component="span" sx={{ fontVariantNumeric: "tabular-nums" }}>
                   {filteredJobs.length}
@@ -432,13 +439,13 @@ const JobsInRwandaExplorer = ({ compact = false, showViewAllLink = false }) => {
                   whiteSpace: "nowrap",
                   flexShrink: 0,
                   borderRadius: 2,
-                  borderColor: "#d6d1e8",
-                  color: "#441da0",
-                  background: "#ffffff",
+                  borderColor: isDark ? "rgba(167, 139, 250, 0.35)" : "#d6d1e8",
+                  color: "primary.main",
+                  background: isDark ? "#182235" : "#ffffff",
                   backgroundImage: "none",
                   "&:hover": {
-                    borderColor: "#441da0",
-                    background: "#f5f2ff",
+                    borderColor: "primary.main",
+                    background: isDark ? "rgba(167, 139, 250, 0.14)" : "#f5f2ff",
                     backgroundImage: "none",
                   },
                 }}
@@ -465,14 +472,14 @@ const JobsInRwandaExplorer = ({ compact = false, showViewAllLink = false }) => {
               minWidth: { md: 280 },
               flex: { md: "0 0 295px" },
               "& .MuiOutlinedInput-root": {
-                bgcolor: "#ffffff",
+                bgcolor: isDark ? "#121826" : "#ffffff",
                 borderRadius: 2,
               },
             }}
             InputProps={{
               startAdornment: (
                 <InputAdornment position="start">
-                  <SearchIcon fontSize="small" sx={{ color: "#5f6368" }} />
+                  <SearchIcon fontSize="small" sx={{ color: "text.secondary" }} />
                 </InputAdornment>
               ),
             }}
@@ -508,14 +515,30 @@ const JobsInRwandaExplorer = ({ compact = false, showViewAllLink = false }) => {
                     px: 1.75,
                     py: 0.6,
                     boxShadow: "none",
-                    borderColor: active ? "#441da0" : "#dadce0",
-                    background: active ? "#ede9fe" : "#ffffff",
+                    borderColor: active
+                      ? "primary.main"
+                      : isDark
+                        ? "rgba(148, 163, 184, 0.28)"
+                        : "#dadce0",
+                    background: active
+                      ? isDark
+                        ? "rgba(167, 139, 250, 0.2)"
+                        : "#ede9fe"
+                      : isDark
+                        ? "#182235"
+                        : "#ffffff",
                     backgroundImage: "none",
-                    color: active ? "#441da0" : "#3c4043",
+                    color: active ? "primary.main" : "text.primary",
                     "&:hover": {
                       boxShadow: "none",
-                      borderColor: "#441da0",
-                      background: active ? "#ddd6fe" : "#f8f7fc",
+                      borderColor: "primary.main",
+                      background: active
+                        ? isDark
+                          ? "rgba(167, 139, 250, 0.28)"
+                          : "#ddd6fe"
+                        : isDark
+                          ? "rgba(167, 139, 250, 0.1)"
+                          : "#f8f7fc",
                       backgroundImage: "none",
                     },
                   }}
@@ -537,7 +560,7 @@ const JobsInRwandaExplorer = ({ compact = false, showViewAllLink = false }) => {
             minHeight: paneHeight,
           }}
         >
-          <Box sx={{ p: 2, borderRight: { md: "1px solid #e6e3f0" } }}>
+          <Box sx={{ p: 2, borderRight: { md: 1 }, borderColor: "divider" }}>
             {[0, 1, 2, 3, 4].map((idx) => (
               <Box key={idx} sx={{ mb: 2 }}>
                 <Skeleton variant="text" width="75%" height={24} />
@@ -554,8 +577,8 @@ const JobsInRwandaExplorer = ({ compact = false, showViewAllLink = false }) => {
         </Box>
       ) : hasError ? (
         <Box sx={{ p: 4, textAlign: "center" }}>
-          <WorkOutlineIcon sx={{ fontSize: 38, color: "#9aa0a6" }} />
-          <Typography variant="subtitle1" fontWeight={700} sx={{ mt: 1, color: "#202124" }}>
+          <WorkOutlineIcon sx={{ fontSize: 38, color: "text.disabled" }} />
+          <Typography variant="subtitle1" fontWeight={700} sx={{ mt: 1, color: "text.primary" }}>
             Unable to load live jobs right now
           </Typography>
           <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5, mb: 2 }}>
@@ -578,8 +601,8 @@ const JobsInRwandaExplorer = ({ compact = false, showViewAllLink = false }) => {
         </Box>
       ) : filteredJobs.length === 0 ? (
         <Box sx={{ p: 4, textAlign: "center" }}>
-          <WorkOutlineIcon sx={{ fontSize: 38, color: "#9aa0a6" }} />
-          <Typography variant="subtitle1" fontWeight={700} sx={{ mt: 1, color: "#202124" }}>
+          <WorkOutlineIcon sx={{ fontSize: 38, color: "text.disabled" }} />
+          <Typography variant="subtitle1" fontWeight={700} sx={{ mt: 1, color: "text.primary" }}>
             No jobs match this view
           </Typography>
           <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5, mb: 2 }}>
@@ -614,9 +637,10 @@ const JobsInRwandaExplorer = ({ compact = false, showViewAllLink = false }) => {
             sx={{
               maxHeight: { xs: 320, md: paneHeight },
               overflowY: "auto",
-              borderRight: { md: "1px solid #e6e3f0" },
-              borderBottom: { xs: "1px solid #e6e3f0", md: "none" },
-              bgcolor: "#ffffff",
+              borderRight: { md: 1 },
+              borderBottom: { xs: 1, md: 0 },
+              borderColor: "divider",
+              bgcolor: "background.paper",
             }}
           >
             {filteredJobs.map((job) => {
@@ -639,22 +663,31 @@ const JobsInRwandaExplorer = ({ compact = false, showViewAllLink = false }) => {
                     width: "100%",
                     textAlign: "left",
                     border: 0,
-                    borderBottom: "1px solid #eef0f3",
-                    borderLeft: isSelected
-                      ? "3px solid #441da0"
-                      : "3px solid transparent",
+                    borderBottom: "1px solid",
+                    borderColor: "divider",
+                    borderLeft: "3px solid",
+                    borderLeftColor: isSelected ? "primary.main" : "transparent",
                     p: 2,
                     cursor: "pointer",
                     display: "flex",
                     alignItems: "flex-start",
                     gap: 1.5,
-                    bgcolor: isSelected ? "#f5f2ff" : "#ffffff",
+                    bgcolor: isSelected
+                      ? isDark
+                        ? "rgba(167, 139, 250, 0.12)"
+                        : "#f5f2ff"
+                      : "background.paper",
                     transition: "background-color 0.15s ease",
                     "&:hover": {
-                      bgcolor: isSelected ? "#ede9fe" : "#f9f8fc",
+                      bgcolor: isSelected
+                        ? isDark
+                          ? "rgba(167, 139, 250, 0.18)"
+                          : "#ede9fe"
+                        : "action.hover",
                     },
                     "&:focus-visible": {
-                      outline: "2px solid #441da0",
+                      outline: "2px solid",
+                      outlineColor: "primary.main",
                       outlineOffset: "-2px",
                     },
                   }}
@@ -668,7 +701,7 @@ const JobsInRwandaExplorer = ({ compact = false, showViewAllLink = false }) => {
                       variant="subtitle2"
                       fontWeight={700}
                       sx={{
-                        color: isSelected ? "#441da0" : "#202124",
+                        color: isSelected ? "primary.main" : "text.primary",
                         lineHeight: 1.35,
                         display: "-webkit-box",
                         WebkitLineClamp: 2,
@@ -681,7 +714,7 @@ const JobsInRwandaExplorer = ({ compact = false, showViewAllLink = false }) => {
                     <Typography
                       variant="body2"
                       noWrap
-                      sx={{ color: "#3c4043", fontSize: 13, fontWeight: 500, mt: 0.25 }}
+                      sx={{ color: "text.secondary", fontSize: 13, fontWeight: 500, mt: 0.25 }}
                     >
                       {employerName}
                     </Typography>
@@ -691,7 +724,7 @@ const JobsInRwandaExplorer = ({ compact = false, showViewAllLink = false }) => {
                       useFlexGap
                       flexWrap="wrap"
                       alignItems="center"
-                      sx={{ mt: 0.6, color: "#5f6368", fontVariantNumeric: "tabular-nums" }}
+                      sx={{ mt: 0.6, color: "text.secondary", fontVariantNumeric: "tabular-nums" }}
                     >
                       <Stack direction="row" spacing={0.4} alignItems="center">
                         <LocationOnOutlinedIcon sx={{ fontSize: 14 }} />
@@ -712,7 +745,7 @@ const JobsInRwandaExplorer = ({ compact = false, showViewAllLink = false }) => {
                       {job.isUrgent && (
                         <Typography
                           variant="caption"
-                          sx={{ color: "#b91c1c", fontWeight: 700 }}
+                          sx={{ color: "error.main", fontWeight: 700 }}
                         >
                           Urgent
                         </Typography>
@@ -733,7 +766,7 @@ const JobsInRwandaExplorer = ({ compact = false, showViewAllLink = false }) => {
               maxHeight: { xs: "none", md: paneHeight },
               overflowY: { md: "auto" },
               p: { xs: 2, sm: 3 },
-              bgcolor: "#ffffff",
+              bgcolor: "background.paper",
             }}
           >
             {selectedDetail && (
@@ -752,7 +785,7 @@ const JobsInRwandaExplorer = ({ compact = false, showViewAllLink = false }) => {
                       variant="h5"
                       fontWeight={800}
                       sx={{
-                        color: "#202124",
+                        color: "text.primary",
                         lineHeight: 1.25,
                         textWrap: "balance",
                       }}
@@ -761,7 +794,7 @@ const JobsInRwandaExplorer = ({ compact = false, showViewAllLink = false }) => {
                     </Typography>
                     <Typography
                       variant="body2"
-                      sx={{ color: "#3c4043", fontWeight: 600, mt: 0.5 }}
+                      sx={{ color: "text.secondary", fontWeight: 600, mt: 0.5 }}
                     >
                       {selectedEmployer} · {selectedCity}
                     </Typography>
@@ -808,13 +841,13 @@ const JobsInRwandaExplorer = ({ compact = false, showViewAllLink = false }) => {
                       textTransform: "none",
                       fontWeight: 700,
                       borderRadius: 2,
-                      borderColor: "#dadce0",
-                      color: "#1a73e8",
-                      background: "#ffffff",
+                      borderColor: isDark ? "rgba(148, 163, 184, 0.28)" : "#dadce0",
+                      color: isDark ? "#60a5fa" : "#1a73e8",
+                      background: isDark ? "#182235" : "#ffffff",
                       backgroundImage: "none",
                       "&:hover": {
-                        borderColor: "#1a73e8",
-                        background: "#f4f8fe",
+                        borderColor: isDark ? "#60a5fa" : "#1a73e8",
+                        background: isDark ? "rgba(96, 165, 250, 0.14)" : "#f4f8fe",
                         backgroundImage: "none",
                       },
                     }}
@@ -836,13 +869,19 @@ const JobsInRwandaExplorer = ({ compact = false, showViewAllLink = false }) => {
                       textTransform: "none",
                       fontWeight: 700,
                       borderRadius: 2,
-                      borderColor: "#d6d1e8",
-                      color: "#441da0",
-                      background: isCopied ? "#ede9fe" : "#ffffff",
+                      borderColor: isDark ? "rgba(167, 139, 250, 0.35)" : "#d6d1e8",
+                      color: "primary.main",
+                      background: isCopied
+                        ? isDark
+                          ? "rgba(167, 139, 250, 0.2)"
+                          : "#ede9fe"
+                        : isDark
+                          ? "#182235"
+                          : "#ffffff",
                       backgroundImage: "none",
                       "&:hover": {
-                        borderColor: "#441da0",
-                        background: "#f5f2ff",
+                        borderColor: "primary.main",
+                        background: isDark ? "rgba(167, 139, 250, 0.14)" : "#f5f2ff",
                         backgroundImage: "none",
                       },
                     }}
@@ -857,14 +896,15 @@ const JobsInRwandaExplorer = ({ compact = false, showViewAllLink = false }) => {
                       mb: 2.5,
                       p: 2,
                       borderRadius: 2,
-                      bgcolor: "#faf9fe",
-                      border: "1px solid #eceaf4",
+                      bgcolor: isDark ? "rgba(167, 139, 250, 0.08)" : "#faf9fe",
+                      border: "1px solid",
+                      borderColor: "divider",
                     }}
                   >
                     <Typography
                       variant="subtitle2"
                       fontWeight={700}
-                      sx={{ color: "#202124", mb: 1.25 }}
+                      sx={{ color: "text.primary", mb: 1.25 }}
                     >
                       Job highlights
                     </Typography>
@@ -879,7 +919,7 @@ const JobsInRwandaExplorer = ({ compact = false, showViewAllLink = false }) => {
                         <Box key={item.label}>
                           <Typography
                             variant="caption"
-                            sx={{ color: "#5f6368", display: "block" }}
+                            sx={{ color: "text.secondary", display: "block" }}
                           >
                             {item.label}
                           </Typography>
@@ -887,7 +927,7 @@ const JobsInRwandaExplorer = ({ compact = false, showViewAllLink = false }) => {
                             variant="body2"
                             fontWeight={600}
                             sx={{
-                              color: "#202124",
+                              color: "text.primary",
                               fontVariantNumeric: "tabular-nums",
                             }}
                           >
@@ -899,20 +939,20 @@ const JobsInRwandaExplorer = ({ compact = false, showViewAllLink = false }) => {
                   </Box>
                 )}
 
-                <Divider sx={{ mb: 2.5, borderColor: "#eef0f3" }} />
+                <Divider sx={{ mb: 2.5 }} />
 
                 <Box>
                   <Typography
                     variant="subtitle1"
                     fontWeight={700}
-                    sx={{ color: "#202124", mb: 1 }}
+                    sx={{ color: "text.primary", mb: 1 }}
                   >
                     Job description
                   </Typography>
                   {selectedDetail.jobDescription ? (
                     <RichHtmlContent
                       html={selectedDetail.jobDescription}
-                      sx={{ fontSize: 14.5, color: "#3c4043" }}
+                      sx={{ fontSize: 14.5, color: "text.primary" }}
                     />
                   ) : (
                     <Typography variant="body2" color="text.secondary">
@@ -933,13 +973,13 @@ const JobsInRwandaExplorer = ({ compact = false, showViewAllLink = false }) => {
                       <Typography
                         variant="subtitle1"
                         fontWeight={700}
-                        sx={{ color: "#202124", mb: 1 }}
+                        sx={{ color: "text.primary", mb: 1 }}
                       >
                         Qualifications &amp; requirements
                       </Typography>
                       <RichHtmlContent
                         html={selectedDetail.jobRequirement}
-                        sx={{ fontSize: 14.5, color: "#3c4043" }}
+                        sx={{ fontSize: 14.5, color: "text.primary" }}
                       />
                     </Box>
                   )}
@@ -949,13 +989,13 @@ const JobsInRwandaExplorer = ({ compact = false, showViewAllLink = false }) => {
                       <Typography
                         variant="subtitle1"
                         fontWeight={700}
-                        sx={{ color: "#202124", mb: 1 }}
+                        sx={{ color: "text.primary", mb: 1 }}
                       >
                         Benefits
                       </Typography>
                       <RichHtmlContent
                         html={selectedDetail.benefitsEnjoyed}
-                        sx={{ fontSize: 14.5, color: "#3c4043" }}
+                        sx={{ fontSize: 14.5, color: "text.primary" }}
                       />
                     </Box>
                   )}

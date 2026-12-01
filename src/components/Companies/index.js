@@ -199,7 +199,7 @@ const Companies = ({ setNoindex = true, showDirectoryExtras = true }) => {
         {isLoading ? (
           <Grid container spacing={2}>
             {Array.from(Array(12).keys()).map((value) => (
-              <Grid item xs={12} sm={12} md={6} lg={4} xl={4} key={value.id}>
+              <Grid item xs={12} sm={12} md={6} lg={4} xl={4} key={value}>
                 <Company.Loading />
               </Grid>
             ))}

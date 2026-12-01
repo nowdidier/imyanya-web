@@ -1,11 +1,12 @@
 import React from "react";
 import "mdb-react-ui-kit/dist/css/mdb.min.css";
 
+import { useTheme } from "@mui/material";
 import { ChatContext } from "../../../../context/ChatProvider";
 import { formatMessageDate } from "../../../../utils/dateHelper";
-import defaultTheme from "../../../../themeConfigs/defaultTheme";
 
 const Message = ({ userId, text, avatarUrl, createdAt }) => {
+  const theme = useTheme();
   const { currentUserChat } = React.useContext(ChatContext);
 
   return (
@@ -65,8 +66,8 @@ const Message = ({ userId, text, avatarUrl, createdAt }) => {
             <p
               className="small p-2 ms-3 mb-1"
               style={{
-                backgroundColor: defaultTheme.palette.grey[300],
-                color: defaultTheme.palette.grey[800],
+                backgroundColor: theme.palette.grey[300],
+                color: theme.palette.grey[800],
                 borderTopLeftRadius: 6,
                 borderTopRightRadius: 6,
                 borderBottomRightRadius: 6,

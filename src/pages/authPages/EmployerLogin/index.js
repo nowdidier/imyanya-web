@@ -27,12 +27,15 @@ import tokenService from '../../../services/tokenService';
 
 import EmployerLoginForm from '../../components/auths/EmployerLoginForm';
 
-const StyledCard = styled(Card)(() => ({
-  background: 'rgba(255, 255, 255, 0.9)',
+const StyledCard = styled(Card)(({ theme }) => ({
+  background:
+    theme.palette.mode === 'dark'
+      ? 'rgba(17, 24, 39, 0.92)'
+      : 'rgba(255, 255, 255, 0.9)',
   backdropFilter: 'blur(10px)',
   borderRadius: '16px',
   boxShadow: '0 8px 32px rgba(0, 0, 0, 0.1)',
- transition: 'all 0.3s ease',
+  transition: 'all 0.3s ease',
 }));
 
 const StyledAvatar = styled(Avatar)(({ theme }) => ({

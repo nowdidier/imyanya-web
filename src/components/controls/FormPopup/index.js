@@ -92,9 +92,10 @@ const Popup = ({
             sx={{
               py: 2,
               px: 3,
-              background: 'white',
-              borderTop: '1px solid #dadce0',
-              boxShadow: '0 -2px 12px rgba(0,0,0,0.06)',
+              backgroundColor: 'background.paper',
+              borderTop: '1px solid',
+              borderColor: 'divider',
+              boxShadow: '0 -2px 12px rgba(0,0,0,0.08)',
               gap: 1.5,
               flexWrap: 'wrap',
               position: 'sticky',
@@ -111,9 +112,9 @@ const Popup = ({
                 borderRadius: '20px',
                 px: 3,
                 fontWeight: 600,
-                borderColor: '#dadce0',
-                color: '#3c4043',
-                '&:hover': { borderColor: '#1a73e8', backgroundColor: '#f6fafe' },
+                borderColor: 'divider',
+                color: 'text.primary',
+                '&:hover': { borderColor: 'primary.main', backgroundColor: 'action.hover' },
                 flex: { xs: 1, sm: 'none' },
               }}
             >

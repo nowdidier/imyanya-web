@@ -93,15 +93,16 @@ const MetricCard = ({ label, display }) => (
     sx={{
       p: 2,
       borderRadius: 2,
-      border: "1px solid #e8eaed",
-      bgcolor: "#f8f9fa",
+      border: "1px solid",
+      borderColor: "divider",
+      bgcolor: "action.hover",
       height: "100%",
     }}
   >
     <Typography variant="caption" color="text.secondary" sx={{ display: "block", mb: 0.5 }}>
       {label}
     </Typography>
-    <Typography variant="h6" fontWeight={800} sx={{ color: "#202124", wordBreak: "break-word" }}>
+    <Typography variant="h6" fontWeight={800} sx={{ color: "text.primary", wordBreak: "break-word" }}>
       {display}
     </Typography>
   </Box>
@@ -128,7 +129,7 @@ const BarsBlock = ({ label, items }) => {
             <LinearProgress
               variant="determinate"
               value={Math.max(2, (Number(item.value) / max) * 100)}
-              sx={{ height: 8, borderRadius: 4, mt: 0.5, bgcolor: "#e8eaed" }}
+              sx={{ height: 8, borderRadius: 4, mt: 0.5, bgcolor: "action.selected" }}
             />
           </Box>
         ))}
@@ -142,10 +143,10 @@ const DataTable = ({ label, columns, rows }) => (
     <Typography variant="subtitle1" fontWeight={700} gutterBottom>
       {label}
     </Typography>
-    <TableContainer sx={{ border: "1px solid #e8eaed", borderRadius: 2 }}>
+    <TableContainer sx={{ border: "1px solid", borderColor: "divider", borderRadius: 2 }}>
       <Table size="small">
         <TableHead>
-          <TableRow sx={{ bgcolor: "#f8f9fa" }}>
+          <TableRow sx={{ bgcolor: "action.hover" }}>
             {columns.map((column, index) => (
               <TableCell key={index} sx={{ fontWeight: 700 }}>
                 {column}
@@ -438,7 +439,16 @@ const ToolRunnerPage = () => {
       if (output.id === "total-score") return <MetricCard key={output.id} label={output.label} display={`${totalScore} points`} />;
       if (output.id === "primary-path") {
         return (
-          <Card key={output.id} variant="outlined" sx={{ mb: 3, borderRadius: 2, borderColor: "#1a73e8", bgcolor: "#f6fafe" }}>
+          <Card
+            key={output.id}
+            variant="outlined"
+            sx={{
+              mb: 3,
+              borderRadius: 2,
+              borderColor: "primary.main",
+              bgcolor: "action.selected",
+            }}
+          >
             <CardContent>
               <Typography variant="subtitle1" fontWeight={800}>{first?.result.title}</Typography>
               <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>{first?.result.description}</Typography>
@@ -490,7 +500,7 @@ const ToolRunnerPage = () => {
           <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 1 }}>
             <Typography variant="subtitle1" fontWeight={700}>{output.label}</Typography>
             {copyable && (
-              <IconButton size="small" onClick={() => copyText(String(result))} sx={{ border: "1px solid #dadce0", borderRadius: 2 }} aria-label={`Copy ${output.label}`}>
+              <IconButton size="small" onClick={() => copyText(String(result))} sx={{ border: "1px solid", borderColor: "divider", borderRadius: 2 }} aria-label={`Copy ${output.label}`}>
                 <ContentCopyIcon sx={{ fontSize: 16 }} />
               </IconButton>
             )}
@@ -538,7 +548,7 @@ const ToolRunnerPage = () => {
           <Grid container spacing={1.5}>
             {(result.columns || []).map((col, i) => (
               <Grid item xs={12} sm={6} md={4} key={i}>
-                <Box sx={{ border: "1px solid #e8eaed", borderRadius: 2, p: 1.5, height: "100%" }}>
+                <Box sx={{ border: "1px solid", borderColor: "divider", borderRadius: 2, p: 1.5, height: "100%" }}>
                   <Stack direction="row" spacing={1} alignItems="center" sx={{ mb: 1 }}>
                     <Box sx={{ width: 10, height: 10, borderRadius: "50%", bgcolor: colors[col.color] || "#9aa0a6" }} />
                     <Typography variant="subtitle2" fontWeight={700}>{col.name} ({col.items.length})</Typography>
@@ -649,7 +659,7 @@ const ToolRunnerPage = () => {
 
         <Grid container spacing={3} alignItems="flex-start">
           <Grid item xs={12} md={5}>
-            <Card variant="outlined" sx={{ borderRadius: 3, borderColor: "#dadce0", position: { md: "sticky" }, top: 16 }}>
+            <Card variant="outlined" sx={{ borderRadius: 3, borderColor: "divider", position: { md: "sticky" }, top: 16 }}>
               <CardContent sx={{ p: { xs: 2, md: 3 } }}>
                 <Typography variant="h6" fontWeight={700} gutterBottom>
                   Your details
@@ -681,7 +691,7 @@ const ToolRunnerPage = () => {
           </Grid>
 
           <Grid item xs={12} md={7}>
-            <Card variant="outlined" sx={{ borderRadius: 3, borderColor: "#dadce0" }}>
+            <Card variant="outlined" sx={{ borderRadius: 3, borderColor: "divider" }}>
               <CardContent sx={{ p: { xs: 2, md: 3 } }}>
                 <Typography variant="h6" fontWeight={700} gutterBottom>
                   Your results
@@ -694,7 +704,7 @@ const ToolRunnerPage = () => {
         </Grid>
 
         {checklistCats && (
-          <Card variant="outlined" sx={{ mt: 3, borderRadius: 3, borderColor: "#dadce0" }}>
+          <Card variant="outlined" sx={{ mt: 3, borderRadius: 3, borderColor: "divider" }}>
             <CardContent sx={{ p: { xs: 2, md: 3 } }}>
               <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 1 }}>
                 <Typography variant="h6" fontWeight={700}>Interactive checklist</Typography>
@@ -715,8 +725,8 @@ const ToolRunnerPage = () => {
                           p: 1.5,
                           borderRadius: 2,
                           border: "1px solid",
-                          borderColor: checked.includes(item.id) ? "#1a73e8" : "#e8eaed",
-                          bgcolor: checked.includes(item.id) ? "#f6fafe" : "white",
+                          borderColor: checked.includes(item.id) ? "primary.main" : "divider",
+                          bgcolor: checked.includes(item.id) ? "action.selected" : "background.paper",
                           cursor: "pointer",
                         }}
                       >
@@ -744,7 +754,7 @@ const ToolRunnerPage = () => {
         )}
 
         {scoreCats && (
-          <Card variant="outlined" sx={{ mt: 3, borderRadius: 3, borderColor: "#dadce0" }}>
+          <Card variant="outlined" sx={{ mt: 3, borderRadius: 3, borderColor: "divider" }}>
             <CardContent sx={{ p: { xs: 2, md: 3 } }}>
               <Typography variant="h6" fontWeight={700} gutterBottom>
                 Rate yourself honestly
@@ -759,7 +769,7 @@ const ToolRunnerPage = () => {
                   </Typography>
                   <Stack spacing={1.5}>
                     {(cat.questions || []).map((q) => (
-                      <Box key={q.id} sx={{ p: 1.5, border: "1px solid #e8eaed", borderRadius: 2 }}>
+                      <Box key={q.id} sx={{ p: 1.5, border: "1px solid", borderColor: "divider", borderRadius: 2 }}>
                         <Typography variant="body2" fontWeight={600} sx={{ mb: 1 }}>{q.text}</Typography>
                         <RadioGroup value={String(answers[q.id] ?? "")} onChange={(e) => setAnswers((prev) => ({ ...prev, [q.id]: e.target.value }))}>
                           {(q.options || []).map((opt) => (
@@ -776,7 +786,7 @@ const ToolRunnerPage = () => {
         )}
 
         {quiz && (
-          <Card variant="outlined" sx={{ mt: 3, borderRadius: 3, borderColor: "#dadce0" }}>
+          <Card variant="outlined" sx={{ mt: 3, borderRadius: 3, borderColor: "divider" }}>
             <CardContent sx={{ p: { xs: 2, md: 3 } }}>
               <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 1 }}>
                 <Typography variant="h6" fontWeight={700}>Assessment questions</Typography>
@@ -785,7 +795,7 @@ const ToolRunnerPage = () => {
               <LinearProgress variant="determinate" value={quiz.total > 0 ? (quiz.answered / quiz.total) * 100 : 0} sx={{ height: 8, borderRadius: 4, mb: 2 }} />
               <Stack spacing={2}>
                 {(tool.questions || []).map((q, qi) => (
-                  <Box key={q.id} sx={{ p: 1.5, border: "1px solid #e8eaed", borderRadius: 2 }}>
+                  <Box key={q.id} sx={{ p: 1.5, border: "1px solid", borderColor: "divider", borderRadius: 2 }}>
                     <Typography variant="body2" fontWeight={700} sx={{ mb: 1 }}>{qi + 1}. {q.text}</Typography>
                     <RadioGroup value={String(answers[q.id] ?? "")} onChange={(e) => setAnswers((prev) => ({ ...prev, [q.id]: e.target.value }))}>
                       {(q.options || []).map((opt) => (
@@ -800,7 +810,7 @@ const ToolRunnerPage = () => {
         )}
 
         {countdown && (
-          <Card variant="outlined" sx={{ mt: 3, borderRadius: 3, borderColor: "#dadce0" }}>
+          <Card variant="outlined" sx={{ mt: 3, borderRadius: 3, borderColor: "divider" }}>
             <CardContent sx={{ p: { xs: 2, md: 3 } }}>
               <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 1 }}>
                 <Typography variant="h6" fontWeight={700}>Day-by-day plan</Typography>
@@ -824,8 +834,8 @@ const ToolRunnerPage = () => {
                           p: 1.5,
                           borderRadius: 2,
                           border: "1px solid",
-                          borderColor: checked.includes(task.id) ? "#1a73e8" : "#e8eaed",
-                          bgcolor: checked.includes(task.id) ? "#f6fafe" : "white",
+                          borderColor: checked.includes(task.id) ? "primary.main" : "divider",
+                          bgcolor: checked.includes(task.id) ? "action.selected" : "background.paper",
                           cursor: "pointer",
                         }}
                       >
@@ -848,7 +858,7 @@ const ToolRunnerPage = () => {
         )}
 
         {tool.slug === "job-search-tracker" && (
-          <Card variant="outlined" sx={{ mt: 3, borderRadius: 3, borderColor: "#dadce0" }}>
+          <Card variant="outlined" sx={{ mt: 3, borderRadius: 3, borderColor: "divider" }}>
             <CardContent sx={{ p: { xs: 2, md: 3 } }}>
               <Typography variant="h6" fontWeight={700} gutterBottom>
                 My applications ({entries.length})
@@ -892,10 +902,10 @@ const ToolRunnerPage = () => {
                   No applications tracked yet — add your first one above. Everything is saved in this browser.
                 </Typography>
               ) : (
-                <TableContainer sx={{ border: "1px solid #e8eaed", borderRadius: 2 }}>
+                <TableContainer sx={{ border: "1px solid", borderColor: "divider", borderRadius: 2 }}>
                   <Table size="small">
                     <TableHead>
-                      <TableRow sx={{ bgcolor: "#f8f9fa" }}>
+                      <TableRow sx={{ bgcolor: "action.hover" }}>
                         <TableCell sx={{ fontWeight: 700 }}>Company</TableCell>
                         <TableCell sx={{ fontWeight: 700 }}>Role</TableCell>
                         <TableCell sx={{ fontWeight: 700 }}>Date</TableCell>
@@ -932,10 +942,10 @@ const ToolRunnerPage = () => {
                   <Typography variant="subtitle1" fontWeight={700} gutterBottom>
                     Suggested weekly rhythm
                   </Typography>
-                  <TableContainer sx={{ border: "1px solid #e8eaed", borderRadius: 2 }}>
+                  <TableContainer sx={{ border: "1px solid", borderColor: "divider", borderRadius: 2 }}>
                     <Table size="small">
                       <TableHead>
-                        <TableRow sx={{ bgcolor: "#f8f9fa" }}>
+                        <TableRow sx={{ bgcolor: "action.hover" }}>
                           <TableCell sx={{ fontWeight: 700 }}>Day</TableCell>
                           <TableCell sx={{ fontWeight: 700 }}>Activities</TableCell>
                           <TableCell sx={{ fontWeight: 700 }}>Focus</TableCell>
@@ -959,7 +969,7 @@ const ToolRunnerPage = () => {
         )}
 
         {Array.isArray(tool.tips) && tool.tips.length > 0 && (
-          <Card variant="outlined" sx={{ mt: 3, borderRadius: 3, borderColor: "#dadce0", bgcolor: "#f6fafe" }}>
+          <Card variant="outlined" sx={{ mt: 3, borderRadius: 3, borderColor: "divider", bgcolor: "action.hover" }}>
             <CardContent sx={{ p: { xs: 2, md: 3 } }}>
               <Typography variant="h6" fontWeight={700} gutterBottom>
                 Tips for Rwanda
@@ -982,7 +992,7 @@ const ToolRunnerPage = () => {
             <Grid container spacing={2}>
               {related.map((item) => (
                 <Grid item xs={12} sm={4} key={item.slug}>
-                  <Card variant="outlined" sx={{ height: "100%", borderRadius: 3, borderColor: "#dadce0" }}>
+                  <Card variant="outlined" sx={{ height: "100%", borderRadius: 3, borderColor: "divider" }}>
                     <CardContent>
                       <Typography variant="subtitle1" fontWeight={700}>{item.name}</Typography>
                       <Typography variant="body2" color="text.secondary" sx={{ mb: 1.5 }}>

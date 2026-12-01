@@ -1,0 +1,546 @@
+export const SUPPORTED_LANGUAGES = [
+  { code: "en", shortLabel: "EN", label: "English", flag: "🇬🇧" },
+  { code: "rw", shortLabel: "RW", label: "Kinyarwanda", flag: "🇷🇼" },
+  { code: "fr", shortLabel: "FR", label: "Français", flag: "🇫🇷" },
+];
+
+export const DEFAULT_LANGUAGE = "en";
+export const LANGUAGE_STORAGE_KEY = "imyanya-lang-v1";
+
+export const TRANSLATIONS = {
+  en: {
+    nav: {
+      jobs: "Jobs",
+      company: "Company",
+      careerGuide: "Career Guide",
+      makeCvCl: "Make CV & CL",
+      aboutUs: "About Us",
+      bookEvents: "Book Events",
+      postJob: "Post a Job",
+      login: "Login",
+      register: "Register",
+      logout: "Logout",
+      lightMode: "Light mode",
+      darkMode: "Dark mode",
+      switchToDark: "Switch to dark mode",
+      switchToLight: "Switch to light mode",
+      language: "Language",
+    },
+    hero: {
+      badge: "LIVE • RWANDA'S #1 JOB PORTAL",
+      titlePrefix: "Find Jobs in Rwanda",
+      titleHighlight: "— Imyanya y'akazi",
+      subtitle:
+        "Daily Kigali vacancies, NGO jobs, scholarships, internships & remote roles. Build a free CV, get alerts before deadlines — and apply in 1 click.",
+      trending: "Trending:",
+      trustFree: "100% Free",
+      trustVerified: "Verified employers",
+      trustDaily: "New jobs daily",
+      joinFree: "Join free in 60s →",
+    },
+    home: {
+      eyebrowEmployers: "Employers",
+      titleEmployers: "Explore All Companies",
+      urgentTitle: "Urgent Jobs in Rwanda",
+      urgentSubtitle: "Employers hiring right now — apply before deadlines pass",
+      eyebrowAllOpp: "All opportunities",
+      titleAllOpp: "All Opportunities for Rwandans",
+      viewAllOpp: "View all opportunities",
+      eyebrowCareers: "Careers",
+      titleCareers: "Popular Job Categories in Rwanda",
+      eyebrowHow: "How it works",
+      titleHow: "How Imyanya Works",
+      browseJobs: "Browse Jobs in Rwanda",
+      buildCv: "Build a Free CV",
+      eyebrowAllJobs: "All jobs",
+      titleLatestJobs: "Latest jobs in Rwanda",
+      viewAllJobs: "View all jobs",
+      recommendedTitle: "Recommended jobs for you",
+      ctaBannerTitle: "Looking for the right opportunity in Rwanda?",
+      ctaBannerSubtitle:
+        "Search all jobs, scholarships, fellowships, grants, tenders, and explore companies hiring now.",
+      exploreCompanies: "Explore companies",
+      eyebrowCommunity: "Community",
+      ratingsTitle: "User Ratings",
+      ratingsSubtitle:
+        "Real feedback from job seekers and employers using Imyanya across Rwanda.",
+    },
+    jobsPage: {
+      breadcrumbHome: "Home",
+      breadcrumbJobs: "Jobs in Rwanda",
+      title: "Jobs & Opportunities in Rwanda",
+      subtitle:
+        "Browse verified Rwanda job vacancies alongside bilateral scholarships, fellowships, youth grants, public tenders, internships, and remote global opportunities open to Rwandans.",
+      tabVacancies: "Jobs & Vacancies",
+      tabOpportunities: "All Opportunities",
+      tabOpportunitiesSub: "Scholarships, Grants, Tenders & Remote",
+      readyTitle: "Ready to apply?",
+      readySubAuth:
+        "Browse jobs and apply through Imyanya or the official website when available.",
+      readySubGuest:
+        "Sign in to apply on Imyanya. You can also apply through the official website when available.",
+      signInApply: "Sign in to apply",
+      mapTitle: "Jobs & opportunities on the map",
+      mapSubtitle:
+        "Explore local roles across Rwanda and international scholarships pinned by capital. Click a pin to inspect.",
+      suggestedJobs: "Suggested jobs",
+    },
+    opp: {
+      all: "All opportunities",
+      job: "Jobs in Rwanda",
+      scholarship: "Scholarships",
+      fellowship: "Fellowships & Exchanges",
+      grant: "Grants & Funding",
+      tender: "Tenders & RFPs",
+      internship: "Internships",
+      remote: "Remote Worldwide",
+      scopeAll: "All locations",
+      scopeRwanda: "In Rwanda",
+      scopeRemote: "Remote / Online",
+      scopeGlobal: "Abroad / International",
+      searchPlaceholderCompact:
+        "Search jobs, scholarships, grants, tenders, or remote roles...",
+      searchPlaceholderFull:
+        "Search jobs, scholarships, grants, tenders, districts...",
+      refreshFeeds: "Refresh feeds",
+      refreshing: "Refreshing…",
+      refresh: "Refresh",
+      updating: "Updating…",
+      loading:
+        "Loading local Rwanda jobs, scholarships, fellowships, grants, tenders, internships, and remote roles…",
+      subtitleCount:
+        "{{count}} live opportunities from {{sources}} free public feeds and official Rwanda portals.",
+      searchResults: "Search results",
+      opportunitiesCount: "{{count}} opportunities",
+      sourcesConnected: "{{sources}} free public sources connected",
+      noMatch: "No opportunities matched your filters",
+      resetFilters: "Reset filters",
+      categoriesTitle: "Opportunity categories",
+      portalsTitle: "Official Rwanda portals",
+      visitPortal: "Visit official portal",
+      openOfficial: "Open official link",
+    },
+    nudge: {
+      stickyHeadline: "Free account = 3× more interviews 🇷🇼",
+      stickySubline: "Join free in 60 seconds — CV builder + alerts included.",
+      signUpFree: "Sign up free",
+      freeForever: "FREE FOREVER",
+      headline: "Stop scrolling jobs. Start getting hired.",
+      subline:
+        "Create your free account in 60 seconds and apply faster than everyone else.",
+      createAccount: "Create free account",
+      haveAccount: "I already have an account",
+      footerNote: "No fees • No spam • Unsubscribe anytime",
+    },
+    strip: {
+      title: "Find jobs in Rwanda",
+      placeholder: "Try “accountant Kigali”…",
+      search: "Search",
+      freshVacancies: "Fresh vacancies",
+    },
+    footer: {
+      aboutImyanya: "About Imyanya",
+      careerGuide: "Rwanda Career Guide",
+      careerAdvice: "Career Advice Articles",
+      contact: "Contact",
+      faq: "FAQ",
+      editorial: "Editorial Policy",
+      correction: "Correction Policy",
+      verification: "Verification Policy",
+      terms: "Terms of Use",
+      privacy: "Privacy Policy",
+      forEmployers: "For Employers",
+      postJob: "Post a Job",
+      searchResumes: "Search Resumes",
+      employerMgmt: "Employer Management",
+      messages: "Messages",
+      notifications: "Notifications",
+      recruitmentHelp: "Recruitment help — Dukeneye gufashwa gushaka umukozi",
+      forJobSeekers: "For Job Seekers",
+      jobs: "Jobs",
+      company: "Company",
+      eventsTickets: "Events & Tickets",
+      candidateMgmt: "Candidate Management",
+      popularSearches: "Popular Searches",
+      mobileApp: "Mobile App",
+      connectWith: "Connect with Imyanya",
+      followUs:
+        "Follow us for daily jobs, CV tips, and interview advice — and tell a friend: good jobs deserve good sharing.",
+    },
+    pages: {
+      companiesTitle: "Companies Hiring in Rwanda",
+      careerGuideTitle: "Rwanda Career Guide",
+      careerToolsTitle: "Free Career Tools & CV Builders",
+      aboutTitle: "About Imyanya",
+      faqTitle: "Frequently Asked Questions",
+      contactTitle: "Contact Imyanya",
+    },
+  },
+  rw: {
+    nav: {
+      jobs: "Imyanya",
+      company: "Ibigo",
+      careerGuide: "Inama z'akazi",
+      makeCvCl: "Kora CV na CL",
+      aboutUs: "Abo turi bo",
+      bookEvents: "Ibikorwa",
+      postJob: "Tanga akazi",
+      login: "Injira",
+      register: "Iyandikishe",
+      logout: "Sohoka",
+      lightMode: "Urumuri",
+      darkMode: "Umwijima",
+      switchToDark: "Hindura ujye mu mwijima",
+      switchToLight: "Hindura ujye mu rumuri",
+      language: "Ururimi",
+    },
+    hero: {
+      badge: "LIVE • URUBUGA RWA #1 RW'AKAZI MU RWANDA",
+      titlePrefix: "Shaka Akazi mu Rwanda",
+      titleHighlight: "— Imyanya y'akazi",
+      subtitle:
+        "Imyanya y'akazi ya buri munsi i Kigali, mu miryango mpuzamahanga, buruse, imenyerezamwuga n'akazi ko kuri murandasi. Kora CV ku buntu kandi usabe mu kanya gato.",
+      trending: "Bishakishwa cyane:",
+      trustFree: "Ku buntu 100%",
+      trustVerified: "Ibigo byagenzuwe",
+      trustDaily: "Imyanya mishya buri munsi",
+      joinFree: "Iyandikishe mu masegonda 60 →",
+    },
+    home: {
+      eyebrowEmployers: "Abakoresha",
+      titleEmployers: "Reba Ibigo Byose Bitanga Akazi",
+      urgentTitle: "Imyanya Yihutirwa mu Rwanda",
+      urgentSubtitle: "Ibigo birashaka abakozi ubu — saba mbere y'uko itariki irangira",
+      eyebrowAllOpp: "Amahirwe yose",
+      titleAllOpp: "Amahirwe Yose ku Banyarwanda",
+      viewAllOpp: "Reba amahirwe yose",
+      eyebrowCareers: "Imirimo",
+      titleCareers: "Ibyiciro by'Akazi Bikunzwe mu Rwanda",
+      eyebrowHow: "Uko bikora",
+      titleHow: "Uko Imyanya Ikora",
+      browseJobs: "Shakisha Akazi mu Rwanda",
+      buildCv: "Kora CV ku Buntu",
+      eyebrowAllJobs: "Akazi kose",
+      titleLatestJobs: "Imyanya Mishya y'Akazi mu Rwanda",
+      viewAllJobs: "Reba imyanya yose",
+      recommendedTitle: "Imyanya ikugenewe",
+      ctaBannerTitle: "Urashaka amahirwe meza y'akazi cyangwa kwiga mu Rwanda?",
+      ctaBannerSubtitle:
+        "Shakisha imyanya y'akazi, buruse, inkunga z'imishinga, amasoko ya Leta, maze urebe n'ibigo bitanga akazi ubu.",
+      exploreCompanies: "Reba ibigo",
+      eyebrowCommunity: "Abakoresha bacu",
+      ratingsTitle: "Ibitekerezo by'Abakoresha",
+      ratingsSubtitle:
+        "Ubuhamya bw'abashaka akazi n'abakoresha bakoresha Imyanya hirya no hino mu Rwanda.",
+    },
+    jobsPage: {
+      breadcrumbHome: "Ahabanza",
+      breadcrumbJobs: "Imyanya y'akazi mu Rwanda",
+      title: "Akazi n'Amahirwe Yose mu Rwanda",
+      subtitle:
+        "Reba imyanya y'akazi yagenzuwe mu Rwanda hamwe na buruse zo kwiga hanze, inkunga z'urubyiruko na ba rwiyemezamirimo, amasoko ya Umucyo, imenyerezamwuga n'akazi ko kuri murandasi.",
+      tabVacancies: "Imyanya y'Akazi",
+      tabOpportunities: "Amahirwe Yose",
+      tabOpportunitiesSub: "Buruse, Inkunga, Amasoko & Kure",
+      readyTitle: "Witeguye gusaba akazi?",
+      readySubAuth:
+        "Hitamo umwanya ushaka maze usabe ukoresheje Imyanya cyangwa urubuga nyir'izina.",
+      readySubGuest:
+        "Injira muri konti yawe kugira ngo usabe kuri Imyanya cyangwa usabe ku rubuga nyir'izina.",
+      signInApply: "Injira usabe akazi",
+      mapTitle: "Akazi n'amahirwe ku ikarita",
+      mapSubtitle:
+        "Shakisha imyanya mu turere tw'u Rwanda ndetse na buruse ziri mu mijyi mikuru y'amahanga. Kanda ku ikimenyetso urebe ibirambuye.",
+      suggestedJobs: "Imyanya yagufasha",
+    },
+    opp: {
+      all: "Amahirwe yose",
+      job: "Akazi mu Rwanda",
+      scholarship: "Buruse zo kwiga",
+      fellowship: "Amahugurwa & Fellowship",
+      grant: "Inkunga z'imishinga",
+      tender: "Amasoko & Tenders",
+      internship: "Imenyerezamwuga",
+      remote: "Akazi ko kuri murandasi",
+      scopeAll: "Ahantu hose",
+      scopeRwanda: "Mu Rwanda",
+      scopeRemote: "Kuri murandasi / Remote",
+      scopeGlobal: "Hanze / Mpuzamahanga",
+      searchPlaceholderCompact:
+        "Shaka akazi, buruse, inkunga, amasoko cyangwa akazi ka kure...",
+      searchPlaceholderFull:
+        "Shaka akazi, buruse, inkunga, amasoko, akarere...",
+      refreshFeeds: "Vugurura amakuru",
+      refreshing: "Birimo kuvugururwa…",
+      refresh: "Vugurura",
+      updating: "Birimo…",
+      loading:
+        "Turimo gushakisha akazi mu Rwanda, buruse, amahugurwa, inkunga, amasoko n'akazi ko kuri murandasi…",
+      subtitleCount:
+        "Amahirwe {{count}} aboneka ako kanya avuye ku masoko {{sources}} y'ubuntu n'imbuga zemewe mu Rwanda.",
+      searchResults: "Ibyabonetse",
+      opportunitiesCount: "amahirwe {{count}}",
+      sourcesConnected: "Amasoko {{sources}} y'ubuntu arahujwe",
+      noMatch: "Nta mahirwe ahuye n'ibyo washatse yabonetse",
+      resetFilters: "Subira ku mimerere ya mbere",
+      categoriesTitle: "Ibyiciro by'amahirwe",
+      portalsTitle: "Imbuga zemewe mu Rwanda",
+      visitPortal: "Sura urubuga rwemewe",
+      openOfficial: "Fungura urubuga nyir'izina",
+    },
+    nudge: {
+      stickyHeadline: "Konti y'ubuntu = amahirwe 3× yo guhamagarwa 🇷🇼",
+      stickySubline: "Iyandikishe mu masegonda 60 — harimo gukora CV n'integuza.",
+      signUpFree: "Iyandikishe ku buntu",
+      freeForever: "KU BUNTU ITEKA",
+      headline: "Reka gukomeza gushakisha gusa. Tangira kubona akazi.",
+      subline:
+        "Fungura konti ku buntu mu masegonda 60 usabe akazi vuba kurusha abandi.",
+      createAccount: "Fungura konti ku buntu",
+      haveAccount: "Nsanganywe konti",
+      footerNote: "Nta kiguzi • Nta ubutumwa budakenewe • Wava mo igihe icyo ari cyo cyose",
+    },
+    strip: {
+      title: "Shaka akazi mu Rwanda",
+      placeholder: "Gerageza “accountant Kigali”…",
+      search: "Shaka",
+      freshVacancies: "Imyanya mishya",
+    },
+    footer: {
+      aboutImyanya: "Abo turi bo (Imyanya)",
+      careerGuide: "Inama z'akazi mu Rwanda",
+      careerAdvice: "Inyandiko z'inama ku mwuga",
+      contact: "Twandikire",
+      faq: "Ibibazo bibazwa kenshi",
+      editorial: "Amahame y'imyandikire",
+      correction: "Politiki yo gukosora",
+      verification: "Politiki y'igenzura",
+      terms: "Amabwiriza yo gukoresha",
+      privacy: "Politiki y'ibanga",
+      forEmployers: "Ku Bakoresha",
+      postJob: "Tanga akazi",
+      searchResumes: "Shaka ama-CV",
+      employerMgmt: "Gucunga abakoresha",
+      messages: "Ubutumwa",
+      notifications: "Imenyesha",
+      recruitmentHelp: "Dukeneye gufashwa gushaka umukozi",
+      forJobSeekers: "Ku Bashaka Akazi",
+      jobs: "Imyanya",
+      company: "Ibigo",
+      eventsTickets: "Ibikorwa & Amatike",
+      candidateMgmt: "Konti y'ushaka akazi",
+      popularSearches: "Ibishakishwa cyane",
+      mobileApp: "Porogaramu ya Telefone",
+      connectWith: "Huza natwe kuri Imyanya",
+      followUs:
+        "Dukurikire kugira ngo ubone akazi ka buri munsi, inama za CV n'ibizamini by'akazi.",
+    },
+    pages: {
+      companiesTitle: "Ibigo Bitanga Akazi mu Rwanda",
+      careerGuideTitle: "Inama z'Akazi mu Rwanda",
+      careerToolsTitle: "Ibikoresho byo Gukora CV ku Buntu",
+      aboutTitle: "Ibyerekeye Imyanya",
+      faqTitle: "Ibibazo Bikunze Kubazwa",
+      contactTitle: "Twandikire kuri Imyanya",
+    },
+  },
+  fr: {
+    nav: {
+      jobs: "Emplois",
+      company: "Entreprises",
+      careerGuide: "Guide Carrière",
+      makeCvCl: "Créer CV & LM",
+      aboutUs: "À propos",
+      bookEvents: "Événements",
+      postJob: "Publier un emploi",
+      login: "Connexion",
+      register: "Inscription",
+      logout: "Déconnexion",
+      lightMode: "Mode clair",
+      darkMode: "Mode sombre",
+      switchToDark: "Passer en mode sombre",
+      switchToLight: "Passer en mode clair",
+      language: "Langue",
+    },
+    hero: {
+      badge: "EN DIRECT • PORTAIL N°1 AU RWANDA",
+      titlePrefix: "Trouvez un emploi au Rwanda",
+      titleHighlight: "— Imyanya y'akazi",
+      subtitle:
+        "Offres quotidiennes à Kigali, emplois ONG, bourses, stages et télétravail. Créez votre CV gratuitement, recevez des alertes et postulez en 1 clic.",
+      trending: "Tendances :",
+      trustFree: "100% Gratuit",
+      trustVerified: "Employeurs vérifiés",
+      trustDaily: "Nouvelles offres chaque jour",
+      joinFree: "Rejoindre en 60s →",
+    },
+    home: {
+      eyebrowEmployers: "Employeurs",
+      titleEmployers: "Découvrir toutes les entreprises",
+      urgentTitle: "Emplois urgents au Rwanda",
+      urgentSubtitle:
+        "Entreprises qui recrutent maintenant — postulez avant la date limite",
+      eyebrowAllOpp: "Toutes les opportunités",
+      titleAllOpp: "Toutes les opportunités pour les Rwandais",
+      viewAllOpp: "Voir toutes les opportunités",
+      eyebrowCareers: "Métiers",
+      titleCareers: "Catégories populaires au Rwanda",
+      eyebrowHow: "Comment ça marche",
+      titleHow: "Comment fonctionne Imyanya",
+      browseJobs: "Parcourir les emplois au Rwanda",
+      buildCv: "Créer un CV gratuit",
+      eyebrowAllJobs: "Tous les emplois",
+      titleLatestJobs: "Dernières offres au Rwanda",
+      viewAllJobs: "Voir toutes les offres",
+      recommendedTitle: "Emplois recommandés pour vous",
+      ctaBannerTitle: "Vous cherchez la bonne opportunité au Rwanda ?",
+      ctaBannerSubtitle:
+        "Explorez emplois, bourses d'études, subventions, appels d'offres et entreprises qui recrutent.",
+      exploreCompanies: "Voir les entreprises",
+      eyebrowCommunity: "Communauté",
+      ratingsTitle: "Avis des utilisateurs",
+      ratingsSubtitle:
+        "Retours réels des candidats et recruteurs utilisant Imyanya au Rwanda.",
+    },
+    jobsPage: {
+      breadcrumbHome: "Accueil",
+      breadcrumbJobs: "Emplois au Rwanda",
+      title: "Emplois & Opportunités au Rwanda",
+      subtitle:
+        "Parcourez les offres vérifiées au Rwanda ainsi que les bourses bilatérales, bourses de recherche, subventions, marchés publics, stages et postes en télétravail.",
+      tabVacancies: "Emplois & Offres",
+      tabOpportunities: "Toutes les opportunités",
+      tabOpportunitiesSub: "Bourses, Subventions, Appels d'offres & Télétravail",
+      readyTitle: "Prêt à postuler ?",
+      readySubAuth:
+        "Consultez les offres et postulez sur Imyanya ou via le site officiel.",
+      readySubGuest:
+        "Connectez-vous pour postuler sur Imyanya ou accédez directement au portail officiel.",
+      signInApply: "Se connecter pour postuler",
+      mapTitle: "Emplois et opportunités sur la carte",
+      mapSubtitle:
+        "Explorez les postes au Rwanda et les bourses internationales épinglées par capitale.",
+      suggestedJobs: "Emplois suggérés",
+    },
+    opp: {
+      all: "Toutes les opportunités",
+      job: "Emplois au Rwanda",
+      scholarship: "Bourses d'études",
+      fellowship: "Bourses & Échanges",
+      grant: "Subventions & Fonds",
+      tender: "Appels d'offres",
+      internship: "Stages",
+      remote: "Télétravail mondial",
+      scopeAll: "Tous les lieux",
+      scopeRwanda: "Au Rwanda",
+      scopeRemote: "Télétravail / En ligne",
+      scopeGlobal: "À l'étranger / International",
+      searchPlaceholderCompact:
+        "Rechercher emplois, bourses, subventions, marchés ou télétravail...",
+      searchPlaceholderFull:
+        "Rechercher emplois, bourses, subventions, appels d'offres, districts...",
+      refreshFeeds: "Actualiser les flux",
+      refreshing: "Actualisation…",
+      refresh: "Actualiser",
+      updating: "Mise à jour…",
+      loading:
+        "Chargement des emplois au Rwanda, bourses, subventions, appels d'offres, stages et télétravail…",
+      subtitleCount:
+        "{{count}} opportunités actives issues de {{sources}} sources publiques gratuites et portails rwandais officiels.",
+      searchResults: "Résultats de recherche",
+      opportunitiesCount: "{{count}} opportunités",
+      sourcesConnected: "{{sources}} sources gratuites connectées",
+      noMatch: "Aucune opportunité ne correspond à vos filtres",
+      resetFilters: "Réinitialiser les filtres",
+      categoriesTitle: "Catégories d'opportunités",
+      portalsTitle: "Portails officiels du Rwanda",
+      visitPortal: "Visiter le portail officiel",
+      openOfficial: "Ouvrir le lien officiel",
+    },
+    nudge: {
+      stickyHeadline: "Compte gratuit = 3× plus d'entretiens 🇷🇼",
+      stickySubline: "Inscription en 60s — créateur de CV + alertes inclus.",
+      signUpFree: "S'inscrire gratuitement",
+      freeForever: "GRATUIT À VIE",
+      headline: "Ne cherchez plus au hasard. Décrochez un poste.",
+      subline:
+        "Créez votre compte gratuit en 60 secondes et postulez avant tout le monde.",
+      createAccount: "Créer un compte gratuit",
+      haveAccount: "J'ai déjà un compte",
+      footerNote: "Sans frais • Sans spam • Désinscription à tout moment",
+    },
+    strip: {
+      title: "Trouver un emploi au Rwanda",
+      placeholder: "Ex. “comptable Kigali”…",
+      search: "Rechercher",
+      freshVacancies: "Offres récentes",
+    },
+    footer: {
+      aboutImyanya: "À propos d'Imyanya",
+      careerGuide: "Guide carrière Rwanda",
+      careerAdvice: "Articles & Conseils carrière",
+      contact: "Contact",
+      faq: "FAQ",
+      editorial: "Politique éditoriale",
+      correction: "Politique de correction",
+      verification: "Politique de vérification",
+      terms: "Conditions d'utilisation",
+      privacy: "Politique de confidentialité",
+      forEmployers: "Pour les employeurs",
+      postJob: "Publier une offre",
+      searchResumes: "Rechercher des CV",
+      employerMgmt: "Espace recruteur",
+      messages: "Messages",
+      notifications: "Notifications",
+      recruitmentHelp: "Aide au recrutement — Dukeneye gufashwa gushaka umukozi",
+      forJobSeekers: "Pour les candidats",
+      jobs: "Emplois",
+      company: "Entreprises",
+      eventsTickets: "Événements & Billets",
+      candidateMgmt: "Espace candidat",
+      popularSearches: "Recherches populaires",
+      mobileApp: "Application mobile",
+      connectWith: "Suivre Imyanya",
+      followUs:
+        "Suivez-nous pour les offres quotidiennes, conseils CV et préparation d'entretiens.",
+    },
+    pages: {
+      companiesTitle: "Entreprises qui recrutent au Rwanda",
+      careerGuideTitle: "Guide Carrière Rwanda",
+      careerToolsTitle: "Outils de carrière & Créateur de CV gratuit",
+      aboutTitle: "À propos d'Imyanya",
+      faqTitle: "Foire aux questions",
+      contactTitle: "Contacter Imyanya",
+    },
+  },
+};
+
+const getByPath = (obj, path) => {
+  if (!obj || !path) return undefined;
+  return String(path)
+    .split(".")
+    .reduce((acc, part) => (acc && acc[part] !== undefined ? acc[part] : undefined), obj);
+};
+
+export const normalizeLanguage = (lang) => {
+  const code = String(lang || "").trim().toLowerCase();
+  if (SUPPORTED_LANGUAGES.some((item) => item.code === code)) {
+    return code;
+  }
+  return DEFAULT_LANGUAGE;
+};
+
+export const translate = (lang, key, vars = {}) => {
+  const normalized = normalizeLanguage(lang);
+  const template =
+    getByPath(TRANSLATIONS[normalized], key) ??
+    getByPath(TRANSLATIONS[DEFAULT_LANGUAGE], key);
+
+  if (typeof template !== "string") {
+    return key;
+  }
+
+  return template.replace(/\{\{(\w+)\}\}/g, (_, token) =>
+    vars[token] !== undefined && vars[token] !== null ? String(vars[token]) : ""
+  );
+};

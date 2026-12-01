@@ -65,8 +65,8 @@ const JobPostsTable = (props) => {
                       sx={{
                         borderRadius: 2,
                         border: '1px solid',
-                        borderColor: '#dadce0',
-                        bgcolor: 'white',
+                        borderColor: 'divider',
+                        bgcolor: '#ffffff',
                         objectFit: 'cover',
                         flexShrink: 0,
                       }}
@@ -75,7 +75,7 @@ const JobPostsTable = (props) => {
                   <Box sx={{ overflow: 'hidden' }}>
                     <Typography
                       variant="body2"
-                      sx={{ fontWeight: 700, lineHeight: 1.35, color: '#202124' }}
+                      sx={{ fontWeight: 700, lineHeight: 1.35, color: 'text.primary' }}
                     >
                       {row.jobName}
                     </Typography>

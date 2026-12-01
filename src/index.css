@@ -1,3 +1,21 @@
+:root {
+  --surface-bg: #f8f9fa;
+  --surface-card: #ffffff;
+  --surface-subtle: #f1f5f9;
+  --surface-border: rgba(68, 29, 160, 0.12);
+  --text-primary: #212529;
+  --text-secondary: #6c757d;
+}
+
+html.dark {
+  --surface-bg: #0b0f19;
+  --surface-card: #121826;
+  --surface-subtle: #182235;
+  --surface-border: rgba(148, 163, 184, 0.22);
+  --text-primary: #f1f5f9;
+  --text-secondary: #94a3b8;
+}
+
 body {
   margin: 0;
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto',
@@ -12,4 +30,51 @@ code {
   font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
     monospace;
 }
- 
+
+/* Dark mode support for Leaflet map controls, popups & tooltips */
+html.dark .leaflet-container {
+  background: #0f172a;
+}
+
+html.dark .leaflet-tile-pane {
+  filter: brightness(0.86) contrast(1.06) saturate(0.92);
+}
+
+html.dark .leaflet-popup-content-wrapper,
+html.dark .leaflet-popup-tip {
+  background: #121826 !important;
+  color: #f1f5f9 !important;
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65) !important;
+}
+
+html.dark .leaflet-control-zoom a {
+  background-color: #121826 !important;
+  color: #f1f5f9 !important;
+  border-color: rgba(148, 163, 184, 0.28) !important;
+}
+
+html.dark .leaflet-control-zoom a:hover {
+  background-color: #1e293b !important;
+}
+
+html.dark .leaflet-control-attribution {
+  background: rgba(15, 23, 42, 0.85) !important;
+  color: #cbd5e1 !important;
+}
+
+html.dark .leaflet-control-attribution a {
+  color: #a78bfa !important;
+}
+
+/* Dark mode support for SweetAlert2 dialogs */
+html.dark .swal2-popup {
+  background: #121826 !important;
+  color: #f1f5f9 !important;
+  border: 1px solid rgba(148, 163, 184, 0.22);
+}
+
+html.dark .swal2-title,
+html.dark .swal2-html-container {
+  color: #f1f5f9 !important;
+}

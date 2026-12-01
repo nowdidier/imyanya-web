@@ -293,7 +293,8 @@ const JobPostCard = () => {
     <Box sx={{
       p: { xs: 2, md: 3 },
       backgroundColor: 'background.paper',
-      border: '1px solid #dadce0',
+      border: '1px solid',
+      borderColor: 'divider',
       borderRadius: 3,
       boxShadow: 'none',
     }}>
@@ -311,7 +312,7 @@ const JobPostCard = () => {
               variant="h1"
               sx={{
                 fontWeight: 700,
-                color: '#202124',
+                color: 'text.primary',
                 fontSize: { xs: '1.35rem', sm: '1.6rem' },
               }}
             >
@@ -320,7 +321,13 @@ const JobPostCard = () => {
             <Chip
               size="small"
               label={`${count} post${count === 1 ? '' : 's'}`}
-              sx={{ bgcolor: '#e8f0fe', color: '#1a73e8', fontWeight: 700 }}
+              sx={{
+                bgcolor: (theme) =>
+                  theme.palette.mode === 'dark' ? 'rgba(96, 165, 250, 0.16)' : '#e8f0fe',
+                color: (theme) =>
+                  theme.palette.mode === 'dark' ? '#60a5fa' : '#1a73e8',
+                fontWeight: 700,
+              }}
             />
           </Stack>
           <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
@@ -342,11 +349,11 @@ const JobPostCard = () => {
               fontWeight: 600,
               borderRadius: '20px',
               px: 3,
-              borderColor: '#dadce0',
-              color: '#3c4043',
+              borderColor: 'divider',
+              color: 'text.primary',
               '&:hover': {
-                borderColor: '#1a73e8',
-                backgroundColor: '#f6fafe',
+                borderColor: 'primary.main',
+                bgcolor: 'action.hover',
               },
             }}
           >
@@ -363,9 +370,12 @@ const JobPostCard = () => {
               borderRadius: '20px',
               px: 3,
               backgroundColor: '#1a73e8',
+              backgroundImage: 'none',
+              color: '#ffffff',
               boxShadow: 'none',
               '&:hover': {
                 backgroundColor: '#1b66c9',
+                backgroundImage: 'none',
                 boxShadow: 'none',
               },
             }}

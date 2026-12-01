@@ -3,7 +3,6 @@ import { useNavigate } from 'react-router-dom';
 import dayjs from 'dayjs';
 import { Box, Card, Skeleton, Stack, Tooltip, Typography } from '@mui/material';
 import { useTheme } from '@mui/material/styles';
-import defaultTheme from '../../themeConfigs/defaultTheme';
 
 import MuiImageCustom from '../MuiImageCustom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -295,8 +294,8 @@ const Loading = () => (
   <Card 
     sx={{ 
       p: 2,
-      boxShadow: defaultTheme.customShadows.small,
-      border: `1px solid ${defaultTheme.palette.grey[200]}`
+      boxShadow: (theme) => theme.customShadows.small,
+      border: (theme) => `1px solid ${theme.palette.divider}`
     }}
   >
     <Stack direction="row" spacing={2}>

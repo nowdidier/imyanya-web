@@ -1,6 +1,8 @@
 import {
   Avatar,
   Box,
+  Button,
+  Chip,
   Divider,
   Drawer,
   List,
@@ -8,26 +10,30 @@ import {
   ListItemButton,
   ListItemText,
   Stack,
-  Button,
-} from '@mui/material';
-import React from 'react';
-import { Link, NavLink, useNavigate } from 'react-router-dom';
-import PostAddIcon from '@mui/icons-material/PostAdd';
-import { useDispatch, useSelector } from 'react-redux';
+  Typography,
+} from "@mui/material";
+import React from "react";
+import { Link, NavLink, useNavigate } from "react-router-dom";
+import PostAddIcon from "@mui/icons-material/PostAdd";
+import DarkModeOutlinedIcon from "@mui/icons-material/DarkModeOutlined";
+import LightModeOutlinedIcon from "@mui/icons-material/LightModeOutlined";
+import { useDispatch, useSelector } from "react-redux";
 
-import { confirmModal } from '../../../../utils/sweetalert2Modal';
-import errorHandling from '../../../../utils/errorHandling';
+import { confirmModal } from "../../../../utils/sweetalert2Modal";
+import errorHandling from "../../../../utils/errorHandling";
 
-import { IMAGES, ROUTES } from '../../../../configs/constants';
-import { removeUserInfo } from '../../../../redux/userSlice';
-import tokenService from '../../../../services/tokenService';
+import { IMAGES, ROUTES } from "../../../../configs/constants";
+import { removeUserInfo } from "../../../../redux/userSlice";
+import tokenService from "../../../../services/tokenService";
 import {
   resetSearchCompany,
   resetSearchJobPostFilter,
   resetSearchResume,
-} from '../../../../redux/filterSlice';
+} from "../../../../redux/filterSlice";
+import { useColorMode } from "../../../../contexts/ColorModeContext";
+import { useLanguage } from "../../../../contexts/LanguageContext";
 
-const drawerWidth = 240;
+const drawerWidth = 264;
 
 const LeftDrawer = ({
   window,
@@ -38,6 +44,8 @@ const LeftDrawer = ({
 }) => {
   const dispatch = useDispatch();
   const nav = useNavigate();
+  const { isDark, toggleColorMode } = useColorMode();
+  const { lang, setLang, t, languages } = useLanguage();
 
   const { isAuthenticated } = useSelector((state) => state.user);
 
@@ -47,7 +55,7 @@ const LeftDrawer = ({
   const handleLogout = () => {
     const accessToken = tokenService.getAccessTokenFromCookie();
     const backend = tokenService.getProviderFromCookie();
-    dispatch(removeUserInfo({accessToken, backend}))
+    dispatch(removeUserInfo({ accessToken, backend }))
       .unwrap()
       .then(() => {
         dispatch(resetSearchJobPostFilter());
@@ -62,34 +70,37 @@ const LeftDrawer = ({
   };
 
   const drawer = (
-    <Box onClick={handleDrawerToggle} sx={{ textAlign: 'center' }}>
+    <Box sx={{ textAlign: "center" }}>
       <Stack
-        sx={{ 
+        sx={{
           py: 2,
           background: (theme) => theme.palette.primary.gradient,
-          borderRadius: '0 10px 0 0',
+          borderRadius: "0 10px 0 0",
         }}
         justifyContent="center"
         alignItems="center"
         component={Link}
         to="/"
+        onClick={handleDrawerToggle}
       >
         <Avatar
-          src={IMAGES.getTextLogo('light')}
+          src={IMAGES.getTextLogo("light")}
           sx={{
-            width: '55%',
+            width: "55%",
             height: 44,
-           transition: 'transform 0.2s ease-in-out',
-            '&:hover': {
-             transform: 'scale(1.05)',
-            }
+            transition: "transform 0.2s ease-in-out",
+            "&:hover": {
+              transform: "scale(1.05)",
+            },
           }}
           variant="square"
-          alt="LOGO"
+          alt="Imyanya logo"
         />
       </Stack>
-      <Divider sx={{ borderColor: 'grey.200' }} />
-      <List sx={{ py: 2 }}>
+
+      <Divider />
+
+      <List sx={{ py: 1.5 }} onClick={handleDrawerToggle}>
         {pages.map((page) => (
           <ListItem
             key={page.id}
@@ -99,40 +110,82 @@ const LeftDrawer = ({
             target={page.href ? "_blank" : undefined}
             rel={page.href ? "noopener noreferrer" : undefined}
             disablePadding
-            sx={{
-              mb: 1,
-              mx: 1,
-            }}
+            sx={{ mb: 0.75, mx: 1 }}
           >
             <ListItemButton
               sx={{
-                textAlign: 'center',
+                textAlign: "center",
                 borderRadius: 2,
-               transition: 'all 0.2s ease-in-out',
-                color: 'primary.main',
-                '&.active': {
-                  backgroundColor: 'primary.background',
-                  color: 'primary.main',
-                  fontWeight: 600,
+                transition: "all 0.2s ease-in-out",
+                color: "primary.main",
+                "&.active": {
+                  backgroundColor: "primary.background",
+                  color: "primary.main",
+                  fontWeight: 700,
                 },
-                '&:hover': {
-                  backgroundColor: 'grey.100',
-                 transform: 'translateX(5px)',
-                }
+                "&:hover": {
+                  backgroundColor: "action.hover",
+                  transform: "translateX(4px)",
+                },
               }}
             >
-              <ListItemText 
+              <ListItemText
                 primary={page.label}
                 primaryTypographyProps={{
-                  fontSize: '0.95rem',
-                }} 
+                  fontSize: "0.95rem",
+                  fontWeight: 600,
+                }}
               />
             </ListItemButton>
           </ListItem>
         ))}
       </List>
 
-      <Box sx={{ px: 2, pb: 1 }}>
+      {/* Theme & Language Preferences inside Mobile Drawer */}
+      <Divider variant="middle" />
+      <Box sx={{ px: 2, py: 1.5 }}>
+        <Typography
+          variant="caption"
+          color="text.secondary"
+          fontWeight={700}
+          sx={{ display: "block", mb: 1, textTransform: "uppercase" }}
+        >
+          {t("nav.language")}
+        </Typography>
+        <Stack direction="row" spacing={0.75} justifyContent="center" sx={{ mb: 1.5 }}>
+          {languages.map((item) => {
+            const active = item.code === lang;
+            return (
+              <Chip
+                key={item.code}
+                label={`${item.flag} ${item.shortLabel}`}
+                size="small"
+                clickable
+                color={active ? "primary" : "default"}
+                variant={active ? "filled" : "outlined"}
+                onClick={() => setLang(item.code)}
+                sx={{ fontWeight: 700 }}
+              />
+            );
+          })}
+        </Stack>
+        <Button
+          fullWidth
+          size="small"
+          variant="outlined"
+          onClick={toggleColorMode}
+          startIcon={
+            isDark ? <LightModeOutlinedIcon /> : <DarkModeOutlinedIcon />
+          }
+          sx={{ borderRadius: 2, fontWeight: 700 }}
+        >
+          {isDark ? t("nav.lightMode") : t("nav.darkMode")}
+        </Button>
+      </Box>
+
+      <Divider variant="middle" />
+
+      <Box sx={{ px: 2, pt: 1.5, pb: 1 }} onClick={handleDrawerToggle}>
         <Button
           component="a"
           href={postJobUrl}
@@ -142,87 +195,50 @@ const LeftDrawer = ({
           startIcon={<PostAddIcon />}
           sx={{
             py: 1.15,
-            color: '#2f1578',
+            color: "#2f1578",
             fontWeight: 800,
             borderRadius: 2,
             boxShadow: (theme) => theme.customShadows.small,
           }}
         >
-          Post a Job
+          {t("nav.postJob")}
         </Button>
       </Box>
 
-      <Divider
-        variant="middle"
-        sx={{
-          my: 2,
-          borderColor: 'grey.200',
-          display: {
-            xs: 'block',
-            sm: 'none',
-            md: 'none',
-            lg: 'none',
-            xl: 'none',
-          },
-        }}
-      />
-
-      <Stack
-        spacing={1.5}
-        sx={{
-          p: 2,
-        }}
-      >
+      <Stack spacing={1.5} sx={{ p: 2 }} onClick={handleDrawerToggle}>
         {isAuthenticated ? (
           <Button
             variant="contained"
             color="error"
             fullWidth
-            sx={{ 
-              py: 1,
-              boxShadow: (theme) => theme.customShadows.small,
-              '&:hover': {
-               transform: 'translateY(-2px)',
-               transition: 'transform 0.2s ease-in-out',
-              }
-            }}
+            sx={{ py: 1 }}
             onClick={() =>
               confirmModal(
                 handleLogout,
-                'Logout account',
-                'Are you sure you want to sign out?',
-                'question'
+                "Logout account",
+                "Are you sure you want to sign out?",
+                "question"
               )
             }
           >
-            Logout
+            {t("nav.logout")}
           </Button>
         ) : (
-          <>
-            <Button
-              variant="contained"
-              color="primary"
-              fullWidth
-              sx={{
-                py: 1,
-                boxShadow: (theme) => theme.customShadows.small,
-                display: {
-                  xs: 'block',
-                  sm: 'none',
-                  md: 'none',
-                  lg: 'none',
-                  xl: 'none',
-                },
-                '&:hover': {
-                 transform: 'translateY(-2px)',
-                 transition: 'transform 0.2s ease-in-out',
-                }
-              }}
-              onClick={() => nav(`/${ROUTES.AUTH.REGISTER}`)}
-            >
-              Register
-            </Button>
-          </>
+          <Button
+            variant="contained"
+            color="primary"
+            fullWidth
+            sx={{
+              py: 1,
+              display: {
+                xs: "block",
+                sm: "none",
+              },
+            }}
+            onClick={() => nav(`/${ROUTES.AUTH.REGISTER}`)}
+          >
+            {t("nav.register")}
+          </Button>
         )}
       </Stack>
     </Box>
@@ -235,16 +251,16 @@ const LeftDrawer = ({
       open={mobileOpen}
       onClose={handleDrawerToggle}
       ModalProps={{
-        keepMounted:true,
+        keepMounted: true,
       }}
       sx={{
-        display: { xs: 'block', sm: 'block', md: 'none' },
-        '& .MuiDrawer-paper': {
-          boxSizing: 'border-box',
+        display: { xs: "block", sm: "block", md: "none" },
+        "& .MuiDrawer-paper": {
+          boxSizing: "border-box",
           width: drawerWidth,
           boxShadow: (theme) => theme.customShadows.card,
-          border: 'none',
-          borderRadius: '0 10px 0 0',
+          border: "none",
+          borderRadius: "0 10px 0 0",
         },
       }}
     >

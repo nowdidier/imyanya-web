@@ -19,6 +19,7 @@ import { TabTitle } from "../../../utils/generalFunction";
 import { APP_NAME, ROUTES } from "../../../configs/constants";
 import SeoBreadcrumbs from "../../../components/SeoBreadcrumbs";
 import careerArticles from "../../../data/rwandaCareerArticles";
+import { useLanguage } from "../../../contexts/LanguageContext";
 
 const categoryColors = {
   "CV & Cover Letters": "primary",
@@ -39,7 +40,8 @@ const categoryColors = {
 };
 
 const CareerAdvicePage = () => {
-  TabTitle(`Career Advice Rwanda | Job Search Articles | ${APP_NAME}`);
+  const { t } = useLanguage();
+  TabTitle(`${t("pages.careerAdviceTitle")} | ${APP_NAME}`);
   const nav = useNavigate();
 
   const categories = [...new Set(careerArticles.map((a) => a.category))];
@@ -48,26 +50,25 @@ const CareerAdvicePage = () => {
     <Container maxWidth="lg">
       <SeoBreadcrumbs
         items={[
-          { label: "Home", href: "/" },
-          { label: "Career Advice" },
+          { label: t("nav.home"), href: "/" },
+          { label: t("pages.careerAdviceTitle") },
         ]}
       />
       <Box sx={{ py: { xs: 2, md: 4 } }}>
         <Stack spacing={2} sx={{ maxWidth: 920, mb: 5 }}>
           <Typography variant="h3" component="h1" fontWeight={800}>
-            Career Advice Rwanda
+            {t("pages.careerAdviceTitle")}
           </Typography>
           <Typography variant="h6" color="text.secondary" sx={{ lineHeight: 1.75 }}>
-            Original articles on CV writing, interview preparation, salary
-            negotiation, and career development for the Rwandan job market. New
-            articles published regularly.
+            {t("pages.careerAdviceSubtitle")}
           </Typography>
           <Card
             variant="outlined"
             sx={{
               borderRadius: 3,
-              borderColor: "#dadce0",
-              bgcolor: "#f6fafe",
+              borderColor: "divider",
+              bgcolor: (theme) =>
+                theme.palette.mode === "dark" ? "rgba(56, 189, 248, 0.08)" : "#f6fafe",
               mt: 1,
             }}
           >

@@ -15,6 +15,7 @@ import WhatsAppIcon from "@mui/icons-material/WhatsApp";
 import { TabTitle } from "../../../utils/generalFunction";
 import { APP_NAME, HELP_TO_APPLY_CONFIG } from "../../../configs/constants";
 import { useHelpToApply } from "../../../components/HelpToApply";
+import { useLanguage } from "../../../contexts/LanguageContext";
 
 const services = Object.values(HELP_TO_APPLY_CONFIG.SERVICES);
 
@@ -65,7 +66,8 @@ const faqs = [
 ];
 
 const FaqPage = () => {
-  TabTitle(`FAQ | ${APP_NAME} Rwanda Jobs Help`);
+  const { t } = useLanguage();
+  TabTitle(`${t("pages.faqTitle")} | ${APP_NAME}`);
   const { openHelp } = useHelpToApply();
 
   const handleOpenHelp = () =>
@@ -78,11 +80,10 @@ const FaqPage = () => {
       <Box sx={{ py: { xs: 4, md: 7 } }}>
         <Stack spacing={2} sx={{ mb: 4 }}>
           <Typography variant="h3" component="h1" fontWeight={800}>
-            Frequently Asked Questions
+            {t("pages.faqTitle")}
           </Typography>
           <Typography variant="h6" color="text.secondary" sx={{ lineHeight: 1.75 }}>
-            Answers for job seekers and employers using Imyanya to find,
-            compare, post, and manage Rwanda job opportunities.
+            {t("pages.faqSubtitle")}
           </Typography>
         </Stack>
 

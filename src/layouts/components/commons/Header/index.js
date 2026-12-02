@@ -1,14 +1,6 @@
 import * as React from "react";
-
-import {
-  Link,
-  NavLink,
-  useLocation,
-  useNavigate,
-} from "react-router-dom";
-
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useSelector } from "react-redux";
-
 import {
   AppBar,
   Avatar,
@@ -35,6 +27,12 @@ import LightModeOutlinedIcon from "@mui/icons-material/LightModeOutlined";
 import TranslateIcon from "@mui/icons-material/Translate";
 import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
 import CheckIcon from "@mui/icons-material/Check";
+import AddLocationAltOutlinedIcon from "@mui/icons-material/AddLocationAltOutlined";
+import BuildOutlinedIcon from "@mui/icons-material/BuildOutlined";
+import MenuBookOutlinedIcon from "@mui/icons-material/MenuBookOutlined";
+import ArticleOutlinedIcon from "@mui/icons-material/ArticleOutlined";
+import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
+import ConfirmationNumberOutlinedIcon from "@mui/icons-material/ConfirmationNumberOutlined";
 
 import {
   HOST_NAME,
@@ -51,10 +49,10 @@ import LeftDrawer from "../LeftDrawer";
 import NotificationCard from "../../../../components/NotificationCard";
 import ChatCard from "../../../../components/ChatCard";
 
-const getNavPages = (t) => ({
+const getPrimaryNavItems = (t) => ({
   [HOST_NAME.MYJOB]: [
     {
-      id: 1,
+      id: "jobs",
       label: t("nav.jobs"),
       path: `/${ROUTES.JOB_SEEKER.JOBS_EN}`,
       matchPrefixes: [
@@ -69,7 +67,7 @@ const getNavPages = (t) => ({
       ],
     },
     {
-      id: 2,
+      id: "company",
       label: t("nav.company"),
       path: `/${ROUTES.JOB_SEEKER.COMPANY_EN}`,
       matchPrefixes: [
@@ -79,71 +77,69 @@ const getNavPages = (t) => ({
       ],
     },
     {
-      id: 3,
-      label: t("nav.careerGuide"),
-      path: `/${ROUTES.JOB_SEEKER.CAREER_GUIDE}`,
+      id: "talent",
+      label: t("nav.talent"),
+      path: `/${ROUTES.JOB_SEEKER.TALENT}`,
       matchPrefixes: [
-        `/${ROUTES.JOB_SEEKER.CAREER_GUIDE}`,
-        "/career-guide",
-        `/${ROUTES.JOB_SEEKER.CAREER_ADVICE}`,
-        "/career-advice",
+        `/${ROUTES.JOB_SEEKER.TALENT}`,
+        `/${ROUTES.JOB_SEEKER.TALENT_EN}`,
+        "/candidates",
       ],
-    },
-    {
-      id: 4,
-      label: t("nav.makeCvCl"),
-      path: `/${ROUTES.JOB_SEEKER.CAREER_TOOLS}`,
-      matchPrefixes: [
-        `/${ROUTES.JOB_SEEKER.CAREER_TOOLS}`,
-        `/${ROUTES.JOB_SEEKER.CV_BUILDER}`,
-        `/${ROUTES.JOB_SEEKER.COVER_LETTER_BUILDER}`,
-      ],
-    },
-    {
-      id: 5,
-      label: t("nav.aboutUs"),
-      path: `/${ROUTES.JOB_SEEKER.ABOUT_US_EN}`,
-      matchPrefixes: [
-        `/${ROUTES.JOB_SEEKER.ABOUT_US_EN}`,
-        `/${ROUTES.JOB_SEEKER.ABOUT_US}`,
-        "/about",
-      ],
-    },
-    {
-      id: 6,
-      label: t("nav.bookEvents"),
-      href: "https://tickets.imyanya.rw/",
     },
   ],
-
   [HOST_NAME.EMPLOYER_MYJOB]: [
-    {
-      id: 1,
-      label: "About",
-      path: `/${ROUTES.EMPLOYER.INTRODUCE}`,
-    },
-    {
-      id: 2,
-      label: "Services",
-      path: `/${ROUTES.EMPLOYER.SERVICE}`,
-    },
-    {
-      id: 3,
-      label: "Pricing",
-      path: `/${ROUTES.EMPLOYER.PRICING}`,
-    },
-    {
-      id: 4,
-      label: "Support",
-      path: `/${ROUTES.EMPLOYER.SUPPORT}`,
-    },
-    {
-      id: 5,
-      label: "Recruitment Blog",
-      path: `/${ROUTES.EMPLOYER.BLOG}`,
-    },
+    { id: 1, label: "About", path: `/${ROUTES.EMPLOYER.INTRODUCE}` },
+    { id: 2, label: "Services", path: `/${ROUTES.EMPLOYER.SERVICE}` },
+    { id: 3, label: "Pricing", path: `/${ROUTES.EMPLOYER.PRICING}` },
+    { id: 4, label: "Support", path: `/${ROUTES.EMPLOYER.SUPPORT}` },
+    { id: 5, label: "Recruitment Blog", path: `/${ROUTES.EMPLOYER.BLOG}` },
   ],
 });
+
+const getResourceItems = (t) => [
+  {
+    id: "pin-location",
+    label: t("nav.pinLocation"),
+    description: t("giveDirectly.step1Desc"),
+    path: `/${ROUTES.JOB_SEEKER.TALENT}?pin=1`,
+    icon: <AddLocationAltOutlinedIcon fontSize="small" color="info" />,
+  },
+  {
+    id: "career-tools",
+    label: t("nav.makeCvCl"),
+    description: "Free Word & PDF builders",
+    path: `/${ROUTES.JOB_SEEKER.CAREER_TOOLS}`,
+    icon: <BuildOutlinedIcon fontSize="small" color="primary" />,
+  },
+  {
+    id: "career-guide",
+    label: t("nav.careerGuide"),
+    description: "Rwanda job search & salary guide",
+    path: `/${ROUTES.JOB_SEEKER.CAREER_GUIDE}`,
+    icon: <MenuBookOutlinedIcon fontSize="small" color="primary" />,
+  },
+  {
+    id: "career-advice",
+    label: t("footer.careerAdvice"),
+    description: "Interviews, CVs & skills articles",
+    path: `/${ROUTES.JOB_SEEKER.CAREER_ADVICE}`,
+    icon: <ArticleOutlinedIcon fontSize="small" color="primary" />,
+  },
+  {
+    id: "about",
+    label: t("nav.aboutUs"),
+    description: "About Imyanya & policies",
+    path: `/${ROUTES.JOB_SEEKER.ABOUT_US_EN}`,
+    icon: <InfoOutlinedIcon fontSize="small" color="action" />,
+  },
+  {
+    id: "events",
+    label: t("nav.bookEvents"),
+    description: "tickets.imyanya.rw",
+    href: "https://tickets.imyanya.rw/",
+    icon: <ConfirmationNumberOutlinedIcon fontSize="small" color="warning" />,
+  },
+];
 
 const isPageActive = (page, pathname = "") => {
   if (!page || !pathname) return false;
@@ -153,6 +149,17 @@ const isPageActive = (page, pathname = "") => {
   return Boolean(page.path && pathname.startsWith(page.path));
 };
 
+const RESOURCE_PREFIXES = [
+  `/${ROUTES.JOB_SEEKER.CAREER_TOOLS}`,
+  `/${ROUTES.JOB_SEEKER.CAREER_GUIDE}`,
+  `/${ROUTES.JOB_SEEKER.CAREER_ADVICE}`,
+  `/${ROUTES.JOB_SEEKER.ABOUT_US_EN}`,
+  `/${ROUTES.JOB_SEEKER.ABOUT_US}`,
+  "/career-guide",
+  "/career-advice",
+  "/about",
+];
+
 const Header = () => {
   const location = useLocation();
   const nav = useNavigate();
@@ -160,8 +167,45 @@ const Header = () => {
   const { lang, setLang, t, languages } = useLanguage();
 
   const hostName = getCanonicalHostName(window.location.hostname);
-  const navPages = React.useMemo(() => getNavPages(t), [t]);
-  const activePages = navPages[hostName] || [];
+  const navByHost = React.useMemo(() => getPrimaryNavItems(t), [t]);
+  const primaryPages = React.useMemo(
+    () => navByHost[hostName] || [],
+    [navByHost, hostName]
+  );
+  const resourceItems = React.useMemo(() => getResourceItems(t), [t]);
+  const allDrawerPages = React.useMemo(
+    () =>
+      hostName === HOST_NAME.MYJOB
+        ? [
+            ...primaryPages,
+            {
+              id: "career-guide",
+              label: t("nav.careerGuide"),
+              path: `/${ROUTES.JOB_SEEKER.CAREER_GUIDE}`,
+            },
+            {
+              id: "career-tools",
+              label: t("nav.makeCvCl"),
+              path: `/${ROUTES.JOB_SEEKER.CAREER_TOOLS}`,
+            },
+            {
+              id: "about",
+              label: t("nav.aboutUs"),
+              path: `/${ROUTES.JOB_SEEKER.ABOUT_US_EN}`,
+            },
+            {
+              id: "events",
+              label: t("nav.bookEvents"),
+              href: "https://tickets.imyanya.rw/",
+            },
+          ]
+        : primaryPages,
+    [hostName, primaryPages, t]
+  );
+
+  const isResourceActive = RESOURCE_PREFIXES.some((prefix) =>
+    (location?.pathname || "").startsWith(prefix)
+  );
 
   const employerJobPostUrl =
     hostName === HOST_NAME.EMPLOYER_MYJOB
@@ -170,7 +214,7 @@ const Header = () => {
 
   const { currentUser, isAuthenticated } = useSelector((state) => state.user);
 
-  const [anchorElNav, setAnchorElNav] = React.useState(null);
+  const [anchorElResources, setAnchorElResources] = React.useState(null);
   const [anchorElUser, setAnchorElUser] = React.useState(null);
   const [anchorElLang, setAnchorElLang] = React.useState(null);
   const [mobileOpen, setMobileOpen] = React.useState(false);
@@ -180,10 +224,6 @@ const Header = () => {
 
   const handleDrawerToggle = () => {
     setMobileOpen((prevState) => !prevState);
-  };
-
-  const handleCloseNavMenu = () => {
-    setAnchorElNav(null);
   };
 
   const handleOpenUserMenu = (event) => {
@@ -222,20 +262,21 @@ const Header = () => {
         onClick={handleOpenUserMenu}
         sx={{
           p: 0.5,
-          borderRadius: 50,
+          borderRadius: 2,
           backgroundColor: "transparent",
-          borderColor: "#7e57c2",
+          borderColor: "rgba(255,255,255,0.28)",
           cursor: "pointer",
         }}
       >
         <Stack direction="row" justifyContent="center" alignItems="center">
-          <Avatar alt="User Avatar" src={currentUser?.avatarUrl} />
+          <Avatar alt="User Avatar" src={currentUser?.avatarUrl} sx={{ width: 30, height: 30 }} />
 
           <Typography
-            variant="subtitle1"
+            variant="subtitle2"
             sx={{
               px: 1,
               color: "white",
+              fontWeight: 600,
               display: {
                 xs: "none",
                 sm: "block",
@@ -254,12 +295,20 @@ const Header = () => {
       />
     </Box>
   ) : (
-    <Box sx={{ ml: { xs: 1, md: 1.5 }, display: "block", flexShrink: 0 }}>
-      <Stack direction="row" spacing={1}>
+    <Box sx={{ ml: { xs: 0.5, md: 1 }, display: "block", flexShrink: 0 }}>
+      <Stack direction="row" spacing={0.75}>
         <Button
-          variant="outlined"
+          variant="text"
           color="inherit"
-          sx={{ color: "white", whiteSpace: "nowrap" }}
+          size="small"
+          sx={{
+            color: "rgba(255,255,255,0.92)",
+            whiteSpace: "nowrap",
+            fontWeight: 600,
+            px: 1.25,
+            borderRadius: 1.5,
+            "&:hover": { bgcolor: "rgba(255,255,255,0.12)" },
+          }}
           onClick={handleLogin}
         >
           {t("nav.login")}
@@ -268,12 +317,21 @@ const Header = () => {
         <Button
           variant="outlined"
           color="inherit"
+          size="small"
           sx={{
             color: "white",
+            borderColor: "rgba(255,255,255,0.38)",
             whiteSpace: "nowrap",
+            fontWeight: 600,
+            px: 1.5,
+            borderRadius: 1.5,
             display: {
               xs: "none",
               sm: "inline-flex",
+            },
+            "&:hover": {
+              borderColor: "white",
+              bgcolor: "rgba(255,255,255,0.1)",
             },
           }}
           onClick={handleSignUp}
@@ -288,243 +346,129 @@ const Header = () => {
     <>
       <AppBar
         position="sticky"
+        elevation={0}
         sx={{
           boxShadow: isDark
-            ? "0 6px 26px -8px rgba(0, 0, 0, 0.7)"
-            : "0 4px 24px -8px rgba(68, 29, 160, 0.35)",
+            ? "0 1px 0 rgba(255, 255, 255, 0.08)"
+            : "0 4px 20px -8px rgba(47, 21, 120, 0.35)",
           backgroundColor: isDark
-            ? "rgba(18, 24, 38, 0.92)"
-            : "rgba(68, 29, 160, 0.85)",
+            ? "rgba(13, 18, 30, 0.94)"
+            : "rgba(47, 21, 120, 0.94)",
           backgroundImage: isDark
-            ? "linear-gradient(120deg, rgba(15,23,42,0.96) 0%, rgba(30,27,75,0.94) 55%, rgba(49,46,129,0.92) 100%)"
-            : "linear-gradient(120deg, rgba(47,21,120,0.9) 0%, rgba(68,29,160,0.85) 50%, rgba(109,40,217,0.85) 100%)",
-          backdropFilter: "blur(14px) saturate(160%)",
-          WebkitBackdropFilter: "blur(14px) saturate(160%)",
+            ? "linear-gradient(120deg, rgba(13,18,30,0.98) 0%, rgba(23,28,50,0.96) 100%)"
+            : "linear-gradient(120deg, rgba(47,21,120,0.97) 0%, rgba(68,29,160,0.95) 60%, rgba(91,33,182,0.94) 100%)",
+          backdropFilter: "blur(14px) saturate(150%)",
+          WebkitBackdropFilter: "blur(14px) saturate(150%)",
           borderBottom: "1px solid rgba(255, 255, 255, 0.12)",
-          "&:before": {
-            content: '""',
-            position: "absolute",
-            top: 0,
-            left: 0,
-            right: 0,
-            height: 3,
-            background:
-              "linear-gradient(90deg, #ff9800 0%, #6d28d9 50%, #8b5cf6 100%)",
-            zIndex: 1301,
-          },
         }}
         id="common-header"
       >
         <Container maxWidth="lg">
-          <Toolbar disableGutters sx={{ gap: 0.5 }}>
-            {/* Desktop Logo */}
-            <Stack
-              direction="row"
-              alignItems="center"
-              justifyContent="space-between"
-              component={Link}
-              to="/"
-              sx={{ flexShrink: 0 }}
-            >
-              <Avatar
-                src={IMAGES.getTextLogo("light")}
+          <Toolbar
+            disableGutters
+            sx={{
+              minHeight: { xs: 58, md: 64 },
+              justifyContent: "space-between",
+              gap: { xs: 1, md: 2 },
+            }}
+          >
+            {/* Zone 1: Brand Lockup + Mobile Menu Toggle */}
+            <Stack direction="row" alignItems="center" sx={{ flexShrink: 0 }}>
+              <IconButton
+                color="inherit"
+                aria-label="open drawer"
+                edge="start"
+                onClick={handleDrawerToggle}
                 sx={{
-                  display: {
-                    xs: "none",
-                    md: "flex",
-                  },
-                  mr: 1,
-                  width: "100%",
-                  height: 40,
-                  pb: 0.5,
-                  filter: "drop-shadow(0 2px 10px rgba(255, 255, 255, 0.35))",
-                  transition: "filter 0.2s ease",
-                  "&:hover": {
-                    filter:
-                      "drop-shadow(0 2px 16px rgba(255, 213, 79, 0.55))",
-                  },
+                  mr: 0.75,
+                  display: { md: "none" },
                 }}
-                variant="square"
-                alt="Imyanya logo"
-              />
-            </Stack>
+              >
+                <MenuIcon />
+              </IconButton>
 
-            <Divider
-              orientation="vertical"
-              flexItem
-              variant="middle"
-              sx={{
-                mx: { md: 1, lg: 1.5 },
-                borderColor: "rgba(255,255,255,0.28)",
-                display: {
-                  xs: "none",
-                  md: "flex",
-                },
-              }}
-            />
-
-            {/* Mobile Menu Button */}
-            <IconButton
-              color="inherit"
-              aria-label="open drawer"
-              edge="start"
-              onClick={handleDrawerToggle}
-              sx={{
-                mr: 1,
-                display: {
-                  md: "none",
-                },
-              }}
-            >
-              <MenuIcon />
-            </IconButton>
-
-            {/* Mobile Logo */}
-            <Box
-              sx={{
-                flexGrow: 1,
-                display: {
-                  xs: "flex",
-                  md: "none",
-                },
-                alignItems: "center",
-              }}
-            >
-              <Link to="/" aria-label="Imyanya Home">
+              <Link
+                to="/"
+                aria-label="Imyanya Home"
+                style={{ display: "inline-flex", alignItems: "center", textDecoration: "none" }}
+              >
+                <Avatar
+                  src={IMAGES.getTextLogo("light")}
+                  sx={{
+                    display: { xs: "none", md: "flex" },
+                    width: "auto",
+                    height: 36,
+                    transition: "opacity 0.18s ease",
+                    "&:hover": { opacity: 0.9 },
+                  }}
+                  variant="square"
+                  alt="Imyanya logo"
+                />
                 <Avatar
                   src={IMAGES.getLogo("medium", "light")}
                   sx={{
-                    mr: 1,
-                    width: 38,
-                    height: 38,
+                    display: { xs: "flex", md: "none" },
+                    width: 34,
+                    height: 34,
                   }}
                   variant="square"
                   alt="Imyanya logo"
                 />
               </Link>
+            </Stack>
 
-              <Menu
-                anchorEl={anchorElNav}
-                anchorOrigin={{
-                  vertical: "bottom",
-                  horizontal: "left",
-                }}
-                transformOrigin={{
-                  vertical: "top",
-                  horizontal: "left",
-                }}
-                keepMounted
-                open={Boolean(anchorElNav)}
-                onClose={handleCloseNavMenu}
-                sx={{
-                  display: {
-                    xs: "block",
-                    md: "none",
-                  },
-                }}
-              >
-                {activePages.map((page) =>
-                  page.href ? (
-                    <MenuItem
-                      key={page.id}
-                      onClick={handleCloseNavMenu}
-                      component="a"
-                      href={page.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      <Typography textAlign="center">{page.label}</Typography>
-                    </MenuItem>
-                  ) : (
-                    <MenuItem
-                      key={page.id}
-                      onClick={handleCloseNavMenu}
-                      component={NavLink}
-                      to={page.path}
-                    >
-                      <Typography textAlign="center">{page.label}</Typography>
-                    </MenuItem>
-                  )
-                )}
-              </Menu>
-            </Box>
-
-            {/* Desktop Navigation */}
+            {/* Zone 2: Clean Single-Row Editorial Navigation */}
             <Box
+              component="nav"
+              aria-label="Primary navigation"
               sx={{
-                flexGrow: 1,
-                display: {
-                  xs: "none",
-                  md: "flex",
-                },
+                display: { xs: "none", md: "flex" },
                 alignItems: "center",
+                gap: { md: 1, lg: 2.25 },
+                flexGrow: 1,
+                justifyContent: "center",
                 minWidth: 0,
               }}
             >
-              {activePages.map((page) => {
+              {primaryPages.map((page) => {
                 const active = isPageActive(page, location?.pathname);
-                return page.href ? (
-                  <a
-                    href={page.href}
-                    key={page.id}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    onClick={handleCloseNavMenu}
-                    style={{ textDecoration: "none" }}
-                  >
-                    <Button
-                      color="primary"
-                      sx={{
-                        my: 1.5,
-                        mr: { md: 0.25, lg: 0.4 },
-                        color: "white",
-                        display: "block",
-                        whiteSpace: "nowrap",
-                        flexShrink: 0,
-                        borderRadius: "999px",
-                        px: { md: 1, lg: 1.4 },
-                        transition: "all 0.2s ease",
-                        "&:hover": {
-                          backgroundColor: "rgba(255, 255, 255, 0.16)",
-                          boxShadow: "0 4px 14px -4px rgba(0, 0, 0, 0.4)",
-                        },
-                      }}
-                    >
-                      {page.label}
-                    </Button>
-                  </a>
-                ) : (
+                return (
                   <Link
                     to={page.path}
                     key={page.id}
-                    onClick={handleCloseNavMenu}
-                    style={{ textDecoration: "none" }}
+                    style={{ textDecoration: "none", flexShrink: 0 }}
                   >
                     <Button
-                      color="primary"
+                      color="inherit"
                       sx={{
-                        my: 1.5,
-                        mr: { md: 0.25, lg: 0.4 },
-                        display: "block",
+                        position: "relative",
+                        py: 1,
+                        px: { md: 1.25, lg: 1.5 },
+                        minWidth: 0,
                         whiteSpace: "nowrap",
-                        flexShrink: 0,
-                        borderRadius: "999px",
-                        px: { md: 1, lg: 1.4 },
-                        fontWeight: active ? 800 : 600,
-                        color: active ? "#2f1578" : "white",
-                        backgroundColor: "transparent",
-                        backgroundImage: active
-                          ? "linear-gradient(135deg, #ffffff 0%, #ede9fe 100%)"
-                          : "none",
-                        boxShadow: active
-                          ? "0 4px 14px -4px rgba(0, 0, 0, 0.45)"
-                          : "none",
-                        transition: "all 0.2s ease",
+                        textTransform: "none",
+                        fontSize: { md: "0.875rem", lg: "0.9375rem" },
+                        fontWeight: active ? 700 : 500,
+                        color: active ? "#ffffff" : "rgba(255,255,255,0.84)",
+                        borderRadius: 1.5,
+                        transition: "color 0.16s ease, background-color 0.16s ease",
                         "&:hover": {
-                          backgroundColor: active
-                            ? "#ffffff"
-                            : "rgba(255, 255, 255, 0.16)",
+                          color: "#ffffff",
+                          backgroundColor: "rgba(255,255,255,0.08)",
                         },
+                        "&::after": active
+                          ? {
+                              content: '""',
+                              position: "absolute",
+                              left: 10,
+                              right: 10,
+                              bottom: 2,
+                              height: 2.5,
+                              borderRadius: 999,
+                              bgcolor:
+                                page.id === "talent" ? "#38bdf8" : "#ffb74d",
+                            }
+                          : undefined,
                       }}
                     >
                       {page.label}
@@ -532,15 +476,119 @@ const Header = () => {
                   </Link>
                 );
               })}
+
+              {hostName === HOST_NAME.MYJOB && (
+                <>
+                  <Button
+                    type="button"
+                    color="inherit"
+                    aria-haspopup="true"
+                    aria-expanded={Boolean(anchorElResources)}
+                    data-testid="nav-resources-btn"
+                    onClick={(e) => setAnchorElResources(e.currentTarget)}
+                    endIcon={
+                      <KeyboardArrowDownIcon
+                        sx={{
+                          fontSize: 17,
+                          transition: "transform 0.16s ease",
+                          transform: anchorElResources ? "rotate(180deg)" : "none",
+                        }}
+                      />
+                    }
+                    sx={{
+                      position: "relative",
+                      py: 1,
+                      px: { md: 1.25, lg: 1.5 },
+                      minWidth: 0,
+                      whiteSpace: "nowrap",
+                      flexShrink: 0,
+                      textTransform: "none",
+                      fontSize: { md: "0.875rem", lg: "0.9375rem" },
+                      fontWeight: isResourceActive ? 700 : 500,
+                      color: isResourceActive
+                        ? "#ffffff"
+                        : "rgba(255,255,255,0.84)",
+                      borderRadius: 1.5,
+                      "&:hover": {
+                        color: "#ffffff",
+                        backgroundColor: "rgba(255,255,255,0.08)",
+                      },
+                      "&::after": isResourceActive
+                        ? {
+                            content: '""',
+                            position: "absolute",
+                            left: 10,
+                            right: 10,
+                            bottom: 2,
+                            height: 2.5,
+                            borderRadius: 999,
+                            bgcolor: "#ffb74d",
+                          }
+                        : undefined,
+                    }}
+                  >
+                    {t("nav.resources")}
+                  </Button>
+
+                  <Menu
+                    anchorEl={anchorElResources}
+                    open={Boolean(anchorElResources)}
+                    onClose={() => setAnchorElResources(null)}
+                    anchorOrigin={{ vertical: "bottom", horizontal: "left" }}
+                    transformOrigin={{ vertical: "top", horizontal: "left" }}
+                    PaperProps={{
+                      sx: {
+                        mt: 1,
+                        minWidth: 280,
+                        borderRadius: 2.5,
+                        p: 0.5,
+                      },
+                    }}
+                  >
+                    {resourceItems.map((item) =>
+                      item.href ? (
+                        <MenuItem
+                          key={item.id}
+                          component="a"
+                          href={item.href}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          onClick={() => setAnchorElResources(null)}
+                          sx={{ borderRadius: 1.5, py: 1 }}
+                        >
+                          <ListItemIcon sx={{ minWidth: 34 }}>{item.icon}</ListItemIcon>
+                          <ListItemText
+                            primary={item.label}
+                            secondary={item.description}
+                            primaryTypographyProps={{ fontWeight: 700, fontSize: 13.5 }}
+                            secondaryTypographyProps={{ fontSize: 11.5 }}
+                          />
+                        </MenuItem>
+                      ) : (
+                        <MenuItem
+                          key={item.id}
+                          component={Link}
+                          to={item.path}
+                          onClick={() => setAnchorElResources(null)}
+                          sx={{ borderRadius: 1.5, py: 1 }}
+                        >
+                          <ListItemIcon sx={{ minWidth: 34 }}>{item.icon}</ListItemIcon>
+                          <ListItemText
+                            primary={item.label}
+                            secondary={item.description}
+                            primaryTypographyProps={{ fontWeight: 700, fontSize: 13.5 }}
+                            secondaryTypographyProps={{ fontSize: 11.5 }}
+                          />
+                        </MenuItem>
+                      )
+                    )}
+                  </Menu>
+                </>
+              )}
             </Box>
 
-            {/* Compact Theme + Language Utility Controls */}
-            <Stack
-              direction="row"
-              alignItems="center"
-              spacing={0.5}
-              sx={{ flexShrink: 0, mr: { xs: 0.5, md: 0.75 } }}
-            >
+            {/* Zone 3: Utilities & Primary Action */}
+            <Stack direction="row" alignItems="center" spacing={0.75} sx={{ flexShrink: 0 }}>
               <Tooltip title={t("nav.language")}>
                 <Button
                   size="small"
@@ -550,22 +598,20 @@ const Header = () => {
                   aria-expanded={Boolean(anchorElLang)}
                   data-testid="language-switcher-button"
                   onClick={handleOpenLangMenu}
-                  startIcon={<TranslateIcon sx={{ fontSize: 16 }} />}
-                  endIcon={<KeyboardArrowDownIcon sx={{ fontSize: 16, ml: -0.5 }} />}
+                  startIcon={<TranslateIcon sx={{ fontSize: 15 }} />}
+                  endIcon={<KeyboardArrowDownIcon sx={{ fontSize: 15, ml: -0.5 }} />}
                   sx={{
                     color: "white",
                     minWidth: 0,
-                    px: { xs: 0.9, sm: 1.1 },
-                    py: 0.55,
-                    borderRadius: "999px",
-                    border: "1px solid rgba(255,255,255,0.28)",
-                    bgcolor: "rgba(255,255,255,0.08)",
+                    px: 1,
+                    py: 0.5,
+                    borderRadius: 1.5,
+                    border: "1px solid rgba(255,255,255,0.24)",
+                    bgcolor: "rgba(255,255,255,0.06)",
                     fontSize: 12,
-                    fontWeight: 800,
+                    fontWeight: 700,
                     whiteSpace: "nowrap",
-                    "&:hover": {
-                      bgcolor: "rgba(255,255,255,0.18)",
-                    },
+                    "&:hover": { bgcolor: "rgba(255,255,255,0.14)" },
                   }}
                 >
                   {currentLanguage.shortLabel}
@@ -600,95 +646,91 @@ const Header = () => {
                         }}
                       />
                       {selected && (
-                        <CheckIcon
-                          fontSize="small"
-                          color="primary"
-                          sx={{ ml: 1 }}
-                        />
+                        <CheckIcon fontSize="small" color="primary" sx={{ ml: 1 }} />
                       )}
                     </MenuItem>
                   );
                 })}
               </Menu>
 
-              <Tooltip
-                title={isDark ? t("nav.switchToLight") : t("nav.switchToDark")}
-              >
+              <Tooltip title={isDark ? t("nav.switchToLight") : t("nav.switchToDark")}>
                 <IconButton
                   color="inherit"
                   size="small"
-                  aria-label={
-                    isDark ? t("nav.switchToLight") : t("nav.switchToDark")
-                  }
+                  aria-label={isDark ? t("nav.switchToLight") : t("nav.switchToDark")}
                   data-testid="theme-mode-toggle"
                   onClick={toggleColorMode}
                   sx={{
                     color: isDark ? "#ffd54f" : "#ffffff",
-                    border: "1px solid rgba(255,255,255,0.28)",
-                    bgcolor: "rgba(255,255,255,0.08)",
-                    width: 34,
-                    height: 34,
-                    "&:hover": {
-                      bgcolor: "rgba(255,255,255,0.18)",
-                    },
+                    border: "1px solid rgba(255,255,255,0.24)",
+                    bgcolor: "rgba(255,255,255,0.06)",
+                    borderRadius: 1.5,
+                    width: 32,
+                    height: 32,
+                    "&:hover": { bgcolor: "rgba(255,255,255,0.14)" },
                   }}
                 >
                   {isDark ? (
-                    <LightModeOutlinedIcon sx={{ fontSize: 18 }} />
+                    <LightModeOutlinedIcon sx={{ fontSize: 17 }} />
                   ) : (
-                    <DarkModeOutlinedIcon sx={{ fontSize: 18 }} />
+                    <DarkModeOutlinedIcon sx={{ fontSize: 17 }} />
                   )}
                 </IconButton>
               </Tooltip>
-            </Stack>
 
-            {/* Post a Job CTA */}
-            <Button
-              component="a"
-              href={employerJobPostUrl}
-              variant="contained"
-              color="warning"
-              aria-label={t("nav.postJob")}
-              title={t("nav.postJob")}
-              sx={{
-                mr: { md: 0.5, lg: 1 },
-                minWidth: { md: 42, lg: "auto" },
-                px: { md: 1, lg: 1.75 },
-                py: 0.9,
-                borderRadius: "999px",
-                color: "#2f1578",
-                fontWeight: 800,
-                whiteSpace: "nowrap",
-                flexShrink: 0,
-                boxShadow: "0 5px 14px -5px rgba(0, 0, 0, 0.55)",
-                display: { xs: "none", md: "inline-flex" },
-                "&:hover": {
-                  backgroundColor: "#ffb300",
-                  transform: "translateY(-1px)",
-                  boxShadow: "0 8px 18px -6px rgba(0, 0, 0, 0.6)",
-                },
-              }}
-            >
-              <PostAddIcon fontSize="small" />
-              <Box
-                component="span"
-                sx={{ display: { md: "none", lg: "inline" }, ml: 0.75 }}
+              <Divider
+                orientation="vertical"
+                flexItem
+                sx={{
+                  mx: 0.25,
+                  borderColor: "rgba(255,255,255,0.2)",
+                  display: { xs: "none", md: "flex" },
+                }}
+              />
+
+              <Button
+                component="a"
+                href={employerJobPostUrl}
+                variant="contained"
+                size="small"
+                aria-label={t("nav.postJob")}
+                startIcon={<PostAddIcon sx={{ fontSize: 17 }} />}
+                sx={{
+                  px: { md: 1.5, lg: 2 },
+                  py: 0.75,
+                  borderRadius: 1.5,
+                  textTransform: "none",
+                  fontWeight: 700,
+                  fontSize: 13.5,
+                  whiteSpace: "nowrap",
+                  flexShrink: 0,
+                  display: { xs: "none", md: "inline-flex" },
+                  "&&": {
+                    bgcolor: "#ff9800",
+                    color: "#1e1b4b",
+                    backgroundImage: "none",
+                    boxShadow: "none",
+                  },
+                  "&&:hover": {
+                    bgcolor: "#ffb74d",
+                    backgroundImage: "none",
+                  },
+                }}
               >
                 {t("nav.postJob")}
-              </Box>
-            </Button>
+              </Button>
 
-            {isAuthenticated && <NotificationCard />}
-            {isAuthenticated && <ChatCard />}
-            {authArea}
+              {isAuthenticated && <NotificationCard />}
+              {isAuthenticated && <ChatCard />}
+              {authArea}
+            </Stack>
           </Toolbar>
         </Container>
       </AppBar>
 
-      {/* Mobile Drawer */}
       <Box component="nav">
         <LeftDrawer
-          pages={activePages}
+          pages={allDrawerPages}
           postJobUrl={employerJobPostUrl}
           mobileOpen={mobileOpen}
           handleDrawerToggle={handleDrawerToggle}

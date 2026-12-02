@@ -62,6 +62,19 @@ const getWhatsAppContactUrl = () => {
   )}`;
 };
 
+const TELEGRAM_GROUP_INVITE_LINK =
+  process.env.REACT_APP_TELEGRAM_GROUP_LINK ||
+  "https://t.me/imyanya_rw";
+
+const TELEGRAM_CONFIG = {
+  CHANNEL_OR_GROUP_LINK: TELEGRAM_GROUP_INVITE_LINK,
+  HANDLE: process.env.REACT_APP_TELEGRAM_HANDLE || "@imyanya_rw",
+};
+
+const getTelegramContactUrl = () => {
+  return TELEGRAM_CONFIG.CHANNEL_OR_GROUP_LINK || "";
+};
+
 /**
  * Paid "Help to apply" (Nkeneye ubufasha bwo gusaba) service.
  * Applicants pick a service, pay the exact amount to the MoMo number, then
@@ -70,6 +83,12 @@ const getWhatsAppContactUrl = () => {
  * Delivery only happens after payment is confirmed on MoMo.
  */
 const HELP_TO_APPLY_CONFIG = {
+  // Official inbox that receives paid requests & payment proof screenshots.
+  SUPPORT_INBOX_EMAIL:
+    process.env.REACT_APP_SUPPORT_INBOX_EMAIL || "nowdidier@gmail.com",
+  INBOX_ENDPOINT:
+    process.env.REACT_APP_PAYMENT_INBOX_ENDPOINT ||
+    "https://formsubmit.co/ajax/nowdidier@gmail.com",
   // WhatsApp Business number that receives the applicant's payment screenshot.
   SUPPORT_WHATSAPP_PHONE:
     process.env.REACT_APP_HELP_WHATSAPP_PHONE ||
@@ -122,7 +141,7 @@ const HELP_TO_APPLY_CONFIG = {
   },
   RULES: [
     "The fee covers our service only — it is not a guarantee that you will get the job.",
-    "We reply only to applicants who send the payment screenshot on WhatsApp, and we confirm the payment in our MoMo history (screenshots can be faked).",
+    "We only reply to confirmed payments: attach your MoMo/Airtel payment screenshot or Transaction ID so it arrives in our inbox and WhatsApp.",
     "One free correction round on your CV or letter is included.",
   ],
 };
@@ -135,6 +154,8 @@ const HELP_TO_APPLY_CONFIG = {
  * price can be agreed, then a deposit is taken before the search starts.
  */
 const EMPLOYER_HELP_CONFIG = {
+  SUPPORT_INBOX_EMAIL: HELP_TO_APPLY_CONFIG.SUPPORT_INBOX_EMAIL,
+  INBOX_ENDPOINT: HELP_TO_APPLY_CONFIG.INBOX_ENDPOINT,
   SUPPORT_WHATSAPP_PHONE: HELP_TO_APPLY_CONFIG.SUPPORT_WHATSAPP_PHONE,
   MOMO_NUMBER_DISPLAY: HELP_TO_APPLY_CONFIG.MOMO_NUMBER_DISPLAY,
   MOMO_OWNER: HELP_TO_APPLY_CONFIG.MOMO_OWNER,
@@ -195,7 +216,7 @@ const EMPLOYER_HELP_CONFIG = {
   },
   RULES: [
     "We verify each employer (business name, RDB certificate or a phone call) before posting or searching on your behalf.",
-    "We reply only after you send the payment screenshot on WhatsApp, and we confirm the payment in our MoMo history.",
+    "We only reply to confirmed payments: attach your payment screenshot or Transaction ID so your order lands directly in our inbox and WhatsApp.",
     "For full recruitment we take a 50% deposit before we start; the balance is agreed on WhatsApp.",
     "The fee covers our service only — it does not guarantee that a candidate will accept your offer.",
   ],
@@ -402,6 +423,9 @@ const ROUTES = {
     COMPANY: "cong-ty",
     COMPANY_EN: "companies",
     COMPANY_DETAIL: "cong-ty/:slug",
+    TALENT: "talent",
+    TALENT_EN: "public-profiles",
+    TALENT_DETAIL: "talent/:slug",
     ABOUT_US: "ve-chung-toi",
     ABOUT_US_EN: "about-us",
     CAREER_GUIDE: "rwanda-career-guide",
@@ -469,6 +493,8 @@ export {
   AUTH_CONFIG,
   WHATSAPP_CONFIG,
   getWhatsAppContactUrl,
+  TELEGRAM_CONFIG,
+  getTelegramContactUrl,
   HELP_TO_APPLY_CONFIG,
   EMPLOYER_HELP_CONFIG,
   ROLES_NAME,

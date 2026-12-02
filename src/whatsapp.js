@@ -1,42 +1,83 @@
 import React from "react";
-import { Fab, Tooltip } from "@mui/material";
-import { FaWhatsapp } from "react-icons/fa";
+import { Fab, Stack, Tooltip } from "@mui/material";
+import { FaTelegramPlane, FaWhatsapp } from "react-icons/fa";
 
-import { getWhatsAppContactUrl } from "./configs/constants";
+import {
+  getTelegramContactUrl,
+  getWhatsAppContactUrl,
+} from "./configs/constants";
 
 export const WhatsAppContactButton = () => {
-  const href = getWhatsAppContactUrl();
+  const whatsappHref = getWhatsAppContactUrl();
+  const telegramHref = getTelegramContactUrl();
 
-  if (!href) {
+  if (!whatsappHref && !telegramHref) {
     return null;
   }
 
   return (
-    <Tooltip title="Join our WhatsApp group" placement="left" arrow>
-      <Fab
-        component="a"
-        href={href}
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label="Join our WhatsApp group"
-        sx={{
-          position: "fixed",
-          right: { xs: 16, md: 24 },
-          bottom: { xs: 16, md: 24 },
-          zIndex: 2000,
-          color: "common.white",
-          backgroundColor: "#25D366",
-          boxShadow: "0 10px 24px rgba(37, 211, 102, 0.35)",
-          "&:hover": {
-            backgroundColor: "#1ebe5d",
-            transform: "translateY(-2px)",
-            boxShadow: "0 14px 28px rgba(37, 211, 102, 0.42)",
-          },
-          transition: "all 0.2s ease-in-out",
-        }}
-      >
-        <FaWhatsapp size={30} />
-      </Fab>
-    </Tooltip>
+    <Stack
+      direction="column"
+      spacing={{ xs: 1, sm: 1.25 }}
+      sx={{
+        position: "fixed",
+        right: { xs: 12, md: 24 },
+        bottom: { xs: 96, sm: 92, md: 24 },
+        zIndex: 2000,
+      }}
+    >
+      {telegramHref && (
+        <Tooltip title="Join Telegram for direct jobs" placement="left" arrow>
+          <Fab
+            component="a"
+            href={telegramHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            size="medium"
+            aria-label="Join Telegram channel for direct jobs"
+            data-testid="floating-telegram-btn"
+            sx={{
+              color: "common.white",
+              backgroundColor: "#229ED9",
+              boxShadow: "0 10px 24px rgba(34, 158, 217, 0.35)",
+              "&:hover": {
+                backgroundColor: "#1b89be",
+                transform: "translateY(-2px)",
+                boxShadow: "0 14px 28px rgba(34, 158, 217, 0.45)",
+              },
+              transition: "all 0.2s ease-in-out",
+            }}
+          >
+            <FaTelegramPlane size={22} />
+          </Fab>
+        </Tooltip>
+      )}
+
+      {whatsappHref && (
+        <Tooltip title="Join our WhatsApp group for direct jobs" placement="left" arrow>
+          <Fab
+            component="a"
+            href={whatsappHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Join our WhatsApp group for direct jobs"
+            data-testid="floating-whatsapp-btn"
+            sx={{
+              color: "common.white",
+              backgroundColor: "#25D366",
+              boxShadow: "0 10px 24px rgba(37, 211, 102, 0.35)",
+              "&:hover": {
+                backgroundColor: "#1ebe5d",
+                transform: "translateY(-2px)",
+                boxShadow: "0 14px 28px rgba(37, 211, 102, 0.42)",
+              },
+              transition: "all 0.2s ease-in-out",
+            }}
+          >
+            <FaWhatsapp size={28} />
+          </Fab>
+        </Tooltip>
+      )}
+    </Stack>
   );
 };

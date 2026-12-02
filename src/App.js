@@ -38,8 +38,10 @@ import Feedback from "./components/Feedback";
 import ScrollToTop from "./components/ScrollToTop";
 import SignupNudge from "./components/SignupNudge";
 import { captureInboundReferral } from "./utils/referral";
+import { syncSignedUpUserProfile } from "./services/publicProfilesService";
+import jobSeekerProfileService from "./services/jobSeekerProfileService";
 
-import { ROLES_NAME, ROUTES, isEmployerHost } from "./configs/constants";
+import { CV_TYPES, ROLES_NAME, ROUTES, isEmployerHost } from "./configs/constants";
 
 const PUBLIC_BOOTSTRAP_TIMEOUT_MS = 2500;
 const PRIVATE_BOOTSTRAP_TIMEOUT_MS = 12000;
@@ -99,6 +101,7 @@ function AppShell() {
     isAuthenticated = false,
     currentUser = null,
   } = useSelector((state) => state.user || {});
+  const { allConfig } = useSelector((state) => state.config || {});
 
   const hideChatFeatures =
     location.pathname.startsWith(`/${ROUTES.JOB_SEEKER.CHAT}`) ||
@@ -147,7 +150,24 @@ function AppShell() {
         await dispatch(getAllConfig()).unwrap();
 
         try {
-          await dispatch(getUserInfo()).unwrap();
+          const user = await dispatch(getUserInfo()).unwrap();
+          if (user?.roleName === ROLES_NAME.JOB_SEEKER) {
+            syncSignedUpUserProfile({ user });
+            Promise.allSettled([
+              jobSeekerProfileService.getProfile(),
+              user.jobSeekerProfileId
+                ? jobSeekerProfileService.getResumes(user.jobSeekerProfileId, {
+                    resumeType: CV_TYPES.cvWebsite,
+                  })
+                : Promise.resolve(null),
+            ]).then(([profRes, resumeRes]) => {
+              syncSignedUpUserProfile({
+                user,
+                profile: profRes?.status === "fulfilled" ? profRes.value?.data : null,
+                resume: resumeRes?.status === "fulfilled" ? resumeRes.value?.data : null,
+              });
+            });
+          }
         } catch (authError) {
           console.warn("User not authenticated", authError);
         }
@@ -168,6 +188,12 @@ function AppShell() {
       isMounted = false;
     };
   }, [dispatch, location.pathname]);
+
+  React.useEffect(() => {
+    if (isAuthenticated && currentUser?.roleName === ROLES_NAME.JOB_SEEKER) {
+      syncSignedUpUserProfile({ user: currentUser, allConfig });
+    }
+  }, [isAuthenticated, currentUser, allConfig]);
 
   if (isInitializing) {
     return null;

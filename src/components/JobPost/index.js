@@ -14,9 +14,9 @@ import {
   faFire,
   faBolt,
   faClock,
+  faEye,
 } from '@fortawesome/free-solid-svg-icons';
 import { salaryString } from '../../utils/customData';
-import MuiImageCustom from '../MuiImageCustom';
 import { formatRoute } from '../../utils/funcUtils';
 import { ROUTES } from '../../configs/constants';
 
@@ -41,6 +41,8 @@ const JobPost = ({
   target = '_blank',
   rel = 'noopener noreferrer',
   companyImageUrl,
+  fallbackLogoUrl,
+  companySlug,
   companyName,
   jobName,
   categoryLabel,
@@ -50,6 +52,7 @@ const JobPost = ({
   dateLabel,
   metaLabel,
   salaryLabel,
+  viewsCount,
   isUrgent,
   isHot,
   salaryMin,
@@ -61,6 +64,7 @@ const JobPost = ({
   const { allConfig } = useSelector((state) => state.config);
   const theme = useTheme();
   const jobDetailPath = slug ? `/${formatRoute(ROUTES.JOB_SEEKER.JOB_DETAIL, slug)}` : null;
+  const companyProfilePath = companySlug ? `/companies/${companySlug}` : null;
   const hasCustomSelect = typeof onSelect === 'function';
   const hasExternalLink = Boolean(href) && !hasCustomSelect;
   const isInteractive = hasCustomSelect || hasExternalLink || Boolean(jobDetailPath);
@@ -69,6 +73,21 @@ const JobPost = ({
     (deadline && dayjs(deadline).isValid()
       ? dayjs(deadline).format('DD/MM/YYYY')
       : 'Open now');
+
+  const logoCandidates = React.useMemo(
+    () =>
+      [imageUrl, companyImageUrl, fallbackLogoUrl]
+        .map((src) => String(src || '').trim())
+        .filter((src, idx, arr) => src.length > 0 && arr.indexOf(src) === idx),
+    [imageUrl, companyImageUrl, fallbackLogoUrl]
+  );
+  const [logoAttempt, setLogoAttempt] = React.useState(0);
+
+  React.useEffect(() => {
+    setLogoAttempt(0);
+  }, [logoCandidates]);
+
+  const activeLogoSrc = logoCandidates[logoAttempt] || null;
 
   const handleCardClick = (event) => {
     if (hasCustomSelect) {
@@ -91,6 +110,13 @@ const JobPost = ({
         nav(jobDetailPath);
       }
     }
+  };
+
+  const handleOpenCompany = (event) => {
+    if (!companyProfilePath) return;
+    event.preventDefault();
+    event.stopPropagation();
+    nav(companyProfilePath);
   };
 
   return (
@@ -213,23 +239,39 @@ const JobPost = ({
       <Stack direction="row" spacing={2} alignItems="center">
         <Stack sx={{ flexShrink: 0 }}>
           <Box sx={{ position: 'relative' }}>
-            {(imageUrl || companyImageUrl) ? (
-              <MuiImageCustom
-                width={65}
-                height={65}
-                src={imageUrl || companyImageUrl}
+            {activeLogoSrc ? (
+              <Box
                 sx={{
+                  width: 65,
+                  height: 65,
                   border: 1,
                   borderRadius: 2,
                   borderColor: theme.palette.divider,
-                  p: 1,
+                  p: 0.75,
                   backgroundColor: theme.palette.common.white,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  overflow: 'hidden',
                   transition: 'transform 0.2s ease',
                   '&:hover': {
                     transform: 'scale(1.05)',
                   },
                 }}
-              />
+              >
+                <Box
+                  component="img"
+                  src={activeLogoSrc}
+                  alt={companyName || jobName || 'Employer logo'}
+                  loading="lazy"
+                  onError={() => setLogoAttempt((prev) => prev + 1)}
+                  sx={{
+                    width: '100%',
+                    height: '100%',
+                    objectFit: 'contain',
+                  }}
+                />
+              </Box>
             ) : (
               <Box
                 sx={{
@@ -273,9 +315,9 @@ const JobPost = ({
                     zIndex: 1,
                   }}
                 >
-                  <FontAwesomeIcon 
-                    icon={faBolt} 
-                    style={{ 
+                  <FontAwesomeIcon
+                    icon={faBolt}
+                    style={{
                       fontSize: '12px',
                       color: theme.palette.warning.main,
                     }}
@@ -314,16 +356,30 @@ const JobPost = ({
               </Typography>
             </Tooltip>
           </Stack>
-          <Tooltip followCursor title={companyName}>
+          <Tooltip followCursor title={companyProfilePath ? `${companyName} — View organisation profile` : companyName}>
             <Typography
               variant="subtitle2"
+              role={companyProfilePath ? 'button' : undefined}
+              tabIndex={companyProfilePath ? 0 : undefined}
+              onClick={companyProfilePath ? handleOpenCompany : undefined}
+              onKeyDown={
+                companyProfilePath
+                  ? (e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        handleOpenCompany(e);
+                      }
+                    }
+                  : undefined
+              }
               sx={{
                 whiteSpace: 'nowrap',
                 overflow: 'hidden',
                 textOverflow: 'ellipsis',
                 fontSize: 13,
-                color: theme.palette.text.secondary,
-                fontWeight: 500,
+                color: companyProfilePath ? theme.palette.primary.main : theme.palette.text.secondary,
+                fontWeight: companyProfilePath ? 600 : 500,
+                cursor: companyProfilePath ? 'pointer' : 'inherit',
+                '&:hover': companyProfilePath ? { textDecoration: 'underline' } : undefined,
               }}
             >
               {companyName}
@@ -404,8 +460,35 @@ const JobPost = ({
       </Stack>
 
       <Divider sx={{ mt: 1, mb: 0.75, borderColor: theme.palette.divider }} />
-      
-      <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
+
+      <Box sx={{ display: 'flex', justifyContent: typeof viewsCount === 'number' ? 'space-between' : 'flex-end', alignItems: 'center', gap: 1 }}>
+        {typeof viewsCount === 'number' && (
+          <Box
+            sx={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: 0.6,
+              color: theme.palette.text.secondary,
+            }}
+          >
+            <FontAwesomeIcon
+              icon={faEye}
+              style={{ fontSize: '12px' }}
+              color={theme.palette.text.disabled}
+            />
+            <Typography
+              variant="caption"
+              sx={{
+                fontWeight: 600,
+                fontSize: 12,
+                color: theme.palette.text.secondary,
+                fontVariantNumeric: 'tabular-nums',
+              }}
+            >
+              {viewsCount} {viewsCount === 1 ? 'view' : 'views'}
+            </Typography>
+          </Box>
+        )}
         <Box
           sx={{
             display: 'flex',
@@ -414,17 +497,17 @@ const JobPost = ({
             color: theme.palette.text.secondary,
           }}
         >
-          <FontAwesomeIcon 
-            icon={faClock} 
+          <FontAwesomeIcon
+            icon={faClock}
             style={{ fontSize: '14px' }}
             color={theme.palette.text.disabled}
           />
-          <Typography 
-            sx={{ 
-              fontWeight: 500, 
+          <Typography
+            sx={{
+              fontWeight: 500,
               fontSize: 13,
-              color: theme.palette.text.secondary
-            }} 
+              color: theme.palette.text.secondary,
+            }}
             variant="body2"
           >
             {metaLabel || (deadline ? (

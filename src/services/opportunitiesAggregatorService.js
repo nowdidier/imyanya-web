@@ -6,22 +6,109 @@ import {
 } from "../data/rwandaOpportunitySources";
 import {
   dedupeAndSortOpportunities,
+  getAggregatedOrganizationProfile,
+  normalizeArbeitnowJob,
   normalizeGreenhouseJob,
   normalizeImyanyaJob,
   normalizeJobicyJob,
   normalizeOfficialPortal,
+  normalizeRemoteOkJob,
   normalizeRemotiveJob,
   normalizeRssOpportunity,
 } from "../components/RwandaOpportunitiesHub/opportunitiesAggregatorUtils";
 
-const CACHE_TTL_MS = 5 * 60 * 1000;
-const FETCH_TIMEOUT_MS = 7500;
-const LS_OPPS_CACHE_KEY = "imyanya-agg-opps-v1";
+export const AUTO_REFRESH_INTERVAL_MS = 60 * 1000;
+const CACHE_TTL_MS = 60 * 1000;
+const FETCH_TIMEOUT_MS = 5000;
+const LS_OPPS_CACHE_KEY = "imyanya-agg-opps-v2";
 const LS_SAVED_OPPS_KEY = "imyanya-agg-saved-v1";
+const LS_OPPS_VIEWS_KEY = "imyanya-agg-views-v1";
+
+export const OPPS_VIEWS_UPDATED_EVENT = "imyanya:opp-views-updated";
+export const OPPS_REFRESHED_EVENT = "imyanya:opps-refreshed";
 
 let cachedPayload = null;
 let cachedAt = 0;
 let inFlightPromise = null;
+
+export const getAggregatedViewsMap = () => {
+  if (typeof window === "undefined" || !window.localStorage) return {};
+  try {
+    const raw = window.localStorage.getItem(LS_OPPS_VIEWS_KEY);
+    const parsed = raw ? JSON.parse(raw) : {};
+    return parsed && typeof parsed === "object" && !Array.isArray(parsed)
+      ? parsed
+      : {};
+  } catch (error) {
+    return {};
+  }
+};
+
+export const getAggregatedOpportunityViewCount = (slug, baseViews = 0) => {
+  const base = Number(baseViews || 0);
+  if (!slug) return base;
+  const map = getAggregatedViewsMap();
+  return Math.max(base, Number(map[slug] || 0));
+};
+
+export const attachViewsToItems = (items = []) => {
+  const viewsMap = getAggregatedViewsMap();
+  return items.map((item) => {
+    if (!item?.slug) return item;
+    const viewsCount = Math.max(
+      Number(item.viewsCount || 0),
+      Number(viewsMap[item.slug] || 0)
+    );
+    return { ...item, viewsCount };
+  });
+};
+
+export const incrementAggregatedOpportunityView = (slug, baseViews = 0) => {
+  if (!slug) return Number(baseViews || 0);
+  const map = getAggregatedViewsMap();
+  const nextCount =
+    Math.max(Number(baseViews || 0), Number(map[slug] || 0)) + 1;
+
+  if (typeof window !== "undefined" && window.localStorage) {
+    try {
+      const keys = Object.keys(map);
+      if (keys.length > 600) {
+        const trimmed = {};
+        keys.slice(-450).forEach((k) => {
+          trimmed[k] = map[k];
+        });
+        trimmed[slug] = nextCount;
+        window.localStorage.setItem(LS_OPPS_VIEWS_KEY, JSON.stringify(trimmed));
+      } else {
+        window.localStorage.setItem(
+          LS_OPPS_VIEWS_KEY,
+          JSON.stringify({ ...map, [slug]: nextCount })
+        );
+      }
+    } catch (error) {
+      // ignore quota/private mode errors
+    }
+  }
+
+  if (cachedPayload?.items?.length) {
+    cachedPayload = {
+      ...cachedPayload,
+      items: cachedPayload.items.map((item) =>
+        item?.slug === slug ? { ...item, viewsCount: nextCount } : item
+      ),
+    };
+  }
+
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(
+      new CustomEvent(OPPS_VIEWS_UPDATED_EVENT, {
+        detail: { slug, count: nextCount },
+      })
+    );
+  }
+
+  return nextCount;
+};
 
 const persistOpportunitiesIndex = (items = []) => {
   if (typeof window === "undefined" || !window.localStorage) return;
@@ -49,7 +136,12 @@ const readStoredOpportunityBySlug = (slug) => {
     if (!raw) return null;
     const parsed = JSON.parse(raw);
     const items = Array.isArray(parsed?.items) ? parsed.items : [];
-    return items.find((item) => item?.slug === slug) || null;
+    const found = items.find((item) => item?.slug === slug);
+    if (!found) return null;
+    return {
+      ...found,
+      viewsCount: getAggregatedOpportunityViewCount(slug, found.viewsCount),
+    };
   } catch (error) {
     return null;
   }
@@ -57,7 +149,7 @@ const readStoredOpportunityBySlug = (slug) => {
 
 export const readCachedAggregatedItems = () => {
   if (cachedPayload?.items?.length) {
-    return cachedPayload.items;
+    return attachViewsToItems(cachedPayload.items);
   }
   if (typeof window !== "undefined" && window.localStorage) {
     try {
@@ -65,14 +157,16 @@ export const readCachedAggregatedItems = () => {
       if (raw) {
         const parsed = JSON.parse(raw);
         if (Array.isArray(parsed?.items) && parsed.items.length > 0) {
-          return parsed.items;
+          return attachViewsToItems(parsed.items);
         }
       }
     } catch (error) {
       // ignore storage read errors
     }
   }
-  return OFFICIAL_RWANDA_OPPORTUNITY_PORTALS.map(normalizeOfficialPortal);
+  return attachViewsToItems(
+    OFFICIAL_RWANDA_OPPORTUNITY_PORTALS.map(normalizeOfficialPortal)
+  );
 };
 
 export const isAggregatedOpportunitySaved = (slug) => {
@@ -108,7 +202,7 @@ const fetchJsonWithTimeout = async (url, timeoutMs = FETCH_TIMEOUT_MS) => {
   const controller = new AbortController();
   const timerId = window.setTimeout(() => controller.abort(), timeoutMs);
   try {
-    const res = await fetch(url, { signal: controller.signal });
+    const res = await fetch(url, { signal: controller.signal, cache: "no-store" });
     if (!res.ok) {
       throw new Error(`HTTP ${res.status}`);
     }
@@ -171,13 +265,36 @@ const fetchRemotiveRemote = async () => {
   return jobs.map(normalizeRemotiveJob).filter(Boolean).slice(0, 14);
 };
 
+const fetchRemoteOkRemote = async () => {
+  const data = await fetchJsonWithTimeout("https://remoteok.com/api");
+  const jobs = Array.isArray(data) ? data : [];
+  return jobs
+    .filter((entry) => entry && entry.position)
+    .map(normalizeRemoteOkJob)
+    .filter(Boolean)
+    .slice(0, 14);
+};
+
+const fetchArbeitnowRemote = async () => {
+  const data = await fetchJsonWithTimeout(
+    "https://www.arbeitnow.com/api/job-board-api"
+  );
+  const jobs = Array.isArray(data?.data) ? data.data : [];
+  return jobs.map(normalizeArbeitnowJob).filter(Boolean).slice(0, 12);
+};
+
+export const getLastOpportunitiesFetchTime = () => cachedAt;
+
 export const fetchAllRwandaOpportunities = async ({
   cityDict = {},
   forceRefresh = false,
 } = {}) => {
   const now = Date.now();
   if (!forceRefresh && cachedPayload && now - cachedAt < CACHE_TTL_MS) {
-    return cachedPayload;
+    return {
+      ...cachedPayload,
+      items: attachViewsToItems(cachedPayload.items),
+    };
   }
 
   if (!forceRefresh && inFlightPromise) {
@@ -210,6 +327,14 @@ export const fetchAllRwandaOpportunities = async ({
         name: "Remotive Remote",
         promise: fetchRemotiveRemote(),
       },
+      {
+        name: "RemoteOK",
+        promise: fetchRemoteOkRemote(),
+      },
+      {
+        name: "Arbeitnow Remote",
+        promise: fetchArbeitnowRemote(),
+      },
     ];
 
     const settled = await Promise.allSettled(tasks.map((t) => t.promise));
@@ -225,7 +350,8 @@ export const fetchAllRwandaOpportunities = async ({
       }
     });
 
-    const items = dedupeAndSortOpportunities(collected);
+    const deduped = dedupeAndSortOpportunities(collected);
+    const items = attachViewsToItems(deduped);
     const payload = {
       items,
       activeSourceCount: activeSources.length,
@@ -236,6 +362,11 @@ export const fetchAllRwandaOpportunities = async ({
     cachedPayload = payload;
     cachedAt = Date.now();
     persistOpportunitiesIndex(items);
+
+    if (typeof window !== "undefined") {
+      window.dispatchEvent(new CustomEvent(OPPS_REFRESHED_EVENT, { detail: payload }));
+    }
+
     return payload;
   };
 
@@ -253,11 +384,46 @@ export const getAggregatedOpportunityBySlug = async (
   if (!slug) return null;
 
   const fromMemory = cachedPayload?.items?.find((item) => item?.slug === slug);
-  if (fromMemory) return fromMemory;
+  if (fromMemory) {
+    return {
+      ...fromMemory,
+      viewsCount: getAggregatedOpportunityViewCount(slug, fromMemory.viewsCount),
+    };
+  }
 
   const fromStorage = readStoredOpportunityBySlug(slug);
   if (fromStorage) return fromStorage;
 
   const fresh = await fetchAllRwandaOpportunities({ cityDict });
-  return fresh?.items?.find((item) => item?.slug === slug) || null;
+  const item = fresh?.items?.find((candidate) => candidate?.slug === slug) || null;
+  if (!item) return null;
+  return {
+    ...item,
+    viewsCount: getAggregatedOpportunityViewCount(slug, item.viewsCount),
+  };
+};
+
+export const getAggregatedOrganizationBySlug = async (
+  orgSlug,
+  { cityDict = {} } = {}
+) => {
+  if (!orgSlug) return null;
+
+  const cachedItems = readCachedAggregatedItems();
+  const cachedProfile = getAggregatedOrganizationProfile(orgSlug, cachedItems, {
+    greenhouseBoards: FREE_GREENHOUSE_BOARDS,
+    rssFeeds: FREE_RSS_FEEDS,
+    officialPortals: OFFICIAL_RWANDA_OPPORTUNITY_PORTALS,
+  });
+
+  if (cachedProfile && cachedProfile.opportunities.length > 0) {
+    return cachedProfile;
+  }
+
+  const fresh = await fetchAllRwandaOpportunities({ cityDict });
+  return getAggregatedOrganizationProfile(orgSlug, fresh?.items || cachedItems, {
+    greenhouseBoards: FREE_GREENHOUSE_BOARDS,
+    rssFeeds: FREE_RSS_FEEDS,
+    officialPortals: OFFICIAL_RWANDA_OPPORTUNITY_PORTALS,
+  });
 };

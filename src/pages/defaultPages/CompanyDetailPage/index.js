@@ -40,13 +40,22 @@ import SocialNetworkSharingPopup from "../../../components/SocialNetworkSharingP
 import ShareIcon from "@mui/icons-material/Share";
 import BookmarkIcon from "@mui/icons-material/Bookmark";
 import BookmarkBorderIcon from "@mui/icons-material/BookmarkBorder";
+import OpenInNewIcon from "@mui/icons-material/OpenInNew";
+import VerifiedOutlinedIcon from "@mui/icons-material/VerifiedOutlined";
 import MuiImageCustom from "../../../components/MuiImageCustom";
 import RichHtmlContent from "../../../components/controls/RichHtmlContent";
 import SeoBreadcrumbs from "../../../components/SeoBreadcrumbs";
 import ClaimOrganisationButton from "../../../components/ClaimOrganisationButton";
 import NoDataCard from "../../../components/NoDataCard";
 import ImageGalleryCustom from "../../../components/ImageGalleryCustom";
+import JobPostLarge from "../../../components/JobPostLarge";
 import companyService from "../../../services/companyService";
+import {
+  OPPS_VIEWS_UPDATED_EVENT,
+  getAggregatedOrganizationBySlug,
+  incrementAggregatedOpportunityView,
+} from "../../../services/opportunitiesAggregatorService";
+import { KIND_LABEL_MAP, SCOPE_LABEL_MAP } from "../../../components/RwandaOpportunitiesHub/opportunitiesAggregatorUtils";
 import { buildCompanyShareData } from "../../../utils/shareUtils";
 import { setContentNoindex } from "../../../components/SeoManager/contentFlag";
 import { setCompanySeo } from "../../../components/SeoManager/companySeoFlag";
@@ -463,6 +472,365 @@ const DirectoryCompanyView = ({ company }) => {
   );
 };
 
+const AggregatedOrganizationView = ({ org, onShare }) => {
+  const nav = useNavigate();
+  const logoCandidates = React.useMemo(
+    () =>
+      [org?.logoUrl, org?.fallbackLogoUrl]
+        .map((src) => String(src || "").trim())
+        .filter((src, idx, arr) => src.length > 0 && arr.indexOf(src) === idx),
+    [org]
+  );
+  const [logoAttempt, setLogoAttempt] = React.useState(0);
+
+  React.useEffect(() => {
+    setLogoAttempt(0);
+  }, [logoCandidates]);
+
+  const activeLogoSrc = logoCandidates[logoAttempt] || null;
+  const initials =
+    String(org?.companyName || "")
+      .split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((w) => w[0])
+      .join("")
+      .toUpperCase() || "OR";
+
+  return (
+    <Box>
+      <SeoBreadcrumbs
+        items={[
+          { label: "Home", href: "/" },
+          {
+            label: "All Opportunities",
+            href: `/${ROUTES.JOB_SEEKER.JOBS_EN}?tab=opportunities`,
+          },
+          { label: org.companyName },
+        ]}
+      />
+      <Stack spacing={2.5}>
+        <Card
+          sx={{
+            overflow: "hidden",
+            boxShadow: (theme) => theme.customShadows.medium,
+            border: "1px solid",
+            borderColor: "divider",
+          }}
+        >
+          <Box sx={{ position: "relative" }}>
+            <MuiImageCustom
+              src={IMAGES.coverImageDefault}
+              sx={{ maxHeight: 220, minHeight: 160 }}
+              duration={1200}
+              width="100%"
+              fit="cover"
+            />
+            <Box
+              sx={{
+                position: "absolute",
+                inset: 0,
+                background:
+                  "linear-gradient(180deg, rgba(47,21,120,0) 35%, rgba(47,21,120,0.5) 100%)",
+                pointerEvents: "none",
+              }}
+            />
+          </Box>
+          <Box sx={{ p: 3, pt: 1.5 }}>
+            <Stack
+              direction={{ xs: "column", md: "row" }}
+              spacing={3}
+              alignItems={{ xs: "center", md: "flex-end" }}
+            >
+              <Box sx={{ position: "relative", zIndex: 1, flexShrink: 0 }}>
+                {activeLogoSrc ? (
+                  <Box
+                    sx={{
+                      width: 112,
+                      height: 112,
+                      mt: -7,
+                      borderRadius: 3,
+                      border: "3px solid",
+                      borderColor: "background.paper",
+                      bgcolor: "#ffffff",
+                      p: 1.25,
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      overflow: "hidden",
+                      boxShadow: (theme) => theme.customShadows.medium,
+                    }}
+                  >
+                    <Box
+                      component="img"
+                      src={activeLogoSrc}
+                      alt={org.companyName}
+                      onError={() => setLogoAttempt((prev) => prev + 1)}
+                      sx={{ width: "100%", height: "100%", objectFit: "contain" }}
+                    />
+                  </Box>
+                ) : (
+                  <Avatar
+                    variant="rounded"
+                    sx={{
+                      width: 112,
+                      height: 112,
+                      mt: -7,
+                      bgcolor: "primary.main",
+                      color: "#fff",
+                      fontWeight: 800,
+                      fontSize: 36,
+                      border: "3px solid",
+                      borderColor: "background.paper",
+                      boxShadow: (theme) => theme.customShadows.medium,
+                    }}
+                  >
+                    {initials}
+                  </Avatar>
+                )}
+              </Box>
+
+              <Stack flex={1} spacing={1} alignItems={{ xs: "center", md: "flex-start" }}>
+                <Typography variant="h4" fontWeight={800} color="text.primary">
+                  {org.companyName}
+                </Typography>
+                <Stack
+                  direction="row"
+                  spacing={1}
+                  useFlexGap
+                  flexWrap="wrap"
+                  justifyContent={{ xs: "center", md: "flex-start" }}
+                >
+                  {org.sector && (
+                    <Chip label={org.sector} color="primary" size="small" />
+                  )}
+                  <Chip
+                    icon={<VerifiedOutlinedIcon />}
+                    label={org.sourceName}
+                    size="small"
+                    color="success"
+                    variant="outlined"
+                  />
+                  {org.domain && (
+                    <Chip label={org.domain} size="small" variant="outlined" />
+                  )}
+                </Stack>
+                <Typography
+                  variant="body2"
+                  color="text.secondary"
+                  sx={{ fontVariantNumeric: "tabular-nums" }}
+                >
+                  {org.headquarters} · {org.openOpportunitiesCount}{" "}
+                  {org.openOpportunitiesCount === 1
+                    ? "open opportunity"
+                    : "open opportunities"}
+                  {" · "}
+                  {org.totalViews || 0}{" "}
+                  {(org.totalViews || 0) === 1 ? "view" : "views"}
+                </Typography>
+              </Stack>
+
+              <Stack direction="row" spacing={1.25} flexShrink={0} flexWrap="wrap" useFlexGap>
+                {org.homepageUrl && (
+                  <Button
+                    component="a"
+                    href={org.homepageUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    variant="outlined"
+                    endIcon={<OpenInNewIcon sx={{ fontSize: 15 }} />}
+                    sx={{
+                      textTransform: "none",
+                      fontWeight: 700,
+                      borderRadius: "20px",
+                    }}
+                  >
+                    Official Website
+                  </Button>
+                )}
+                <Button
+                  variant="contained"
+                  color="primary"
+                  startIcon={<ShareIcon />}
+                  onClick={onShare}
+                  sx={{
+                    textTransform: "none",
+                    fontWeight: 700,
+                    borderRadius: "20px",
+                    boxShadow: "none",
+                  }}
+                >
+                  Share
+                </Button>
+              </Stack>
+            </Stack>
+          </Box>
+        </Card>
+
+        <Grid container spacing={3}>
+          <Grid item xs={12} md={8}>
+            <Stack spacing={2.5}>
+              <Card
+                variant="outlined"
+                sx={{ p: { xs: 2, md: 3 }, borderRadius: 2.5 }}
+              >
+                <Typography variant="h6" fontWeight={700} color="primary.main" gutterBottom>
+                  About {org.companyName}
+                </Typography>
+                <Typography color="text.secondary" sx={{ lineHeight: 1.75 }}>
+                  {org.description}
+                </Typography>
+              </Card>
+
+              <Card
+                variant="outlined"
+                sx={{ p: { xs: 2, md: 3 }, borderRadius: 2.5 }}
+              >
+                <Stack
+                  direction="row"
+                  justifyContent="space-between"
+                  alignItems="center"
+                  flexWrap="wrap"
+                  gap={1}
+                  sx={{ mb: 2 }}
+                >
+                  <Typography variant="h6" fontWeight={700} color="primary.main">
+                    Open Opportunities from {org.companyName} (
+                    {org.opportunities.length})
+                  </Typography>
+                  <Button
+                    size="small"
+                    variant="text"
+                    onClick={() =>
+                      nav(`/${ROUTES.JOB_SEEKER.JOBS_EN}?tab=opportunities`)
+                    }
+                    sx={{ textTransform: "none", fontWeight: 700 }}
+                  >
+                    Browse all opportunities →
+                  </Button>
+                </Stack>
+
+                {org.opportunities.length === 0 ? (
+                  <NoDataCard title="No active aggregated listings at the moment" />
+                ) : (
+                  <Stack spacing={2}>
+                    {org.opportunities.map((item) => {
+                      const oppSlug =
+                        item.slug ||
+                        (item.internalPath
+                          ? item.internalPath.replace(/^\/viec-lam\//, "")
+                          : "");
+                      return (
+                        <JobPostLarge
+                          key={item.id || oppSlug}
+                          slug={oppSlug || undefined}
+                          companySlug={org.slug}
+                          companyName={org.companyName}
+                          companyImageUrl={item.companyImageUrl || org.logoUrl}
+                          fallbackLogoUrl={
+                            item.fallbackLogoUrl || org.fallbackLogoUrl
+                          }
+                          imageUrl={item.imageUrl}
+                          jobName={item.title}
+                          categoryLabel={
+                            KIND_LABEL_MAP[item.kind] || "Opportunity"
+                          }
+                          sourceLabel={item.sourceName}
+                          locationLabel={item.locationLabel}
+                          dateLabel={item.deadlineLabel || "Active"}
+                          salaryLabel={
+                            item.salaryLabel ||
+                            SCOPE_LABEL_MAP[item.scope] ||
+                            "Open"
+                          }
+                          viewsCount={item.viewsCount ?? 0}
+                          summary={item.summary}
+                          applyUrl={item.url || undefined}
+                          applyButtonLabel="Open official link"
+                          onExternalAction={(clickedSlug) =>
+                            incrementAggregatedOpportunityView(
+                              clickedSlug,
+                              item.viewsCount
+                            )
+                          }
+                          isUrgent={item.isUrgent}
+                          isHot={item.isHot}
+                        />
+                      );
+                    })}
+                  </Stack>
+                )}
+              </Card>
+            </Stack>
+          </Grid>
+
+          <Grid item xs={12} md={4}>
+            <Stack spacing={2.5}>
+              <HiringCTA variant="card" />
+
+              <Card variant="outlined" sx={{ p: 2.5, borderRadius: 2.5 }}>
+                <Typography variant="h6" fontWeight={700} color="primary.main" gutterBottom>
+                  Organisation Profile
+                </Typography>
+                <Stack spacing={1.25}>
+                  <Typography variant="body2" color="text.secondary">
+                    <strong>Location:</strong> {org.headquarters}
+                  </Typography>
+                  <Typography variant="body2" color="text.secondary">
+                    <strong>Sector:</strong> {org.sector}
+                  </Typography>
+                  <Typography variant="body2" color="text.secondary">
+                    <strong>Verified feed:</strong> {org.sourceName}
+                  </Typography>
+                  {org.homepageUrl && (
+                    <Box>
+                      <Typography variant="body2" fontWeight={700} gutterBottom>
+                        Website
+                      </Typography>
+                      <Link
+                        href={org.homepageUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        sx={{ wordBreak: "break-word" }}
+                      >
+                        {org.homepageUrl}
+                      </Link>
+                    </Box>
+                  )}
+                </Stack>
+              </Card>
+
+              {org.lat !== null && org.lng !== null && (
+                <Card variant="outlined" sx={{ p: 2.5, borderRadius: 2.5 }}>
+                  <Typography variant="h6" fontWeight={700} color="primary.main" gutterBottom>
+                    Location Map
+                  </Typography>
+                  <Box
+                    sx={{
+                      borderRadius: 2,
+                      overflow: "hidden",
+                      border: "1px solid",
+                      borderColor: "divider",
+                    }}
+                  >
+                    <Map
+                      title={org.companyName}
+                      subTitle={org.headquarters}
+                      latitude={org.lat}
+                      longitude={org.lng}
+                      height={220}
+                    />
+                  </Box>
+                </Card>
+              )}
+            </Stack>
+          </Grid>
+        </Grid>
+      </Stack>
+    </Box>
+  );
+};
+
 const CompanyDetailPage = () => {
   const { slug } = useParams();
   const { allConfig } = useSelector((state) => state.config);
@@ -472,137 +840,185 @@ const CompanyDetailPage = () => {
   const [isLoadingFollow, setIsLoadingFollow] = React.useState(false);
   const [companyDetail, setCompanyDetail] = React.useState(null);
   const [directoryCompany, setDirectoryCompany] = React.useState(null);
+  const [aggregatedOrg, setAggregatedOrg] = React.useState(null);
   const [imageList, setImageList] = React.useState([]);
   const shareUrl = typeof window !== "undefined" ? window.location.href : "";
   const shareData = React.useMemo(
     () =>
       buildCompanyShareData({
         url: shareUrl,
-        companyName: companyDetail?.companyName,
-        fieldOperation: companyDetail?.fieldOperation,
+        companyName:
+          companyDetail?.companyName ||
+          directoryCompany?.companyName ||
+          aggregatedOrg?.companyName,
+        fieldOperation:
+          companyDetail?.fieldOperation ||
+          directoryCompany?.industry ||
+          aggregatedOrg?.sector,
         locationName:
           companyDetail?.location?.address ||
-          allConfig?.cityDict[companyDetail?.location?.city] ||
+          allConfig?.cityDict?.[companyDetail?.location?.city] ||
+          aggregatedOrg?.headquarters ||
           "",
-        jobPostNumber: companyDetail?.jobPostNumber,
+        jobPostNumber:
+          companyDetail?.jobPostNumber ?? aggregatedOrg?.openOpportunitiesCount,
       }),
-    [allConfig, companyDetail, shareUrl]
+    [allConfig, companyDetail, directoryCompany, aggregatedOrg, shareUrl]
   );
 
   React.useEffect(() => {
+    let active = true;
+    setIsLoading(true);
+    setCompanyDetail(null);
+    setDirectoryCompany(null);
+    setAggregatedOrg(null);
+
+    const resolveFallbackOrganisation = async (companySlug) => {
+      const directory = findDirectoryCompany(companySlug);
+      if (!active) return;
+
+      if (directory) {
+        setDirectoryCompany(directory);
+        TabTitle(directory.companyName);
+        setContentNoindex(null);
+        const dirHq = directory.headquarters || {};
+        setCompanySeo({
+          companyName: directory.companyName,
+          slug: directory.slug,
+          description: stripHtml(
+            directory.description ||
+              directory.cultureDescription ||
+              directory.tagline ||
+              ""
+          ),
+          location:
+            [dirHq.address, dirHq.city].filter(Boolean).join(", ") || "Rwanda",
+          imageUrl: null,
+          websiteUrl: directory.website || null,
+        });
+        return;
+      }
+
+      const aggProfile = await getAggregatedOrganizationBySlug(companySlug, {
+        cityDict: allConfig?.cityDict || {},
+      });
+      if (!active) return;
+
+      if (aggProfile) {
+        setAggregatedOrg(aggProfile);
+        TabTitle(aggProfile.companyName);
+        setContentNoindex(null);
+        setCompanySeo({
+          companyName: aggProfile.companyName,
+          slug: aggProfile.slug,
+          description: stripHtml(aggProfile.description || ""),
+          location: aggProfile.headquarters || "Rwanda",
+          imageUrl: aggProfile.logoUrl || null,
+          websiteUrl: aggProfile.homepageUrl || null,
+        });
+      } else {
+        setContentNoindex("not-found");
+        setCompanySeo(null);
+      }
+    };
+
     const getCompanyDetail = async (companySlug) => {
       try {
-        const resData = await companyService.getCompanyDetailById(companySlug);
-        const data = resData.data;
-        const companyImages = data?.companyImages || [];
+        const isPrefixedOrg = String(companySlug || "").startsWith("org-");
+        let data = null;
 
+        if (!isPrefixedOrg) {
+          const resData = await companyService.getCompanyDetailById(companySlug);
+          data = resData?.data || null;
+        }
+
+        if (!active) return;
+
+        if (!data) {
+          await resolveFallbackOrganisation(companySlug);
+          return;
+        }
+
+        const companyImages = data?.companyImages || [];
         setCompanyDetail(data);
         TabTitle(data?.companyName);
 
-        if (!data) {
-          // Fall back to the curated map directory so pinned organisations
-          // without an Imyanya profile still get a culture page.
-          // Directory pages carry a curated description/culture snapshot, so
-          // they stay indexable; only truly unknown slugs are noindexed.
-          const directory = findDirectoryCompany(companySlug);
-          setDirectoryCompany(directory);
-          if (directory) {
-            TabTitle(directory.companyName);
-            setContentNoindex(null);
-            // Full SEO so Google indexes the directory culture page:
-            // title, meta description, keywords and canonical come from
-            // this, and the JSON-LD below adds Organization + breadcrumbs.
-            const dirHq = directory.headquarters || {};
-            setCompanySeo({
-              companyName: directory.companyName,
-              slug: directory.slug,
-              description: stripHtml(
-                directory.description ||
-                  directory.cultureDescription ||
-                  directory.tagline ||
-                  ""
-              ),
-              location:
-                [dirHq.address, dirHq.city].filter(Boolean).join(", ") ||
-                "Rwanda",
-              imageUrl: null,
-              websiteUrl: directory.website || null,
-            });
-          } else {
-            setContentNoindex("not-found");
-            setCompanySeo(null);
-          }
-        } else {
-          const plainDescription = stripHtml(data.description);
-          const hasDescription = plainDescription.length > 0;
-          const hasJobs = Number(data.jobPostNumber || 0) > 0;
+        const plainDescription = stripHtml(data.description);
+        const hasDescription = plainDescription.length > 0;
+        const hasJobs = Number(data.jobPostNumber || 0) > 0;
 
-          // Thin profiles (no description + no open jobs) stay out of Google.
-          setContentNoindex(!hasDescription && !hasJobs ? "thin-company" : null);
+        setContentNoindex(!hasDescription && !hasJobs ? "thin-company" : null);
 
-          const cityName =
-            data.location?.address ||
-            allConfig?.cityDict?.[data.location?.city] ||
-            "Rwanda";
+        const cityName =
+          data.location?.address ||
+          allConfig?.cityDict?.[data.location?.city] ||
+          "Rwanda";
 
-          setCompanySeo({
-            companyName: data.companyName,
-            slug: companySlug,
-            description: plainDescription,
-            location: cityName,
-            imageUrl:
-              data.companyImageUrl || data.companyCoverImageUrl || null,
-            websiteUrl: data.websiteUrl || null,
-          });
-        }
+        setCompanySeo({
+          companyName: data.companyName,
+          slug: companySlug,
+          description: plainDescription,
+          location: cityName,
+          imageUrl: data.companyImageUrl || data.companyCoverImageUrl || null,
+          websiteUrl: data.websiteUrl || null,
+        });
 
-        var imagelistNew = [];
-        for (let i = 0; i < companyImages.length; i++) {
-          imagelistNew.push({
-            original: companyImages[i].imageUrl,
-            thumbnail: companyImages[i].imageUrl,
-          });
-        }
+        const imagelistNew = companyImages.map((img) => ({
+          original: img.imageUrl,
+          thumbnail: img.imageUrl,
+        }));
         setImageList(imagelistNew);
       } catch (error) {
         console.error(error);
-        const directory = findDirectoryCompany(slug);
-        setDirectoryCompany(directory);
-        if (directory) {
-          TabTitle(directory.companyName);
-          setContentNoindex(null);
-          const dirHq = directory.headquarters || {};
-          setCompanySeo({
-            companyName: directory.companyName,
-            slug: directory.slug,
-            description: stripHtml(
-              directory.description ||
-                directory.cultureDescription ||
-                directory.tagline ||
-                ""
-            ),
-            location:
-              [dirHq.address, dirHq.city].filter(Boolean).join(", ") ||
-              "Rwanda",
-            imageUrl: null,
-            websiteUrl: directory.website || null,
-          });
-        } else {
-          setContentNoindex("not-found");
-          setCompanySeo(null);
-        }
+        await resolveFallbackOrganisation(companySlug);
       } finally {
-        setIsLoading(false);
+        if (active) setIsLoading(false);
       }
     };
 
     getCompanyDetail(slug);
 
     return () => {
+      active = false;
       setCompanySeo(null);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [slug]);
+
+  // Keep aggregated org job view counters synchronized
+  React.useEffect(() => {
+    if (!aggregatedOrg || typeof window === "undefined") return undefined;
+
+    const handleViewUpdate = (event) => {
+      const { slug: updatedSlug, count } = event?.detail || {};
+      if (!updatedSlug) return;
+      setAggregatedOrg((prev) => {
+        if (!prev) return prev;
+        let changed = false;
+        const nextOpps = prev.opportunities.map((opp) => {
+          if (opp.slug === updatedSlug) {
+            changed = true;
+            return { ...opp, viewsCount: count };
+          }
+          return opp;
+        });
+        if (!changed) return prev;
+        const nextTotal = nextOpps.reduce(
+          (sum, opp) => sum + Number(opp.viewsCount || 0),
+          0
+        );
+        return {
+          ...prev,
+          totalViews: nextTotal,
+          opportunities: nextOpps,
+        };
+      });
+    };
+
+    window.addEventListener(OPPS_VIEWS_UPDATED_EVENT, handleViewUpdate);
+    return () =>
+      window.removeEventListener(OPPS_VIEWS_UPDATED_EVENT, handleViewUpdate);
+  }, [aggregatedOrg]);
 
   // Organization + breadcrumb structured data so Google understands
   // this page as an employer offering jobs on Imyanya.
@@ -762,6 +1178,30 @@ const CompanyDetailPage = () => {
     };
   }, [directoryCompany]);
 
+  React.useEffect(() => {
+    if (!aggregatedOrg) return undefined;
+
+    const canonicalUrl = `https://imyanya.rw/companies/${aggregatedOrg.slug}`;
+    upsertSchema("imyanya-agg-company-schema", {
+      "@context": "https://schema.org",
+      "@type": "Organization",
+      "@id": canonicalUrl,
+      name: aggregatedOrg.companyName,
+      url: canonicalUrl,
+      ...(aggregatedOrg.logoUrl ? { logo: aggregatedOrg.logoUrl } : {}),
+      ...(aggregatedOrg.description
+        ? { description: stripHtml(aggregatedOrg.description).slice(0, 500) }
+        : {}),
+      ...(aggregatedOrg.homepageUrl
+        ? { sameAs: [aggregatedOrg.homepageUrl] }
+        : {}),
+    });
+
+    return () => {
+      removeSchema("imyanya-agg-company-schema");
+    };
+  }, [aggregatedOrg]);
+
   const handleFollow = () => {
     const follow = async () => {
       setIsLoadingFollow(true);
@@ -794,6 +1234,18 @@ const CompanyDetailPage = () => {
   ) : companyDetail === null ? (
     directoryCompany ? (
       <DirectoryCompanyView company={directoryCompany} />
+    ) : aggregatedOrg ? (
+      <>
+        <AggregatedOrganizationView
+          org={aggregatedOrg}
+          onShare={() => setOpenSharePopup(true)}
+        />
+        <SocialNetworkSharingPopup
+          open={openSharePopup}
+          onClose={() => setOpenSharePopup(false)}
+          shareData={shareData}
+        />
+      </>
     ) : (
       <NoDataCard />
     )
@@ -940,15 +1392,17 @@ const CompanyDetailPage = () => {
                       {allConfig?.employeeSizeDict[
                         companyDetail.employeeSize
                       ] || (
-                        <span
-                          style={{
-                            color: "#e0e0e0",
+                        <Typography
+                          component="span"
+                          variant="body2"
+                          color="text.disabled"
+                          sx={{
                             fontStyle: "italic",
                             fontSize: 13,
                           }}
                         >
                           Not updated
-                        </span>
+                        </Typography>
                       )}
                     </Typography>
                     <Typography variant="subtitle1">
@@ -1063,7 +1517,7 @@ const CompanyDetailPage = () => {
                         sx={{
                           p: 2.5,
                           borderRadius: 2,
-                          bgcolor: "grey.50",
+                          bgcolor: "action.hover",
                         }}
                       >
                         <Typography
@@ -1076,15 +1530,17 @@ const CompanyDetailPage = () => {
                           {companyDetail?.description ? (
                             <RichHtmlContent html={companyDetail?.description} />
                           ) : (
-                            <span
-                              style={{
-                                color: "#e0e0e0",
+                            <Typography
+                              component="span"
+                              variant="body2"
+                              color="text.disabled"
+                              sx={{
                                 fontStyle: "italic",
                                 fontSize: 13,
                               }}
                             >
                               Not updated
-                            </span>
+                            </Typography>
                           )}
                         </Typography>
                       </Box>
@@ -1170,15 +1626,17 @@ const CompanyDetailPage = () => {
                             {companyDetail.websiteUrl}
                           </Link>
                         ) : (
-                          <span
-                            style={{
-                              color: "#e0e0e0",
+                          <Typography
+                            component="span"
+                            variant="body2"
+                            color="text.disabled"
+                            sx={{
                               fontStyle: "italic",
                               fontSize: 13,
                             }}
                           >
                             Not updated
-                          </span>
+                          </Typography>
                         )}
                       </Typography>
                     </Box>
@@ -1199,10 +1657,10 @@ const CompanyDetailPage = () => {
                         spacing={1}
                         sx={{
                           "& .MuiIconButton-root": {
-                            bgcolor: "grey.50",
-                           transition: "all 0.2s",
+                            bgcolor: "action.hover",
+                            transition: "all 0.2s",
                             "&:hover": {
-                             transform: "translateY(-2px)",
+                              transform: "translateY(-2px)",
                             },
                           },
                         }}
@@ -1277,15 +1735,17 @@ const CompanyDetailPage = () => {
                             style={{ marginRight: 6 }}
                           />{" "}
                           {companyDetail.location?.address || (
-                            <span
-                              style={{
-                                color: "#e0e0e0",
+                            <Typography
+                              component="span"
+                              variant="body2"
+                              color="text.disabled"
+                              sx={{
                                 fontStyle: "italic",
                                 fontSize: 13,
                               }}
                             >
                               Not updated
-                            </span>
+                            </Typography>
                           )}
                         </Typography>
                       </Stack>
@@ -1307,7 +1767,7 @@ const CompanyDetailPage = () => {
                           borderRadius: 2,
                           overflow: "hidden",
                           border: "1px solid",
-                          borderColor: "grey.200",
+                          borderColor: "divider",
                         }}
                       >
                         <Map
@@ -1343,7 +1803,7 @@ const CompanyDetailPage = () => {
                             borderRadius: 2,
                             overflow: "hidden",
                             border: "1px solid",
-                            borderColor: "grey.200",
+                            borderColor: "divider",
                           }}
                         >
                           <ImageGalleryCustom images={imageList} />

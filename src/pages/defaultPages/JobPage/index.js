@@ -13,6 +13,7 @@ import {
 import LoginIcon from "@mui/icons-material/Login";
 import WorkOutlineIcon from "@mui/icons-material/WorkOutline";
 import PublicIcon from "@mui/icons-material/Public";
+import PersonPinCircleIcon from "@mui/icons-material/PersonPinCircle";
 import { useSelector } from "react-redux";
 import { Link as RouterLink, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 
@@ -30,6 +31,7 @@ import AppIntroductionCard from "../../../components/AppIntroductionCard";
 import MainJobRightBanner from "../../../components/MainJobRightBanner";
 import HiringCTA from "../../../components/HiringCTA";
 import NeedHelpSubscribe from "../../../components/NeedHelpSubscribe";
+import DirectJobsCommunityBanner from "../../../components/DirectJobsCommunityBanner";
 
 const normalizeTab = (value) =>
   value === "opportunities" ? "opportunities" : "jobs";
@@ -133,6 +135,14 @@ const JobPage = ({ defaultTab = "jobs" }) => {
         >
           companies hiring in Rwanda
         </Typography>
+        {", or "}
+        <Typography
+          component={RouterLink}
+          to={`/${ROUTES.JOB_SEEKER.TALENT}`}
+          sx={{ color: "info.main", textDecoration: "none", fontWeight: 700 }}
+        >
+          browse public candidate profiles on the map
+        </Typography>
         .
       </Typography>
 
@@ -169,6 +179,8 @@ const JobPage = ({ defaultTab = "jobs" }) => {
               px: 2.5,
               fontWeight: 700,
               minHeight: 44,
+              maxWidth: "none",
+              whiteSpace: "nowrap",
             }}
           />
           <Tab
@@ -177,7 +189,7 @@ const JobPage = ({ defaultTab = "jobs" }) => {
             icon={<PublicIcon fontSize="small" />}
             iconPosition="start"
             label={
-              <Stack direction="row" spacing={1} alignItems="center">
+              <Stack direction="row" spacing={1} alignItems="center" sx={{ whiteSpace: "nowrap" }}>
                 <span>{t("jobsPage.tabOpportunities")}</span>
                 <Chip
                   label={t("jobsPage.tabOpportunitiesSub")}
@@ -197,6 +209,8 @@ const JobPage = ({ defaultTab = "jobs" }) => {
               px: 2.5,
               fontWeight: 700,
               minHeight: 44,
+              maxWidth: "none",
+              flexShrink: 0,
             }}
           />
         </Tabs>
@@ -254,7 +268,23 @@ const JobPage = ({ defaultTab = "jobs" }) => {
         </Card>
       )}
 
+      <Box sx={{ mb: 3 }}>
+        <DirectJobsCommunityBanner />
+      </Box>
+
       <Box sx={{ mb: 4 }}>
+        <Stack direction="row" justifyContent="flex-end" sx={{ mb: 1 }}>
+          <Button
+            component={RouterLink}
+            to={`/${ROUTES.JOB_SEEKER.TALENT}`}
+            size="small"
+            variant="outlined"
+            startIcon={<PersonPinCircleIcon />}
+            sx={{ borderRadius: 999, fontWeight: 700, textTransform: "none" }}
+          >
+            {t("nav.talent")} &amp; Map →
+          </Button>
+        </Stack>
         <OrganisationsMap
           compact
           hideFilters
@@ -287,6 +317,9 @@ const JobPage = ({ defaultTab = "jobs" }) => {
                 </Box>
                 <SuggestedJobPostCard fullWidth />
                 <HiringCTA variant="card" />
+                <Box sx={{ mt: 2 }}>
+                  <DirectJobsCommunityBanner variant="compact" />
+                </Box>
                 <Box sx={{ mt: 2 }}>
                   <NeedHelpSubscribe
                     compact

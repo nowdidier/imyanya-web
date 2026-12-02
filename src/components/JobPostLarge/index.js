@@ -13,17 +13,18 @@ import {
   Typography,
 } from "@mui/material";
 import OpenInNewIcon from "@mui/icons-material/OpenInNew";
+import BusinessOutlinedIcon from "@mui/icons-material/BusinessOutlined";
 import {
   faBolt,
   faCalendarDays,
   faCircleDollarToSlot,
+  faEye,
   faFire,
   faLocationDot,
 } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
 import { salaryString } from "../../utils/customData";
-import MuiImageCustom from "../MuiImageCustom";
 import { formatRoute, normalizeExternalUrl } from "../../utils/funcUtils";
 import { ROUTES } from "../../configs/constants";
 
@@ -45,6 +46,8 @@ const getCompanyInitials = (value = "") => {
 const JobPostLarge = ({
   slug,
   companyImageUrl,
+  fallbackLogoUrl,
+  companySlug,
   companyName,
   jobName,
   cityId,
@@ -60,14 +63,31 @@ const JobPostLarge = ({
   locationLabel,
   dateLabel,
   salaryLabel,
+  viewsCount,
   summary,
   applyButtonLabel = "Apply on official website",
   onSelect,
+  onExternalAction,
 }) => {
   const theme = useTheme();
   const nav = useNavigate();
   const { allConfig } = useSelector((state) => state.config);
-  const thumbSrc = imageUrl || companyImageUrl;
+
+  const logoCandidates = React.useMemo(
+    () =>
+      [imageUrl, companyImageUrl, fallbackLogoUrl]
+        .map((src) => String(src || "").trim())
+        .filter((src, idx, arr) => src.length > 0 && arr.indexOf(src) === idx),
+    [imageUrl, companyImageUrl, fallbackLogoUrl]
+  );
+  const [logoAttempt, setLogoAttempt] = React.useState(0);
+
+  React.useEffect(() => {
+    setLogoAttempt(0);
+  }, [logoCandidates]);
+
+  const activeLogoSrc = logoCandidates[logoAttempt] || null;
+  const companyProfilePath = companySlug ? `/companies/${companySlug}` : null;
   const location = locationLabel || allConfig?.cityDict?.[cityId];
   const officialApplyUrl = normalizeExternalUrl(applyUrl);
   const deadlineDate = deadline && dayjs(deadline).isValid() ? dayjs(deadline) : null;
@@ -90,6 +110,13 @@ const JobPostLarge = ({
     }
     if (!slug) return;
     nav(`/${formatRoute(ROUTES.JOB_SEEKER.JOB_DETAIL, slug)}`);
+  };
+
+  const handleOpenCompany = (event) => {
+    if (!companyProfilePath) return;
+    event.preventDefault();
+    event.stopPropagation();
+    nav(companyProfilePath);
   };
 
   const handleKeyDown = (event) => {
@@ -128,21 +155,35 @@ const JobPostLarge = ({
     >
       <Stack direction={{ xs: "column", sm: "row" }} spacing={2} alignItems="flex-start">
         <Box sx={{ position: "relative", flexShrink: 0 }}>
-          {thumbSrc ? (
-            <MuiImageCustom
-              width={88}
-              height={88}
-              src={thumbSrc}
-              loading="lazy"
+          {activeLogoSrc ? (
+            <Box
               sx={{
+                width: 88,
+                height: 88,
                 border: 1,
                 borderRadius: 2,
-                borderColor: theme.palette.grey[200],
-                p: 0.75,
+                borderColor: theme.palette.divider,
+                p: 1,
                 backgroundColor: theme.palette.common.white,
-                objectFit: "cover",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                overflow: "hidden",
               }}
-            />
+            >
+              <Box
+                component="img"
+                src={activeLogoSrc}
+                alt={companyName || jobName || "Organisation logo"}
+                loading="lazy"
+                onError={() => setLogoAttempt((prev) => prev + 1)}
+                sx={{
+                  width: "100%",
+                  height: "100%",
+                  objectFit: "contain",
+                }}
+              />
+            </Box>
           ) : (
             <Box
               sx={{
@@ -150,7 +191,7 @@ const JobPostLarge = ({
                 height: 88,
                 borderRadius: 2,
                 border: 1,
-                borderColor: theme.palette.grey[200],
+                borderColor: theme.palette.divider,
                 background: `linear-gradient(135deg, ${theme.palette.primary.main} 0%, ${theme.palette.secondary.main} 100%)`,
                 display: "flex",
                 alignItems: "center",
@@ -206,17 +247,48 @@ const JobPostLarge = ({
               >
                 {jobName || "Untitled job"}
               </Typography>
-              <Typography
-                sx={{
-                  color: theme.palette.primary.main,
-                  fontSize: 14,
-                  fontWeight: 600,
-                }}
-                noWrap
-              >
-                {companyName || "Company"}
-                {sourceLabel ? ` · ${sourceLabel}` : ""}
-              </Typography>
+              <Stack direction="row" spacing={0.75} alignItems="center" flexWrap="wrap">
+                {companyProfilePath ? (
+                  <Button
+                    type="button"
+                    size="small"
+                    variant="text"
+                    startIcon={<BusinessOutlinedIcon sx={{ fontSize: 15 }} />}
+                    onClick={handleOpenCompany}
+                    sx={{
+                      p: 0,
+                      minWidth: 0,
+                      textTransform: "none",
+                      color: theme.palette.primary.main,
+                      fontSize: 14,
+                      fontWeight: 700,
+                      lineHeight: 1.4,
+                      "&:hover": {
+                        bgcolor: "transparent",
+                        textDecoration: "underline",
+                      },
+                    }}
+                  >
+                    {companyName || "Organisation profile"}
+                  </Button>
+                ) : (
+                  <Typography
+                    sx={{
+                      color: theme.palette.primary.main,
+                      fontSize: 14,
+                      fontWeight: 600,
+                    }}
+                    noWrap
+                  >
+                    {companyName || "Company"}
+                  </Typography>
+                )}
+                {sourceLabel && (
+                  <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 600 }}>
+                    · {sourceLabel}
+                  </Typography>
+                )}
+              </Stack>
             </Box>
             <Stack direction="row" spacing={0.75} flexShrink={0} flexWrap="wrap" useFlexGap>
               {categoryLabel && (
@@ -330,6 +402,28 @@ const JobPostLarge = ({
               <FontAwesomeIcon icon={faCalendarDays} />
               <span>{deadlineLabel}</span>
             </Box>
+            {typeof viewsCount === "number" && (
+              <Box
+                sx={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 0.65,
+                  px: 1.1,
+                  py: 0.5,
+                  borderRadius: 1.5,
+                  bgcolor: "action.hover",
+                  color: "text.secondary",
+                  fontSize: 12.5,
+                  fontWeight: 600,
+                  fontVariantNumeric: "tabular-nums",
+                }}
+              >
+                <FontAwesomeIcon icon={faEye} />
+                <span>
+                  {viewsCount} {viewsCount === 1 ? "view" : "views"}
+                </span>
+              </Box>
+            )}
             {officialApplyUrl && (
               <Button
                 component="a"
@@ -339,7 +433,12 @@ const JobPostLarge = ({
                 size="small"
                 variant="contained"
                 endIcon={<OpenInNewIcon sx={{ fontSize: 14 }} />}
-                onClick={(e) => e.stopPropagation()}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  if (typeof onExternalAction === "function") {
+                    onExternalAction(slug);
+                  }
+                }}
                 sx={{
                   textTransform: "none",
                   fontWeight: 700,

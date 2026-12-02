@@ -34,6 +34,7 @@ import authService from '../../../services/authService';
 import { getRedirectParam, getSafeRedirectPath } from '../../../utils/funcUtils';
 import { getUserInfo } from '../../../redux/userSlice';
 import { updateVerifyEmail } from '../../../redux/authSlice';
+import { syncSignedUpUserProfile } from '../../../services/publicProfilesService';
 
 const StyledCard = styled(Card)(({ theme }) => ({
   background:
@@ -97,6 +98,14 @@ const JobSeekerSignUp = () => {
             roleName: registeredUser.roleName || roleName,
           })
         );
+        syncSignedUpUserProfile({
+          user: {
+            id: registeredUser.id,
+            fullName: registeredUser.fullName || data?.fullName,
+            email: registeredUser.email || data?.email,
+            roleName: registeredUser.roleName || roleName,
+          },
+        });
         if (registeredUser.emailSent === false) {
           toastMessages.warn('Account created, but the verification email was not sent. Please use Resend email.');
         }
@@ -132,7 +141,8 @@ const JobSeekerSignUp = () => {
       if (isSaveTokenToCookie) {
         dispatch(getUserInfo())
           .unwrap()
-          .then(() => {
+          .then((user) => {
+            syncSignedUpUserProfile({ user });
             nav(redirectPath);
           })
           .catch(() => {

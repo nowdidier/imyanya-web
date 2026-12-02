@@ -22,7 +22,17 @@ import SearchIcon from "@mui/icons-material/Search";
 import RefreshIcon from "@mui/icons-material/Refresh";
 import LaunchIcon from "@mui/icons-material/Launch";
 
-import { fetchAllRwandaOpportunities } from "../../services/opportunitiesAggregatorService";
+import AutorenewIcon from "@mui/icons-material/Autorenew";
+
+import {
+  AUTO_REFRESH_INTERVAL_MS,
+  OPPS_REFRESHED_EVENT,
+  OPPS_VIEWS_UPDATED_EVENT,
+  fetchAllRwandaOpportunities,
+  getLastOpportunitiesFetchTime,
+  incrementAggregatedOpportunityView,
+  readCachedAggregatedItems,
+} from "../../services/opportunitiesAggregatorService";
 import { OFFICIAL_RWANDA_OPPORTUNITY_PORTALS } from "../../data/rwandaOpportunitySources";
 import { ROUTES } from "../../configs/constants";
 import { useLanguage } from "../../contexts/LanguageContext";
@@ -53,6 +63,27 @@ const formatPublishedDate = (value, lang = "en") => {
   });
 };
 
+const formatClockTime = (value, lang = "en") => {
+  if (!value) return "";
+  const parsed = new Date(value);
+  if (Number.isNaN(parsed.getTime())) return "";
+  return parsed.toLocaleTimeString(lang === "fr" ? "fr-FR" : "en-GB", {
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+};
+
+const KIND_KEY_MAP = {
+  all: "opp.all",
+  jobs: "opp.job",
+  scholarships: "opp.scholarship",
+  fellowships: "opp.fellowship",
+  grants: "opp.grant",
+  tenders: "opp.tender",
+  internships: "opp.internship",
+  remote: "opp.remote",
+};
+
 const SCOPE_KEY_MAP = {
   all: "opp.scopeAll",
   rwanda: "opp.scopeRwanda",
@@ -68,9 +99,13 @@ const RwandaOpportunitiesHub = ({
   const { allConfig } = useSelector((state) => state.config);
   const cityDict = React.useMemo(() => allConfig?.cityDict || {}, [allConfig]);
 
-  const [items, setItems] = React.useState([]);
-  const [activeSourceCount, setActiveSourceCount] = React.useState(0);
-  const [isLoading, setIsLoading] = React.useState(true);
+  const [items, setItems] = React.useState(() => readCachedAggregatedItems());
+  const itemsCountRef = React.useRef(items.length);
+  itemsCountRef.current = items.length;
+  const [activeSourceCount, setActiveSourceCount] = React.useState(1);
+  const [lastUpdatedAt, setLastUpdatedAt] = React.useState("");
+  const [autoRefreshEnabled, setAutoRefreshEnabled] = React.useState(true);
+  const [isLoading, setIsLoading] = React.useState(() => items.length === 0);
   const [isRefreshing, setIsRefreshing] = React.useState(false);
   const [query, setQuery] = React.useState("");
   const [activeKind, setActiveKind] = React.useState("all");
@@ -81,8 +116,9 @@ const RwandaOpportunitiesHub = ({
 
   const getKindLabel = React.useCallback(
     (kindId) => {
-      const translated = t(`opp.${kindId}`);
-      if (translated && translated !== `opp.${kindId}`) {
+      const key = KIND_KEY_MAP[kindId] || `opp.${kindId}`;
+      const translated = t(key);
+      if (translated && translated !== key) {
         return translated;
       }
       return KIND_LABEL_MAP[kindId] || "Opportunity";
@@ -103,10 +139,11 @@ const RwandaOpportunitiesHub = ({
   );
 
   const loadOpportunities = React.useCallback(
-    async ({ forceRefresh = false } = {}) => {
-      if (forceRefresh) {
-        setIsRefreshing(true);
-      } else {
+    async ({ forceRefresh = false, background = false } = {}) => {
+      const hasExisting = itemsCountRef.current > 0;
+      if (forceRefresh || hasExisting) {
+        if (!background) setIsRefreshing(true);
+      } else if (!background) {
         setIsLoading(true);
       }
 
@@ -117,9 +154,12 @@ const RwandaOpportunitiesHub = ({
         });
         setItems(result.items || []);
         setActiveSourceCount(result.activeSourceCount || 0);
+        setLastUpdatedAt(result.fetchedAt || new Date().toISOString());
       } finally {
-        setIsLoading(false);
-        setIsRefreshing(false);
+        if (!background) {
+          setIsLoading(false);
+          setIsRefreshing(false);
+        }
       }
     },
     [cityDict]
@@ -128,6 +168,70 @@ const RwandaOpportunitiesHub = ({
   React.useEffect(() => {
     loadOpportunities();
   }, [loadOpportunities]);
+
+  // Continuous live auto-refresh (every 60s + tab focus wake-up)
+  React.useEffect(() => {
+    if (!autoRefreshEnabled || typeof window === "undefined") {
+      return undefined;
+    }
+
+    const intervalId = window.setInterval(() => {
+      if (typeof document !== "undefined" && document.hidden) return;
+      loadOpportunities({ forceRefresh: true, background: true });
+    }, AUTO_REFRESH_INTERVAL_MS);
+
+    const handleWakeUp = () => {
+      if (typeof document !== "undefined" && document.hidden) return;
+      const lastFetched = getLastOpportunitiesFetchTime();
+      if (!lastFetched || Date.now() - lastFetched >= AUTO_REFRESH_INTERVAL_MS) {
+        loadOpportunities({ forceRefresh: true, background: true });
+      }
+    };
+
+    window.addEventListener("focus", handleWakeUp);
+    document.addEventListener("visibilitychange", handleWakeUp);
+
+    return () => {
+      window.clearInterval(intervalId);
+      window.removeEventListener("focus", handleWakeUp);
+      document.removeEventListener("visibilitychange", handleWakeUp);
+    };
+  }, [autoRefreshEnabled, loadOpportunities]);
+
+  // Keep view counts and refreshed feeds in sync across all mounted cards
+  React.useEffect(() => {
+    if (typeof window === "undefined") return undefined;
+
+    const handleViewsUpdated = (event) => {
+      const { slug: updatedSlug, count } = event?.detail || {};
+      if (!updatedSlug) return;
+      setItems((prev) =>
+        prev.map((entry) =>
+          entry?.slug === updatedSlug ? { ...entry, viewsCount: count } : entry
+        )
+      );
+    };
+
+    const handleFeedsRefreshed = (event) => {
+      const payload = event?.detail;
+      if (!payload || !Array.isArray(payload.items)) return;
+      setItems(payload.items);
+      if (payload.activeSourceCount) {
+        setActiveSourceCount(payload.activeSourceCount);
+      }
+      if (payload.fetchedAt) {
+        setLastUpdatedAt(payload.fetchedAt);
+      }
+    };
+
+    window.addEventListener(OPPS_VIEWS_UPDATED_EVENT, handleViewsUpdated);
+    window.addEventListener(OPPS_REFRESHED_EVENT, handleFeedsRefreshed);
+
+    return () => {
+      window.removeEventListener(OPPS_VIEWS_UPDATED_EVENT, handleViewsUpdated);
+      window.removeEventListener(OPPS_REFRESHED_EVENT, handleFeedsRefreshed);
+    };
+  }, []);
 
   const kindCounts = React.useMemo(
     () => countOpportunitiesByKind(items),
@@ -252,23 +356,39 @@ const RwandaOpportunitiesHub = ({
               </Select>
             </FormControl>
 
-            <Button
-              type="button"
-              variant="outlined"
-              size="small"
-              disabled={isLoading || isRefreshing}
-              startIcon={<RefreshIcon />}
-              onClick={() => loadOpportunities({ forceRefresh: true })}
-              sx={{
-                textTransform: "none",
-                fontWeight: 700,
-                borderRadius: 2,
-                whiteSpace: "nowrap",
-                flexShrink: 0,
-              }}
-            >
-              {isRefreshing ? t("opp.refreshing") : t("opp.refreshFeeds")}
-            </Button>
+            <Stack direction="row" spacing={1} alignItems="center" sx={{ flexShrink: 0 }}>
+              <Chip
+                clickable
+                size="small"
+                icon={<AutorenewIcon sx={{ fontSize: 15 }} />}
+                label={
+                  autoRefreshEnabled
+                    ? t("opp.autoRefreshOn")
+                    : t("opp.autoRefreshOff")
+                }
+                color={autoRefreshEnabled ? "success" : "default"}
+                variant={autoRefreshEnabled ? "outlined" : "filled"}
+                onClick={() => setAutoRefreshEnabled((prev) => !prev)}
+                sx={{ fontWeight: 700 }}
+              />
+              <Button
+                type="button"
+                variant="outlined"
+                size="small"
+                disabled={isLoading || isRefreshing}
+                startIcon={<RefreshIcon />}
+                onClick={() => loadOpportunities({ forceRefresh: true })}
+                sx={{
+                  textTransform: "none",
+                  fontWeight: 700,
+                  borderRadius: 2,
+                  whiteSpace: "nowrap",
+                  flexShrink: 0,
+                }}
+              >
+                {isRefreshing ? t("opp.refreshing") : t("opp.refreshFeeds")}
+              </Button>
+            </Stack>
           </Stack>
 
           <Stack
@@ -334,8 +454,10 @@ const RwandaOpportunitiesHub = ({
                         <JobPost
                           slug={slug || undefined}
                           href={slug ? undefined : item.url || undefined}
+                          companySlug={item.organizationSlug || undefined}
                           companyName={item.organization}
                           companyImageUrl={item.companyImageUrl}
+                          fallbackLogoUrl={item.fallbackLogoUrl}
                           imageUrl={item.imageUrl}
                           jobName={item.title}
                           categoryLabel={getKindLabel(item.kind)}
@@ -349,6 +471,7 @@ const RwandaOpportunitiesHub = ({
                             item.deadlineLabel || published || "Open now"
                           }
                           metaLabel={item.sourceName}
+                          viewsCount={item.viewsCount ?? 0}
                           isUrgent={item.isUrgent}
                           isHot={item.isHot}
                         />
@@ -574,13 +697,40 @@ const RwandaOpportunitiesHub = ({
                 </Box>
               </Typography>
 
-              <Typography
-                variant="caption"
-                color="text.secondary"
-                sx={{ fontVariantNumeric: "tabular-nums" }}
-              >
-                {t("opp.sourcesConnected", { sources: activeSourceCount })}
-              </Typography>
+              <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
+                <Chip
+                  clickable
+                  size="small"
+                  icon={<AutorenewIcon sx={{ fontSize: 15 }} />}
+                  label={
+                    autoRefreshEnabled
+                      ? t("opp.autoRefreshOn")
+                      : t("opp.autoRefreshOff")
+                  }
+                  color={autoRefreshEnabled ? "success" : "default"}
+                  variant="outlined"
+                  onClick={() => setAutoRefreshEnabled((prev) => !prev)}
+                  sx={{ fontWeight: 700 }}
+                />
+                {lastUpdatedAt && (
+                  <Typography
+                    variant="caption"
+                    color="text.secondary"
+                    sx={{ fontVariantNumeric: "tabular-nums" }}
+                  >
+                    {t("opp.updatedAt", {
+                      time: formatClockTime(lastUpdatedAt, lang),
+                    })}
+                  </Typography>
+                )}
+                <Typography
+                  variant="caption"
+                  color="text.secondary"
+                  sx={{ fontVariantNumeric: "tabular-nums" }}
+                >
+                  · {t("opp.sourcesConnected", { sources: activeSourceCount })}
+                </Typography>
+              </Stack>
             </Box>
 
             <Stack spacing={2}>
@@ -612,8 +762,10 @@ const RwandaOpportunitiesHub = ({
                       <JobPostLarge
                         key={item.id}
                         slug={slug || undefined}
+                        companySlug={item.organizationSlug || undefined}
                         companyName={item.organization}
                         companyImageUrl={item.companyImageUrl}
+                        fallbackLogoUrl={item.fallbackLogoUrl}
                         imageUrl={item.imageUrl}
                         jobName={item.title}
                         categoryLabel={getKindLabel(item.kind)}
@@ -628,9 +780,16 @@ const RwandaOpportunitiesHub = ({
                           getScopeLabel(item.scope) ||
                           "Open"
                         }
+                        viewsCount={item.viewsCount ?? 0}
                         summary={item.summary}
                         applyUrl={item.url || undefined}
                         applyButtonLabel={t("opp.openOfficial")}
+                        onExternalAction={(itemSlug) =>
+                          incrementAggregatedOpportunityView(
+                            itemSlug,
+                            item.viewsCount
+                          )
+                        }
                         isUrgent={item.isUrgent}
                         isHot={item.isHot}
                       />

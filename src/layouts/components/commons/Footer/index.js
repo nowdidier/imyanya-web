@@ -12,7 +12,17 @@ import {
   Container,
   Divider,
 } from '@mui/material';
-import { ICONS, IMAGES, LINKS, ROUTES, APP_NAME, HOST_NAME } from '../../../../configs/constants';
+import {
+  ICONS,
+  IMAGES,
+  LINKS,
+  ROUTES,
+  APP_NAME,
+  HOST_NAME,
+  getTelegramContactUrl,
+  getWhatsAppContactUrl,
+} from '../../../../configs/constants';
+import { FaTelegramPlane, FaWhatsapp } from 'react-icons/fa';
 import MuiImageCustom from '../../../../components/MuiImageCustom';
 import { useEmployerHelp } from '../../../../components/HelpToApply';
 import { useLanguage } from '../../../../contexts/LanguageContext';
@@ -23,6 +33,8 @@ const Footer = () => {
   const { t } = useLanguage();
   const employerOrigin = `https://${HOST_NAME.EMPLOYER_MYJOB}`;
   const ticketsUrl = `https://tickets.${HOST_NAME.MYJOB}`;
+  const whatsappGroupUrl = getWhatsAppContactUrl();
+  const telegramChannelUrl = getTelegramContactUrl();
 
   return (
     <Box>
@@ -182,6 +194,13 @@ const Footer = () => {
               </ListItem>
               <ListItem>
                 <ListItemText
+                  sx={{ cursor: 'pointer' }}
+                  onClick={() => nav(`/${ROUTES.JOB_SEEKER.TALENT}`)}
+                  primary={t('nav.talent')}
+                />
+              </ListItem>
+              <ListItem>
+                <ListItemText
                   primary={
                     <Link href={employerOrigin} color="inherit" underline="hover">
                       {t('footer.employerMgmt')}
@@ -276,6 +295,13 @@ const Footer = () => {
                   sx={{ cursor: 'pointer' }}
                   onClick={() => nav(`/${ROUTES.JOB_SEEKER.COMPANY_EN}`)}
                   primary={t('footer.company')}
+                />
+              </ListItem>
+              <ListItem>
+                <ListItemText
+                  sx={{ cursor: 'pointer' }}
+                  onClick={() => nav(`/${ROUTES.JOB_SEEKER.TALENT}`)}
+                  primary={t('nav.talent')}
                 />
               </ListItem>
               <ListItem>
@@ -491,6 +517,52 @@ const Footer = () => {
                       <img height="35" width="35" src={social.icon} alt="" loading="lazy" />
                     </Link>
                   ))}
+                  {whatsappGroupUrl && (
+                    <Link
+                      href={whatsappGroupUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label="Join Imyanya WhatsApp Direct Jobs Group"
+                      title={t('community.whatsappBtn')}
+                      sx={{
+                        width: 35,
+                        height: 35,
+                        borderRadius: '50%',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        bgcolor: '#25D366',
+                        color: '#052e16',
+                        transition: 'transform 0.2s',
+                        '&:hover': { transform: 'scale(1.12)' },
+                      }}
+                    >
+                      <FaWhatsapp size={20} />
+                    </Link>
+                  )}
+                  {telegramChannelUrl && (
+                    <Link
+                      href={telegramChannelUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label="Join Imyanya Telegram Direct Jobs Channel"
+                      title={t('community.telegramBtn')}
+                      sx={{
+                        width: 35,
+                        height: 35,
+                        borderRadius: '50%',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        bgcolor: '#229ED9',
+                        color: '#ffffff',
+                        transition: 'transform 0.2s',
+                        '&:hover': { transform: 'scale(1.12)' },
+                      }}
+                    >
+                      <FaTelegramPlane size={18} />
+                    </Link>
+                  )}
                 </Stack>
               </ListItem>
             </List>

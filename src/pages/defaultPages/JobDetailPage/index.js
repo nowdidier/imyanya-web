@@ -42,7 +42,6 @@ import { QRCode, Space } from "antd";
 import { TabTitle } from "../../../utils/generalFunction";
 import toastMessages from "../../../utils/toastMessages";
 import errorHandling from "../../../utils/errorHandling";
-import MuiImageCustom from "../../../components/MuiImageCustom";
 import RichHtmlContent from "../../../components/controls/RichHtmlContent";
 import { salaryString } from "../../../utils/customData";
 import NoDataCard from "../../../components/NoDataCard";
@@ -51,6 +50,7 @@ import jobService from "../../../services/jobService";
 import companyService from "../../../services/companyService";
 import {
   getAggregatedOpportunityBySlug,
+  incrementAggregatedOpportunityView,
   isAggregatedOpportunitySaved,
   toggleSavedAggregatedOpportunity,
 } from "../../../services/opportunitiesAggregatorService";
@@ -81,6 +81,7 @@ import EmailIcon from "@mui/icons-material/Email";
 import PhoneIcon from "@mui/icons-material/Phone";
 import LocationOnIcon from "@mui/icons-material/LocationOn";
 import ContentCopyIcon from "@mui/icons-material/ContentCopy";
+import BusinessOutlinedIcon from "@mui/icons-material/BusinessOutlined";
 
 const getOrgInitials = (value = "") => {
   const parts = String(value || "").trim().split(/\s+/).filter(Boolean);
@@ -311,9 +312,14 @@ const item = (title, value) => {
         {value ? (
           <span style={{ fontWeight: "bold" }}>{value}</span>
         ) : (
-          <span style={{ color: "#e0e0e0", fontStyle: "italic", fontSize: 13 }}>
+          <Typography
+            component="span"
+            variant="body2"
+            color="text.disabled"
+            sx={{ fontStyle: "italic", fontSize: 13 }}
+          >
             Not updated
-          </span>
+          </Typography>
         )}
       </Typography>
     </Box>
@@ -699,6 +705,26 @@ const JobDetailPage = () => {
   const [activeTab, setActiveTab] = React.useState(0);
   const [logoImages, setLogoImages] = React.useState([]);
   const [isLoadingLogos, setIsLoadingLogos] = React.useState(false);
+  const [headerLogoAttempt, setHeaderLogoAttempt] = React.useState(0);
+  const incrementedSlugRef = React.useRef("");
+
+  const headerLogoCandidates = React.useMemo(
+    () =>
+      [
+        jobPostDetail?.companyDict?.companyImageUrl,
+        jobPostDetail?.companyDict?.fallbackLogoUrl,
+        jobPostDetail?.imageUrl,
+      ]
+        .map((src) => String(src || "").trim())
+        .filter((src, idx, arr) => src.length > 0 && arr.indexOf(src) === idx),
+    [jobPostDetail]
+  );
+
+  React.useEffect(() => {
+    setHeaderLogoAttempt(0);
+  }, [headerLogoCandidates]);
+
+  const activeHeaderLogoSrc = headerLogoCandidates[headerLogoAttempt] || null;
   const coverSrc = useJobImage({
     title: jobPostDetail?.jobName,
     coverImageUrl: jobPostDetail?.imageUrl,
@@ -821,8 +847,18 @@ const JobDetailPage = () => {
             cityDict: allConfig?.cityDict || {},
           });
           if (aggItem) {
+            const detail = opportunityToJobDetail(aggItem);
+            let nextViews = detail.views || 0;
+            if (incrementedSlugRef.current !== jobPostSlug) {
+              nextViews = incrementAggregatedOpportunityView(
+                jobPostSlug,
+                nextViews
+              );
+              incrementedSlugRef.current = jobPostSlug;
+            }
             data = {
-              ...opportunityToJobDetail(aggItem),
+              ...detail,
+              views: nextViews,
               isSaved: isAggregatedOpportunitySaved(jobPostSlug),
             };
           }
@@ -1363,47 +1399,75 @@ const JobDetailPage = () => {
                             ? `Source: ${jobPostDetail.opportunityMeta.sourceName} · `
                             : ""}
                           Posted {dayjs(jobPostDetail?.createAt).isValid() ? dayjs(jobPostDetail.createAt).format("DD MMM YYYY") : "Current"}
-                          {!jobPostDetail?.isAggregated && typeof jobPostDetail?.views === "number"
-                            ? ` · ${jobPostDetail.views} views`
+                          {typeof jobPostDetail?.views === "number"
+                            ? ` · ${jobPostDetail.views} ${jobPostDetail.views === 1 ? "view" : "views"}`
                             : ""}
                         </Typography>
                       </Box>
                       <Box sx={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 1 }}>
-                        {jobPostDetail?.companyDict?.companyImageUrl ? (
-                          <MuiImageCustom
-                            width={104}
-                            height={104}
-                            src={jobPostDetail.companyDict.companyImageUrl}
-                            alt={jobPostDetail?.companyDict?.companyName || "Employer"}
-                            sx={{
-                              bgcolor: "#ffffff",
-                              borderRadius: 2,
-                              border: "1px solid",
-                              borderColor: "divider",
-                              p: 0.5,
-                            }}
-                          />
-                        ) : (
-                          <Box
-                            sx={{
-                              width: 104,
-                              height: 104,
-                              borderRadius: 2,
-                              border: "1px solid",
-                              borderColor: "divider",
-                              background: "linear-gradient(135deg, #441da0 0%, #6d28d9 100%)",
-                              display: "flex",
-                              alignItems: "center",
-                              justifyContent: "center",
-                              color: "#fff",
-                              fontWeight: 800,
-                              fontSize: 28,
-                              letterSpacing: 0.5,
-                            }}
-                          >
-                            {getOrgInitials(jobPostDetail?.companyDict?.companyName)}
-                          </Box>
-                        )}
+                        <Box
+                          {...(jobPostDetail?.companyDict?.slug
+                            ? {
+                                component: Link,
+                                to: `/companies/${jobPostDetail.companyDict.slug}`,
+                                "aria-label": `View ${jobPostDetail?.companyDict?.companyName || "organisation"} profile`,
+                              }
+                            : {})}
+                          sx={{
+                            display: "inline-flex",
+                            textDecoration: "none",
+                          }}
+                        >
+                          {activeHeaderLogoSrc ? (
+                            <Box
+                              sx={{
+                                width: 104,
+                                height: 104,
+                                borderRadius: 2,
+                                border: "1px solid",
+                                borderColor: "divider",
+                                bgcolor: "#ffffff",
+                                p: 1,
+                                display: "flex",
+                                alignItems: "center",
+                                justifyContent: "center",
+                                overflow: "hidden",
+                              }}
+                            >
+                              <Box
+                                component="img"
+                                src={activeHeaderLogoSrc}
+                                alt={jobPostDetail?.companyDict?.companyName || "Employer"}
+                                onError={() => setHeaderLogoAttempt((prev) => prev + 1)}
+                                sx={{
+                                  width: "100%",
+                                  height: "100%",
+                                  objectFit: "contain",
+                                }}
+                              />
+                            </Box>
+                          ) : (
+                            <Box
+                              sx={{
+                                width: 104,
+                                height: 104,
+                                borderRadius: 2,
+                                border: "1px solid",
+                                borderColor: "divider",
+                                background: "linear-gradient(135deg, #441da0 0%, #6d28d9 100%)",
+                                display: "flex",
+                                alignItems: "center",
+                                justifyContent: "center",
+                                color: "#fff",
+                                fontWeight: 800,
+                                fontSize: 28,
+                                letterSpacing: 0.5,
+                              }}
+                            >
+                              {getOrgInitials(jobPostDetail?.companyDict?.companyName)}
+                            </Box>
+                          )}
+                        </Box>
                         <Box sx={{ textAlign: "center" }}>
                           <Space direction="vertical" align="center">
                             <Box
@@ -1450,7 +1514,8 @@ const JobDetailPage = () => {
                         cursor: "zoom-in",
                         overflow: "hidden",
                         mt: 2,
-                        border: "1px solid #dadce0",
+                        border: "1px solid",
+                        borderColor: "divider",
                         borderRadius: 3,
                         boxShadow: "none",
                         "& img": {
@@ -1591,13 +1656,13 @@ const JobDetailPage = () => {
                     </Stack>
 
                     <Stack direction="row" spacing={2.5} sx={{ mb: 2, flexWrap: "wrap", rowGap: 0.5 }}>
-                      {!jobPostDetail?.isAggregated && (
+                      {typeof jobPostDetail?.views === "number" && (
                         <Typography
                           variant="body2"
-                          sx={{ display: "flex", alignItems: "center", color: "text.secondary", fontSize: 13 }}
+                          sx={{ display: "flex", alignItems: "center", color: "text.secondary", fontSize: 13, fontVariantNumeric: "tabular-nums" }}
                         >
                           <FontAwesomeIcon icon={faEye} style={{ marginRight: 6, fontSize: 13 }} />
-                          {jobPostDetail?.views} views
+                          {jobPostDetail.views} {jobPostDetail.views === 1 ? "view" : "views"}
                         </Typography>
                       )}
                       <Typography
@@ -1848,6 +1913,150 @@ const JobDetailPage = () => {
                 </Stack>
               </Card>
               {/* End: mo ta chi tiet */}
+
+              {jobPostDetail?.companyDict?.companyName && (
+                <Card
+                  sx={{
+                    p: { xs: 2, md: 3 },
+                    mt: 2,
+                    border: "1px solid",
+                    borderColor: "divider",
+                    borderRadius: 3,
+                    boxShadow: "none",
+                  }}
+                >
+                  <SectionTitle>Hiring Organisation</SectionTitle>
+                  <Stack
+                    direction={{ xs: "column", sm: "row" }}
+                    spacing={2}
+                    alignItems={{ xs: "flex-start", sm: "center" }}
+                    justifyContent="space-between"
+                  >
+                    <Stack direction="row" spacing={2} alignItems="center" sx={{ minWidth: 0, flex: 1 }}>
+                      {activeHeaderLogoSrc ? (
+                        <Box
+                          sx={{
+                            width: 64,
+                            height: 64,
+                            borderRadius: 2,
+                            border: "1px solid",
+                            borderColor: "divider",
+                            bgcolor: "#ffffff",
+                            p: 0.75,
+                            display: "flex",
+                            alignItems: "center",
+                            justifyContent: "center",
+                            flexShrink: 0,
+                          }}
+                        >
+                          <Box
+                            component="img"
+                            src={activeHeaderLogoSrc}
+                            alt={jobPostDetail.companyDict.companyName}
+                            onError={() => setHeaderLogoAttempt((prev) => prev + 1)}
+                            sx={{ width: "100%", height: "100%", objectFit: "contain" }}
+                          />
+                        </Box>
+                      ) : (
+                        <Box
+                          sx={{
+                            width: 64,
+                            height: 64,
+                            borderRadius: 2,
+                            background: "linear-gradient(135deg, #441da0 0%, #6d28d9 100%)",
+                            color: "#fff",
+                            fontWeight: 800,
+                            fontSize: 20,
+                            display: "flex",
+                            alignItems: "center",
+                            justifyContent: "center",
+                            flexShrink: 0,
+                          }}
+                        >
+                          {getOrgInitials(jobPostDetail.companyDict.companyName)}
+                        </Box>
+                      )}
+                      <Box sx={{ minWidth: 0 }}>
+                        <Typography variant="h6" fontWeight={700} sx={{ lineHeight: 1.3 }}>
+                          {jobPostDetail.companyDict.companyName}
+                        </Typography>
+                        <Stack direction="row" spacing={1} useFlexGap flexWrap="wrap" sx={{ mt: 0.5 }}>
+                          {(jobPostDetail.companyDict.sector ||
+                            jobPostDetail?.opportunityMeta?.organizationSector) && (
+                            <Chip
+                              size="small"
+                              label={
+                                jobPostDetail.companyDict.sector ||
+                                jobPostDetail.opportunityMeta.organizationSector
+                              }
+                              variant="outlined"
+                              color="primary"
+                            />
+                          )}
+                          {(jobPostDetail.companyDict.domain ||
+                            jobPostDetail?.opportunityMeta?.organizationDomain) && (
+                            <Chip
+                              size="small"
+                              label={
+                                jobPostDetail.companyDict.domain ||
+                                jobPostDetail.opportunityMeta.organizationDomain
+                              }
+                              variant="outlined"
+                            />
+                          )}
+                        </Stack>
+                        {(jobPostDetail.companyDict.description ||
+                          jobPostDetail?.opportunityMeta?.organizationAbout) && (
+                          <Typography
+                            variant="body2"
+                            color="text.secondary"
+                            sx={{ mt: 1, lineHeight: 1.6 }}
+                          >
+                            {jobPostDetail.companyDict.description ||
+                              jobPostDetail.opportunityMeta.organizationAbout}
+                          </Typography>
+                        )}
+                      </Box>
+                    </Stack>
+
+                    <Stack direction="row" spacing={1} sx={{ flexShrink: 0, flexWrap: "wrap" }} useFlexGap>
+                      {jobPostDetail.companyDict.slug && (
+                        <Button
+                          component={Link}
+                          to={`/companies/${jobPostDetail.companyDict.slug}`}
+                          variant="contained"
+                          startIcon={<BusinessOutlinedIcon />}
+                          sx={{
+                            textTransform: "none",
+                            fontWeight: 700,
+                            borderRadius: "20px",
+                            boxShadow: "none",
+                          }}
+                        >
+                          Organisation profile
+                        </Button>
+                      )}
+                      {companyWebsiteUrl && (
+                        <Button
+                          component="a"
+                          href={companyWebsiteUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          variant="outlined"
+                          endIcon={<OpenInNewIcon sx={{ fontSize: 15 }} />}
+                          sx={{
+                            textTransform: "none",
+                            fontWeight: 600,
+                            borderRadius: "20px",
+                          }}
+                        >
+                          Official link
+                        </Button>
+                      )}
+                    </Stack>
+                  </Stack>
+                </Card>
+              )}
 
               {/* Start: thong tin lien he */}
               <Card

@@ -2,6 +2,11 @@ export const FREE_GREENHOUSE_BOARDS = [
   {
     slug: "flyzipline",
     organization: "Zipline",
+    domain: "zipline.com",
+    sector: "Logistics & HealthTech Aviation",
+    headquarters: "Kigali & Muhanga, Rwanda",
+    about:
+      "Autonomous medical drone delivery operator partnering with Rwanda's Ministry of Health to deliver blood, vaccines, and critical supplies nationwide.",
     defaultScope: "rwanda",
     defaultKind: "jobs",
     rwandaOnly: true,
@@ -10,6 +15,11 @@ export const FREE_GREENHOUSE_BOARDS = [
   {
     slug: "oneacrefund",
     organization: "One Acre Fund",
+    domain: "oneacrefund.org",
+    sector: "Agriculture & Rural Development",
+    headquarters: "Rubavu & Kigali, Rwanda",
+    about:
+      "Social enterprise headquartered in East Africa supporting Rwandan smallholder farmers with financing, inputs, training, and market access.",
     defaultScope: "rwanda",
     defaultKind: "jobs",
     rwandaOnly: true,
@@ -18,6 +28,11 @@ export const FREE_GREENHOUSE_BOARDS = [
   {
     slug: "givedirectly",
     organization: "GiveDirectly",
+    domain: "givedirectly.org",
+    sector: "NGO & Social Protection",
+    headquarters: "Kigali, Rwanda",
+    about:
+      "Global nonprofit delivering direct cash transfers to families in poverty across Rwanda and East Africa through field operations and mobile money.",
     defaultScope: "rwanda",
     defaultKind: "jobs",
     rwandaOnly: true,
@@ -26,6 +41,11 @@ export const FREE_GREENHOUSE_BOARDS = [
   {
     slug: "canonical",
     organization: "Canonical",
+    domain: "canonical.com",
+    sector: "Cloud & Open-Source Software",
+    headquarters: "Remote (EMEA / Worldwide)",
+    about:
+      "Publisher of Ubuntu and open-source cloud infrastructure hiring engineers, designers, and operations specialists globally on remote-first teams.",
     defaultScope: "remote",
     defaultKind: "remote",
     rwandaOnly: false,
@@ -35,6 +55,11 @@ export const FREE_GREENHOUSE_BOARDS = [
   {
     slug: "wikimedia",
     organization: "Wikimedia Foundation",
+    domain: "wikimediafoundation.org",
+    sector: "Nonprofit Knowledge & Tech",
+    headquarters: "Remote (Worldwide)",
+    about:
+      "Nonprofit organisation supporting Wikipedia and free knowledge projects worldwide, hiring mission-driven technologists and programme leads.",
     defaultScope: "remote",
     defaultKind: "remote",
     rwandaOnly: false,
@@ -44,11 +69,30 @@ export const FREE_GREENHOUSE_BOARDS = [
   {
     slug: "gitlab",
     organization: "GitLab",
+    domain: "gitlab.com",
+    sector: "DevSecOps & Remote Software",
+    headquarters: "Remote (Worldwide)",
+    about:
+      "All-remote DevSecOps software platform hiring software engineers, security analysts, and customer specialists globally.",
     defaultScope: "remote",
     defaultKind: "remote",
     rwandaOnly: false,
     maxItems: 10,
     homepageUrl: "https://about.gitlab.com/jobs/",
+  },
+  {
+    slug: "mozilla",
+    organization: "Mozilla",
+    domain: "mozilla.org",
+    sector: "Open Web, Privacy & Technology",
+    headquarters: "Remote (EMEA / Worldwide)",
+    about:
+      "Mozilla builds Firefox and open internet products worldwide, hiring remote engineers, researchers, product managers, and policy leads across EMEA.",
+    defaultScope: "remote",
+    defaultKind: "remote",
+    rwandaOnly: false,
+    maxItems: 10,
+    homepageUrl: "https://www.mozilla.org/en-US/careers/",
   },
 ];
 
@@ -56,6 +100,12 @@ export const FREE_RSS_FEEDS = [
   {
     id: "opportunities-for-africans",
     name: "Opportunities For Africans",
+    domain: "opportunitiesforafricans.com",
+    homepageUrl: "https://www.opportunitiesforafricans.com/",
+    sector: "African Fellowships, Scholarships & Grants",
+    headquarters: "Pan-African / Online",
+    about:
+      "Curated pan-African directory publishing verified scholarships, fellowships, youth grants, awards, and international conferences open to Rwandans.",
     rssUrl: "https://www.opportunitiesforafricans.com/feed/",
     defaultScope: "global",
     defaultKind: "fellowships",
@@ -64,6 +114,12 @@ export const FREE_RSS_FEEDS = [
   {
     id: "opportunity-desk",
     name: "Opportunity Desk",
+    domain: "opportunitydesk.org",
+    homepageUrl: "https://opportunitydesk.org/",
+    sector: "Global Youth Fellowships & Grants",
+    headquarters: "Global / Remote",
+    about:
+      "Global youth opportunity platform sharing funded fellowships, seed grants, summits, and exchange programmes accessible from Rwanda.",
     rssUrl: "https://opportunitydesk.org/feed/",
     defaultScope: "global",
     defaultKind: "fellowships",
@@ -72,6 +128,12 @@ export const FREE_RSS_FEEDS = [
   {
     id: "scholars4dev",
     name: "Scholars4Dev",
+    domain: "scholars4dev.com",
+    homepageUrl: "https://www.scholars4dev.com/",
+    sector: "International Scholarships",
+    headquarters: "International / Developing Countries",
+    about:
+      "Dedicated international scholarship database featuring funded undergraduate, Master's, and PhD programmes open to applicants from Rwanda.",
     rssUrl: "https://www.scholars4dev.com/feed/",
     defaultScope: "global",
     defaultKind: "scholarships",
@@ -80,10 +142,59 @@ export const FREE_RSS_FEEDS = [
   {
     id: "we-work-remotely",
     name: "We Work Remotely",
+    domain: "weworkremotely.com",
+    homepageUrl: "https://weworkremotely.com/",
+    sector: "Global Remote Tech & Operations",
+    headquarters: "Remote (Worldwide)",
+    about:
+      "Remote job board listing distributed programming, product, design, customer support, and marketing positions compatible with working from Rwanda.",
     rssUrl: "https://weworkremotely.com/remote-jobs.rss",
     defaultScope: "remote",
     defaultKind: "remote",
     filterRwandaEligible: true,
+    maxItems: 10,
+  },
+  {
+    id: "reliefweb-rwanda",
+    name: "ReliefWeb Rwanda",
+    domain: "reliefweb.int",
+    homepageUrl: "https://reliefweb.int/jobs?search=Rwanda",
+    sector: "UN, INGO & Humanitarian Roles in Rwanda",
+    headquarters: "Kigali & All Provinces, Rwanda",
+    about:
+      "UN OCHA's ReliefWeb aggregates live Rwanda humanitarian, health, protection, logistics, and development vacancies from UN agencies and NGOs.",
+    rssUrl: "https://reliefweb.int/jobs/rss.xml?search=Rwanda",
+    defaultScope: "rwanda",
+    defaultKind: "jobs",
+    useAuthorAsOrg: true,
+    maxItems: 20,
+  },
+  {
+    id: "fundsforngos-grants",
+    name: "fundsforNGOs Grants",
+    domain: "fundsforngos.org",
+    homepageUrl: "https://www2.fundsforngos.org/",
+    sector: "NGO, Youth & Community Grants",
+    headquarters: "Global / Africa Eligible",
+    about:
+      "International grantmaking feed indexing open calls for NGOs, youth-led civil society organisations, agribusiness, and climate funds in Rwanda and Africa.",
+    rssUrl: "https://www2.fundsforngos.org/feed/",
+    defaultScope: "global",
+    defaultKind: "grants",
+    maxItems: 12,
+  },
+  {
+    id: "scholarship-roar",
+    name: "Scholarship Roar",
+    domain: "scholarshiproar.com",
+    homepageUrl: "https://scholarshiproar.com/",
+    sector: "International Scholarships & Fellowships",
+    headquarters: "Worldwide Partner Universities",
+    about:
+      "Publishes fully funded international Bachelor's, Master's, and PhD scholarships and government fellowship calls open worldwide including Rwanda.",
+    rssUrl: "https://scholarshiproar.com/feed/",
+    defaultScope: "global",
+    defaultKind: "scholarships",
     maxItems: 10,
   },
 ];
@@ -93,6 +204,11 @@ export const OFFICIAL_RWANDA_OPPORTUNITY_PORTALS = [
     id: "official-umucyo-tenders",
     title: "Rwanda Public Procurement Tenders & Consultancies (Umucyo)",
     organization: "RPPA — Republic of Rwanda",
+    domain: "umucyo.gov.rw",
+    sector: "Government Procurement & Tenders",
+    headquarters: "Kigali & All 30 Districts, Rwanda",
+    about:
+      "Rwanda Public Procurement Authority (RPPA) operates Umucyo e-Procurement for national public tenders, RFPs, works contracts, and individual consultancies.",
     kind: "tenders",
     scope: "rwanda",
     locationLabel: "Kigali & All 30 Districts, Rwanda",
@@ -109,6 +225,11 @@ export const OFFICIAL_RWANDA_OPPORTUNITY_PORTALS = [
     id: "official-mifotra-kora",
     title: "Civil Service, Ministry & District Recruitment Notices (Kora / MIFOTRA)",
     organization: "MIFOTRA & Public Service Commission",
+    domain: "mifotra.gov.rw",
+    sector: "Public Service & Civil Administration",
+    headquarters: "Kigali & All Provinces, Rwanda",
+    about:
+      "Ministry of Public Service and Labour (MIFOTRA) manages civil service recruitment notices across central ministries, agencies, public hospitals, schools, and districts.",
     kind: "jobs",
     scope: "rwanda",
     locationLabel: "All Provinces & Districts, Rwanda",
@@ -125,6 +246,11 @@ export const OFFICIAL_RWANDA_OPPORTUNITY_PORTALS = [
     id: "official-hec-scholarships",
     title: "HEC Rwanda National & Bilateral University Scholarships",
     organization: "Higher Education Council (HEC Rwanda)",
+    domain: "hec.gov.rw",
+    sector: "Higher Education & Scholarships",
+    headquarters: "Kigali, Rwanda",
+    about:
+      "Higher Education Council of Rwanda coordinates national study loans and bilateral international scholarship calls for Rwandan students.",
     kind: "scholarships",
     scope: "global",
     locationLabel: "Rwanda & Partner Countries Abroad",
@@ -141,6 +267,11 @@ export const OFFICIAL_RWANDA_OPPORTUNITY_PORTALS = [
     id: "official-bdf-sme-grants",
     title: "Youth, Women & SME Startup Grants, Advisory & Credit Guarantees",
     organization: "Business Development Fund (BDF Rwanda)",
+    domain: "bdf.rw",
+    sector: "SME Finance, Youth Grants & Advisory",
+    headquarters: "Kigali & District Branches, Rwanda",
+    about:
+      "Business Development Fund supports Rwandan startups, cooperatives, youth, and women entrepreneurs with quasi-equity grants and credit guarantees.",
     kind: "grants",
     scope: "rwanda",
     locationLabel: "Kigali & District Branches, Rwanda",
@@ -157,6 +288,11 @@ export const OFFICIAL_RWANDA_OPPORTUNITY_PORTALS = [
     id: "official-mastercard-scholars",
     title: "Mastercard Foundation Scholars & Youth Transitions in Rwanda",
     organization: "Mastercard Foundation · UR, ALU, CMU-Africa & Partners",
+    domain: "mastercardfdn.org",
+    sector: "Scholarships & Youth Leadership",
+    headquarters: "Kigali, Rwanda & Global Campuses",
+    about:
+      "Mastercard Foundation partners with University of Rwanda, African Leadership University, CMU-Africa, and international campuses to fund full scholarships.",
     kind: "scholarships",
     scope: "rwanda",
     locationLabel: "Kigali & Global Partner Campuses",
@@ -173,6 +309,11 @@ export const OFFICIAL_RWANDA_OPPORTUNITY_PORTALS = [
     id: "official-undp-rwanda",
     title: "UNDP Rwanda Vacancies, UN Volunteers (UNV) & Consultancies",
     organization: "United Nations Development Programme Rwanda",
+    domain: "undp.org",
+    sector: "United Nations & Development",
+    headquarters: "Kigali, Rwanda",
+    about:
+      "UNDP Rwanda recruits national officers, interns, UN Volunteers, and consultants supporting sustainable development and digital governance across Rwanda.",
     kind: "tenders",
     scope: "rwanda",
     locationLabel: "Kigali, Rwanda",
@@ -189,6 +330,11 @@ export const OFFICIAL_RWANDA_OPPORTUNITY_PORTALS = [
     id: "official-rtb-internships",
     title: "Rwanda TVET, Industrial Attachments & Youth Apprenticeships",
     organization: "Rwanda TVET Board (RTB) & RDB Skills",
+    domain: "rtb.gov.rw",
+    sector: "Technical Education & Apprenticeships",
+    headquarters: "Kigali & IPRC Campuses Nationwide",
+    about:
+      "Rwanda TVET Board coordinates industrial attachments, practical apprenticeships, and technical upskilling cohorts with employers across all 30 districts.",
     kind: "internships",
     scope: "rwanda",
     locationLabel: "Kigali & IPRC Campuses Nationwide",
@@ -205,6 +351,11 @@ export const OFFICIAL_RWANDA_OPPORTUNITY_PORTALS = [
     id: "official-eac-au-fellowships",
     title: "African Union & EAC Youth Volunteer Corps, Internships & Grants",
     organization: "African Union Commission & East African Community",
+    domain: "au.int",
+    sector: "Continental Policy, Fellowships & Youth Corps",
+    headquarters: "Addis Ababa, Arusha & AU Member States",
+    about:
+      "African Union Commission and East African Community run youth volunteer corps, internships, and innovation grants open to Rwandan citizens.",
     kind: "fellowships",
     scope: "global",
     locationLabel: "Rwanda, East Africa & Addis Ababa",

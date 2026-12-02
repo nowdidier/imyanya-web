@@ -20,6 +20,7 @@ import BackdropLoading from '../../../../components/loading/BackdropLoading';
 
 import resumeService from '../../../../services/resumeService';
 import { salaryString } from '../../../../utils/customData';
+import { syncSignedUpUserProfile } from '../../../../services/publicProfilesService';
 
 const Loading = (
   <Box sx={{ p: 3, bgcolor: 'background.paper', borderRadius: 2, boxShadow: 'custom.info' }}>
@@ -103,12 +104,21 @@ const GeneralInfoCard = ({ title }) => {
   const [isFullScreenLoading, setIsFullScreenLoading] = React.useState(false);
   const [resumeDetail, setResumeDetail] = React.useState({});
 
+  const { currentUser } = useSelector((state) => state.user || {});
+
   React.useEffect(() => {
     const getResumeDetail = async (resumeSlug) => {
      try {
         const resData = await resumeService.getResumeOwner(resumeSlug);
 
         setResumeDetail(resData.data);
+        if (resData?.data) {
+          syncSignedUpUserProfile({
+            user: resData.data?.user || currentUser,
+            resume: resData.data,
+            allConfig,
+          });
+        }
       } catch (error) {
         errorHandling(error);
       } finally {
@@ -117,7 +127,7 @@ const GeneralInfoCard = ({ title }) => {
     };
 
     getResumeDetail(resumeSlug);
-  }, [isSuccess, resumeSlug]);
+  }, [isSuccess, resumeSlug, allConfig, currentUser]);
 
   const handleUpdateResumeDetail = (data) => {
     const updateResume = async (resumeSlug, data) => {

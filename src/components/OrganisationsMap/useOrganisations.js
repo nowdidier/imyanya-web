@@ -4,6 +4,7 @@ import { useSelector } from "react-redux";
 import companyService from "../../services/companyService";
 import jobService from "../../services/jobService";
 import {
+  OPPS_REFRESHED_EVENT,
   fetchAllRwandaOpportunities,
   readCachedAggregatedItems,
 } from "../../services/opportunitiesAggregatorService";
@@ -18,6 +19,12 @@ import {
   classifyJobCategories,
   classifyOrgCategories,
 } from "./categoryFilterUtils";
+import {
+  TALENT_PROFILES_UPDATED_EVENT,
+  fetchAllPublicProfiles,
+  getSynchronizedPublicProfiles,
+} from "../../services/publicProfilesService";
+import { toTalentMapPin } from "../../utils/publicProfilesUtils";
 
 // Per-job exact positions hydrated from the detail endpoint (the list
 // endpoint omits coordinates). Cached persistently — each job's detail is
@@ -247,9 +254,15 @@ const writeSharedCache = ({ orgs, jobSpots }) => {
 // Company Culture so all sections always show the same places.
 const useOrganisations = () => {
   const { allConfig } = useSelector((state) => state.config);
+  const { isAuthenticated = false, currentUser = null } = useSelector(
+    (state) => state.user || {}
+  );
   const cached = readSharedCache();
   const [orgs, setOrgs] = React.useState(() => cached.orgs || toOrgsFromSamples());
   const [jobSpots, setJobSpots] = React.useState(() => cached.jobSpots || []);
+  const [talentPins, setTalentPins] = React.useState(() =>
+    getSynchronizedPublicProfiles().map(toTalentMapPin).filter(Boolean)
+  );
   const [isLoading, setIsLoading] = React.useState(() => !cached.orgs);
   const [isLoadingJobs, setIsLoadingJobs] = React.useState(() => !cached.jobSpots);
   const [refreshKey, setRefreshKey] = React.useState(0);
@@ -259,12 +272,35 @@ const useOrganisations = () => {
   React.useEffect(() => {
     const id = setInterval(() => setRefreshKey((k) => k + 1), 90000);
     const onFocus = () => setRefreshKey((k) => k + 1);
+    const onOppsRefreshed = () => setRefreshKey((k) => k + 1);
+    const onTalentUpdated = () => {
+      setTalentPins(
+        getSynchronizedPublicProfiles().map(toTalentMapPin).filter(Boolean)
+      );
+    };
     window.addEventListener("focus", onFocus);
+    window.addEventListener(OPPS_REFRESHED_EVENT, onOppsRefreshed);
+    window.addEventListener(TALENT_PROFILES_UPDATED_EVENT, onTalentUpdated);
     return () => {
       clearInterval(id);
       window.removeEventListener("focus", onFocus);
+      window.removeEventListener(OPPS_REFRESHED_EVENT, onOppsRefreshed);
+      window.removeEventListener(TALENT_PROFILES_UPDATED_EVENT, onTalentUpdated);
     };
   }, []);
+
+  React.useEffect(() => {
+    let mounted = true;
+    fetchAllPublicProfiles({ allConfig, currentUser, isAuthenticated })
+      .then((profiles) => {
+        if (!mounted) return;
+        setTalentPins(profiles.map(toTalentMapPin).filter(Boolean));
+      })
+      .catch(() => {});
+    return () => {
+      mounted = false;
+    };
+  }, [refreshKey, allConfig, currentUser, isAuthenticated]);
 
   React.useEffect(() => {
     let mounted = true;
@@ -640,7 +676,7 @@ const useOrganisations = () => {
           slug: opp.slug,
           jobName: opp.title,
           companyName: opp.organization || opp.sourceName || "Opportunity",
-          companySlug: null,
+          companySlug: opp.organizationSlug || null,
           logo: opp.companyImageUrl || null,
           isAggregated: true,
           opportunityKind: opp.kind,
@@ -799,7 +835,7 @@ const useOrganisations = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [refreshKey, allConfig]);
 
-  return { orgs, jobSpots, isLoading, isLoadingJobs };
+  return { orgs, jobSpots, talentPins, isLoading, isLoadingJobs };
 };
 
 export default useOrganisations;

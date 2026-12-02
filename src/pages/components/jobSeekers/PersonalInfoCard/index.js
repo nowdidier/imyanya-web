@@ -21,6 +21,7 @@ import PersonalProfileForm from "../PersonalProfileForm";
 
 import jobSeekerProfileService from "../../../../services/jobSeekerProfileService";
 import { getUserInfo } from "../../../../redux/userSlice";
+import { syncSignedUpUserProfile } from "../../../../services/publicProfilesService";
 
 const Loading = (
   <>
@@ -107,6 +108,8 @@ const PersonalInfoCard = ({ title }) => {
   const [isFullScreenLoading, setIsFullScreenLoading] = React.useState(false);
   const [profile, setProfile] = React.useState(null);
 
+  const { currentUser } = useSelector((state) => state.user || {});
+
   React.useEffect(() => {
     const getProfile = async () => {
       setIsLoadingProfile(true);
@@ -115,6 +118,13 @@ const PersonalInfoCard = ({ title }) => {
         const resData = await jobSeekerProfileService.getProfile();
 
         setProfile(resData.data);
+        if (resData?.data) {
+          syncSignedUpUserProfile({
+            user: resData.data?.user || currentUser,
+            profile: resData.data,
+            allConfig,
+          });
+        }
       } catch (error) {
         errorHandling(error);
       } finally {
@@ -123,7 +133,7 @@ const PersonalInfoCard = ({ title }) => {
     };
 
     getProfile();
-  }, [isSuccess]);
+  }, [isSuccess, allConfig, currentUser]);
 
   const handleUpdateProfile = (data) => {
     const updateProfile = async (data) => {

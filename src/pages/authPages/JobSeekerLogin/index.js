@@ -32,6 +32,7 @@ import JobSeekerLoginForm from '../../components/auths/JobSeekerLoginForm';
 
 import authService from '../../../services/authService';
 import tokenService from '../../../services/tokenService';
+import { syncSignedUpUserProfile } from '../../../services/publicProfilesService';
 
 const StyledCard = styled(Card)(({ theme }) => ({
   background:
@@ -114,7 +115,8 @@ const JobSeekerLogin = () => {
         );
         if (isSaveTokenToCookie) {
           try {
-            await dispatch(getUserInfo()).unwrap();
+            const user = await dispatch(getUserInfo()).unwrap();
+            syncSignedUpUserProfile({ user });
             nav(redirectPath);
           } catch (error) {
             setErrorMessage(getAuthErrorMessage(error));
@@ -191,7 +193,8 @@ const JobSeekerLogin = () => {
       );
       if (isSaveTokenToCookie) {
         try {
-          await dispatch(getUserInfo()).unwrap();
+          const user = await dispatch(getUserInfo()).unwrap();
+          syncSignedUpUserProfile({ user });
           nav(redirectPath);
         } catch (error) {
           setErrorMessage(getAuthErrorMessage(error));

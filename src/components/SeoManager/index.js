@@ -105,6 +105,23 @@ const SEO_BY_PATH = {
       "Find employers in Rwanda, view company profiles, and explore active job openings on Imyanya.",
     canonicalPath: "/companies",
   },
+  "/talent": {
+    title: "Public Candidate Profiles & Talent Map in Rwanda | Imyanya",
+    description:
+      "Browse public job-seeker profiles across Rwanda, click candidate pins on the map, and contact available talent directly via WhatsApp, Telegram, or email.",
+  },
+  "/public-profiles": {
+    title: "Public Candidate Profiles & Talent Map in Rwanda | Imyanya",
+    description:
+      "Browse public job-seeker profiles across Rwanda, click candidate pins on the map, and contact available talent directly via WhatsApp, Telegram, or email.",
+    canonicalPath: "/talent",
+  },
+  "/candidates": {
+    title: "Public Candidate Profiles & Talent Map in Rwanda | Imyanya",
+    description:
+      "Browse public job-seeker profiles across Rwanda, click candidate pins on the map, and contact available talent directly via WhatsApp, Telegram, or email.",
+    canonicalPath: "/talent",
+  },
   "/viec-lam-theo-nganh-nghe": {
     title: "Jobs by Career in Rwanda | Imyanya",
     description:
@@ -371,6 +388,16 @@ const getSeoForPath = (pathname) => {
       title: "Company Profile in Rwanda | Imyanya",
       description:
         "View company details, open vacancies, and hiring information from this Rwanda employer on Imyanya.",
+    };
+  }
+
+  if (path.startsWith("/talent/")) {
+    return {
+      title: "Public Candidate Profile in Rwanda | Imyanya",
+      description:
+        "View this candidate's public skills, Rwanda district location on the map, and direct contact options on Imyanya.",
+      canonicalPath: path,
+      noindex: false,
     };
   }
 

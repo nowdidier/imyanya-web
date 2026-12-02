@@ -1,0 +1,204 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {
+  buildCandidateMailtoUrl,
+  buildCandidateTelegramUrl,
+  buildCandidateWhatsAppUrl,
+  buildPublicProfileFromSignedUpUser,
+  filterPublicProfiles,
+  filterSignedUpPublicProfiles,
+  formatRwandaWhatsappDigits,
+  isSignedUpPublicProfile,
+  normalizeDistrictLocation,
+  normalizePublicProfile,
+  parseSkillsList,
+  slugifyProfileName,
+  toTalentMapPin,
+  validatePublicProfileDraft,
+} from "./publicProfilesUtils.js";
+
+test("formatRwandaWhatsappDigits normalizes local and international Rwandan phones", () => {
+  assert.equal(formatRwandaWhatsappDigits("0788412910"), "250788412910");
+  assert.equal(formatRwandaWhatsappDigits("788412910"), "250788412910");
+  assert.equal(formatRwandaWhatsappDigits("+250 789 690 247"), "250789690247");
+  assert.equal(formatRwandaWhatsappDigits(""), "");
+});
+
+test("buildCandidateWhatsAppUrl, buildCandidateTelegramUrl & buildCandidateMailtoUrl build valid contact links", () => {
+  const profile = {
+    fullName: "Aline Mukamana",
+    headline: "React Engineer",
+    whatsappPhone: "0788412910",
+    email: "aline@example.com",
+    telegramHandle: "@alinemukamana_rw",
+  };
+
+  const waUrl = buildCandidateWhatsAppUrl(profile, {
+    companyName: "Kigali Tech",
+    roleTitle: "Frontend Dev",
+  });
+  assert.ok(waUrl.startsWith("https://wa.me/250788412910?text="));
+  assert.ok(decodeURIComponent(waUrl).includes("Kigali Tech"));
+  assert.ok(decodeURIComponent(waUrl).includes("Frontend Dev"));
+
+  assert.equal(
+    buildCandidateTelegramUrl(profile),
+    "https://t.me/alinemukamana_rw"
+  );
+  assert.equal(
+    buildCandidateTelegramUrl({ telegramHandle: "https://t.me/custom_user" }),
+    "https://t.me/custom_user"
+  );
+
+  const mailUrl = buildCandidateMailtoUrl(profile, { roleTitle: "Frontend Dev" });
+  assert.ok(mailUrl.startsWith("mailto:aline@example.com?subject="));
+});
+
+test("validatePublicProfileDraft requires name, headline, district, skills, and at least one contact method", () => {
+  const invalid = validatePublicProfileDraft({
+    fullName: "",
+    headline: "",
+    district: "",
+    skills: "",
+  });
+  assert.equal(invalid.valid, false);
+  assert.ok(invalid.errors.fullName);
+  assert.ok(invalid.errors.headline);
+  assert.ok(invalid.errors.district);
+  assert.ok(invalid.errors.skills);
+  assert.ok(invalid.errors.contact);
+
+  const valid = validatePublicProfileDraft({
+    fullName: "Didier N.",
+    headline: "Accountant",
+    district: "Gasabo",
+    skills: "QuickBooks, IFRS",
+    whatsappPhone: "0789123456",
+  });
+  assert.equal(valid.valid, true);
+});
+
+test("normalizeDistrictLocation resolves Rwanda district coords and slugifyProfileName avoids duplicates", () => {
+  const loc = normalizeDistrictLocation("Musanze", 0);
+  assert.equal(loc.district, "Musanze");
+  assert.ok(Math.abs(loc.lat - -1.5) < 0.05);
+  assert.ok(Math.abs(loc.lng - 29.63) < 0.05);
+
+  const slug = slugifyProfileName("Aline Mukamana", [
+    "talent-aline-mukamana",
+  ]);
+  assert.equal(slug, "talent-aline-mukamana-2");
+});
+
+test("filterPublicProfiles filters by search query, district, category & converts to map pins", () => {
+  const list = [
+    normalizePublicProfile({
+      fullName: "Aline Mukamana",
+      headline: "Software Engineer",
+      category: "Technology",
+      district: "Gasabo",
+      availability: "Immediate",
+      skills: "React, TypeScript",
+      whatsappPhone: "0788412910",
+    }),
+    normalizePublicProfile({
+      fullName: "Chanceline Uwase",
+      headline: "Public Health Nurse",
+      category: "Healthcare",
+      district: "Huye",
+      availability: "2 weeks notice",
+      skills: ["Nursing", "HMIS"],
+      email: "nurse@example.com",
+    }),
+  ];
+
+  assert.equal(parseSkillsList("React, Node.js ; SQL").length, 3);
+  assert.equal(filterPublicProfiles(list, { district: "Huye" }).length, 1);
+  assert.equal(filterPublicProfiles(list, { query: "typescript" }).length, 1);
+  assert.equal(filterPublicProfiles(list, { category: "Healthcare" }).length, 1);
+
+  const pin = toTalentMapPin(list[0]);
+  assert.equal(pin.kind, "talent");
+  assert.ok(pin.key.startsWith("talent-"));
+  assert.ok(pin.whatsappUrl.includes("wa.me/250788412910"));
+
+  const pinned = normalizePublicProfile({
+    fullName: "Pinned Candidate",
+    headline: "Electrician",
+    district: "Huye",
+    lat: -2.60312,
+    lng: 29.74021,
+    whatsappPhone: "0788123456",
+  });
+  assert.equal(pinned.lat, -2.60312);
+  assert.equal(pinned.lng, 29.74021);
+
+  const emptyLatLng = normalizePublicProfile({
+    fullName: "District Fallback",
+    headline: "Driver",
+    district: "Musanze",
+    lat: "",
+    lng: "",
+    whatsappPhone: "0788123456",
+  });
+  assert.ok(Math.abs(emptyLatLng.lat - -1.5) < 0.05);
+  assert.ok(Math.abs(emptyLatLng.lng - 29.63) < 0.05);
+});
+
+test("filterSignedUpPublicProfiles & buildPublicProfileFromSignedUpUser allow only signed-up job seekers", () => {
+  const signedUp = buildPublicProfileFromSignedUpUser({
+    user: {
+      id: 42,
+      fullName: "Nadine Uwimana",
+      email: "nadine@example.com",
+      roleName: "JOB_SEEKER",
+    },
+    profile: {
+      phone: "0788445566",
+      location: {
+        city: 1,
+        districtDict: { name: "Gasabo" },
+        address: "Kimironko, Kigali",
+      },
+    },
+    resume: {
+      title: "Frontend Developer",
+      career: 34,
+      experience: 2,
+      description: "React and TypeScript developer.",
+    },
+    allConfig: {
+      cityDict: { 1: "Kigali" },
+      careerDict: { 34: "Technology & Software" },
+      experienceDict: { 2: "3 years experience" },
+    },
+  });
+
+  assert.ok(signedUp);
+  assert.equal(isSignedUpPublicProfile(signedUp), true);
+  assert.equal(signedUp.fullName, "Nadine Uwimana");
+  assert.equal(signedUp.whatsappPhone, "0788445566");
+  assert.equal(signedUp.district, "Gasabo");
+  assert.equal(signedUp.headline, "Frontend Developer");
+
+  const employerBlocked = buildPublicProfileFromSignedUpUser({
+    user: { id: 9, fullName: "Acme Ltd", email: "hr@acme.rw", roleName: "EMPLOYER" },
+  });
+  assert.equal(employerBlocked, null);
+
+  const anonBlocked = buildPublicProfileFromSignedUpUser({ user: null });
+  assert.equal(anonBlocked, null);
+
+  const anonymousSeed = normalizePublicProfile({
+    fullName: "Fake Seed Profile",
+    headline: "Designer",
+    district: "Huye",
+    isSignedUpUser: false,
+    source: "directory",
+  });
+  assert.equal(isSignedUpPublicProfile(anonymousSeed), false);
+
+  const publicOnly = filterSignedUpPublicProfiles([anonymousSeed, signedUp]);
+  assert.equal(publicOnly.length, 1);
+  assert.equal(publicOnly[0].fullName, "Nadine Uwimana");
+});

@@ -1,19 +1,26 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
+  buildOrganizationSlug,
   classifyOpportunityKind,
   classifyOpportunityScope,
   countOpportunitiesByKind,
   dedupeAndSortOpportunities,
   extractDeadlineText,
+  extractDomainFromUrl,
   filterOpportunities,
+  getAggregatedOrganizationProfile,
   isRwandaEligibleLocation,
+  normalizeArbeitnowJob,
   normalizeGreenhouseJob,
   normalizeImyanyaJob,
   normalizeOfficialPortal,
+  normalizeRemoteOkJob,
   normalizeRemotiveJob,
   normalizeRssOpportunity,
   opportunityToJobDetail,
+  resolveKnownOrganizationDomain,
+  resolveOrganizationLogoUrls,
 } from "./opportunitiesAggregatorUtils";
 
 test("isRwandaEligibleLocation accepts Kigali/Rwanda/Worldwide and rejects US/Japan/non-English-restricted", () => {
@@ -239,4 +246,73 @@ test("external aggregated items generate opp-* slugs, capital coordinates, and n
   assert.equal(detail.location.lat, 52.52);
   assert.equal(detail.location.lng, 13.405);
   assert.equal(detail.opportunityMeta.sourceName, "Opportunity Desk");
+  assert.equal(detail.companyDict.slug, "org-opportunity-desk");
+  assert.equal(typeof detail.views, "number");
+});
+
+test("organisation slugs, logo resolution, ReliefWeb author extraction, RemoteOK/Arbeitnow & org profiles", () => {
+  assert.equal(buildOrganizationSlug("One Acre Fund"), "org-one-acre-fund");
+  assert.equal(extractDomainFromUrl("https://boards-api.greenhouse.io/v1/boards/x", { ignoreAggregatorHosts: true }), "");
+  assert.equal(resolveKnownOrganizationDomain("UNICEF Rwanda"), "unicef.org");
+
+  const resolved = resolveOrganizationLogoUrls({
+    explicitLogo: "",
+    homepageUrl: "https://oneacrefund.org/work-with-us",
+    organizationName: "One Acre Fund",
+  });
+  assert.equal(resolved.organizationDomain, "oneacrefund.org");
+  assert.equal(resolved.companyImageUrl.includes("oneacrefund.org"), true);
+  assert.equal(resolved.fallbackLogoUrl.includes("duckduckgo.com"), true);
+
+  const reliefItem = normalizeRssOpportunity(
+    {
+      title: "Rwanda Procurement Specialist",
+      link: "https://reliefweb.int/job/4240833/rwanda-procurement-specialist",
+      author: "One Acre Fund",
+      description: "<p>Countries: Rwanda. Full-time specialist based in Kigali.</p>",
+      pubDate: "2026-12-02 00:55:16",
+    },
+    {
+      id: "reliefweb-rwanda",
+      name: "ReliefWeb Rwanda",
+      domain: "reliefweb.int",
+      useAuthorAsOrg: true,
+      defaultKind: "jobs",
+      defaultScope: "rwanda",
+    }
+  );
+  assert.equal(reliefItem.organization, "One Acre Fund");
+  assert.equal(reliefItem.organizationSlug, "org-one-acre-fund");
+  assert.equal(reliefItem.organizationDomain, "oneacrefund.org");
+
+  const rok = normalizeRemoteOkJob({
+    id: 123,
+    position: "Frontend Engineer",
+    company: "Acme Global",
+    location: "Worldwide",
+    salary_min: 60000,
+    salary_max: 90000,
+    apply_url: "https://acme.example.com/jobs/1",
+  });
+  assert.equal(rok.sourceName, "RemoteOK");
+  assert.equal(rok.salaryLabel, "$60,000 - $90,000/yr");
+
+  assert.equal(
+    normalizeArbeitnowJob({
+      slug: "de-role",
+      title: "Practice Lead (m/w/d)",
+      company_name: "GmbH",
+      remote: true,
+      location: "Berlin",
+      url: "https://example.de/1",
+    }),
+    null
+  );
+
+  const orgProfile = getAggregatedOrganizationProfile("org-one-acre-fund", [
+    { ...reliefItem, viewsCount: 7 },
+  ]);
+  assert.equal(orgProfile.companyName, "One Acre Fund");
+  assert.equal(orgProfile.openOpportunitiesCount, 1);
+  assert.equal(orgProfile.totalViews, 7);
 });

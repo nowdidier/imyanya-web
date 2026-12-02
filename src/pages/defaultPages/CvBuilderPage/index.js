@@ -302,7 +302,7 @@ const CvBuilderPage = () => {
                   textTransform: "none",
                   fontWeight: 700,
                   borderRadius: "20px",
-                  borderColor: "#dadce0",
+                  borderColor: "divider",
                 }}
               >
                 {isLoadingProfile ? "Loading your profile…" : "Load my Imyanya profile"}
@@ -324,7 +324,7 @@ const CvBuilderPage = () => {
         <Grid container spacing={3} alignItems="flex-start">
           <Grid item xs={12} md={7}>
             <Stack spacing={2.5}>
-              <Card variant="outlined" sx={{ borderRadius: 3, borderColor: "#dadce0" }}>
+              <Card variant="outlined" sx={{ borderRadius: 3, borderColor: "divider" }}>
                 <CardContent sx={{ p: { xs: 2, md: 3 } }}>
                   <Typography variant="h6" fontWeight={700} gutterBottom>
                     1. Personal details
@@ -358,7 +358,7 @@ const CvBuilderPage = () => {
                 </CardContent>
               </Card>
 
-              <Card variant="outlined" sx={{ borderRadius: 3, borderColor: "#dadce0" }}>
+              <Card variant="outlined" sx={{ borderRadius: 3, borderColor: "divider" }}>
                 <CardContent sx={{ p: { xs: 2, md: 3 } }}>
                   <Typography variant="h6" fontWeight={700} gutterBottom>
                     2. Professional summary
@@ -374,7 +374,7 @@ const CvBuilderPage = () => {
                 </CardContent>
               </Card>
 
-              <Card variant="outlined" sx={{ borderRadius: 3, borderColor: "#dadce0" }}>
+              <Card variant="outlined" sx={{ borderRadius: 3, borderColor: "divider" }}>
                 <CardContent sx={{ p: { xs: 2, md: 3 } }}>
                   <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 2 }}>
                     <Typography variant="h6" fontWeight={700}>
@@ -439,7 +439,7 @@ const CvBuilderPage = () => {
                 </CardContent>
               </Card>
 
-              <Card variant="outlined" sx={{ borderRadius: 3, borderColor: "#dadce0" }}>
+              <Card variant="outlined" sx={{ borderRadius: 3, borderColor: "divider" }}>
                 <CardContent sx={{ p: { xs: 2, md: 3 } }}>
                   <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 2 }}>
                     <Typography variant="h6" fontWeight={700}>
@@ -481,7 +481,7 @@ const CvBuilderPage = () => {
                 </CardContent>
               </Card>
 
-              <Card variant="outlined" sx={{ borderRadius: 3, borderColor: "#dadce0" }}>
+              <Card variant="outlined" sx={{ borderRadius: 3, borderColor: "divider" }}>
                 <CardContent sx={{ p: { xs: 2, md: 3 } }}>
                   <Typography variant="h6" fontWeight={700} gutterBottom>
                     5. Skills
@@ -498,7 +498,7 @@ const CvBuilderPage = () => {
                 </CardContent>
               </Card>
 
-              <Card variant="outlined" sx={{ borderRadius: 3, borderColor: "#dadce0" }}>
+              <Card variant="outlined" sx={{ borderRadius: 3, borderColor: "divider" }}>
                 <CardContent sx={{ p: { xs: 2, md: 3 } }}>
                   <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 2 }}>
                     <Typography variant="h6" fontWeight={700}>
@@ -546,7 +546,7 @@ const CvBuilderPage = () => {
                 </CardContent>
               </Card>
 
-              <Card variant="outlined" sx={{ borderRadius: 3, borderColor: "#dadce0" }}>
+              <Card variant="outlined" sx={{ borderRadius: 3, borderColor: "divider" }}>
                 <CardContent sx={{ p: { xs: 2, md: 3 } }}>
                   <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 2 }}>
                     <Typography variant="h6" fontWeight={700}>
@@ -588,7 +588,7 @@ const CvBuilderPage = () => {
                 </CardContent>
               </Card>
 
-              <Card variant="outlined" sx={{ borderRadius: 3, borderColor: "#dadce0" }}>
+              <Card variant="outlined" sx={{ borderRadius: 3, borderColor: "divider" }}>
                 <CardContent sx={{ p: { xs: 2, md: 3 } }}>
                   <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 2 }}>
                     <Typography variant="h6" fontWeight={700}>
@@ -799,7 +799,7 @@ const CvBuilderPage = () => {
                         textTransform: "none",
                         fontWeight: 700,
                         borderRadius: "20px",
-                        borderColor: "#dadce0",
+                        borderColor: "divider",
                       }}
                     >
                       {isDownloadingPdf ? "Preparing…" : "PDF"}
@@ -822,11 +822,15 @@ const CvBuilderPage = () => {
                       fontWeight: 700,
                       borderRadius: "20px",
                       borderColor: "#25D366",
-                      color: "#1d9e4f",
-                      backgroundColor: "white",
+                      color: (theme) =>
+                        theme.palette.mode === "dark" ? "#4ade80" : "#1d9e4f",
+                      backgroundColor: "background.paper",
                       "&:hover": {
                         borderColor: "#1ebe5d",
-                        backgroundColor: "#e9fbef",
+                        backgroundColor: (theme) =>
+                          theme.palette.mode === "dark"
+                            ? "rgba(37, 211, 102, 0.14)"
+                            : "#e9fbef",
                       },
                     }}
                   >

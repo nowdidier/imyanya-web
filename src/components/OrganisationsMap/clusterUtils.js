@@ -32,6 +32,7 @@ export const summarizeClusterMarkers = (markers = []) => {
   const list = Array.isArray(markers) ? markers : [];
   let orgCount = 0;
   let jobSpotCount = 0;
+  let talentCount = 0;
   let openRolesCount = 0;
   const colorCounts = new Map();
 
@@ -39,6 +40,8 @@ export const summarizeClusterMarkers = (markers = []) => {
     const meta = marker?.options?.pinMeta || marker?.pinMeta || {};
     if (meta.kind === "job") {
       jobSpotCount += 1;
+    } else if (meta.kind === "talent") {
+      talentCount += 1;
     } else {
       orgCount += 1;
     }
@@ -68,16 +71,18 @@ export const summarizeClusterMarkers = (markers = []) => {
     tier,
     orgCount,
     jobSpotCount,
+    talentCount,
     openRolesCount,
     hasHiring: openRolesCount > 0,
     onlyJobs: total > 0 && jobSpotCount === total,
+    onlyTalent: total > 0 && talentCount === total,
     dominantColor,
   };
 };
 
 export const buildClusterAriaLabel = (summary) => {
-  const { total = 0, openRolesCount = 0, onlyJobs = false } = summary || {};
-  const noun = onlyJobs ? "job spot" : "map pin";
+  const { total = 0, openRolesCount = 0, onlyJobs = false, onlyTalent = false } = summary || {};
+  const noun = onlyJobs ? "job spot" : onlyTalent ? "public profile" : "map pin";
   const countPart = `${total} ${noun}${total === 1 ? "" : "s"}`;
   const rolesPart =
     openRolesCount > 0
@@ -92,12 +97,17 @@ export const buildClusterIconHtml = (summary) => {
     tier = "small",
     openRolesCount = 0,
     onlyJobs = false,
+    onlyTalent = false,
     dominantColor = "#441da0",
   } = summary || {};
 
   const countLabel = formatClusterCount(total);
   const ariaLabel = buildClusterAriaLabel(summary).replace(/"/g, "&quot;");
-  const toneClass = onlyJobs ? "org-cluster-jobs" : "org-cluster-orgs";
+  const toneClass = onlyJobs
+    ? "org-cluster-jobs"
+    : onlyTalent
+      ? "org-cluster-talent"
+      : "org-cluster-orgs";
   const rolesBadge =
     openRolesCount > 0
       ? `<span class="org-cluster-roles-badge" title="${openRolesCount} open roles">${

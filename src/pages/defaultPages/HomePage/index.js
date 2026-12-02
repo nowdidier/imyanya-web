@@ -17,6 +17,7 @@ import AccessTimeIcon from "@mui/icons-material/AccessTime";
 import TipsAndUpdatesIcon from "@mui/icons-material/TipsAndUpdates";
 import SearchIcon from "@mui/icons-material/Search";
 import WorkOutlineIcon from "@mui/icons-material/WorkOutline";
+import PersonPinCircleIcon from "@mui/icons-material/PersonPinCircle";
 
 import { TabTitle } from "../../../utils/generalFunction";
 import {
@@ -39,6 +40,7 @@ import SignupNudge from "../../../components/SignupNudge";
 import SeoContent from "../../../components/SeoContent";
 import NeedHelpSubscribe from "../../../components/NeedHelpSubscribe";
 import RwandaOpportunitiesHub from "../../../components/RwandaOpportunitiesHub";
+import DirectJobsCommunityBanner from "../../../components/DirectJobsCommunityBanner";
 
 export default function HomePage() {
   TabTitle(`#1 Jobs in Rwanda | Kigali Vacancies, NGOs & Internships | ${APP_NAME}`);
@@ -114,6 +116,10 @@ export default function HomePage() {
 
       <Box sx={{ mt: 10 }}>
         <RwandaOpportunitiesHub compact showOpenHubLink />
+      </Box>
+
+      <Box sx={{ mt: 6 }}>
+        <DirectJobsCommunityBanner />
       </Box>
 
       <Box sx={{ mt: 10 }}>
@@ -215,6 +221,16 @@ export default function HomePage() {
             size="large"
           >
             {t("home.buildCv")}
+          </Button>
+          <Button
+            component={RouterLink}
+            to={`/${ROUTES.JOB_SEEKER.TALENT}`}
+            variant="outlined"
+            color="info"
+            size="large"
+            startIcon={<PersonPinCircleIcon />}
+          >
+            {t("nav.talent")}
           </Button>
         </Box>
       </Box>

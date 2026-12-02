@@ -185,7 +185,8 @@ const LeftDrawer = ({
 
       <Divider variant="middle" />
 
-      <Box sx={{ px: 2, pt: 1.5, pb: 1 }} onClick={handleDrawerToggle}>
+      <Stack spacing={1} sx={{ px: 2, pt: 1.5, pb: 1 }} onClick={handleDrawerToggle}>
+
         <Button
           component="a"
           href={postJobUrl}
@@ -203,7 +204,7 @@ const LeftDrawer = ({
         >
           {t("nav.postJob")}
         </Button>
-      </Box>
+      </Stack>
 
       <Stack spacing={1.5} sx={{ p: 2 }} onClick={handleDrawerToggle}>
         {isAuthenticated ? (

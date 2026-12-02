@@ -102,6 +102,35 @@
   box-shadow: 0 6px 16px rgba(19, 115, 51, 0.4), 0 0 0 4px rgba(255, 255, 255, 0.9);
 }
 
+/* Public candidate / talent pin */
+.talent-pin-circle {
+  --pin: #0284c7;
+  background: linear-gradient(135deg, #0284c7 0%, #0ea5e9 100%);
+  border-color: #0284c7;
+  color: #ffffff;
+  box-shadow: 0 6px 16px rgba(2, 132, 199, 0.4), 0 0 0 4px rgba(255, 255, 255, 0.92);
+}
+
+.talent-pin-initials {
+  font-weight: 800;
+  font-size: 13.5px;
+  color: #ffffff;
+  letter-spacing: 0.4px;
+}
+
+.talent-pin-status {
+  position: absolute;
+  top: -5px;
+  right: -2px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #25d366;
+  border: 2.5px solid #ffffff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.28);
+  z-index: 3;
+}
+
 /* Leaflet polish to match MUI cards */
 .leaflet-container {
   font-family: inherit;
@@ -255,6 +284,11 @@
 .org-cluster-jobs .org-cluster-core {
   background: linear-gradient(135deg, #137333 0%, #1e8e3e 100%);
   box-shadow: 0 6px 18px rgba(19, 115, 51, 0.35), 0 0 0 2px rgba(19, 115, 51, 0.18);
+}
+
+.org-cluster-talent .org-cluster-core {
+  background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
+  box-shadow: 0 6px 18px rgba(2, 132, 199, 0.38), 0 0 0 2px rgba(2, 132, 199, 0.2);
 }
 
 .org-cluster-small .org-cluster-count {

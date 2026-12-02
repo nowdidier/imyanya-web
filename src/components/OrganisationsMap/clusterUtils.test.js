@@ -74,6 +74,25 @@ test("summarizeClusterMarkers marks job-only clusters accurately", () => {
   );
 });
 
+test("summarizeClusterMarkers marks talent-only clusters accurately", () => {
+  const markers = [
+    { options: { pinMeta: { kind: "talent", openRoles: 0, color: "#0284c7" } } },
+    { options: { pinMeta: { kind: "talent", openRoles: 0, color: "#0284c7" } } },
+  ];
+
+  const summary = summarizeClusterMarkers(markers);
+
+  assert.equal(summary.onlyTalent, true);
+  assert.equal(summary.talentCount, 2);
+  assert.equal(summary.dominantColor, "#0284c7");
+  assert.equal(
+    buildClusterAriaLabel(summary),
+    "2 public profiles — click to zoom in"
+  );
+  const html = buildClusterIconHtml(summary);
+  assert.match(html, /org-cluster-talent/);
+});
+
 test("buildClusterIconHtml includes count, tier class, and optional open roles badge", () => {
   const html = buildClusterIconHtml({
     total: 14,

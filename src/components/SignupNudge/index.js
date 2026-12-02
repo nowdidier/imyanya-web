@@ -66,12 +66,34 @@ const SignupNudge = ({ variant = "banner" }) => {
             }}
           >
             <Box sx={{ height: 3, background: "linear-gradient(90deg,#ff9800,#ffb74d,#8b5cf6)" }} />
-            <CardContent sx={{ p: 2, display: "flex", gap: 1.5, alignItems: "center" }}>
+            <CardContent
+              sx={{
+                p: { xs: 1.25, sm: 2 },
+                "&:last-child": { pb: { xs: 1.25, sm: 2 } },
+                display: "flex",
+                gap: { xs: 1, sm: 1.5 },
+                alignItems: "center",
+              }}
+            >
               <Box sx={{ flex: 1, minWidth: 0 }}>
-                <Typography fontWeight={800} sx={{ fontSize: 15, lineHeight: 1.35, color: "#ffffff" }}>
+                <Typography
+                  fontWeight={800}
+                  sx={{
+                    fontSize: { xs: 12.5, sm: 15 },
+                    lineHeight: 1.3,
+                    color: "#ffffff",
+                  }}
+                >
                   {t("nudge.stickyHeadline")}
                 </Typography>
-                <Typography variant="caption" sx={{ color: "rgba(255,255,255,0.85)" }}>
+                <Typography
+                  variant="caption"
+                  sx={{
+                    color: "rgba(255,255,255,0.85)",
+                    display: { xs: "none", sm: "block" },
+                    mt: 0.25,
+                  }}
+                >
                   {t("nudge.stickySubline")}
                 </Typography>
               </Box>
@@ -82,7 +104,10 @@ const SignupNudge = ({ variant = "banner" }) => {
                 size="small"
                 sx={{
                   borderRadius: 999,
-                  px: 2.5,
+                  px: { xs: 1.5, sm: 2.5 },
+                  py: { xs: 0.65, sm: 0.75 },
+                  fontSize: { xs: 11.5, sm: 13 },
+                  whiteSpace: "nowrap",
                   flexShrink: 0,
                   fontWeight: 800,
                   "&&": {

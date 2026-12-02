@@ -99,6 +99,12 @@ const YouTubeVideosPage = lazy(() =>
 const OpportunitiesPage = lazy(() =>
   import("../pages/defaultPages/OpportunitiesPage")
 );
+const TalentPage = lazy(() =>
+  import("../pages/defaultPages/TalentPage")
+);
+const TalentDetailPage = lazy(() =>
+  import("../pages/defaultPages/TalentDetailPage")
+);
 
 const AccountPage = lazy(() =>
   import("../pages/jobSeekerPages/AccountPage")
@@ -228,6 +234,22 @@ const routesConfig = {
               // canonical tag consolidates them for Google.
               path: "companies/:slug",
               element: CompanyDetailPage,
+            },
+            {
+              path: ROUTES.JOB_SEEKER.TALENT,
+              element: TalentPage,
+            },
+            {
+              path: ROUTES.JOB_SEEKER.TALENT_EN,
+              element: TalentPage,
+            },
+            {
+              path: "candidates",
+              element: TalentPage,
+            },
+            {
+              path: ROUTES.JOB_SEEKER.TALENT_DETAIL,
+              element: TalentDetailPage,
             },
             {
               path: ROUTES.JOB_SEEKER.ABOUT_US,

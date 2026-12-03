@@ -4,6 +4,7 @@ import {
   buildCandidateMailtoUrl,
   buildCandidateTelegramUrl,
   buildCandidateWhatsAppUrl,
+  buildFirestorePublicProfilePayload,
   buildPublicProfileFromSignedUpUser,
   filterPublicProfiles,
   filterSignedUpPublicProfiles,
@@ -13,6 +14,7 @@ import {
   normalizePublicProfile,
   parseSkillsList,
   slugifyProfileName,
+  toFirestoreSlug,
   toTalentMapPin,
   validatePublicProfileDraft,
 } from "./publicProfilesUtils.js";
@@ -198,7 +200,50 @@ test("filterSignedUpPublicProfiles & buildPublicProfileFromSignedUpUser allow on
   });
   assert.equal(isSignedUpPublicProfile(anonymousSeed), false);
 
-  const publicOnly = filterSignedUpPublicProfiles([anonymousSeed, signedUp]);
+  const deletedAccount = { ...signedUp, isDeleted: true };
+  assert.equal(isSignedUpPublicProfile(deletedAccount), false);
+
+  const publicOnly = filterSignedUpPublicProfiles([anonymousSeed, deletedAccount, signedUp]);
   assert.equal(publicOnly.length, 1);
   assert.equal(publicOnly[0].fullName, "Nadine Uwimana");
+});
+
+test("buildFirestorePublicProfilePayload enforces blueprint field bounds and excludes deleted/non-signed-up users", () => {
+  assert.equal(toFirestoreSlug("talent.Aline / Mukamana!!"), "talent-aline-mukamana");
+
+  const payload = buildFirestorePublicProfilePayload({
+    id: "signedup-42",
+    slug: "talent-nadine-uwimana",
+    userId: 42,
+    fullName: "Nadine Uwimana",
+    headline: "Frontend Developer",
+    bio: "A".repeat(1500),
+    skills: Array.from({ length: 25 }, (_, i) => `Skill ${i}`),
+    isSignedUpUser: true,
+    source: "signed-up",
+    lat: 120,
+    lng: -200,
+  });
+
+  assert.ok(payload);
+  assert.equal(payload.docId, "talent-nadine-uwimana");
+  assert.equal(payload.createFields.userId, "42");
+  assert.equal(payload.createFields.bio.length, 1000);
+  assert.equal(payload.createFields.skills.length, 20);
+  assert.equal(payload.createFields.lat, 90);
+  assert.equal(payload.createFields.lng, -180);
+  assert.equal(payload.createFields.isSignedUpUser, true);
+  assert.equal(payload.createFields.isDeleted, false);
+  assert.equal(payload.createFields.isActive, true);
+  assert.equal(payload.updatableFields.slug, undefined);
+  assert.equal(payload.updatableFields.id, undefined);
+
+  assert.equal(
+    buildFirestorePublicProfilePayload({
+      fullName: "Deleted User",
+      isSignedUpUser: true,
+      isDeleted: true,
+    }),
+    null
+  );
 });

@@ -27,7 +27,6 @@ import LightModeOutlinedIcon from "@mui/icons-material/LightModeOutlined";
 import TranslateIcon from "@mui/icons-material/Translate";
 import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
 import CheckIcon from "@mui/icons-material/Check";
-import AddLocationAltOutlinedIcon from "@mui/icons-material/AddLocationAltOutlined";
 import BuildOutlinedIcon from "@mui/icons-material/BuildOutlined";
 import MenuBookOutlinedIcon from "@mui/icons-material/MenuBookOutlined";
 import ArticleOutlinedIcon from "@mui/icons-material/ArticleOutlined";
@@ -97,13 +96,6 @@ const getPrimaryNavItems = (t) => ({
 });
 
 const getResourceItems = (t) => [
-  {
-    id: "pin-location",
-    label: t("nav.pinLocation"),
-    description: t("giveDirectly.step1Desc"),
-    path: `/${ROUTES.JOB_SEEKER.TALENT}?pin=1`,
-    icon: <AddLocationAltOutlinedIcon fontSize="small" color="info" />,
-  },
   {
     id: "career-tools",
     label: t("nav.makeCvCl"),

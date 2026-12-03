@@ -39,6 +39,7 @@ import ScrollToTop from "./components/ScrollToTop";
 import SignupNudge from "./components/SignupNudge";
 import { captureInboundReferral } from "./utils/referral";
 import { syncSignedUpUserProfile } from "./services/publicProfilesService";
+import { startOpportunitiesAutoPipeline } from "./services/opportunitiesAggregatorService";
 import jobSeekerProfileService from "./services/jobSeekerProfileService";
 
 import { CV_TYPES, ROLES_NAME, ROUTES, isEmployerHost } from "./configs/constants";
@@ -194,6 +195,12 @@ function AppShell() {
       syncSignedUpUserProfile({ user: currentUser, allConfig });
     }
   }, [isAuthenticated, currentUser, allConfig]);
+
+  React.useEffect(() => {
+    return startOpportunitiesAutoPipeline({
+      cityDict: allConfig?.cityDict || {},
+    });
+  }, [allConfig]);
 
   if (isInitializing) {
     return null;

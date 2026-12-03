@@ -1,12 +1,11 @@
 import React from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { Box, Chip, Pagination, Stack, Typography } from '@mui/material';
+import { Box, Button, Pagination, Stack, Typography } from '@mui/material';
 import SearchIcon from '@mui/icons-material/Search';
 
 import { ImageSvg3 } from '../../../../configs/constants';
 import JobPostLarge from '../../../../components/JobPostLarge';
 import NoDataCard from '../../../../components/NoDataCard';
-import HiringCTA from '../../../../components/HiringCTA';
 import jobService from '../../../../services/jobService';
 import { setContentNoindex } from '../../../../components/SeoManager/contentFlag';
 import { searchJobPost } from '../../../../redux/filterSlice';
@@ -97,32 +96,32 @@ const MainJobPostCard = () => {
           mb: 2,
         }}
       >
-        <Typography
-          variant="h5"
-          sx={{
-            color: 'text.primary',
-            fontWeight: 600,
-            display: 'flex',
-            alignItems: 'center',
-            flexWrap: 'wrap',
-            gap: 1,
-          }}
+        <Stack
+          direction="row"
+          alignItems="baseline"
+          justifyContent="space-between"
+          flexWrap="wrap"
+          spacing={1}
+          sx={{ width: '100%' }}
         >
-          Search results
-          <Box
-            component="span"
+          <Typography
+            variant="h5"
             sx={{
-              color: 'primary.main',
-              fontWeight: 600,
-              backgroundColor: 'primary.background',
-              padding: '4px 12px',
-              borderRadius: '20px',
-              fontSize: '0.9em',
+              color: 'text.primary',
+              fontWeight: 700,
             }}
           >
-            {count.toLocaleString()} jobs
-          </Box>
-        </Typography>
+            Direct Rwanda Vacancies
+          </Typography>
+          <Typography
+            variant="body2"
+            color="primary.main"
+            fontWeight={700}
+            sx={{ fontVariantNumeric: 'tabular-nums' }}
+          >
+            {count.toLocaleString()} {count === 1 ? 'role' : 'roles'}
+          </Typography>
+        </Stack>
       </Box>
       <Stack spacing={2}>
         {isLoading ? (
@@ -152,14 +151,21 @@ const MainJobPostCard = () => {
                   sx={{ flexWrap: 'wrap', justifyContent: 'center', gap: 1 }}
                 >
                   {popularCareers.map((career) => (
-                    <Chip
+                    <Button
                       key={career.id}
-                      label={career.name}
+                      type="button"
+                      size="small"
                       variant="outlined"
                       color="primary"
                       onClick={() => handleSuggestion(career.id)}
-                      sx={{ cursor: 'pointer' }}
-                    />
+                      sx={{
+                        textTransform: 'none',
+                        fontWeight: 600,
+                        borderRadius: 1.5,
+                      }}
+                    >
+                      {career.name}
+                    </Button>
                   ))}
                 </Stack>
               </Stack>
@@ -204,7 +210,6 @@ const MainJobPostCard = () => {
                     value?.company?.website_url
                   }
                 />
-                {(index + 1) % 6 === 0 && <HiringCTA variant="inline" />}
               </React.Fragment>
             ))}
             {Math.ceil(count / pageSize) > 1 && (

@@ -22,11 +22,11 @@ const EMPLOYER_ORIGIN = "https://employers.imyanya.rw";
 const SHARE_IMAGE = `${MAIN_ORIGIN}/logo512.png`;
 
 const MAIN_DEFAULT_SEO = {
-  title: "#1 Jobs in Rwanda | Kigali Vacancies, NGOs, Internships | Imyanya",
+  title: "Jobs in Rwanda | Kigali Vacancies, NGOs, Internships | Imyanya",
   description:
-    "Imyanya (Imyanya y'akazi) — Rwanda's #1 job portal. Daily jobs in Rwanda by career, city & type: Kigali vacancies, NGO jobs, internships, remote & government roles. Free CV builder.",
+    "Imyanya (Imyanya y'akazi) — Jobs & opportunities in Rwanda. Daily jobs in Rwanda by career, city & type: Kigali vacancies, NGO jobs, internships, remote & government roles. Free CV builder.",
   keywords:
-    "jobs in Rwanda, #1 jobs Rwanda, Kigali jobs, imyanya, imyanya y'akazi, job vacancies Rwanda, NGO jobs Rwanda, internships Rwanda, remote jobs Rwanda, government jobs Rwanda, recruitment Rwanda",
+    "jobs in Rwanda, Rwanda opportunities, Kigali jobs, imyanya, imyanya y'akazi, job vacancies Rwanda, NGO jobs Rwanda, internships Rwanda, remote jobs Rwanda, government jobs Rwanda, recruitment Rwanda",
 };
 
 const EMPLOYER_DEFAULT_SEO = {
@@ -60,30 +60,30 @@ const PRIVATE_PATH_PREFIXES = [
 const SEO_BY_PATH = {
   "/": MAIN_DEFAULT_SEO,
   "/viec-lam": {
-    title: "#1 Jobs in Rwanda | Kigali Jobs and Vacancies | Imyanya",
+    title: "Jobs in Rwanda | Kigali Jobs and Vacancies | Imyanya",
     description:
-      "Search Rwanda's #1 job board: current jobs in Rwanda by category — Kigali jobs, NGO vacancies, internships, remote jobs & full-time opportunities. Free apply.",
+      "Search verified jobs & opportunities in Rwanda by category — Kigali jobs, NGO vacancies, internships, remote jobs & full-time roles. Free apply.",
     canonicalPath: "/jobs-in-rwanda",
   },
   "/jobs": {
-    title: "#1 Jobs in Rwanda | Kigali Jobs and Vacancies | Imyanya",
+    title: "Jobs in Rwanda | Kigali Jobs and Vacancies | Imyanya",
     description:
-      "Search Rwanda's #1 job board: current jobs in Rwanda by category — Kigali jobs, NGO vacancies, internships, remote jobs & full-time opportunities. Free apply.",
+      "Search verified jobs & opportunities in Rwanda by category — Kigali jobs, NGO vacancies, internships, remote jobs & full-time roles. Free apply.",
     canonicalPath: "/jobs-in-rwanda",
   },
   "/jobs-in-rwanda": {
-    title: "#1 Jobs in Rwanda | Kigali Jobs, NGO Vacancies & Internships | Imyanya",
+    title: "Jobs in Rwanda | Kigali Jobs, NGO Vacancies & Internships | Imyanya",
     description:
-      "Rwanda's #1 job portal — search current jobs in Rwanda: Kigali jobs, NGO vacancies, internships, remote & full-time roles. New vacancies daily. Apply free.",
+      "Search current jobs & opportunities in Rwanda: Kigali jobs, NGO vacancies, internships, remote & full-time roles. New vacancies daily. Apply free.",
   },
   "/job-vacancies-rwanda": {
-    title: "Job Vacancies in Rwanda | #1 Portal Imyanya",
+    title: "Job Vacancies in Rwanda | Imyanya",
     description:
       "Browse verified job vacancies in Rwanda from trusted employers. Kigali & nationwide roles — apply free to opportunities matching your skills.",
     canonicalPath: "/jobs-in-rwanda",
   },
   "/kigali-jobs": {
-    title: "Kigali Jobs & Rwanda Vacancies | #1 Portal Imyanya",
+    title: "Kigali Jobs & Rwanda Vacancies | Imyanya",
     description:
       "Find Kigali jobs and vacancies across Rwanda from companies, NGOs & government hiring now. Daily updates, free CV builder, 1-click apply.",
     canonicalPath: "/jobs-in-rwanda",
@@ -631,7 +631,7 @@ const SeoManager = () => {
     upsertJsonLd("imyanya-website-schema", {
       "@context": "https://schema.org",
       "@type": "WebSite",
-      name: "Imyanya — #1 Jobs in Rwanda",
+      name: "Imyanya — Jobs & Opportunities in Rwanda",
       alternateName: "Imyanya y'akazi",
       url: MAIN_ORIGIN,
       description: MAIN_DEFAULT_SEO.description,
@@ -647,7 +647,7 @@ const SeoManager = () => {
       },
     });
 
-    // Homepage FAQ rich-result: targets "best job portal in Rwanda" featured snippets.
+    // Homepage FAQ rich-result.
     // Canonical intentionally ignores ?ref= / utm_* so referral shares never
     // create duplicate-content URLs for Google.
     if (normalizePath(location.pathname) === "/") {
@@ -657,10 +657,10 @@ const SeoManager = () => {
         mainEntity: [
           {
             "@type": "Question",
-            name: "What is the #1 job portal in Rwanda?",
+            name: "Where can I find verified jobs in Rwanda?",
             acceptedAnswer: {
               "@type": "Answer",
-              text: "Imyanya (Imyanya y'akazi) is Rwanda's #1 job portal — daily Kigali vacancies, NGO jobs, internships, remote and government roles with a free CV builder.",
+              text: "Imyanya (Imyanya y'akazi) publishes Kigali vacancies, NGO jobs, internships, scholarships, remote and government roles with a free CV builder.",
             },
           },
           {

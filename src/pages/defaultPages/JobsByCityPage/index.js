@@ -86,8 +86,11 @@ const JobsByCityPage = () => {
 
       <Box sx={{ mt: 5 }}>
         <OrganisationsMap
-          title="Organisations by District"
-          subtitle="Prefer browsing by place? Filter the map by district or city, then click any pin to see that employer's open roles."
+          hideOrganisations
+          jobSpotFilter="rwanda"
+          defaultShow="jobs"
+          title="Jobs by District on the Map"
+          subtitle="Prefer browsing by place? Filter open vacancies by district or city, then click any green job pin to inspect roles nearby."
         />
       </Box>
     </Container>

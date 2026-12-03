@@ -1215,3 +1215,141 @@ export const filterOpportunities = (
     return haystack.includes(q);
   });
 };
+
+const FEE_SCAM_PATTERN =
+  /\b(registration\s+fee\s+required|pay\s+to\s+apply|application\s+fee\s+via\s+(momo|whatsapp)|wire\s+transfer\s+before\s+interview|guaranteed\s+visa\s+for\s+fee)\b/i;
+
+const isValidHttpUrl = (value = "") => {
+  const raw = String(value || "").trim();
+  if (!raw) return false;
+  try {
+    const parsed = new URL(raw);
+    return parsed.protocol === "https:" || parsed.protocol === "http:";
+  } catch {
+    return false;
+  }
+};
+
+export const verifyOpportunityRecord = (item, { now = new Date() } = {}) => {
+  if (!item || typeof item !== "object") {
+    return { verified: false, reason: "invalid-record", item: null };
+  }
+
+  const title = stripOpportunityHtml(item.title || "");
+  const organization = stripOpportunityHtml(item.organization || "");
+  if (title.length < 4) {
+    return { verified: false, reason: "missing-title", item: null };
+  }
+  if (organization.length < 2) {
+    return { verified: false, reason: "missing-organization", item: null };
+  }
+
+  const hasInternalRoute = Boolean(item.internalPath && item.id?.startsWith("imyanya-"));
+  if (!hasInternalRoute && !isValidHttpUrl(item.url)) {
+    return { verified: false, reason: "invalid-url", item: null };
+  }
+
+  const combinedCopy = `${title} ${stripOpportunityHtml(item.summary || "")}`;
+  if (FEE_SCAM_PATTERN.test(combinedCopy)) {
+    return { verified: false, reason: "suspicious-fee-pattern", item: null };
+  }
+
+  const currentMs =
+    now instanceof Date && !Number.isNaN(now.getTime()) ? now.getTime() : Date.now();
+  if (item.deadlineLabel && /^\d{4}-\d{2}-\d{2}/.test(String(item.deadlineLabel).trim())) {
+    const parsedDeadline = new Date(String(item.deadlineLabel).trim());
+    if (!Number.isNaN(parsedDeadline.getTime())) {
+      const oneDayMs = 24 * 60 * 60 * 1000;
+      if (parsedDeadline.getTime() < currentMs - oneDayMs) {
+        return { verified: false, reason: "expired", item: null };
+      }
+    }
+  }
+
+  const trustedSourceDomain =
+    item.organizationDomain ||
+    extractDomainFromUrl(item.url) ||
+    "imyanya.rw";
+
+  return {
+    verified: true,
+    reason: "ok",
+    item: {
+      ...item,
+      title,
+      organization,
+      verificationStatus: "verified",
+      pipelineStage: "published",
+      verifiedAt: new Date(currentMs).toISOString(),
+      trustedSourceDomain,
+    },
+  };
+};
+
+export const reconcileUpdatedOpportunities = (
+  discoveredItems = [],
+  previousItems = [],
+  { now = new Date() } = {}
+) => {
+  const prevByKey = new Map();
+  for (const prev of Array.isArray(previousItems) ? previousItems : []) {
+    if (!prev) continue;
+    const key = prev.id || prev.slug;
+    if (key) prevByKey.set(key, prev);
+  }
+
+  const verifiedItems = [];
+  let rejectedCount = 0;
+  let newCount = 0;
+  let updatedCount = 0;
+
+  for (const rawItem of Array.isArray(discoveredItems) ? discoveredItems : []) {
+    const check = verifyOpportunityRecord(rawItem, { now });
+    if (!check.verified || !check.item) {
+      rejectedCount += 1;
+      continue;
+    }
+
+    const clean = check.item;
+    const key = clean.id || clean.slug;
+    const prev = key ? prevByKey.get(key) : null;
+
+    if (!prev) {
+      newCount += 1;
+    } else if (
+      prev.title !== clean.title ||
+      prev.deadlineLabel !== clean.deadlineLabel ||
+      prev.companyImageUrl !== clean.companyImageUrl ||
+      prev.summary !== clean.summary
+    ) {
+      updatedCount += 1;
+    }
+
+    verifiedItems.push({
+      ...clean,
+      viewsCount: Math.max(
+        Number(clean.viewsCount || 0),
+        Number(prev?.viewsCount || 0)
+      ),
+    });
+  }
+
+  const publishedItems = dedupeAndSortOpportunities(verifiedItems);
+
+  return {
+    publishedItems,
+    stats: {
+      discoveredCount: Array.isArray(discoveredItems) ? discoveredItems.length : 0,
+      verifiedCount: verifiedItems.length,
+      rejectedCount,
+      newCount,
+      updatedCount,
+      publishedCount: publishedItems.length,
+      lastSyncAt:
+        now instanceof Date && !Number.isNaN(now.getTime())
+          ? now.toISOString()
+          : new Date().toISOString(),
+    },
+  };
+};
+

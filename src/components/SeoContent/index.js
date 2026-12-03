@@ -4,7 +4,7 @@ import { Box, Card, CardContent, Chip, Grid, Stack, Typography } from "@mui/mate
 import { ROUTES } from "../../configs/constants";
 
 // Keyword-rich SEO content block for the homepage. Gives Google crawlable
-// H2s, internal links and Rwanda-specific copy — key to ranking #1 for
+// H2s, internal links and Rwanda-specific copy for
 // "jobs in Rwanda", "Kigali jobs", "NGO jobs Rwanda", etc.
 const SeoContent = () => (
   <Card
@@ -15,7 +15,7 @@ const SeoContent = () => (
   >
     <CardContent sx={{ p: { xs: 2.5, sm: 3.5 } }}>
       <Typography variant="overline" color="primary" fontWeight={800} sx={{ letterSpacing: 1.4 }}>
-        Rwanda&apos;s #1 job portal
+        Jobs &amp; Opportunities in Rwanda
       </Typography>
       <Typography component="h2" variant="h5" fontWeight={800} sx={{ mt: 0.5, lineHeight: 1.3 }}>
         Jobs in Rwanda — Kigali vacancies, NGO jobs, internships & more

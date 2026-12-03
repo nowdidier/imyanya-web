@@ -33,8 +33,8 @@ const JobsByCareerPage = () => {
       </Typography>
       <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
         Select a career category below to filter active listings, read the
-        career field notes for guidance, then explore every hiring organisation
-        pinned on the map — click a pin to see its open roles.
+        career field notes for guidance, then explore active jobs
+        pinned on the map — click a pin to inspect open roles.
       </Typography>
       <Divider sx={{ mb: 4 }} />
       {careerOptions.length > 0 ? (
@@ -59,7 +59,7 @@ const JobsByCareerPage = () => {
         </Typography>
         <Typography variant="body2" color="text.secondary" sx={{ mb: 2, maxWidth: 760 }}>
           Match your CV to what each field screens for — then use the map below
-          to find which organisations in that sector are hiring now.
+          to find open vacancies in that career field across Rwanda.
         </Typography>
         <Grid container spacing={2}>
           {rwandaCareerCategoryGuides.map((item) => (
@@ -81,8 +81,11 @@ const JobsByCareerPage = () => {
 
       <Box sx={{ mt: 5 }}>
         <OrganisationsMap
-          title="All Organisations Pinned"
-          subtitle="Browse employers by place as well as by career field. Filter by sector to match the notes above, search a company name, and open any pin to view its active jobs and profile."
+          hideOrganisations
+          jobSpotFilter="rwanda"
+          defaultShow="jobs"
+          title="Active Jobs Pinned by Career"
+          subtitle="Browse open roles across Rwanda by career field and district. Click any green job pin to view role details and apply."
         />
       </Box>
     </Container>

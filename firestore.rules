@@ -1,0 +1,163 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidPublicProfile(data, slug) {
+      return data.keys().hasAll([
+          'id', 'slug', 'userId', 'fullName', 'headline', 'category',
+          'experienceLabel', 'experienceYears', 'availability', 'district',
+          'cityName', 'sectorAddress', 'lat', 'lng', 'skills', 'languages',
+          'education', 'salaryExpectation', 'bio', 'whatsappPhone', 'email',
+          'telegramHandle', 'verified', 'isSignedUpUser', 'isDeleted',
+          'isActive', 'source', 'viewsCount', 'inquiriesCount',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'slug', 'userId', 'fullName', 'headline', 'category',
+          'experienceLabel', 'experienceYears', 'availability', 'district',
+          'cityName', 'sectorAddress', 'lat', 'lng', 'skills', 'languages',
+          'education', 'salaryExpectation', 'bio', 'whatsappPhone', 'email',
+          'telegramHandle', 'verified', 'isSignedUpUser', 'isDeleted',
+          'isActive', 'source', 'viewsCount', 'inquiriesCount',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.id is string && data.id.size() > 0 && data.id.size() <= 128 &&
+        data.slug is string && data.slug == slug && data.slug.size() <= 128 &&
+        data.userId is string && data.userId.size() <= 128 &&
+        data.fullName is string && data.fullName.size() >= 1 && data.fullName.size() <= 120 &&
+        data.headline is string && data.headline.size() >= 1 && data.headline.size() <= 160 &&
+        data.category is string && data.category.size() <= 80 &&
+        data.experienceLabel is string && data.experienceLabel.size() <= 80 &&
+        data.experienceYears is number && data.experienceYears >= 0 && data.experienceYears <= 80 &&
+        data.availability is string && data.availability.size() <= 80 &&
+        data.district is string && data.district.size() <= 80 &&
+        data.cityName is string && data.cityName.size() <= 80 &&
+        data.sectorAddress is string && data.sectorAddress.size() <= 200 &&
+        data.lat is number && data.lat >= -90 && data.lat <= 90 &&
+        data.lng is number && data.lng >= -180 && data.lng <= 180 &&
+        data.skills is list && data.skills.size() <= 20 && (data.skills.size() == 0 || data.skills[0] is string) &&
+        data.languages is list && data.languages.size() <= 15 && (data.languages.size() == 0 || data.languages[0] is string) &&
+        data.education is string && data.education.size() <= 200 &&
+        data.salaryExpectation is string && data.salaryExpectation.size() <= 80 &&
+        data.bio is string && data.bio.size() <= 1000 &&
+        data.whatsappPhone is string && data.whatsappPhone.size() <= 40 &&
+        data.email is string && data.email.size() <= 160 &&
+        data.telegramHandle is string && data.telegramHandle.size() <= 80 &&
+        data.verified is bool &&
+        data.isSignedUpUser == true &&
+        data.isDeleted == false &&
+        data.isActive == true &&
+        data.source in ['signed-up', 'imyanya-resume'] &&
+        data.viewsCount is number && data.viewsCount >= 0 &&
+        data.inquiriesCount is number && data.inquiriesCount >= 0 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    match /test/{docId} {
+      allow get: if isValidId(docId);
+    }
+
+    match /publicProfiles/{slug} {
+      allow get: if isValidId(slug) && (
+        resource == null || (
+          existing().isSignedUpUser == true &&
+          existing().isDeleted == false &&
+          existing().isActive == true
+        )
+      );
+
+      allow list: if resource.data.isSignedUpUser == true &&
+        resource.data.isDeleted == false &&
+        resource.data.isActive == true;
+
+      allow create: if isValidId(slug) &&
+        isValidPublicProfile(incoming(), slug) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isValidId(slug) &&
+        isValidPublicProfile(incoming(), slug) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().id == existing().id &&
+        incoming().slug == existing().slug &&
+        (
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'userId', 'fullName', 'headline', 'category', 'experienceLabel',
+            'experienceYears', 'availability', 'district', 'cityName',
+            'sectorAddress', 'lat', 'lng', 'skills', 'languages',
+            'education', 'salaryExpectation', 'bio', 'whatsappPhone',
+            'email', 'telegramHandle', 'verified', 'source', 'updatedAt'
+          ]) ||
+          (
+            incoming().diff(existing()).affectedKeys().hasOnly(['viewsCount', 'updatedAt']) &&
+            incoming().viewsCount >= existing().viewsCount
+          ) ||
+          (
+            incoming().diff(existing()).affectedKeys().hasOnly(['inquiriesCount', 'updatedAt']) &&
+            incoming().inquiriesCount >= existing().inquiriesCount
+          )
+        );
+
+      allow delete: if isValidId(slug);
+    }
+
+    match /accounts/{userId} {
+      allow get: if isValidId(userId);
+      allow create, update: if isValidId(userId) &&
+        incoming().keys().hasAll(['userId', 'name']) &&
+        incoming().keys().hasOnly(['userId', 'name', 'email', 'avatarUrl', 'company', 'createdAt']) &&
+        (incoming().userId is string || incoming().userId is int) &&
+        (incoming().name is string && incoming().name.size() <= 120);
+    }
+
+    match /chatRooms/{roomId} {
+      allow get: if isValidId(roomId);
+      allow list: if resource.data.members is list && resource.data.members.size() <= 10;
+      allow create: if isValidId(roomId) &&
+        incoming().keys().hasAll(['members']) &&
+        incoming().keys().hasOnly(['members', 'membersString', 'recipientId', 'unreadCount', 'createdAt', 'updatedAt']) &&
+        incoming().members is list && incoming().members.size() <= 10 &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(roomId) &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['recipientId', 'unreadCount', 'updatedAt']) &&
+        incoming().updatedAt == request.time;
+    }
+
+    match /messages/{messageId} {
+      allow list: if resource.data.roomId is string && resource.data.roomId.size() <= 128;
+      allow create: if isValidId(messageId) &&
+        incoming().keys().hasAll(['roomId', 'senderId', 'text', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly(['roomId', 'senderId', 'text', 'createdAt', 'updatedAt']) &&
+        incoming().roomId is string && incoming().roomId.size() <= 128 &&
+        incoming().senderId is string && incoming().senderId.size() <= 128 &&
+        incoming().text is string && incoming().text.size() <= 4000 &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+    }
+
+    match /users/{userId}/notifications/{notificationId} {
+      allow get: if isValidId(userId) && isValidId(notificationId) && resource.data.is_deleted is bool;
+      allow list: if resource.data.is_deleted is bool;
+      allow update: if isValidId(userId) && isValidId(notificationId) &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['is_read', 'is_deleted']);
+    }
+  }
+}

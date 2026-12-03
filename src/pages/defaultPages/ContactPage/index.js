@@ -115,6 +115,12 @@ const ContactPage = () => {
                       We can write your CV or letter and submit your application
                       for any job on Imyanya — Submit only (1,000 RWF), Letter +
                       submit (2,000 RWF) or CV + letter + submit (3,000 RWF).
+                      Attach your proof of payment (screenshot or Transaction ID)
+                      inside the form so it arrives in our inbox (
+                      <Link href="mailto:nowdidier@gmail.com" underline="hover">
+                        nowdidier@gmail.com
+                      </Link>
+                      ) — we only reply to confirmed payments.
                     </Typography>
                     <Button
                       variant="outlined"
@@ -135,7 +141,9 @@ const ContactPage = () => {
                       We post your job for you (5,000 RWF), write the job
                       description and post it (10,000 RWF), send up to 5
                       shortlisted CVs (25,000 RWF), or run full recruitment
-                      (negotiated, 50% deposit before we start).
+                      (negotiated, 50% deposit before we start). Fixed-price
+                      requests require proof of payment sent to our inbox and
+                      WhatsApp before reply.
                     </Typography>
                     <Button
                       variant="outlined"

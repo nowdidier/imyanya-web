@@ -128,7 +128,12 @@ const authService = {
     const url = 'auth/settings/';
 
     return httpRequest.put(url, data);
-  }
+  },
+  deleteAccount: () => {
+    const url = 'auth/user-info/';
+
+    return httpRequest.delete(url);
+  },
 };
 
 export default authService;

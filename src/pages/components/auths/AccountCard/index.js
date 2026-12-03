@@ -1,8 +1,22 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";
-import { useDispatch } from "react-redux";
-import { Box, Button, Divider, Grid, Stack, Typography } from "@mui/material";
+import { useDispatch, useSelector } from "react-redux";
+import {
+  Alert,
+  Box,
+  Button,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogContentText,
+  DialogTitle,
+  Divider,
+  Grid,
+  Stack,
+  Typography,
+} from "@mui/material";
 import SaveOutlinedIcon from "@mui/icons-material/SaveOutlined";
+import DeleteOutlineIcon from "@mui/icons-material/DeleteOutline";
 
 import { ROUTES } from "../../../../configs/constants";
 import toastMessages from "../../../../utils/toastMessages";
@@ -15,12 +29,16 @@ import UpdatePasswordForm from "../UpdatePasswordForm";
 import { updateUserInfo, removeUserInfo } from "../../../../redux/userSlice";
 import authService from "../../../../services/authService";
 import tokenService from "../../../../services/tokenService";
+import { removeSignedUpUserProfile } from "../../../../services/publicProfilesService";
 import AvatarCard from "../AvatarCard";
 
 const AccountCard = ({ title, sx }) => {
   const dispatch = useDispatch();
   const nav = useNavigate();
+  const { currentUser } = useSelector((state) => state.user || {});
   const [openPopup, setOpenPopup] = React.useState(false);
+  const [openDeleteDialog, setOpenDeleteDialog] = React.useState(false);
+  const [isDeleting, setIsDeleting] = React.useState(false);
   const [isFullScreenLoading, setIsFullScreenLoading] = React.useState(false);
   const [serverErrors, setServerErrors] = React.useState(null);
 
@@ -38,11 +56,11 @@ const AccountCard = ({ title, sx }) => {
   const handleUpdatePassword = (data) => {
     const update = async (data) => {
       setIsFullScreenLoading(true);
-     try {
+      try {
         await authService.changePassword(data);
 
         setOpenPopup(false);
-        toastMessages.success('Password changed successfully.');
+        toastMessages.success("Password changed successfully.");
 
         let path = ROUTES.AUTH.LOGIN;
         const accessToken = tokenService.getAccessTokenFromCookie();
@@ -65,6 +83,36 @@ const AccountCard = ({ title, sx }) => {
     update(data);
   };
 
+  const handleConfirmDeleteAccount = async () => {
+    setIsDeleting(true);
+    try {
+      await removeSignedUpUserProfile({
+        userId: currentUser?.id,
+        email: currentUser?.email,
+      });
+
+      await authService.deleteAccount().catch(() => null);
+
+      const accessToken = tokenService.getAccessTokenFromCookie();
+      const backend = tokenService.getProviderFromCookie();
+      if (accessToken && backend) {
+        await dispatch(removeUserInfo({ accessToken, backend })).catch(
+          () => null
+        );
+      } else {
+        tokenService.removeAccessTokenAndRefreshTokenFromCookie();
+      }
+
+      setOpenDeleteDialog(false);
+      toastMessages.success(
+        "Your account and public Give Directly profile have been removed."
+      );
+      nav("/");
+    } finally {
+      setIsDeleting(false);
+    }
+  };
+
   return (
     <>
       <Box
@@ -73,7 +121,7 @@ const AccountCard = ({ title, sx }) => {
           borderRadius: 3,
           boxShadow: (theme) => theme.customShadows.card,
           p: 3,
-          ...sx
+          ...sx,
         }}
       >
         <Stack spacing={3}>
@@ -146,6 +194,34 @@ const AccountCard = ({ title, sx }) => {
                     Update
                   </Button>
                 </Stack>
+
+                <Divider sx={{ my: 4 }} />
+
+                <Alert
+                  severity="error"
+                  variant="outlined"
+                  sx={{ borderRadius: 2 }}
+                  action={
+                    <Button
+                      color="error"
+                      variant="outlined"
+                      size="small"
+                      startIcon={<DeleteOutlineIcon />}
+                      onClick={() => setOpenDeleteDialog(true)}
+                      data-testid="delete-account-btn"
+                      sx={{ textTransform: "none", fontWeight: 700, whiteSpace: "nowrap" }}
+                    >
+                      Delete account
+                    </Button>
+                  }
+                >
+                  <Typography variant="subtitle2" fontWeight={700}>
+                    Delete Account &amp; Remove Public Profile
+                  </Typography>
+                  <Typography variant="caption" color="text.secondary">
+                    Your profile appears publicly on Give Directly for employers unless you delete your account.
+                  </Typography>
+                </Alert>
               </Grid>
             </Grid>
           </Box>
@@ -162,6 +238,40 @@ const AccountCard = ({ title, sx }) => {
           serverErrors={serverErrors}
         />
       </FormPopup>
+
+      <Dialog
+        open={openDeleteDialog}
+        onClose={() => !isDeleting && setOpenDeleteDialog(false)}
+        maxWidth="xs"
+        fullWidth
+      >
+        <DialogTitle fontWeight={800}>Delete your account?</DialogTitle>
+        <DialogContent>
+          <DialogContentText>
+            Deleting your account removes your public profile from the Give Directly directory and signs you out of Imyanya.
+          </DialogContentText>
+        </DialogContent>
+        <DialogActions sx={{ px: 3, pb: 2 }}>
+          <Button
+            onClick={() => setOpenDeleteDialog(false)}
+            disabled={isDeleting}
+            color="inherit"
+            sx={{ textTransform: "none" }}
+          >
+            Cancel
+          </Button>
+          <Button
+            onClick={handleConfirmDeleteAccount}
+            disabled={isDeleting}
+            color="error"
+            variant="contained"
+            data-testid="confirm-delete-account-btn"
+            sx={{ textTransform: "none", fontWeight: 700 }}
+          >
+            {isDeleting ? "Deleting..." : "Confirm Delete"}
+          </Button>
+        </DialogActions>
+      </Dialog>
 
       {isFullScreenLoading && <BackdropLoading />}
     </>

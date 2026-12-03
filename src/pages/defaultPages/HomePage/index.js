@@ -43,7 +43,7 @@ import RwandaOpportunitiesHub from "../../../components/RwandaOpportunitiesHub";
 import DirectJobsCommunityBanner from "../../../components/DirectJobsCommunityBanner";
 
 export default function HomePage() {
-  TabTitle(`#1 Jobs in Rwanda | Kigali Vacancies, NGOs & Internships | ${APP_NAME}`);
+  TabTitle(`Jobs in Rwanda | Kigali Vacancies, NGOs & Internships | ${APP_NAME}`);
   const { isAuthenticated, currentUser } = useSelector((state) => state.user);
   const nav = useNavigate();
   const { t } = useLanguage();

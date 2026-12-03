@@ -57,6 +57,12 @@ import {
 } from "./categoryFilterUtils";
 import useOrganisations, { colorFor } from "./useOrganisations";
 import useOrgFilters from "./useOrgFilters";
+import {
+  countPinnedJobs,
+  filterVisibleJobSpotsForMap,
+  filterVisibleOrgsForMap,
+  resolveEffectiveMapShow,
+} from "./mapScopeUtils";
 
 const formatSpotLocation = (spot) => {
   if (!spot) return "Rwanda";
@@ -719,10 +725,16 @@ const OrganisationsMap = ({
   hideHeader = false,
   hideFilters = false,
   hideDirectory = false,
+  hideOrganisations = false,
+  jobSpotFilter = "all",
+  includeTalent = false,
   defaultShow = "all",
   focusPin = null,
 }) => {
-  const { orgs, jobSpots, talentPins, isLoadingJobs } = useOrganisations();
+  const { orgs, jobSpots, talentPins, isLoadingJobs } = useOrganisations({
+    includeTalent,
+    includeOrgs: !hideOrganisations,
+  });
   // Shared URL-synced filters so /companies and /rwanda-career-guide
   // always meet on the same query/sector/district/hiring state.
   const {
@@ -920,11 +932,31 @@ const OrganisationsMap = ({
     });
   }, [orgs, query, sector, district, hiringOnly]);
 
-  const jobCount = React.useMemo(() => jobSpots.reduce((sum, s) => sum + s.jobs.length, 0), [jobSpots]);
+  const effectiveShow = React.useMemo(
+    () =>
+      resolveEffectiveMapShow({
+        show,
+        hideOrganisations,
+        includeTalent,
+      }),
+    [show, hideOrganisations, includeTalent]
+  );
+
+  const scopedJobSpots = React.useMemo(
+    () =>
+      filterVisibleJobSpotsForMap({
+        jobSpots,
+        show: effectiveShow,
+        jobSpotFilter,
+      }),
+    [jobSpots, effectiveShow, jobSpotFilter]
+  );
+
+  const jobCount = React.useMemo(() => countPinnedJobs(scopedJobSpots), [scopedJobSpots]);
 
   const baseFilteredJobs = React.useMemo(() => {
     const q = query.trim().toLowerCase();
-    return jobSpots.filter((spot) => {
+    return scopedJobSpots.filter((spot) => {
       if (district !== "All") {
         const capitalLabel =
           spot.cityName && spot.country && spot.country !== "Rwanda"
@@ -949,25 +981,26 @@ const OrganisationsMap = ({
         .toLowerCase();
       return haystack.includes(q);
     });
-  }, [jobSpots, query, district]);
+  }, [scopedJobSpots, query, district]);
 
   const categoryCounts = React.useMemo(
     () =>
       computeCategoryCounts({
-        orgs: baseFilteredOrgs,
+        orgs: hideOrganisations ? [] : baseFilteredOrgs,
         jobSpots: baseFilteredJobs,
-        show,
+        show: effectiveShow,
         orgCategoriesByKey,
       }),
-    [baseFilteredOrgs, baseFilteredJobs, show, orgCategoriesByKey]
+    [hideOrganisations, baseFilteredOrgs, baseFilteredJobs, effectiveShow, orgCategoriesByKey]
   );
 
   const filtered = React.useMemo(() => {
+    if (hideOrganisations) return [];
     if (categories.length === 0) return baseFilteredOrgs;
     return baseFilteredOrgs.filter((o) =>
       matchesJobCategories(orgCategoriesByKey.get(o.key), categories)
     );
-  }, [baseFilteredOrgs, orgCategoriesByKey, categories]);
+  }, [hideOrganisations, baseFilteredOrgs, orgCategoriesByKey, categories]);
 
   const filteredJobs = React.useMemo(() => {
     if (categories.length === 0) return baseFilteredJobs;
@@ -1007,16 +1040,29 @@ const OrganisationsMap = ({
   }, [talentPins, query, district, categories]);
 
   const visibleOrgs = React.useMemo(
-    () => (show === "jobs" || show === "talent" ? [] : filtered),
-    [show, filtered]
+    () =>
+      filterVisibleOrgsForMap({
+        orgs: filtered,
+        show: effectiveShow,
+        hideOrganisations,
+      }),
+    [filtered, effectiveShow, hideOrganisations]
   );
   const visibleJobs = React.useMemo(
-    () => (show === "orgs" || show === "talent" ? [] : filteredJobs),
-    [show, filteredJobs]
+    () =>
+      filterVisibleJobSpotsForMap({
+        jobSpots: filteredJobs,
+        show: effectiveShow,
+        jobSpotFilter,
+      }),
+    [filteredJobs, effectiveShow, jobSpotFilter]
   );
   const visibleTalent = React.useMemo(
-    () => (show === "all" || show === "talent" ? filteredTalent : []),
-    [show, filteredTalent]
+    () =>
+      includeTalent && (effectiveShow === "all" || effectiveShow === "talent")
+        ? filteredTalent
+        : [],
+    [includeTalent, effectiveShow, filteredTalent]
   );
   const visiblePins = React.useMemo(
     () => [
@@ -1042,14 +1088,14 @@ const OrganisationsMap = ({
       extractNearbyOpportunities({
         userLocation,
         jobSpots: filteredJobs,
-        orgs: filtered,
+        orgs: hideOrganisations ? [] : filtered,
         radiusKm: nearbyRadiusKm,
       }),
-    [userLocation, filteredJobs, filtered, nearbyRadiusKm]
+    [userLocation, filteredJobs, hideOrganisations, filtered, nearbyRadiusKm]
   );
-  const filterKey = `${query}|${sector}|${district}|${hiringOnly}|${show}|${categories.join(",")}`;
-  const showingJobs = show === "jobs";
-  const showingTalent = show === "talent";
+  const filterKey = `${query}|${sector}|${district}|${hiringOnly}|${effectiveShow}|${jobSpotFilter}|${categories.join(",")}`;
+  const showingJobs = effectiveShow === "jobs";
+  const showingTalent = effectiveShow === "talent";
 
   return (
     <Box>
@@ -1079,10 +1125,25 @@ const OrganisationsMap = ({
               "Every pin is a real opportunity place in Rwanda — organisations, shops and self-employers. Search, filter by sector, then click a pin to see open roles."}
           </Typography>
         </Box>
-        <Stack direction="row" spacing={1} alignItems="center" sx={{ flexWrap: "wrap", rowGap: 0.75 }}>
-          <Chip icon={<BusinessIcon />} label={`${orgs.length} places`} color="primary" variant="outlined" />
-          <Chip icon={<WorkOutlineIcon />} label={`${jobCount} jobs pinned`} color="success" variant={jobCount > 0 ? "filled" : "outlined"} />
-          <Chip icon={<PersonPinCircleIcon />} label={`${talentPins.length} public profiles`} sx={{ borderColor: "#0284c7", color: "#0284c7", fontWeight: 700 }} variant="outlined" />
+        <Stack direction="row" spacing={1.5} alignItems="center" sx={{ flexWrap: "wrap", rowGap: 0.5, fontVariantNumeric: "tabular-nums" }}>
+          {!includeTalent && !hideOrganisations && (
+            <Typography variant="body2" fontWeight={700} color="primary.main" sx={{ display: "inline-flex", alignItems: "center", gap: 0.5 }}>
+              <BusinessIcon sx={{ fontSize: 16 }} />
+              {orgs.length} organisations
+            </Typography>
+          )}
+          {!includeTalent && (
+            <Typography variant="body2" fontWeight={700} sx={{ display: "inline-flex", alignItems: "center", gap: 0.5, color: "#137333" }}>
+              <WorkOutlineIcon sx={{ fontSize: 16 }} />
+              {jobCount} pinned opportunities
+            </Typography>
+          )}
+          {includeTalent && (
+            <Typography variant="body2" fontWeight={700} sx={{ display: "inline-flex", alignItems: "center", gap: 0.5, color: "#0284c7" }}>
+              <PersonPinCircleIcon sx={{ fontSize: 16 }} />
+              {talentPins.length} public profiles
+            </Typography>
+          )}
         </Stack>
       </Stack>
       )}
@@ -1102,15 +1163,18 @@ const OrganisationsMap = ({
             t.palette.mode === "dark"
               ? "rgba(167, 139, 250, 0.25)"
               : "rgba(109, 40, 217, 0.22)",
-          boxShadow: "0 8px 28px -12px rgba(109, 40, 217, 0.35)",
         }}
       >
         <Grid container spacing={1.5} alignItems="center">
-          <Grid item xs={12} md={2.5}>
+          <Grid item xs={12} md={hideOrganisations ? 5 : 2.5}>
             <TextField
               fullWidth
               size="small"
-              placeholder="Search place, job, profile, district…"
+              placeholder={
+                hideOrganisations
+                  ? "Search job title, skill, city or district…"
+                  : "Search place, job, profile, district…"
+              }
               value={draftQuery}
               onChange={(e) => handleQueryChange(e.target.value)}
               InputProps={{
@@ -1122,24 +1186,30 @@ const OrganisationsMap = ({
               }}
             />
           </Grid>
-          <Grid item xs={6} md={2}>
-            <TextField fullWidth size="small" select label="Show" value={show} onChange={(e) => setShow(e.target.value)}>
-              <MenuItem value="all">Places, jobs & talent</MenuItem>
-              <MenuItem value="talent">Public Profiles (Talent)</MenuItem>
-              <MenuItem value="orgs">Organisations</MenuItem>
-              <MenuItem value="jobs">Jobs</MenuItem>
-            </TextField>
-          </Grid>
-          <Grid item xs={6} md={2}>
-            <TextField fullWidth size="small" select label="Sector" value={sector} onChange={(e) => setSector(e.target.value)} disabled={show === "jobs" || show === "talent"}>
-              {sectors.map((s) => (
-                <MenuItem key={s} value={s}>
-                  {s}
+          {!hideOrganisations && (
+            <Grid item xs={6} md={2}>
+              <TextField fullWidth size="small" select label="Show" value={effectiveShow} onChange={(e) => setShow(e.target.value)}>
+                <MenuItem value="all">
+                  {includeTalent ? "Places, jobs & talent" : "Organisations & jobs"}
                 </MenuItem>
-              ))}
-            </TextField>
-          </Grid>
-          <Grid item xs={6} md={2}>
+                {includeTalent && <MenuItem value="talent">Public Profiles (Talent)</MenuItem>}
+                <MenuItem value="orgs">Organisations</MenuItem>
+                <MenuItem value="jobs">Jobs</MenuItem>
+              </TextField>
+            </Grid>
+          )}
+          {!hideOrganisations && (
+            <Grid item xs={6} md={2}>
+              <TextField fullWidth size="small" select label="Sector" value={sector} onChange={(e) => setSector(e.target.value)} disabled={effectiveShow === "jobs" || effectiveShow === "talent"}>
+                {sectors.map((s) => (
+                  <MenuItem key={s} value={s}>
+                    {s}
+                  </MenuItem>
+                ))}
+              </TextField>
+            </Grid>
+          )}
+          <Grid item xs={6} md={hideOrganisations ? 3.5 : 2}>
             <TextField fullWidth size="small" select label="District / City" value={district} onChange={(e) => setDistrict(e.target.value)}>
               {districts.map((d) => (
                 <MenuItem key={d} value={d}>
@@ -1148,13 +1218,15 @@ const OrganisationsMap = ({
               ))}
             </TextField>
           </Grid>
-          <Grid item xs={6} md={2}>
-            <FormControlLabel
-              control={<Switch checked={hiringOnly} onChange={(e) => setHiringOnly(e.target.checked)} color="success" />}
-              label="Hiring only"
-            />
-          </Grid>
-          <Grid item xs={6} md={1.5}>
+          {!hideOrganisations && (
+            <Grid item xs={6} md={2}>
+              <FormControlLabel
+                control={<Switch checked={hiringOnly} onChange={(e) => setHiringOnly(e.target.checked)} color="success" />}
+                label="Hiring only"
+              />
+            </Grid>
+          )}
+          <Grid item xs={6} md={hideOrganisations ? 2 : 1.5}>
             <Button
               fullWidth
               variant="outlined"
@@ -1453,56 +1525,102 @@ const OrganisationsMap = ({
         onRetryLocate={handleFindJobsNearMe}
         onClear={handleClearUserLocation}
       />
-      <Stack direction="row" spacing={1} sx={{ mt: 1.5, flexWrap: "wrap" }} alignItems="center">
+      <Stack direction="row" spacing={1.5} sx={{ mt: 1.5, flexWrap: "wrap", rowGap: 0.75 }} alignItems="center">
         <Typography variant="caption" color="text.secondary" fontWeight={700}>
-          Legend:
+          Map key:
         </Typography>
-        {sectors.slice(1, 7).map((s) => (
-          <Chip
-            key={s}
-            label={s}
-            size="small"
-            sx={{
-              height: 22,
-              fontSize: 11,
-              fontWeight: 700,
-              color: colorFor(s),
-              border: `1px solid ${colorFor(s)}44`,
-              bgcolor: `${colorFor(s)}0f`,
-              ".MuiChip-label": { px: 1 },
-            }}
-          />
-        ))}
-        <Chip
-          label="✓ Imyanya profile"
-          size="small"
-          sx={{
-            height: 22,
-            fontSize: 11,
-            fontWeight: 700,
-            color: "#137333",
-            border: "1px solid #13733344",
-            bgcolor: "#1373330f",
-            ".MuiChip-label": { px: 1 },
-          }}
-        />
-        <Chip
-          icon={<PersonPinCircleIcon sx={{ fontSize: 14, color: "#0284c7 !important" }} />}
-          label="Public candidate profile"
-          size="small"
-          sx={{
-            height: 22,
-            fontSize: 11,
-            fontWeight: 700,
-            color: "#0284c7",
-            border: "1px solid rgba(2, 132, 199, 0.35)",
-            bgcolor: "rgba(2, 132, 199, 0.08)",
-            ".MuiChip-label": { px: 1 },
-          }}
-        />
-        <Typography variant="caption" color="text.secondary" sx={{ ml: "auto" }}>
-          Showing {visibleOrgs.length} places · {visibleJobs.length} job spots · {visibleTalent.length} talent
-          {(visibleOrgs.length !== orgs.length || visibleJobs.length !== jobSpots.length || categories.length > 0) ? " — zoom auto-fits your filter" : ""}
+        {!hideOrganisations &&
+          sectors.slice(1, 7).map((s) => (
+            <Stack
+              key={s}
+              direction="row"
+              spacing={0.5}
+              alignItems="center"
+              sx={{ fontSize: 12, fontWeight: 600, color: "text.secondary" }}
+            >
+              <Box
+                component="span"
+                sx={{
+                  width: 8,
+                  height: 8,
+                  borderRadius: "50%",
+                  bgcolor: colorFor(s),
+                  display: "inline-block",
+                }}
+              />
+              <span>{s}</span>
+            </Stack>
+          ))}
+        {!hideOrganisations && (
+          <Stack
+            direction="row"
+            spacing={0.5}
+            alignItems="center"
+            sx={{ fontSize: 12, fontWeight: 700, color: "#137333" }}
+          >
+            <Box
+              component="span"
+              sx={{
+                width: 8,
+                height: 8,
+                borderRadius: "50%",
+                bgcolor: "#137333",
+                display: "inline-block",
+              }}
+            />
+            <span>Verified Imyanya profile</span>
+          </Stack>
+        )}
+        {hideOrganisations && (
+          <Stack
+            direction="row"
+            spacing={0.5}
+            alignItems="center"
+            sx={{ fontSize: 12, fontWeight: 700, color: "#137333" }}
+          >
+            <Box
+              component="span"
+              sx={{
+                width: 8,
+                height: 8,
+                borderRadius: "50%",
+                bgcolor: "#137333",
+                display: "inline-block",
+              }}
+            />
+            <span>
+              {jobSpotFilter === "rwanda"
+                ? "Pinned Rwanda vacancies"
+                : "Pinned open opportunities"}
+            </span>
+          </Stack>
+        )}
+        {includeTalent && (
+          <Stack
+            direction="row"
+            spacing={0.5}
+            alignItems="center"
+            sx={{ fontSize: 12, fontWeight: 700, color: "#0284c7" }}
+          >
+            <PersonPinCircleIcon sx={{ fontSize: 14, color: "#0284c7" }} />
+            <span>Public candidate profile</span>
+          </Stack>
+        )}
+        <Typography
+          variant="caption"
+          color="text.secondary"
+          sx={{ ml: "auto", fontVariantNumeric: "tabular-nums" }}
+        >
+          Showing{" "}
+          {!hideOrganisations ? `${visibleOrgs.length} organisations · ` : ""}
+          {visibleJobs.length} job location{visibleJobs.length === 1 ? "" : "s"} (
+          {countPinnedJobs(visibleJobs)} roles)
+          {includeTalent ? ` · ${visibleTalent.length} talent` : ""}
+          {((!hideOrganisations && visibleOrgs.length !== orgs.length) ||
+            visibleJobs.length !== scopedJobSpots.length ||
+            categories.length > 0)
+            ? " — zoom auto-fits your filter"
+            : ""}
         </Typography>
       </Stack>
 
@@ -1720,7 +1838,13 @@ const OrganisationsMap = ({
             </Box>
           )}
           <Grid container spacing={1.5}>
-              {filtered.slice(0, 60).map((org) => (
+              {filtered.slice(0, 60).map((org) => {
+                const sectorColor = colorFor(org.sector);
+                const hasRealLogo =
+                  Boolean(org.logo) &&
+                  org.logo !== IMAGES.coverImageDefault &&
+                  !/company_logo_default|default_avatar|cover/i.test(org.logo);
+                return (
                 <Grid item xs={12} sm={6} md={4} key={org.key}>
                 <Card
                   variant="outlined"
@@ -1728,23 +1852,44 @@ const OrganisationsMap = ({
                     height: "100%",
                     borderRadius: 2,
                     cursor: "pointer",
-                    borderColor: flyTarget?.key === org.key ? colorFor(org.sector) : "grey.200",
-                    boxShadow: flyTarget?.key === org.key ? `0 4px 16px ${colorFor(org.sector)}33` : 0,
-                    "&:hover": { borderColor: colorFor(org.sector), boxShadow: `0 4px 16px ${colorFor(org.sector)}22` },
+                    borderColor: flyTarget?.key === org.key ? sectorColor : "divider",
+                    "&:hover": { borderColor: sectorColor },
                   }}
                   onClick={() => flyToOrg(org)}
                 >
-                  <Stack direction="row" spacing={1.2} sx={{ p: 1.2 }} alignItems="center">
+                  <Stack direction="row" spacing={1.25} sx={{ p: 1.5 }} alignItems="flex-start">
                     <Box
-                      component="img"
-                      src={org.logo}
-                      alt={org.companyName}
-                      loading="lazy"
-                      sx={{ width: 44, height: 44, borderRadius: "50%", objectFit: "cover", border: `2px solid ${colorFor(org.sector)}`, flexShrink: 0, bgcolor: "#fff" }}
-                      onError={(e) => {
-                        e.currentTarget.src = IMAGES.coverImageDefault;
+                      sx={{
+                        width: 42,
+                        height: 42,
+                        borderRadius: 2,
+                        border: `1.5px solid ${sectorColor}55`,
+                        bgcolor: `${sectorColor}14`,
+                        color: sectorColor,
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        fontWeight: 800,
+                        fontSize: 14,
+                        flexShrink: 0,
+                        overflow: "hidden",
                       }}
-                    />
+                    >
+                      {hasRealLogo ? (
+                        <Box
+                          component="img"
+                          src={org.logo}
+                          alt={org.companyName}
+                          loading="lazy"
+                          sx={{ width: "100%", height: "100%", objectFit: "cover", bgcolor: "#fff" }}
+                          onError={(e) => {
+                            e.currentTarget.style.display = "none";
+                          }}
+                        />
+                      ) : (
+                        initialsOf(org.companyName)
+                      )}
+                    </Box>
                     <Box sx={{ minWidth: 0, flex: 1 }}>
                       <Typography fontWeight={700} noWrap sx={{ fontSize: 14 }}>
                         {org.companyName}
@@ -1753,48 +1898,59 @@ const OrganisationsMap = ({
                         <LocationOnIcon sx={{ fontSize: 12 }} />
                         {org.address || `${org.cityName}, Rwanda`}
                       </Typography>
-                      <Stack direction="row" spacing={0.75} sx={{ mt: 0.5, flexWrap: "wrap", rowGap: 0.5 }} alignItems="center">
-                        <Chip label={org.sector} size="small" sx={{ height: 20, fontSize: 10.5, fontWeight: 700, bgcolor: `${colorFor(org.sector)}14`, color: colorFor(org.sector) }} />
-                        {org.hasProfile ? (
-                          <Chip label="✓ On Imyanya" size="small" sx={{ height: 20, fontSize: 10.5, fontWeight: 700, bgcolor: "#13733314", color: "#137333", border: "1px solid #13733333" }} />
-                        ) : (
-                          <Chip label="No profile yet" size="small" sx={{ height: 20, fontSize: 10.5, fontWeight: 700, bgcolor: "#441da014", color: "#441da0", border: "1px solid #441da033" }} />
-                        )}
-                        {org.jobPostNumber > 0 ? (
-                          <Chip label={`${org.jobPostNumber} role${org.jobPostNumber === 1 ? "" : "s"}`} size="small" color="success" sx={{ height: 20, fontSize: 10.5, fontWeight: 700 }} />
-                        ) : (
-                          <>
-                          <Typography variant="caption" color="text.secondary">
-                            {org.cityName}
-                          </Typography>
-                          {!org.hasProfile && (
-                            <Button
-                              component="a"
-                              href={buildClaimUrl({
-                                companyName: org.companyName,
-                                address: org.address,
-                                lat: org.lat,
-                                lng: org.lng,
-                              })}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              onClick={(e) => e.stopPropagation()}
-                              variant="outlined"
-                              size="small"
-                              fullWidth
-                              sx={{ mt: 0.75, textTransform: 'none', fontWeight: 700 }}
-                            >
-                              Own this? Create profile
-                            </Button>
-                          )}
-                          </>
-                        )}
-                      </Stack>
+                      <Typography
+                        variant="caption"
+                        sx={{
+                          mt: 0.5,
+                          display: "block",
+                          fontWeight: 600,
+                          color: "text.secondary",
+                          fontVariantNumeric: "tabular-nums",
+                        }}
+                      >
+                        <Box component="span" sx={{ color: sectorColor, fontWeight: 700 }}>
+                          {org.sector}
+                        </Box>
+                        {" · "}
+                        <Box component="span" sx={{ color: org.hasProfile ? "#137333" : "text.secondary" }}>
+                          {org.hasProfile ? "Verified on Imyanya" : org.cityName || "Rwanda"}
+                        </Box>
+                        {org.jobPostNumber > 0
+                          ? ` · ${org.jobPostNumber} open role${org.jobPostNumber === 1 ? "" : "s"}`
+                          : ""}
+                      </Typography>
+                      {!org.hasProfile && org.jobPostNumber === 0 && (
+                        <Button
+                          component="a"
+                          href={buildClaimUrl({
+                            companyName: org.companyName,
+                            address: org.address,
+                            lat: org.lat,
+                            lng: org.lng,
+                          })}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          onClick={(e) => e.stopPropagation()}
+                          variant="text"
+                          size="small"
+                          sx={{
+                            mt: 0.5,
+                            p: 0,
+                            minWidth: 0,
+                            textTransform: "none",
+                            fontWeight: 700,
+                            fontSize: 12,
+                          }}
+                        >
+                          Own this? Create profile →
+                        </Button>
+                      )}
                     </Box>
                   </Stack>
                 </Card>
                 </Grid>
-              ))}
+                );
+              })}
               {filtered.length > 60 && (
                 <Grid item xs={12}>
                 <Typography variant="caption" color="text.secondary" sx={{ display: "block", textAlign: "center", py: 1 }}>
@@ -1806,17 +1962,25 @@ const OrganisationsMap = ({
           </>
           )}
         </Box>
-            <Divider />
-            <Box sx={{ p: 1.5 }}>
-              <Stack direction={{ xs: "column", sm: "row" }} spacing={1}>
-                <Button component={RouterLink} to="/companies" variant="text" fullWidth sx={{ textTransform: "none", fontWeight: 700 }}>
-                  View all companies hiring in Rwanda →
-                </Button>
-                <Button component={RouterLink} to="/talent" variant="text" fullWidth sx={{ textTransform: "none", fontWeight: 700 }}>
-                  View all public candidate profiles →
-                </Button>
-              </Stack>
-            </Box>
+            {(!hideOrganisations || includeTalent) && (
+              <>
+                <Divider />
+                <Box sx={{ p: 1.5 }}>
+                  <Stack direction={{ xs: "column", sm: "row" }} spacing={1}>
+                    {!hideOrganisations && (
+                      <Button component={RouterLink} to="/companies" variant="text" fullWidth sx={{ textTransform: "none", fontWeight: 700 }}>
+                        View all companies hiring in Rwanda →
+                      </Button>
+                    )}
+                    {includeTalent && (
+                      <Button component={RouterLink} to="/talent" variant="text" fullWidth sx={{ textTransform: "none", fontWeight: 700 }}>
+                        View all public candidate profiles →
+                      </Button>
+                    )}
+                  </Stack>
+                </Box>
+              </>
+            )}
           </Card>
       )}
 

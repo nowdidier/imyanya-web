@@ -4,7 +4,7 @@ import {
   Box,
   Button,
   Chip,
-  Collapse,
+  CircularProgress,
   Dialog,
   DialogActions,
   DialogContent,
@@ -34,8 +34,10 @@ import PhoneIphoneIcon from "@mui/icons-material/PhoneIphone";
 import WorkOutlineOutlinedIcon from "@mui/icons-material/WorkOutlineOutlined";
 import DialpadIcon from "@mui/icons-material/Dialpad";
 import ReceiptLongOutlinedIcon from "@mui/icons-material/ReceiptLongOutlined";
-import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
-import ExpandLessIcon from "@mui/icons-material/ExpandLess";
+import CloudUploadIcon from "@mui/icons-material/CloudUpload";
+import DeleteOutlineIcon from "@mui/icons-material/DeleteOutline";
+import EmailOutlinedIcon from "@mui/icons-material/EmailOutlined";
+import MarkEmailReadOutlinedIcon from "@mui/icons-material/MarkEmailReadOutlined";
 
 import toastMessages from "../../utils/toastMessages";
 import { buildWhatsAppUrl } from "../../utils/funcUtils";
@@ -47,12 +49,17 @@ import {
   PAYMENT_METHODS,
   buildApplicantMessage,
   buildEmployerMessage,
+  buildInboxEmailMailtoUrl,
   buildMomoTelUri,
   buildMomoUssdCode,
+  buildPaymentProofPayload,
   generateHelpOrderRef,
   helpPriceLabel,
   readSavedHelpOrders,
   saveHelpOrder,
+  submitPaymentProofToInbox,
+  validatePaymentProofSubmission,
+  validateProofFile,
 } from "./helpToApplyUtils";
 
 export { helpPriceLabel };
@@ -105,8 +112,8 @@ const getHelpMode = (mode, isDark = false) => {
       ? "Dukeneye gufashwa gushaka umukozi"
       : "Nkeneye ubufasha bwo gusaba",
     subtitle: isEmployer
-      ? "We help you hire — choose a package and complete payment in seconds."
-      : "We apply for you — choose a package and pay quickly via MoMo or payment link.",
+      ? "We help you hire — pay and send proof directly to our inbox so we reply and start."
+      : "We apply for you — pay via MoMo and attach your proof so your request reaches our inbox.",
     accentColor: isEmployer
       ? isDark
         ? "#a78bfa"
@@ -136,10 +143,28 @@ const HelpToApplyModal = () => {
   const [orderRef, setOrderRef] = React.useState(() => generateHelpOrderRef());
   const [fullName, setFullName] = React.useState("");
   const [payerPhone, setPayerPhone] = React.useState("");
+  const [payerEmail, setPayerEmail] = React.useState("");
   const [txId, setTxId] = React.useState("");
   const [notes, setNotes] = React.useState("");
-  const [showDetails, setShowDetails] = React.useState(false);
+  const [proofFile, setProofFile] = React.useState(null);
+  const [proofPreviewUrl, setProofPreviewUrl] = React.useState("");
+  const [errors, setErrors] = React.useState({});
+  const [isSubmitting, setIsSubmitting] = React.useState(false);
+  const [submissionResult, setSubmissionResult] = React.useState(null);
   const [savedOrders, setSavedOrders] = React.useState([]);
+  const fileInputRef = React.useRef(null);
+
+  React.useEffect(() => {
+    if (!proofFile || !String(proofFile.type || "").startsWith("image/")) {
+      setProofPreviewUrl("");
+      return undefined;
+    }
+    const url = URL.createObjectURL(proofFile);
+    setProofPreviewUrl(url);
+    return () => {
+      URL.revokeObjectURL(url);
+    };
+  }, [proofFile]);
 
   React.useEffect(() => {
     if (!request) return;
@@ -156,6 +181,10 @@ const HelpToApplyModal = () => {
     setOrderRef(generateHelpOrderRef());
     setTxId("");
     setNotes("");
+    setProofFile(null);
+    setErrors({});
+    setIsSubmitting(false);
+    setSubmissionResult(null);
     setSavedOrders(readSavedHelpOrders());
   }, [request, isDark]);
 
@@ -193,7 +222,9 @@ const HelpToApplyModal = () => {
         paymentMethod,
         fullName,
         payerPhone,
+        payerEmail,
         txId,
+        proofFileName: proofFile?.name || "",
         notes,
       })
     : buildApplicantMessage({
@@ -206,7 +237,9 @@ const HelpToApplyModal = () => {
         paymentMethod,
         fullName,
         payerPhone,
+        payerEmail,
         txId,
+        proofFileName: proofFile?.name || "",
         notes,
       });
 
@@ -215,23 +248,36 @@ const HelpToApplyModal = () => {
     formattedMessage
   );
 
+  const mailtoUrl = buildInboxEmailMailtoUrl({
+    inboxEmail: config.SUPPORT_INBOX_EMAIL,
+    orderRef,
+    service,
+    isEmployer,
+    company,
+    jobTitle: request.jobTitle,
+    jobUrl: request.jobUrl,
+    paymentMethod,
+    fullName,
+    payerPhone,
+    payerEmail,
+    txId,
+    proofFileName: proofFile?.name || "",
+    notes,
+  });
+
   const paymentSteps =
     paymentMethod === "payment-link"
       ? [
           `Reference: ${orderRef} (${helpPriceLabel(service.price)}).`,
-          "Add your name or phone number below (optional) so support sends the payment link quickly.",
-          'Click "Send order on WhatsApp" to receive a Visa/Card/Paypack link and start right away.',
+          "Enter your full name and phone or email below to request a Card / Payment link.",
+          'Click "Send Request to Our Inbox" — once paid, send your receipt and we start immediately.',
         ]
       : [
           ussdCode
-            ? `Tap "Pay on phone" (${ussdCode}) or send ${helpPriceLabel(
-                service.price
-              )} to ${config.MOMO_NUMBER_DISPLAY} (${config.MOMO_OWNER}).`
-            : `Send ${helpPriceLabel(service.price)} to ${
-                config.MOMO_NUMBER_DISPLAY
-              } (${config.MOMO_OWNER}).`,
-          "Copy your Transaction ID or take a screenshot of the confirmation message.",
-          'Click "Confirm & Send on WhatsApp" — your order message is pre-filled for 1-tap submission.',
+            ? `Pay ${helpPriceLabel(service.price)} via "Pay on phone" (${ussdCode}) or send to ${config.MOMO_NUMBER_DISPLAY} (${config.MOMO_OWNER}).`
+            : `Send ${helpPriceLabel(service.price)} to ${config.MOMO_NUMBER_DISPLAY} (${config.MOMO_OWNER}).`,
+          "Enter your MoMo/Airtel Transaction ID OR upload your payment confirmation screenshot below.",
+          `Submit below so your proof lands directly in our inbox (${config.SUPPORT_INBOX_EMAIL}) — we only reply to confirmed payments.`,
         ];
 
   const handleCopyText = async (value, successMsg) => {
@@ -243,18 +289,122 @@ const HelpToApplyModal = () => {
     }
   };
 
-  const handleDispatchOrder = () => {
+  const handleFileSelected = (event) => {
+    const file = event.target.files?.[0] || null;
+    if (!file) return;
+    const check = validateProofFile(file);
+    if (!check.valid) {
+      setErrors((prev) => ({ ...prev, proof: check.error }));
+      toastMessages.error(check.error);
+      return;
+    }
+    setProofFile(file);
+    setErrors((prev) => ({ ...prev, proof: undefined }));
+  };
+
+  const handleClearProofFile = () => {
+    setProofFile(null);
+    if (fileInputRef.current) {
+      fileInputRef.current.value = "";
+    }
+  };
+
+  const handleQuoteDispatch = () => {
     const next = saveHelpOrder({
+      ref: orderRef,
+      serviceLabel: service.label,
+      amount: null,
+      paymentMethod: activeMethod.label,
+      jobTitle: request.jobTitle || company || "Service quote",
+      inboxStatus: "whatsapp-quote",
+      createdAt: new Date().toISOString(),
+    });
+    setSavedOrders(next);
+    toastMessages.success(`Quote reference ${orderRef} prepared for WhatsApp.`);
+  };
+
+  const handleSubmitToInbox = async (event) => {
+    event?.preventDefault?.();
+
+    const validation = validatePaymentProofSubmission({
+      isQuoteOnly,
+      paymentMethod,
+      fullName,
+      payerPhone,
+      payerEmail,
+      txId,
+      proofFile,
+    });
+
+    if (!validation.valid) {
+      setErrors(validation.errors);
+      toastMessages.error(
+        "Please complete your name, contact, and Proof of Payment first. We only reply to paid requests."
+      );
+      return;
+    }
+
+    setErrors({});
+    setIsSubmitting(true);
+
+    const payload = buildPaymentProofPayload({
+      orderRef,
+      service,
+      isEmployer,
+      company,
+      jobTitle: request.jobTitle,
+      jobUrl: request.jobUrl,
+      source: request.source,
+      sourceLabels: config.SOURCE_LABELS,
+      paymentMethod,
+      fullName,
+      payerPhone,
+      payerEmail,
+      txId,
+      proofFile,
+      notes,
+    });
+
+    const result = await submitPaymentProofToInbox({
+      endpoint: config.INBOX_ENDPOINT,
+      payload,
+      proofFile,
+    });
+
+    const nextOrders = saveHelpOrder({
       ref: orderRef,
       serviceLabel: service.label,
       amount: service.price || null,
       paymentMethod: activeMethod.label,
       jobTitle: request.jobTitle || company || "Service request",
+      payerPhone: String(payerPhone || "").trim(),
+      payerEmail: String(payerEmail || "").trim(),
       txId: String(txId || "").trim(),
+      proofFileName: proofFile?.name || "",
+      inboxStatus: result.ok ? "sent-inbox" : "email-fallback",
       createdAt: new Date().toISOString(),
     });
-    setSavedOrders(next);
-    toastMessages.success(`Order ${orderRef} prepared for WhatsApp.`);
+    setSavedOrders(nextOrders);
+    setIsSubmitting(false);
+
+    setSubmissionResult({
+      ok: result.ok,
+      channel: result.channel,
+      message: result.message,
+      orderRef,
+      mailtoUrl,
+      whatsappUrl,
+    });
+
+    if (result.ok) {
+      toastMessages.success(
+        `Order ${orderRef} & proof sent to our inbox (${config.SUPPORT_INBOX_EMAIL}).`
+      );
+    } else {
+      toastMessages.warn(
+        `Order ${orderRef} saved — click Open Email or Send on WhatsApp below to deliver your proof.`
+      );
+    }
   };
 
   return (
@@ -280,380 +430,623 @@ const HelpToApplyModal = () => {
           />
         </Stack>
       </DialogTitle>
-      <DialogContent dividers sx={{ pt: 2 }}>
-        <Stack spacing={2}>
-          {request.jobTitle && (
-            <Chip
-              icon={<WorkOutlineOutlinedIcon />}
-              label={request.jobTitle}
-              variant="outlined"
-              color="primary"
-              sx={{ justifyContent: "flex-start", fontWeight: 700 }}
-            />
-          )}
 
-          {isEmployer && (
-            <TextField
-              label="Izina ry'ikigo"
-              placeholder="Company / organisation name"
-              value={company}
-              onChange={(event) => setCompany(event.target.value)}
-              size="small"
-              fullWidth
-              helperText="We use this to verify your business before posting on your behalf."
-            />
-          )}
+      {submissionResult ? (
+        <>
+          <DialogContent dividers sx={{ pt: 2.5 }} data-testid="help-inbox-confirmation">
+            <Stack spacing={2.25} alignItems="center" textAlign="center" sx={{ py: 1 }}>
+              <MarkEmailReadOutlinedIcon
+                sx={{ fontSize: 52, color: submissionResult.ok ? "success.main" : "primary.main" }}
+              />
+              <Box>
+                <Typography variant="h6" fontWeight={800}>
+                  {submissionResult.ok
+                    ? "Proof Sent to Our Support Inbox"
+                    : "Order Ready — Send Proof to Confirm"}
+                </Typography>
+                <Typography variant="body2" color="text.secondary" sx={{ mt: 0.75, lineHeight: 1.65 }}>
+                  Order reference <strong>{submissionResult.orderRef}</strong> ({service.label} —{" "}
+                  {helpPriceLabel(service.price)}).{" "}
+                  {submissionResult.ok
+                    ? `Delivered to ${config.SUPPORT_INBOX_EMAIL}. Once our team verifies your MoMo/Airtel payment, we reply directly to ${payerPhone || payerEmail}.`
+                    : `Direct form transport returned: ${submissionResult.message}. Use the buttons below to send directly to ${config.SUPPORT_INBOX_EMAIL} or WhatsApp.`}
+                </Typography>
+              </Box>
 
-          <RadioGroup
-            name="help-service"
-            value={serviceId}
-            onChange={(event) => setServiceId(event.target.value)}
-          >
-            <Stack spacing={1.25}>
-              {mode.services.map((item) => {
-                const isSelected = item.id === serviceId;
+              <Alert severity="info" sx={{ width: "100%", textAlign: "left", borderRadius: 2 }}>
+                <Typography variant="caption" sx={{ lineHeight: 1.6, display: "block" }}>
+                  Reminder: We only reply to confirmed payments. Keep your Transaction ID{" "}
+                  {txId ? `(${txId}) ` : ""}and Order Reference ({submissionResult.orderRef}) handy.
+                </Typography>
+              </Alert>
 
-                return (
-                  <Paper
-                    key={item.id}
-                    variant="outlined"
-                    component="label"
-                    tabIndex={-1}
-                    sx={{
-                      display: "flex",
-                      alignItems: "flex-start",
-                      p: 1.5,
-                      cursor: "pointer",
-                      borderColor: isSelected ? mode.accentColor : "divider",
-                      bgcolor: isSelected ? mode.accentBackground : "background.paper",
-                      "&:hover": { borderColor: mode.accentColor },
-                    }}
-                  >
-                    <FormControlLabel
-                      value={item.id}
-                      control={<Radio size="small" sx={{ p: 0.5 }} />}
-                      label={
-                        <Stack sx={{ pr: 1 }}>
-                          <Typography fontWeight={700}>{item.label}</Typography>
-                          <Typography
-                            variant="caption"
-                            color="text.secondary"
-                            sx={{ lineHeight: 1.5, whiteSpace: "normal" }}
-                          >
-                            {item.description}
-                          </Typography>
-                        </Stack>
-                      }
-                      sx={{ alignItems: "flex-start", mr: 0, flex: 1 }}
-                    />
-                    <Typography
-                      fontWeight={800}
-                      sx={{
-                        pt: 0.75,
-                        whiteSpace: "nowrap",
-                        color: isSelected ? mode.accentColor : "text.primary",
-                        fontVariantNumeric: "tabular-nums",
-                      }}
-                    >
-                      {item.price ? helpPriceLabel(item.price) : "Tuvugane"}
-                    </Typography>
-                  </Paper>
-                );
-              })}
-            </Stack>
-          </RadioGroup>
-
-          <Box
-            sx={{
-              display: "flex",
-              justifyContent: "space-between",
-              alignItems: "center",
-              bgcolor: mode.accentBackground,
-              borderRadius: 2,
-              p: 1.5,
-            }}
-          >
-            <Box>
-              <Typography fontWeight={700}>
-                {isEmployer ? "Igiciro" : "Total to pay"}
-              </Typography>
-              <Typography variant="caption" color="text.secondary">
-                Order ID: {orderRef}
-              </Typography>
-            </Box>
-            <Typography
-              variant="h5"
-              fontWeight={800}
-              color={mode.accentColor}
-              sx={{ fontVariantNumeric: "tabular-nums" }}
-            >
-              {isQuoteOnly ? "Tuvugane" : helpPriceLabel(service.price)}
-            </Typography>
-          </Box>
-
-          {isQuoteOnly ? (
-            <Alert severity="info" sx={{ borderRadius: 2 }}>
-              <Typography variant="body2" sx={{ lineHeight: 1.7 }}>
-                Ntukishyure ubu. Kanda &quot;Tuvugane kuri WhatsApp&quot; tuvugane
-                ku giciro. Recruitment yuzuye isaba deposit ya 50% mbere yo
-                gutangira.
-              </Typography>
-            </Alert>
-          ) : (
-            <Paper variant="outlined" sx={{ p: 1.75, borderRadius: 2 }}>
-              <Typography fontWeight={700} gutterBottom>
-                Quick Payment Options
-              </Typography>
-
-              <Tabs
-                value={paymentMethod}
-                onChange={(_, val) => setPaymentMethod(val)}
-                variant="fullWidth"
-                sx={{
-                  minHeight: 38,
-                  mb: 1.5,
-                  borderBottom: "1px solid",
-                  borderColor: "divider",
-                  "& .MuiTab-root": {
-                    minHeight: 38,
-                    py: 0.5,
+              <Stack direction={{ xs: "column", sm: "row" }} spacing={1.25} sx={{ width: "100%" }}>
+                <Button
+                  component="a"
+                  href={submissionResult.whatsappUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  variant="contained"
+                  fullWidth
+                  startIcon={<WhatsAppIcon />}
+                  sx={{
                     textTransform: "none",
                     fontWeight: 700,
-                    fontSize: 13,
-                  },
-                }}
-              >
-                {PAYMENT_METHODS.map((method) => (
-                  <Tab key={method.id} value={method.id} label={method.label} />
-                ))}
-              </Tabs>
-
-              <Typography
-                variant="caption"
-                color="text.secondary"
-                sx={{ display: "block", mb: 1.25, lineHeight: 1.5 }}
-              >
-                {activeMethod.helper}
-              </Typography>
-
-              {paymentMethod !== "payment-link" && (
-                <Stack
-                  direction="row"
-                  alignItems="center"
-                  spacing={1}
-                  sx={{ flexWrap: "wrap", rowGap: 1, mb: 1.25 }}
+                    color: "#fff",
+                    bgcolor: "#25D366",
+                    "&:hover": { bgcolor: "#1ebe5d" },
+                  }}
                 >
-                  <Chip
-                    icon={<PhoneIphoneIcon />}
-                    label={`${config.MOMO_NUMBER_DISPLAY} (${config.MOMO_OWNER})`}
-                    sx={{ fontWeight: 700 }}
-                  />
-                  <Button
-                    size="small"
-                    variant="outlined"
-                    startIcon={<ContentCopyIcon sx={{ fontSize: 14 }} />}
-                    onClick={() =>
-                      handleCopyText(
-                        config.MOMO_NUMBER_DISPLAY,
-                        "MoMo number copied to clipboard."
-                      )
-                    }
-                    sx={{ textTransform: "none", fontWeight: 600, borderRadius: 2 }}
-                  >
-                    Copy number
-                  </Button>
-                  {telUri && (
-                    <Button
-                      component="a"
-                      href={telUri}
-                      size="small"
-                      variant="contained"
-                      color="primary"
-                      startIcon={<DialpadIcon sx={{ fontSize: 15 }} />}
-                      sx={{
-                        textTransform: "none",
-                        fontWeight: 700,
-                        borderRadius: 2,
-                        boxShadow: "none",
-                      }}
-                    >
-                      Pay on phone
-                    </Button>
-                  )}
-                  {ussdCode && (
-                    <Button
-                      size="small"
-                      variant="text"
-                      onClick={() =>
-                        handleCopyText(ussdCode, `USSD code ${ussdCode} copied.`)
-                      }
-                      sx={{ textTransform: "none", fontWeight: 600 }}
-                    >
-                      Copy {ussdCode}
-                    </Button>
-                  )}
-                </Stack>
+                  Send Proof on WhatsApp
+                </Button>
+                <Button
+                  component="a"
+                  href={submissionResult.mailtoUrl}
+                  variant={submissionResult.ok ? "outlined" : "contained"}
+                  color="primary"
+                  fullWidth
+                  startIcon={<EmailOutlinedIcon />}
+                  sx={{ textTransform: "none", fontWeight: 700 }}
+                >
+                  Open Email ({config.SUPPORT_INBOX_EMAIL})
+                </Button>
+              </Stack>
+
+              <Button
+                size="small"
+                variant="text"
+                onClick={() => setSubmissionResult(null)}
+                sx={{ textTransform: "none", fontWeight: 700 }}
+              >
+                Edit details or submit another request
+              </Button>
+            </Stack>
+          </DialogContent>
+          <DialogActions sx={{ px: 2, py: 1.5 }}>
+            <Button onClick={closeHelp} color="inherit" sx={{ textTransform: "none", fontWeight: 700 }}>
+              Done
+            </Button>
+          </DialogActions>
+        </>
+      ) : (
+        <>
+          <DialogContent dividers sx={{ pt: 2 }}>
+            <Stack spacing={2}>
+              {request.jobTitle && (
+                <Chip
+                  icon={<WorkOutlineOutlinedIcon />}
+                  label={request.jobTitle}
+                  variant="outlined"
+                  color="primary"
+                  sx={{ justifyContent: "flex-start", fontWeight: 700 }}
+                />
               )}
 
-              <List dense disablePadding>
-                {paymentSteps.map((step, index) => (
-                  <ListItem
-                    key={index}
-                    disableGutters
-                    sx={{ alignItems: "flex-start" }}
-                  >
-                    <ListItemIcon sx={{ minWidth: 28, mt: "2px" }}>
-                      <CheckCircleOutlineIcon
-                        fontSize="small"
-                        color="success"
-                      />
-                    </ListItemIcon>
-                    <ListItemText
-                      primary={step}
-                      primaryTypographyProps={{
-                        variant: "body2",
-                        sx: { lineHeight: 1.55 },
+              {isEmployer && (
+                <TextField
+                  label="Izina ry'ikigo"
+                  placeholder="Company / organisation name"
+                  value={company}
+                  onChange={(event) => setCompany(event.target.value)}
+                  size="small"
+                  fullWidth
+                  helperText="We use this to verify your business before posting on your behalf."
+                />
+              )}
+
+              <RadioGroup
+                name="help-service"
+                value={serviceId}
+                onChange={(event) => setServiceId(event.target.value)}
+              >
+                <Stack spacing={1.25}>
+                  {mode.services.map((item) => {
+                    const isSelected = item.id === serviceId;
+
+                    return (
+                      <Paper
+                        key={item.id}
+                        variant="outlined"
+                        component="label"
+                        tabIndex={-1}
+                        sx={{
+                          display: "flex",
+                          alignItems: "flex-start",
+                          p: 1.5,
+                          cursor: "pointer",
+                          borderColor: isSelected ? mode.accentColor : "divider",
+                          bgcolor: isSelected ? mode.accentBackground : "background.paper",
+                          "&:hover": { borderColor: mode.accentColor },
+                        }}
+                      >
+                        <FormControlLabel
+                          value={item.id}
+                          control={<Radio size="small" sx={{ p: 0.5 }} />}
+                          label={
+                            <Stack sx={{ pr: 1 }}>
+                              <Typography fontWeight={700}>{item.label}</Typography>
+                              <Typography
+                                variant="caption"
+                                color="text.secondary"
+                                sx={{ lineHeight: 1.5, whiteSpace: "normal" }}
+                              >
+                                {item.description}
+                              </Typography>
+                            </Stack>
+                          }
+                          sx={{ alignItems: "flex-start", mr: 0, flex: 1 }}
+                        />
+                        <Typography
+                          fontWeight={800}
+                          sx={{
+                            pt: 0.75,
+                            whiteSpace: "nowrap",
+                            color: isSelected ? mode.accentColor : "text.primary",
+                            fontVariantNumeric: "tabular-nums",
+                          }}
+                        >
+                          {item.price ? helpPriceLabel(item.price) : "Tuvugane"}
+                        </Typography>
+                      </Paper>
+                    );
+                  })}
+                </Stack>
+              </RadioGroup>
+
+              <Box
+                sx={{
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                  bgcolor: mode.accentBackground,
+                  borderRadius: 2,
+                  p: 1.5,
+                }}
+              >
+                <Box>
+                  <Typography fontWeight={700}>
+                    {isEmployer ? "Igiciro" : "Total to pay"}
+                  </Typography>
+                  <Typography variant="caption" color="text.secondary">
+                    Order ID: {orderRef}
+                  </Typography>
+                </Box>
+                <Typography
+                  variant="h5"
+                  fontWeight={800}
+                  color={mode.accentColor}
+                  sx={{ fontVariantNumeric: "tabular-nums" }}
+                >
+                  {isQuoteOnly ? "Tuvugane" : helpPriceLabel(service.price)}
+                </Typography>
+              </Box>
+
+              {isQuoteOnly ? (
+                <Alert severity="info" sx={{ borderRadius: 2 }}>
+                  <Typography variant="body2" sx={{ lineHeight: 1.7 }}>
+                    Ntukishyure ubu. Kanda &quot;Tuvugane kuri WhatsApp&quot; tuvugane
+                    ku giciro. Recruitment yuzuye isaba deposit ya 50% mbere yo
+                    gutangira.
+                  </Typography>
+                </Alert>
+              ) : (
+                <>
+                  <Paper variant="outlined" sx={{ p: 1.75, borderRadius: 2 }}>
+                    <Typography fontWeight={700} gutterBottom>
+                      Step 1 — Quick Payment Options
+                    </Typography>
+
+                    <Tabs
+                      value={paymentMethod}
+                      onChange={(_, val) => {
+                        setPaymentMethod(val);
+                        setErrors((prev) => ({ ...prev, proof: undefined }));
                       }}
-                    />
-                  </ListItem>
-                ))}
-              </List>
-            </Paper>
-          )}
+                      variant="fullWidth"
+                      sx={{
+                        minHeight: 38,
+                        mb: 1.5,
+                        borderBottom: "1px solid",
+                        borderColor: "divider",
+                        "& .MuiTab-root": {
+                          minHeight: 38,
+                          py: 0.5,
+                          textTransform: "none",
+                          fontWeight: 700,
+                          fontSize: 13,
+                        },
+                      }}
+                    >
+                      {PAYMENT_METHODS.map((method) => (
+                        <Tab key={method.id} value={method.id} label={method.label} />
+                      ))}
+                    </Tabs>
 
-          <Box>
-            <Button
-              size="small"
-              variant="text"
-              endIcon={showDetails ? <ExpandLessIcon /> : <ExpandMoreIcon />}
-              onClick={() => setShowDetails((prev) => !prev)}
-              sx={{ textTransform: "none", fontWeight: 700, px: 0 }}
-            >
-              {showDetails
-                ? "Hide optional payment & applicant details"
-                : "Add your name, MoMo phone or Transaction ID (optional)"}
-            </Button>
+                    <Typography
+                      variant="caption"
+                      color="text.secondary"
+                      sx={{ display: "block", mb: 1.25, lineHeight: 1.5 }}
+                    >
+                      {activeMethod.helper}
+                    </Typography>
 
-            <Collapse in={showDetails}>
-              <Grid container spacing={1.25} sx={{ mt: 0.25 }}>
-                <Grid item xs={12} sm={6}>
-                  <TextField
-                    size="small"
-                    fullWidth
-                    label="Your full name"
-                    value={fullName}
-                    onChange={(e) => setFullName(e.target.value)}
-                  />
-                </Grid>
-                <Grid item xs={12} sm={6}>
-                  <TextField
-                    size="small"
-                    fullWidth
-                    label="Phone used to pay"
-                    placeholder="078..."
-                    value={payerPhone}
-                    onChange={(e) => setPayerPhone(e.target.value)}
-                  />
-                </Grid>
-                <Grid item xs={12} sm={6}>
-                  <TextField
-                    size="small"
-                    fullWidth
-                    label="MoMo / Airtel Transaction ID"
-                    placeholder="e.g. 193847261"
-                    value={txId}
-                    onChange={(e) => setTxId(e.target.value)}
-                  />
-                </Grid>
-                <Grid item xs={12} sm={6}>
-                  <TextField
-                    size="small"
-                    fullWidth
-                    label="Extra notes (optional)"
-                    placeholder="Deadline or CV note"
-                    value={notes}
-                    onChange={(e) => setNotes(e.target.value)}
-                  />
-                </Grid>
-              </Grid>
-            </Collapse>
-          </Box>
+                    {paymentMethod !== "payment-link" && (
+                      <Stack
+                        direction="row"
+                        alignItems="center"
+                        spacing={1}
+                        sx={{ flexWrap: "wrap", rowGap: 1, mb: 1.25 }}
+                      >
+                        <Chip
+                          icon={<PhoneIphoneIcon />}
+                          label={`${config.MOMO_NUMBER_DISPLAY} (${config.MOMO_OWNER})`}
+                          sx={{ fontWeight: 700 }}
+                        />
+                        <Button
+                          size="small"
+                          variant="outlined"
+                          startIcon={<ContentCopyIcon sx={{ fontSize: 14 }} />}
+                          onClick={() =>
+                            handleCopyText(
+                              config.MOMO_NUMBER_DISPLAY,
+                              "MoMo number copied to clipboard."
+                            )
+                          }
+                          sx={{ textTransform: "none", fontWeight: 600, borderRadius: 2 }}
+                        >
+                          Copy number
+                        </Button>
+                        {telUri && (
+                          <Button
+                            component="a"
+                            href={telUri}
+                            size="small"
+                            variant="contained"
+                            color="primary"
+                            startIcon={<DialpadIcon sx={{ fontSize: 15 }} />}
+                            sx={{
+                              textTransform: "none",
+                              fontWeight: 700,
+                              borderRadius: 2,
+                              boxShadow: "none",
+                            }}
+                          >
+                            Pay on phone
+                          </Button>
+                        )}
+                        {ussdCode && (
+                          <Button
+                            size="small"
+                            variant="text"
+                            onClick={() =>
+                              handleCopyText(ussdCode, `USSD code ${ussdCode} copied.`)
+                            }
+                            sx={{ textTransform: "none", fontWeight: 600 }}
+                          >
+                            Copy {ussdCode}
+                          </Button>
+                        )}
+                      </Stack>
+                    )}
 
-          {savedOrders.length > 0 && (
-            <Paper variant="outlined" sx={{ p: 1.25, borderRadius: 2, bgcolor: "action.hover" }}>
-              <Typography variant="caption" fontWeight={700} color="text.secondary" sx={{ display: "block", mb: 0.75 }}>
-                Recent local request references
-              </Typography>
-              <Stack direction="row" spacing={0.75} flexWrap="wrap" useFlexGap>
-                {savedOrders.slice(0, 3).map((item) => (
-                  <Chip
-                    key={item.ref}
-                    size="small"
-                    label={`${item.ref} · ${item.amount ? helpPriceLabel(item.amount) : "Quote"}`}
-                    onClick={() => handleCopyText(item.ref, `Copied ${item.ref}`)}
+                    <List dense disablePadding>
+                      {paymentSteps.map((step, index) => (
+                        <ListItem
+                          key={index}
+                          disableGutters
+                          sx={{ alignItems: "flex-start" }}
+                        >
+                          <ListItemIcon sx={{ minWidth: 28, mt: "2px" }}>
+                            <CheckCircleOutlineIcon
+                              fontSize="small"
+                              color="success"
+                            />
+                          </ListItemIcon>
+                          <ListItemText
+                            primary={step}
+                            primaryTypographyProps={{
+                              variant: "body2",
+                              sx: { lineHeight: 1.55 },
+                            }}
+                          />
+                        </ListItem>
+                      ))}
+                    </List>
+                  </Paper>
+
+                  <Paper
                     variant="outlined"
-                    sx={{ fontSize: 11.5, fontVariantNumeric: "tabular-nums" }}
-                  />
-                ))}
-              </Stack>
-            </Paper>
-          )}
-
-          <Alert severity="warning" icon={<ShieldOutlinedIcon />} sx={{ borderRadius: 2 }}>
-            <List dense disablePadding>
-              {config.RULES.map((rule, index) => (
-                <ListItem key={index} disableGutters sx={{ py: 0.25 }}>
-                  <ListItemText
-                    primary={rule}
-                    primaryTypographyProps={{
-                      variant: "caption",
-                      sx: { lineHeight: 1.6 },
+                    sx={{
+                      p: 1.75,
+                      borderRadius: 2,
+                      borderColor: errors.proof || errors.contact ? "error.main" : "divider",
                     }}
-                  />
-                </ListItem>
-              ))}
-            </List>
-          </Alert>
-        </Stack>
-      </DialogContent>
-      <DialogActions sx={{ px: 2, py: 2, gap: 1, flexWrap: "wrap" }}>
-        <Button onClick={closeHelp} color="inherit" sx={{ textTransform: "none" }}>
-          Close
-        </Button>
-        <IconButton
-          size="small"
-          aria-label="Copy order message"
-          onClick={() => handleCopyText(formattedMessage, "Order message copied to clipboard.")}
-          sx={{ border: "1px solid", borderColor: "divider", borderRadius: 2 }}
-        >
-          <ContentCopyIcon fontSize="small" />
-        </IconButton>
-        <Button
-          component="a"
-          href={whatsappUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          variant="contained"
-          startIcon={<WhatsAppIcon />}
-          onClick={handleDispatchOrder}
-          sx={{
-            flex: 1,
-            minWidth: 210,
-            textTransform: "none",
-            fontWeight: 700,
-            color: "#fff",
-            backgroundColor: "#25D366",
-            boxShadow: "0 6px 18px rgba(37, 211, 102, 0.35)",
-            "&:hover": { backgroundColor: "#1ebe5d", boxShadow: "none" },
-          }}
-        >
-          {isQuoteOnly
-            ? "Tuvugane kuri WhatsApp"
-            : paymentMethod === "payment-link"
-              ? "Send order on WhatsApp"
-              : "Confirm & Send on WhatsApp"}
-        </Button>
-      </DialogActions>
+                    data-testid="payment-proof-section"
+                  >
+                    <Typography fontWeight={800} gutterBottom>
+                      Step 2 — Customer Details &amp; Proof of Payment (Required Before Reply)
+                    </Typography>
+                    <Typography variant="caption" color="text.secondary" sx={{ display: "block", mb: 1.5, lineHeight: 1.5 }}>
+                      Submitted straight to our support inbox ({config.SUPPORT_INBOX_EMAIL}). We only reply to requests with valid payment proof.
+                    </Typography>
+
+                    {(errors.contact || errors.proof) && (
+                      <Alert severity="error" sx={{ mb: 1.5, borderRadius: 2 }}>
+                        {errors.contact || errors.proof}
+                      </Alert>
+                    )}
+
+                    <Grid container spacing={1.25}>
+                      <Grid item xs={12} sm={6}>
+                        <TextField
+                          size="small"
+                          fullWidth
+                          required
+                          label="Your Full Name *"
+                          value={fullName}
+                          error={Boolean(errors.fullName)}
+                          helperText={errors.fullName}
+                          inputProps={{ "data-testid": "help-payer-name" }}
+                          onChange={(e) => {
+                            setFullName(e.target.value);
+                            if (errors.fullName) {
+                              setErrors((prev) => ({ ...prev, fullName: undefined }));
+                            }
+                          }}
+                        />
+                      </Grid>
+                      <Grid item xs={12} sm={6}>
+                        <TextField
+                          size="small"
+                          fullWidth
+                          required
+                          label="MoMo / Phone Used *"
+                          placeholder="078..."
+                          value={payerPhone}
+                          error={Boolean(errors.contact)}
+                          inputProps={{ "data-testid": "help-payer-phone" }}
+                          onChange={(e) => {
+                            setPayerPhone(e.target.value);
+                            if (errors.contact) {
+                              setErrors((prev) => ({ ...prev, contact: undefined }));
+                            }
+                          }}
+                        />
+                      </Grid>
+                      <Grid item xs={12} sm={6}>
+                        <TextField
+                          size="small"
+                          fullWidth
+                          label="Your Email (recommended for reply)"
+                          placeholder="you@example.com"
+                          value={payerEmail}
+                          error={Boolean(errors.payerEmail)}
+                          helperText={errors.payerEmail}
+                          inputProps={{ "data-testid": "help-payer-email" }}
+                          onChange={(e) => {
+                            setPayerEmail(e.target.value);
+                            if (errors.contact || errors.payerEmail) {
+                              setErrors((prev) => ({
+                                ...prev,
+                                contact: undefined,
+                                payerEmail: undefined,
+                              }));
+                            }
+                          }}
+                        />
+                      </Grid>
+                      <Grid item xs={12} sm={6}>
+                        <TextField
+                          size="small"
+                          fullWidth
+                          label="Extra notes (optional)"
+                          placeholder="Deadline or CV note"
+                          value={notes}
+                          onChange={(e) => setNotes(e.target.value)}
+                        />
+                      </Grid>
+                    </Grid>
+
+                    {paymentMethod !== "payment-link" && (
+                      <Box
+                        sx={{
+                          mt: 1.5,
+                          p: 1.5,
+                          borderRadius: 2,
+                          bgcolor: "action.hover",
+                          border: "1px dashed",
+                          borderColor: errors.proof ? "error.main" : "divider",
+                        }}
+                        data-testid="help-proof-upload-box"
+                      >
+                        <Grid container spacing={1.25} alignItems="center">
+                          <Grid item xs={12} sm={6}>
+                            <TextField
+                              size="small"
+                              fullWidth
+                              label="MoMo / Airtel Transaction ID"
+                              placeholder="e.g. MP261202.1234 or 193847261"
+                              value={txId}
+                              inputProps={{ "data-testid": "help-tx-id" }}
+                              onChange={(e) => {
+                                setTxId(e.target.value);
+                                if (errors.proof) {
+                                  setErrors((prev) => ({ ...prev, proof: undefined }));
+                                }
+                              }}
+                            />
+                          </Grid>
+                          <Grid item xs={12} sm={6}>
+                            <input
+                              ref={fileInputRef}
+                              type="file"
+                              accept="image/png,image/jpeg,image/webp,image/gif,application/pdf"
+                              onChange={handleFileSelected}
+                              data-testid="help-proof-file-input"
+                              style={{ display: "none" }}
+                              id="help-proof-file-upload"
+                            />
+                            <Button
+                              component="label"
+                              htmlFor="help-proof-file-upload"
+                              variant="outlined"
+                              color={errors.proof ? "error" : "primary"}
+                              fullWidth
+                              startIcon={<CloudUploadIcon />}
+                              sx={{
+                                textTransform: "none",
+                                fontWeight: 700,
+                                borderRadius: 2,
+                                py: 0.9,
+                              }}
+                            >
+                              {proofFile ? "Change Screenshot" : "Upload Screenshot / PDF"}
+                            </Button>
+                          </Grid>
+                        </Grid>
+
+                        {proofFile && (
+                          <Stack
+                            direction="row"
+                            spacing={1.25}
+                            alignItems="center"
+                            sx={{ mt: 1.25, p: 1, borderRadius: 1.5, bgcolor: "background.paper", border: "1px solid", borderColor: "divider" }}
+                          >
+                            {proofPreviewUrl && (
+                              <Box
+                                component="img"
+                                src={proofPreviewUrl}
+                                alt="Payment proof preview"
+                                sx={{ width: 48, height: 48, objectFit: "cover", borderRadius: 1, flexShrink: 0 }}
+                              />
+                            )}
+                            <Box sx={{ minWidth: 0, flex: 1 }}>
+                              <Typography variant="caption" fontWeight={700} noWrap sx={{ display: "block" }}>
+                                {proofFile.name}
+                              </Typography>
+                              <Typography variant="caption" color="text.secondary">
+                                {Math.max(1, Math.round((proofFile.size || 0) / 1024))} KB attached
+                              </Typography>
+                            </Box>
+                            <IconButton
+                              size="small"
+                              aria-label="Remove payment proof file"
+                              onClick={handleClearProofFile}
+                              color="error"
+                            >
+                              <DeleteOutlineIcon fontSize="small" />
+                            </IconButton>
+                          </Stack>
+                        )}
+                      </Box>
+                    )}
+                  </Paper>
+                </>
+              )}
+
+              {savedOrders.length > 0 && (
+                <Paper variant="outlined" sx={{ p: 1.25, borderRadius: 2, bgcolor: "action.hover" }}>
+                  <Typography variant="caption" fontWeight={700} color="text.secondary" sx={{ display: "block", mb: 0.75 }}>
+                    Recent local request references
+                  </Typography>
+                  <Stack direction="row" spacing={0.75} flexWrap="wrap" useFlexGap>
+                    {savedOrders.slice(0, 3).map((item) => (
+                      <Chip
+                        key={item.ref}
+                        size="small"
+                        label={`${item.ref} · ${item.amount ? helpPriceLabel(item.amount) : "Quote"}`}
+                        onClick={() => handleCopyText(item.ref, `Copied ${item.ref}`)}
+                        variant="outlined"
+                        sx={{ fontSize: 11.5, fontVariantNumeric: "tabular-nums" }}
+                      />
+                    ))}
+                  </Stack>
+                </Paper>
+              )}
+
+              <Alert severity="warning" icon={<ShieldOutlinedIcon />} sx={{ borderRadius: 2 }}>
+                <List dense disablePadding>
+                  {config.RULES.map((rule, index) => (
+                    <ListItem key={index} disableGutters sx={{ py: 0.25 }}>
+                      <ListItemText
+                        primary={rule}
+                        primaryTypographyProps={{
+                          variant: "caption",
+                          sx: { lineHeight: 1.6 },
+                        }}
+                      />
+                    </ListItem>
+                  ))}
+                </List>
+              </Alert>
+            </Stack>
+          </DialogContent>
+          <DialogActions sx={{ px: 2, py: 2, gap: 1, flexWrap: "wrap" }}>
+            <Button onClick={closeHelp} color="inherit" sx={{ textTransform: "none" }}>
+              Close
+            </Button>
+            <IconButton
+              size="small"
+              aria-label="Copy order message"
+              onClick={() => handleCopyText(formattedMessage, "Order message copied to clipboard.")}
+              sx={{ border: "1px solid", borderColor: "divider", borderRadius: 2 }}
+            >
+              <ContentCopyIcon fontSize="small" />
+            </IconButton>
+            {isQuoteOnly ? (
+              <Button
+                component="a"
+                href={whatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                variant="contained"
+                startIcon={<WhatsAppIcon />}
+                onClick={handleQuoteDispatch}
+                sx={{
+                  flex: 1,
+                  minWidth: 210,
+                  textTransform: "none",
+                  fontWeight: 700,
+                  color: "#fff",
+                  backgroundColor: "#25D366",
+                  boxShadow: "0 6px 18px rgba(37, 211, 102, 0.35)",
+                  "&:hover": { backgroundColor: "#1ebe5d", boxShadow: "none" },
+                }}
+              >
+                Tuvugane kuri WhatsApp
+              </Button>
+            ) : (
+              <Button
+                type="button"
+                variant="contained"
+                color="primary"
+                disabled={isSubmitting}
+                data-testid="help-submit-inbox-btn"
+                startIcon={
+                  isSubmitting ? (
+                    <CircularProgress size={16} color="inherit" />
+                  ) : (
+                    <EmailOutlinedIcon />
+                  )
+                }
+                onClick={handleSubmitToInbox}
+                sx={{
+                  flex: 1,
+                  minWidth: 230,
+                  textTransform: "none",
+                  fontWeight: 800,
+                }}
+              >
+                {isSubmitting
+                  ? "Sending to Inbox..."
+                  : paymentMethod === "payment-link"
+                    ? "Send Payment Link Request to Inbox"
+                    : "Send Proof to Support Inbox"}
+              </Button>
+            )}
+          </DialogActions>
+        </>
+      )}
     </Dialog>
   );
 };

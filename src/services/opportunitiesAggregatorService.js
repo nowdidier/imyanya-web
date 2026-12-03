@@ -5,7 +5,6 @@ import {
   OFFICIAL_RWANDA_OPPORTUNITY_PORTALS,
 } from "../data/rwandaOpportunitySources";
 import {
-  dedupeAndSortOpportunities,
   getAggregatedOrganizationProfile,
   normalizeArbeitnowJob,
   normalizeGreenhouseJob,
@@ -15,6 +14,7 @@ import {
   normalizeRemoteOkJob,
   normalizeRemotiveJob,
   normalizeRssOpportunity,
+  reconcileUpdatedOpportunities,
 } from "../components/RwandaOpportunitiesHub/opportunitiesAggregatorUtils";
 
 export const AUTO_REFRESH_INTERVAL_MS = 60 * 1000;
@@ -26,10 +26,36 @@ const LS_OPPS_VIEWS_KEY = "imyanya-agg-views-v1";
 
 export const OPPS_VIEWS_UPDATED_EVENT = "imyanya:opp-views-updated";
 export const OPPS_REFRESHED_EVENT = "imyanya:opps-refreshed";
+export const OPPS_AUTO_REFRESH_CHANGED_EVENT = "imyanya:opps-auto-refresh-changed";
 
 let cachedPayload = null;
 let cachedAt = 0;
 let inFlightPromise = null;
+let autoRefreshEnabled = true;
+
+export const getOpportunitiesAutoRefresh = () => autoRefreshEnabled;
+
+export const getConfiguredOpenSourcesCount = () =>
+  1 + 1 + FREE_GREENHOUSE_BOARDS.length + FREE_RSS_FEEDS.length + 4;
+
+export const setOpportunitiesAutoRefresh = (
+  enabled,
+  { cityDict = {}, refreshImmediately = false } = {}
+) => {
+  const next = Boolean(enabled);
+  autoRefreshEnabled = next;
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(
+      new CustomEvent(OPPS_AUTO_REFRESH_CHANGED_EVENT, {
+        detail: { enabled: next },
+      })
+    );
+  }
+  if (next && refreshImmediately) {
+    fetchAllRwandaOpportunities({ cityDict, forceRefresh: true }).catch(() => {});
+  }
+  return autoRefreshEnabled;
+};
 
 export const getAggregatedViewsMap = () => {
   if (typeof window === "undefined" || !window.localStorage) return {};
@@ -350,13 +376,31 @@ export const fetchAllRwandaOpportunities = async ({
       }
     });
 
-    const deduped = dedupeAndSortOpportunities(collected);
-    const items = attachViewsToItems(deduped);
+    const previousItems = cachedPayload?.items?.length
+      ? cachedPayload.items
+      : readCachedAggregatedItems();
+
+    const { publishedItems, stats } = reconcileUpdatedOpportunities(
+      collected,
+      previousItems,
+      { now: new Date() }
+    );
+
+    const items = attachViewsToItems(publishedItems);
+    const configuredSourceCount = getConfiguredOpenSourcesCount();
     const payload = {
       items,
       activeSourceCount: activeSources.length,
+      configuredSourceCount,
       activeSources,
-      fetchedAt: new Date().toISOString(),
+      fetchedAt: stats.lastSyncAt,
+      pipelineStats: {
+        ...stats,
+        publishedCount: items.length,
+        activeSourceCount: activeSources.length,
+        configuredSourceCount,
+        intervalMs: AUTO_REFRESH_INTERVAL_MS,
+      },
     };
 
     cachedPayload = payload;
@@ -375,6 +419,52 @@ export const fetchAllRwandaOpportunities = async ({
   });
 
   return inFlightPromise;
+};
+
+let autoPipelineStarted = false;
+let autoPipelineTimerId = null;
+
+export const startOpportunitiesAutoPipeline = ({ cityDict = {} } = {}) => {
+  if (typeof window === "undefined") {
+    return () => {};
+  }
+
+  if (!cachedPayload) {
+    fetchAllRwandaOpportunities({ cityDict }).catch(() => {});
+  }
+
+  if (autoPipelineStarted) {
+    return () => {};
+  }
+
+  autoPipelineStarted = true;
+
+  autoPipelineTimerId = window.setInterval(() => {
+    if (!autoRefreshEnabled) return;
+    if (typeof document !== "undefined" && document.hidden) return;
+    fetchAllRwandaOpportunities({ cityDict, forceRefresh: true }).catch(() => {});
+  }, AUTO_REFRESH_INTERVAL_MS);
+
+  const handleWake = () => {
+    if (!autoRefreshEnabled) return;
+    if (typeof document !== "undefined" && document.hidden) return;
+    if (!cachedAt || Date.now() - cachedAt >= AUTO_REFRESH_INTERVAL_MS) {
+      fetchAllRwandaOpportunities({ cityDict, forceRefresh: true }).catch(() => {});
+    }
+  };
+
+  window.addEventListener("focus", handleWake);
+  document.addEventListener("visibilitychange", handleWake);
+
+  return () => {
+    if (autoPipelineTimerId) {
+      window.clearInterval(autoPipelineTimerId);
+      autoPipelineTimerId = null;
+    }
+    window.removeEventListener("focus", handleWake);
+    document.removeEventListener("visibilitychange", handleWake);
+    autoPipelineStarted = false;
+  };
 };
 
 export const getAggregatedOpportunityBySlug = async (

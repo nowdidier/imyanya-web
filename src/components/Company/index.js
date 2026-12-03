@@ -31,7 +31,6 @@ import TravelExploreIcon from '@mui/icons-material/TravelExplore';
 
 import { IMAGES, ROLES_NAME } from '../../configs/constants';
 import MuiImageCustom from '../MuiImageCustom';
-import ClaimOrganisationButton from '../ClaimOrganisationButton';
 import CompanyGoogleProfileCard from '../CompanyGoogleProfileCard';
 import {
   normalizeCompanyForGoogleProfile,
@@ -106,6 +105,7 @@ const FollowComponent = ({ slug, isFollowed }) => {
 const Company = ({
   slug,
   companyImageUrl,
+  fallbackLogoUrl,
   companyCoverImageUrl,
   companyName,
   employeeSize,
@@ -119,6 +119,9 @@ const Company = ({
   followNumber,
   jobPostNumber,
   isFollowed,
+  isSignedUp = true,
+  isOpenSourceSynced = false,
+  sourceName = '',
   isDirectory = false,
 }) => {
   const { allConfig } = useSelector((state) => state.config);
@@ -126,16 +129,31 @@ const Company = ({
   const [openGoogleProfile, setOpenGoogleProfile] = React.useState(false);
   const resolvedCity = allConfig?.cityDict?.[city] || cityName || '';
   const resolvedSize = allConfig?.employeeSizeDict?.[employeeSize] || sizeName || '';
+
+  const logoCandidates = React.useMemo(() => {
+    const primary = sanitizeEmployerLogoUrl(companyImageUrl);
+    const secondary = sanitizeEmployerLogoUrl(fallbackLogoUrl);
+    return [primary, secondary].filter(
+      (src, idx, arr) => Boolean(src) && arr.indexOf(src) === idx
+    );
+  }, [companyImageUrl, fallbackLogoUrl]);
+  const [logoAttempt, setLogoAttempt] = React.useState(0);
+  React.useEffect(() => {
+    setLogoAttempt(0);
+  }, [logoCandidates]);
+  const activeLogoSrc = logoCandidates[logoAttempt] || null;
+
+  const effectiveSignedUp = Boolean(isSignedUp) && !isDirectory;
+
   const googleProfileData = React.useMemo(
     () =>
       normalizeCompanyForGoogleProfile({
-        companyDetail: isDirectory
-          ? null
-          : {
+        companyDetail: effectiveSignedUp
+          ? {
               slug,
               companyName,
               fieldOperation,
-              companyImageUrl,
+              companyImageUrl: activeLogoSrc || companyImageUrl,
               companyCoverImageUrl,
               jobPostNumber,
               location: {
@@ -143,8 +161,9 @@ const Company = ({
                 lat: claimLat ?? null,
                 lng: claimLng ?? null,
               },
-            },
-        directoryCompany: isDirectory
+            }
+          : null,
+        directoryCompany: !effectiveSignedUp
           ? {
               slug,
               companyName,
@@ -162,10 +181,11 @@ const Company = ({
         employeeSizeLabel: resolvedSize,
       }),
     [
-      isDirectory,
+      effectiveSignedUp,
       slug,
       companyName,
       fieldOperation,
+      activeLogoSrc,
       companyImageUrl,
       companyCoverImageUrl,
       jobPostNumber,
@@ -176,12 +196,12 @@ const Company = ({
       resolvedSize,
     ]
   );
-  const initials = String(companyName || "")
-    .split(" ")
+  const initials = String(companyName || '')
+    .split(' ')
     .filter(Boolean)
     .slice(0, 2)
     .map((w) => w[0])
-    .join("")
+    .join('')
     .toUpperCase();
 
   return (
@@ -232,7 +252,7 @@ const Company = ({
               height={180}
               fit="cover"
               src={sanitizeCoverImageUrl(companyCoverImageUrl) || IMAGES.coverImageDefault}
-              sx={{ 
+              sx={{
                 borderRadius: 2,
                 filter: 'brightness(0.9)',
               }}
@@ -245,26 +265,32 @@ const Company = ({
                 left: 16,
                 width: 85,
                 height: 85,
-               transition: 'transform 0.3s ease',
+                transition: 'transform 0.3s ease',
                 '&:hover': {
-                 transform: 'scale(1.05)',
+                  transform: 'scale(1.05)',
                 },
               }}
               component={Link}
               to={`/companies/${slug}`}
             >
-              {sanitizeEmployerLogoUrl(companyImageUrl) ? (
-              <MuiImageCustom
-                width={80}
-                height={80}
-                src={sanitizeEmployerLogoUrl(companyImageUrl)}
-                sx={{
-                  bgcolor: 'white',
-                  boxShadow: '0 4px 12px rgba(0,0,0,0.15)',
-                  p: 0.75,
-                  borderRadius: 3,
-                }}
-              />
+              {activeLogoSrc ? (
+                <Box
+                  component="img"
+                  src={activeLogoSrc}
+                  alt={companyName}
+                  referrerPolicy="no-referrer"
+                  loading="lazy"
+                  onError={() => setLogoAttempt((prev) => prev + 1)}
+                  sx={{
+                    width: 80,
+                    height: 80,
+                    objectFit: 'contain',
+                    bgcolor: 'white',
+                    boxShadow: '0 4px 12px rgba(0,0,0,0.15)',
+                    p: 0.75,
+                    borderRadius: 3,
+                  }}
+                />
               ) : (
                 <Avatar
                   sx={{
@@ -283,43 +309,41 @@ const Company = ({
                 </Avatar>
               )}
             </Box>
-            {!isDirectory && (
-            <Box 
-              sx={{ 
-                position: 'absolute', 
-                top: 12, 
-                right: 12,
-                bgcolor: 'rgba(255,255,255,0.9)', 
-                borderRadius: 2,
-                px: 1.5,
-                py: 0.5,
-              }}
-            >
-              <Typography variant="caption" sx={{ fontWeight: 500 }}>
-                <FontAwesomeIcon
-                  icon={faUsers}
-                  style={{ marginRight: 4 }}
-                  color={(theme) => theme.palette.custom.mutedText} 
-                />
-                {followNumber} followers
-              </Typography>
-            </Box>
-            )}
-            {isDirectory && (
+            {effectiveSignedUp ? (
               <Box
                 sx={{
                   position: 'absolute',
                   top: 12,
                   right: 12,
-                  bgcolor: 'rgba(68,29,160,0.9)',
+                  bgcolor: 'rgba(255,255,255,0.92)',
+                  borderRadius: 2,
+                  px: 1.5,
+                  py: 0.5,
+                }}
+              >
+                <Typography variant="caption" sx={{ fontWeight: 600, color: 'text.primary' }}>
+                  <FontAwesomeIcon
+                    icon={faUsers}
+                    style={{ marginRight: 4 }}
+                  />
+                  {followNumber || 0} followers
+                </Typography>
+              </Box>
+            ) : (
+              <Box
+                sx={{
+                  position: 'absolute',
+                  top: 12,
+                  right: 12,
+                  bgcolor: 'rgba(19,115,51,0.92)',
                   color: 'white',
                   borderRadius: 2,
                   px: 1.5,
                   py: 0.5,
                 }}
               >
-                <Typography variant="caption" sx={{ fontWeight: 600 }}>
-                  No Imyanya profile yet
+                <Typography variant="caption" sx={{ fontWeight: 700 }}>
+                  {isOpenSourceSynced ? sourceName || 'Verified Open Source' : 'Hiring Employer'}
                 </Typography>
               </Box>
             )}
@@ -335,7 +359,7 @@ const Company = ({
                   textDecoration: 'none',
                   color: 'inherit',
                   fontWeight: 600,
-                 transition: 'color 0.2s ease',
+                  transition: 'color 0.2s ease',
                   '&:hover': {
                     color: (theme) => theme.palette.primary.main,
                   },
@@ -343,7 +367,7 @@ const Company = ({
               >
                 {companyName.substr(0, 55)}
                 {companyName.length > 55 && '...'}
-                {!isDirectory && (
+                {(effectiveSignedUp || isOpenSourceSynced) && (
                   <VerifiedIcon
                     sx={{
                       fontSize: 20,
@@ -351,7 +375,11 @@ const Company = ({
                       ml: 0.75,
                       verticalAlign: 'text-bottom',
                     }}
-                    titleAccess="Verified employer with an Imyanya profile"
+                    titleAccess={
+                      effectiveSignedUp
+                        ? 'Signed-up employer on Imyanya'
+                        : 'Verified organisation posting open-source jobs'
+                    }
                   />
                 )}
               </Typography>
@@ -366,7 +394,7 @@ const Company = ({
                 />
                 {fieldOperation || (
                   <span style={{ color: '#9e9e9e', fontStyle: 'italic', fontSize: 13 }}>
-                    Not updated
+                    Verified employer
                   </span>
                 )}
               </Typography>
@@ -377,9 +405,9 @@ const Company = ({
                   style={{ width: 16 }}
                   sx={{ color: 'grey.600' }}
                 />
-                {allConfig?.cityDict[city] || cityName || (
+                {resolvedCity || (
                   <span style={{ color: '#9e9e9e', fontStyle: 'italic', fontSize: 13 }}>
-                    Not updated
+                    Rwanda / Remote
                   </span>
                 )}
               </Typography>
@@ -390,40 +418,21 @@ const Company = ({
                   style={{ width: 16 }}
                   sx={{ color: 'grey.600' }}
                 />
-                {allConfig?.employeeSizeDict[employeeSize] || sizeName || (
+                {resolvedSize || (
                   <span style={{ color: '#9e9e9e', fontStyle: 'italic', fontSize: 13 }}>
-                    Not updated
+                    Hiring team
                   </span>
                 )}
               </Typography>
 
-              {isDirectory ? (
-                <Typography
-                  variant="body2"
-                  sx={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 1,
-                    color: 'text.secondary',
-                    fontStyle: 'italic',
-                  }}
-                >
-                  <FontAwesomeIcon
-                    icon={faBriefcase}
-                    style={{ width: 16 }}
-                    sx={{ color: 'grey.500' }}
-                  />
-                  No jobs posted yet — come back soon
-                </Typography>
-              ) : (
-              <Typography 
-                variant="body2" 
-                sx={{ 
-                  display: 'flex', 
+              <Typography
+                variant="body2"
+                sx={{
+                  display: 'flex',
                   alignItems: 'center',
                   gap: 1,
                   color: 'primary.main',
-                  fontWeight: 500
+                  fontWeight: 600,
                 }}
               >
                 <FontAwesomeIcon
@@ -431,9 +440,10 @@ const Company = ({
                   style={{ width: 16 }}
                   sx={{ color: 'primary.main' }}
                 />
-                {jobPostNumber} jobs
+                {Number(jobPostNumber || 0) > 0
+                  ? `${jobPostNumber} open role${Number(jobPostNumber) === 1 ? '' : 's'}`
+                  : 'Signed up on Imyanya'}
               </Typography>
-              )}
             </Stack>
           </Box>
         </Box>
@@ -463,32 +473,24 @@ const Company = ({
           >
             View Google profile
           </Button>
-          {isDirectory ? (
-            <>
-              <Typography
-                variant="caption"
-                sx={{
-                  textAlign: 'center',
-                  color: 'text.secondary',
-                  bgcolor: 'grey.100',
-                  borderRadius: 2,
-                  p: 1.5,
-                  lineHeight: 1.6,
-                }}
-              >
-                This organisation hasn&apos;t created its Imyanya profile yet.
-                Come back soon — its jobs will appear here once posted.
-              </Typography>
-              <ClaimOrganisationButton
-                companyName={companyName}
-                address={claimAddress}
-                lat={claimLat}
-                lng={claimLng}
-                fullWidth
-              />
-            </>
-          ) : (
+          {effectiveSignedUp ? (
             <FollowComponent slug={slug} isFollowed={isFollowed} />
+          ) : (
+            <Button
+              component={Link}
+              to={`/companies/${slug}`}
+              variant="contained"
+              size="small"
+              fullWidth
+              sx={{
+                textTransform: 'none',
+                fontWeight: 700,
+                borderRadius: 2,
+                boxShadow: 'none',
+              }}
+            >
+              View Profile & Open Jobs
+            </Button>
           )}
         </Stack>
       </Stack>

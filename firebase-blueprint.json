@@ -1,0 +1,352 @@
+{
+  "entities": {
+    "TestConnection": {
+      "title": "TestConnection",
+      "description": "Connectivity check document used at startup to verify Firestore availability.",
+      "type": "object",
+      "properties": {
+        "ok": {
+          "type": "boolean",
+          "description": "Connection health status"
+        }
+      },
+      "required": []
+    },
+    "PublicProfile": {
+      "title": "PublicProfile",
+      "description": "Public Give Directly profile for a signed-up job seeker on Imyanya.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "description": "Unique profile identifier"
+        },
+        "slug": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "URL slug for the candidate profile"
+        },
+        "userId": {
+          "type": "string",
+          "maxLength": 128,
+          "description": "Backend account ID for the signed-up user"
+        },
+        "fullName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Candidate full name"
+        },
+        "headline": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160,
+          "description": "Professional headline or role"
+        },
+        "category": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "Career category"
+        },
+        "experienceLabel": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "Experience level label"
+        },
+        "experienceYears": {
+          "type": "number",
+          "description": "Years of work experience"
+        },
+        "availability": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "Current job availability"
+        },
+        "district": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "Rwanda district"
+        },
+        "cityName": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "City name"
+        },
+        "sectorAddress": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "Sector or neighborhood address"
+        },
+        "lat": {
+          "type": "number",
+          "description": "Latitude coordinate"
+        },
+        "lng": {
+          "type": "number",
+          "description": "Longitude coordinate"
+        },
+        "skills": {
+          "type": "array",
+          "description": "Key skills list (bounded to 20 entries)"
+        },
+        "languages": {
+          "type": "array",
+          "description": "Spoken languages list (bounded to 15 entries)"
+        },
+        "education": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "Education summary"
+        },
+        "salaryExpectation": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "Expected salary text"
+        },
+        "bio": {
+          "type": "string",
+          "maxLength": 1000,
+          "description": "Short candidate summary"
+        },
+        "whatsappPhone": {
+          "type": "string",
+          "maxLength": 40,
+          "description": "Direct call/WhatsApp phone number"
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 160,
+          "description": "Contact email address"
+        },
+        "telegramHandle": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "Telegram handle or link"
+        },
+        "verified": {
+          "type": "boolean",
+          "description": "Whether account email is verified"
+        },
+        "isSignedUpUser": {
+          "type": "boolean",
+          "description": "True only for signed-up job seeker accounts"
+        },
+        "isDeleted": {
+          "type": "boolean",
+          "description": "Soft-deletion flag (always false for active profiles)"
+        },
+        "isActive": {
+          "type": "boolean",
+          "description": "Active status flag"
+        },
+        "source": {
+          "type": "string",
+          "maxLength": 40,
+          "enum": ["signed-up", "imyanya-resume"],
+          "description": "Origin of the signed-up profile"
+        },
+        "viewsCount": {
+          "type": "number",
+          "description": "Profile view counter"
+        },
+        "inquiriesCount": {
+          "type": "number",
+          "description": "Direct employer inquiry counter"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp"
+        }
+      },
+      "required": [
+        "id",
+        "slug",
+        "fullName",
+        "headline",
+        "isSignedUpUser",
+        "isDeleted",
+        "isActive",
+        "source",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ChatAccount": {
+      "title": "ChatAccount",
+      "description": "Chat user record linked to an Imyanya account.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "maxLength": 128,
+          "description": "Account ID"
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Display name"
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 160,
+          "description": "Account email"
+        },
+        "avatarUrl": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Avatar image URL"
+        },
+        "company": {
+          "type": "object",
+          "description": "Company metadata if employer"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp"
+        }
+      },
+      "required": ["userId", "name"]
+    },
+    "ChatRoom": {
+      "title": "ChatRoom",
+      "description": "Direct chat room between two Imyanya users.",
+      "type": "object",
+      "properties": {
+        "members": {
+          "type": "array",
+          "description": "Participant IDs"
+        },
+        "membersString": {
+          "type": "array",
+          "description": "Lookup keys for participant pairs"
+        },
+        "recipientId": {
+          "type": "string",
+          "maxLength": 128,
+          "description": "Unread recipient ID"
+        },
+        "unreadCount": {
+          "type": "number",
+          "description": "Unread message count"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp"
+        }
+      },
+      "required": ["members"]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "Message inside a chat room.",
+      "type": "object",
+      "properties": {
+        "roomId": {
+          "type": "string",
+          "maxLength": 128,
+          "description": "Parent chat room ID"
+        },
+        "senderId": {
+          "type": "string",
+          "maxLength": 128,
+          "description": "Sender account ID"
+        },
+        "text": {
+          "type": "string",
+          "maxLength": 4000,
+          "description": "Message text"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp"
+        }
+      },
+      "required": ["roomId", "senderId", "text"]
+    },
+    "UserNotification": {
+      "title": "UserNotification",
+      "description": "In-app notification for an account.",
+      "type": "object",
+      "properties": {
+        "is_deleted": {
+          "type": "boolean",
+          "description": "Deletion flag"
+        },
+        "is_read": {
+          "type": "boolean",
+          "description": "Read status flag"
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "Notification title"
+        },
+        "content": {
+          "type": "string",
+          "maxLength": 1000,
+          "description": "Notification message"
+        }
+      },
+      "required": ["is_deleted", "is_read"]
+    }
+  },
+  "firestore": {
+    "/test/{docId}": {
+      "schema": {
+        "$ref": "#/entities/TestConnection"
+      },
+      "description": "Connection health-check document."
+    },
+    "/publicProfiles/{slug}": {
+      "schema": {
+        "$ref": "#/entities/PublicProfile"
+      },
+      "description": "Public Give Directly directory of signed-up job seekers."
+    },
+    "/accounts/{userId}": {
+      "schema": {
+        "$ref": "#/entities/ChatAccount"
+      },
+      "description": "Chat user profiles."
+    },
+    "/chatRooms/{roomId}": {
+      "schema": {
+        "$ref": "#/entities/ChatRoom"
+      },
+      "description": "One-to-one chat rooms."
+    },
+    "/messages/{messageId}": {
+      "schema": {
+        "$ref": "#/entities/ChatMessage"
+      },
+      "description": "Chat room messages."
+    },
+    "/users/{userId}/notifications/{notificationId}": {
+      "schema": {
+        "$ref": "#/entities/UserNotification"
+      },
+      "description": "Per-user notifications."
+    }
+  }
+}

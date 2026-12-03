@@ -135,7 +135,7 @@ export const buildReferralUrl = (baseUrl) => {
 
 export const buildShareText = (pageTitle = "") => {
   const title = (pageTitle || "Jobs in Rwanda").trim();
-  return `I found ${title} on Imyanya — Rwanda's #1 job portal 🇷🇼. Free CV builder, daily Kigali vacancies & NGO jobs. Join free with my link 👇`;
+  return `I found ${title} on Imyanya — Jobs & Opportunities in Rwanda 🇷🇼. Free CV builder, daily Kigali vacancies & NGO jobs. Join free with my link 👇`;
 };
 
 // Capture inbound ?ref= visitors once, so we can greet them and nudge signup.

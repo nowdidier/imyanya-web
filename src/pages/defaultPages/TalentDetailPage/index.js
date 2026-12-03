@@ -39,6 +39,7 @@ import {
 } from "../../../utils/publicProfilesUtils";
 import {
   TALENT_PROFILES_UPDATED_EVENT,
+  fetchPublicProfileBySlug,
   getPublicProfileBySlug,
   incrementPublicProfileView,
 } from "../../../services/publicProfilesService";
@@ -57,14 +58,24 @@ const TalentDetailPage = () => {
   const countedSlugRef = React.useRef(null);
 
   React.useEffect(() => {
-    if (slug && countedSlugRef.current !== slug) {
-      countedSlugRef.current = slug;
-      const existing = getPublicProfileBySlug(slug);
-      if (existing) {
-        incrementPublicProfileView(slug);
-      }
-    }
-    setProfile(getPublicProfileBySlug(slug));
+    let mounted = true;
+    const cached = getPublicProfileBySlug(slug);
+    setProfile(cached);
+
+    fetchPublicProfileBySlug(slug)
+      .then((remote) => {
+        if (!mounted) return;
+        setProfile(remote);
+        if (slug && remote && countedSlugRef.current !== slug) {
+          countedSlugRef.current = slug;
+          incrementPublicProfileView(slug);
+        }
+      })
+      .catch(() => {});
+
+    return () => {
+      mounted = false;
+    };
   }, [slug]);
 
   React.useEffect(() => {

@@ -23,6 +23,7 @@ import {
   TALENT_PROFILES_UPDATED_EVENT,
   fetchAllPublicProfiles,
   getSynchronizedPublicProfiles,
+  subscribePublicProfiles,
 } from "../../services/publicProfilesService";
 import { toTalentMapPin } from "../../utils/publicProfilesUtils";
 
@@ -252,18 +253,24 @@ const writeSharedCache = ({ orgs, jobSpots }) => {
 // otherwise) — so shops and self-employers giving opportunities appear even
 // without a big brand. Used by the map, the directory grid and Explore
 // Company Culture so all sections always show the same places.
-const useOrganisations = () => {
+const useOrganisations = ({ includeTalent = false, includeOrgs = true } = {}) => {
   const { allConfig } = useSelector((state) => state.config);
   const { isAuthenticated = false, currentUser = null } = useSelector(
     (state) => state.user || {}
   );
   const cached = readSharedCache();
-  const [orgs, setOrgs] = React.useState(() => cached.orgs || toOrgsFromSamples());
+  const [orgs, setOrgs] = React.useState(() =>
+    includeOrgs ? cached.orgs || toOrgsFromSamples() : []
+  );
   const [jobSpots, setJobSpots] = React.useState(() => cached.jobSpots || []);
   const [talentPins, setTalentPins] = React.useState(() =>
-    getSynchronizedPublicProfiles().map(toTalentMapPin).filter(Boolean)
+    includeTalent
+      ? getSynchronizedPublicProfiles().map(toTalentMapPin).filter(Boolean)
+      : []
   );
-  const [isLoading, setIsLoading] = React.useState(() => !cached.orgs);
+  const [isLoading, setIsLoading] = React.useState(() =>
+    includeOrgs ? !cached.orgs : false
+  );
   const [isLoadingJobs, setIsLoadingJobs] = React.useState(() => !cached.jobSpots);
   const [refreshKey, setRefreshKey] = React.useState(0);
 
@@ -274,6 +281,7 @@ const useOrganisations = () => {
     const onFocus = () => setRefreshKey((k) => k + 1);
     const onOppsRefreshed = () => setRefreshKey((k) => k + 1);
     const onTalentUpdated = () => {
+      if (!includeTalent) return;
       setTalentPins(
         getSynchronizedPublicProfiles().map(toTalentMapPin).filter(Boolean)
       );
@@ -287,9 +295,13 @@ const useOrganisations = () => {
       window.removeEventListener(OPPS_REFRESHED_EVENT, onOppsRefreshed);
       window.removeEventListener(TALENT_PROFILES_UPDATED_EVENT, onTalentUpdated);
     };
-  }, []);
+  }, [includeTalent]);
 
   React.useEffect(() => {
+    if (!includeTalent) {
+      setTalentPins([]);
+      return undefined;
+    }
     let mounted = true;
     fetchAllPublicProfiles({ allConfig, currentUser, isAuthenticated })
       .then((profiles) => {
@@ -297,12 +309,24 @@ const useOrganisations = () => {
         setTalentPins(profiles.map(toTalentMapPin).filter(Boolean));
       })
       .catch(() => {});
+
+    const unsubscribe = subscribePublicProfiles((liveProfiles) => {
+      if (!mounted) return;
+      setTalentPins(liveProfiles.map(toTalentMapPin).filter(Boolean));
+    });
+
     return () => {
       mounted = false;
+      unsubscribe();
     };
-  }, [refreshKey, allConfig, currentUser, isAuthenticated]);
+  }, [includeTalent, refreshKey, allConfig, currentUser, isAuthenticated]);
 
   React.useEffect(() => {
+    if (!includeOrgs) {
+      setOrgs([]);
+      setIsLoading(false);
+      return undefined;
+    }
     let mounted = true;
     const loadCompanies = async () => {
       try {
@@ -510,7 +534,7 @@ const useOrganisations = () => {
     // allConfig (city names) may arrive after first paint — refetch then so
     // numeric city IDs resolve once names are known.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [refreshKey, allConfig]);
+  }, [includeOrgs, refreshKey, allConfig]);
 
   // Every posted job becomes its own map spot, grouped when several jobs
   // share the same point (e.g. one shop hiring for multiple roles).

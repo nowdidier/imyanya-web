@@ -5,139 +5,161 @@ import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Pagination, Autoplay } from 'swiper';
 import { Swiper, SwiperSlide } from 'swiper/react';
-import { Avatar, Box, Button, Card, Chip, IconButton, Skeleton, Stack, Typography } from '@mui/material';
+import { Avatar, Box, Card, IconButton, Skeleton, Stack, Typography } from '@mui/material';
 import ArrowBackIosNewIcon from '@mui/icons-material/ArrowBackIosNew';
 import ArrowForwardIosIcon from '@mui/icons-material/ArrowForwardIos';
+import VerifiedOutlinedIcon from '@mui/icons-material/VerifiedOutlined';
 
-import useOrganisations from '../OrganisationsMap/useOrganisations';
-import companyService from '../../services/companyService';
-import { buildClaimUrl } from '../ClaimOrganisationButton';
+import useVerifiedCompanies from '../../hooks/useVerifiedCompanies';
 
 const styles = {
-  ".swiper-pagination": {
-    bottom: "-5px !important",
+  '.swiper-pagination': {
+    bottom: '-5px !important',
   },
-  ".swiper-wrapper": {
-    paddingBottom: "30px",
-    paddingTop: "4px",
+  '.swiper-wrapper': {
+    paddingBottom: '30px',
+    paddingTop: '4px',
   },
-  ".swiper-pagination-bullet": {
+  '.swiper-pagination-bullet': {
     width: 12,
     height: 12,
     opacity: 0.5,
     backgroundColor: (theme) => theme.palette.primary.main,
-    transition: "all 0.3s ease",
+    transition: 'all 0.3s ease',
   },
-  ".swiper-pagination-bullet-active": {
+  '.swiper-pagination-bullet-active': {
     width: 24,
     height: 12,
     opacity: 1,
-    borderRadius: "6px",
+    borderRadius: '6px',
   },
 };
 
 const NAV_BUTTON_STYLES = {
-  position: "absolute",
-  top: "38%",
+  position: 'absolute',
+  top: '38%',
   zIndex: 10,
   width: { xs: 34, md: 42 },
   height: { xs: 34, md: 42 },
-  color: "#441da0",
-  bgcolor: "background.paper",
+  color: '#441da0',
+  bgcolor: 'background.paper',
   boxShadow: (theme) => theme.customShadows.small,
-  border: "1px solid",
-  borderColor: "divider",
-  transition: "all 0.2s ease",
-  "&:hover": {
-    bgcolor: "#441da0",
-    color: "white",
+  border: '1px solid',
+  borderColor: 'divider',
+  transition: 'all 0.2s ease',
+  '&:hover': {
+    bgcolor: '#441da0',
+    color: 'white',
   },
 };
 
-const initialsOf = (name = "") =>
-  String(name || "")
-    .split(" ")
+const initialsOf = (name = '') =>
+  String(name || '')
+    .split(' ')
     .filter(Boolean)
     .slice(0, 2)
     .map((w) => w[0])
-    .join("")
-    .toUpperCase() || "?";
+    .join('')
+    .toUpperCase() || '?';
 
-const Loading = () => {
+const Loading = () => (
+  <Card
+    sx={{
+      alignItems: 'center',
+      boxShadow: 0,
+      p: 2,
+      mb: 0.5,
+      minHeight: 205,
+      borderRadius: 3,
+      bgcolor: 'background.paper',
+    }}
+  >
+    <Stack direction="row" justifyContent="center">
+      <Skeleton
+        variant="rounded"
+        width={100}
+        height={100}
+        style={{ margin: '0 auto' }}
+      />
+    </Stack>
+    <Typography variant="h6" component="h6" gutterBottom sx={{ textAlign: 'center', mt: 1 }}>
+      <Skeleton />
+    </Typography>
+  </Card>
+);
+
+const CompanySlideLogo = ({ primarySrc, fallbackSrc, companyName }) => {
+  const candidates = React.useMemo(
+    () =>
+      [primarySrc, fallbackSrc]
+        .map((src) => String(src || '').trim())
+        .filter((src, idx, arr) => src.length > 0 && arr.indexOf(src) === idx),
+    [primarySrc, fallbackSrc]
+  );
+  const [attempt, setAttempt] = React.useState(0);
+
+  React.useEffect(() => {
+    setAttempt(0);
+  }, [candidates]);
+
+  const activeSrc = candidates[attempt] || null;
+
   return (
-    <Card
-      sx={{
-        alignItems: 'center',
-        boxShadow: 0,
-        p: 2,
-        mb: 0.5,
-        minHeight: 185,
-        borderRadius: 3,
-        bgcolor: 'background.paper',
-      }}
-    >
-      <Stack direction="row" justifyContent="center">
-        <Skeleton
-          variant="rounded"
-          width={100}
-          height={100}
-          style={{ margin: '0 auto' }}
-        />
-      </Stack>
-      <Typography
-        variant="h6"
-        component="h6"
-        gutterBottom={true}
+    <Box sx={{ position: 'relative', width: 104, height: 104 }}>
+      <Avatar
+        variant="rounded"
         sx={{
-          textAlign: 'center',
-          mt: 1,
+          width: 104,
+          height: 104,
+          bgcolor: 'primary.main',
+          color: 'white',
+          fontWeight: 700,
+          fontSize: 30,
+          borderRadius: 2.5,
         }}
       >
-        <Skeleton />
-      </Typography>
-    </Card>
+        {initialsOf(companyName)}
+      </Avatar>
+      {activeSrc && (
+        <Box
+          component="img"
+          src={activeSrc}
+          alt={`${companyName} logo`}
+          referrerPolicy="no-referrer"
+          loading="lazy"
+          onError={() => setAttempt((prev) => prev + 1)}
+          sx={{
+            position: 'absolute',
+            inset: 0,
+            width: '100%',
+            height: '100%',
+            objectFit: 'contain',
+            borderRadius: 2.5,
+            p: 1,
+            bgcolor: '#ffffff',
+            border: '1px solid',
+            borderColor: 'divider',
+          }}
+        />
+      )}
+    </Box>
   );
 };
 
-// Single mixed slides row: EVERY place on the map (registered employers
-// plus directory-only organisations) with spotlight "top employers" first —
-// using the same shared dataset as OrganisationsMap and the /companies list.
+// Slide cards showing ONLY:
+// 1. Employers that already signed up on this website
+// 2. Organisations posting verified jobs on this site (including open-source synced profiles + logos)
 const AllCompaniesCarousel = () => {
   const nav = useNavigate();
-  const { orgs, isLoading } = useOrganisations();
+  const { companies: slides, topSlugs, isLoading } = useVerifiedCompanies();
   const [swiperInstance, setSwiperInstance] = React.useState(null);
-  const [topSlugs, setTopSlugs] = React.useState(() => new Set());
 
-  // Spotlight list so top employers keep their mark inside the mixed row.
-  React.useEffect(() => {
-    let isMounted = true;
-    companyService
-      .getTopCompanies()
-      .then((resData) => {
-        if (!isMounted) return;
-        const list = resData?.data || [];
-        setTopSlugs(new Set(list.map((c) => c?.slug).filter(Boolean)));
-      })
-      .catch(() => {});
-    return () => {
-      isMounted = false;
-    };
-  }, []);
-
-  // Top employers first (spotlight order kept), then hiring, then alphabetical.
-  const slides = React.useMemo(() => {
-    const rank = (o) => (topSlugs.has(o.slug) ? 0 : 1);
-    return [...orgs].sort((a, b) => {
-      const top = rank(a) - rank(b);
-      if (top !== 0) return top;
-      const hiring = Number(b.jobPostNumber > 0) - Number(a.jobPostNumber > 0);
-      if (hiring !== 0) return hiring;
-      return String(a.companyName).localeCompare(String(b.companyName));
-    });
-  }, [orgs, topSlugs]);
+  if (!isLoading && slides.length === 0) {
+    return null;
+  }
 
   return (
-    <Box sx={{ position: 'relative', ...styles }}>
+    <Box sx={{ position: 'relative', ...styles }} data-testid="verified-company-slides">
       <IconButton
         aria-label="Previous companies"
         onClick={() => swiperInstance?.slidePrev()}
@@ -158,12 +180,13 @@ const AllCompaniesCarousel = () => {
         onSwiper={setSwiperInstance}
         slidesPerView={2}
         spaceBetween={15}
-        rewind={true}
+        rewind
         pagination={{
           clickable: true,
+          dynamicBullets: true,
         }}
         autoplay={{
-          delay: 4000,
+          delay: 4200,
           disableOnInteraction: false,
           pauseOnMouseEnter: true,
         }}
@@ -188,159 +211,115 @@ const AllCompaniesCarousel = () => {
             ))
           : slides.map((org) => {
               const isTop = topSlugs.has(org.slug);
-              const badgeBg = isTop
-                ? 'rgba(230,178,0,0.95)'
-                : org.hasProfile
-                  ? 'rgba(19,115,51,0.9)'
-                  : 'rgba(68,29,160,0.9)';
-              const badgeColor = isTop ? '#3a2b00' : 'white';
-              const badgeLabel = isTop
-                ? '★ Top employer'
-                : org.hasProfile
-                  ? '✓ On Imyanya'
-                  : 'No profile yet';
+              const roleCount = Number(org.jobPostNumber || 0);
+              const statusText = isTop
+                ? 'Featured Employer'
+                : org.isSignedUp
+                  ? 'Signed up on Imyanya'
+                  : org.sourceName || 'Verified Open Source';
+
               return (
-              <SwiperSlide key={org.key}>
-                <Card
-                  sx={{
-                    position: 'relative',
-                    boxShadow: 0,
-                    alignItems: 'center',
-                    p: 2,
-                    mb: 0.5,
-                    mt: 1,
-                    cursor: 'pointer',
-                    minHeight: 185,
-                    borderRadius: 3,
-                    transition: 'all 0.3s ease',
-                    border: '1px solid',
-                    borderColor: isTop ? '#e6c200' : org.hasProfile ? 'grey.200' : 'primary.light',
-                    borderStyle: org.hasProfile ? 'solid' : 'dashed',
-                    bgcolor: isTop ? '#fffdf2' : org.hasProfile ? 'background.paper' : '#faf9ff',
-                    '&:hover': {
-                      transform: 'translateY(-4px)',
-                      boxShadow: (theme) => theme.customShadows.glow,
-                      borderColor: 'primary.main',
-                      '& .company-name': {
-                        color: 'primary.main',
-                      }
-                    },
-                  }}
-                  onClick={() => nav(`/companies/${org.slug}`)}
-                >
-                  <Box
+                <SwiperSlide key={org.key}>
+                  <Card
+                    component="button"
+                    type="button"
+                    aria-label={`Open company profile for ${org.companyName}`}
+                    onClick={() => nav(`/companies/${org.slug}`)}
                     sx={{
-                      position: 'absolute',
-                      top: 8,
-                      right: 8,
-                      bgcolor: badgeBg,
-                      color: badgeColor,
-                      borderRadius: 2,
-                      px: 1,
-                      py: 0.25,
-                      zIndex: 1,
+                      width: '100%',
+                      textAlign: 'center',
+                      position: 'relative',
+                      boxShadow: 0,
+                      display: 'flex',
+                      flexDirection: 'column',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      p: 2,
+                      mb: 0.5,
+                      mt: 1,
+                      cursor: 'pointer',
+                      minHeight: 220,
+                      borderRadius: 3,
+                      transition: 'transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease',
+                      border: '1px solid',
+                      borderColor: isTop ? '#e6c200' : 'divider',
+                      bgcolor: isTop ? '#fffdf2' : 'background.paper',
+                      '&:hover': {
+                        transform: 'translateY(-4px)',
+                        boxShadow: (theme) => theme.customShadows.glow,
+                        borderColor: 'primary.main',
+                        '& .company-name': {
+                          color: 'primary.main',
+                        },
+                      },
                     }}
                   >
-                    <Typography variant="caption" sx={{ fontWeight: isTop ? 800 : 700, fontSize: 10 }}>
-                      {badgeLabel}
+                    <Typography
+                      variant="caption"
+                      sx={{
+                        fontWeight: 700,
+                        fontSize: 11,
+                        color: org.isSignedUp ? 'success.main' : 'primary.main',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: 0.5,
+                        mb: 1,
+                        maxWidth: '100%',
+                        whiteSpace: 'nowrap',
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis',
+                      }}
+                    >
+                      <VerifiedOutlinedIcon sx={{ fontSize: 14, flexShrink: 0 }} />
+                      {statusText}
                     </Typography>
-                  </Box>
-                  <Stack direction="row" justifyContent="center">
-                    <Box sx={{ position: 'relative', width: 120, height: 120 }}>
-                      <Avatar
-                        variant="rounded"
+
+                    <CompanySlideLogo
+                      primarySrc={org.companyImageUrl}
+                      fallbackSrc={org.fallbackLogoUrl}
+                      companyName={org.companyName}
+                    />
+
+                    <Box sx={{ width: '100%', mt: 1.5 }}>
+                      <Typography
+                        variant="subtitle1"
+                        component="span"
+                        className="company-name"
                         sx={{
-                          width: 120,
-                          height: 120,
-                          bgcolor: 'primary.main',
-                          color: 'white',
+                          display: 'block',
+                          textAlign: 'center',
                           fontWeight: 700,
-                          fontSize: 36,
-                          borderRadius: 2,
+                          fontSize: 15,
+                          color: 'text.primary',
+                          whiteSpace: 'nowrap',
+                          overflow: 'hidden',
+                          textOverflow: 'ellipsis',
+                          transition: 'color 0.2s ease',
                         }}
                       >
-                        {initialsOf(org.companyName)}
-                      </Avatar>
-                      {org.logo && (
-                        <Box
-                          component="img"
-                          src={org.logo}
-                          alt={org.companyName}
-                          loading="lazy"
-                          onError={(e) => {
-                            e.currentTarget.style.display = 'none';
-                          }}
-                          sx={{
-                            position: 'absolute',
-                            inset: 0,
-                            width: '100%',
-                            height: '100%',
-                            objectFit: 'cover',
-                            borderRadius: 2,
-                            p: 1,
-                            bgcolor: 'grey.50',
-                          }}
-                        />
-                      )}
+                        {org.companyName}
+                      </Typography>
+
+                      <Typography
+                        variant="caption"
+                        color="text.secondary"
+                        sx={{
+                          display: 'block',
+                          mt: 0.5,
+                          fontVariantNumeric: 'tabular-nums',
+                          whiteSpace: 'nowrap',
+                          overflow: 'hidden',
+                          textOverflow: 'ellipsis',
+                        }}
+                      >
+                        {roleCount > 0
+                          ? `${roleCount} open ${roleCount === 1 ? 'role' : 'roles'}`
+                          : 'Employer Profile'}
+                        {org.fieldOperation ? ` · ${org.fieldOperation}` : ''}
+                      </Typography>
                     </Box>
-                  </Stack>
-                  <Typography
-                    variant="h6"
-                    component="h6"
-                    className="company-name"
-                    sx={{
-                      textAlign: 'center',
-                      fontWeight: 600,
-                      fontSize: 16,
-                      mt: 2,
-                      color: 'grey.800',
-                      whiteSpace: 'nowrap',
-                      overflow: 'hidden',
-                      textOverflow: 'ellipsis',
-                      transition: 'color 0.3s ease',
-                    }}
-                  >
-                    {org.companyName}
-                  </Typography>
-                  <Stack direction="row" justifyContent="center" sx={{ mt: 1 }}>
-                    {org.hasProfile ? (
-                      <Chip
-                        label={org.jobPostNumber > 0 ? `${org.jobPostNumber} open role${org.jobPostNumber === 1 ? '' : 's'}` : 'On Imyanya'}
-                        size="small"
-                        color={org.jobPostNumber > 0 ? 'success' : 'primary'}
-                        sx={{ fontWeight: 700, fontSize: 11 }}
-                      />
-                    ) : (
-                      <Chip
-                        label="Come back soon"
-                        size="small"
-                        variant="outlined"
-                        sx={{ fontWeight: 700, fontSize: 11, borderStyle: 'dashed' }}
-                      />
-                    )}
-                  </Stack>
-                  {!org.hasProfile && (
-                    <Button
-                      component="a"
-                      href={buildClaimUrl({
-                        companyName: org.companyName,
-                        address: org.address,
-                        lat: org.lat,
-                        lng: org.lng,
-                      })}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      onClick={(e) => e.stopPropagation()}
-                      variant="outlined"
-                      size="small"
-                      fullWidth
-                      sx={{ mt: 1, textTransform: 'none', fontWeight: 700 }}
-                    >
-                      Own this? Create profile
-                    </Button>
-                  )}
-                </Card>
-              </SwiperSlide>
+                  </Card>
+                </SwiperSlide>
               );
             })}
       </Swiper>

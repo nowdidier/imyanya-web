@@ -113,6 +113,7 @@
     ]
   },
   "devDependencies": {
+    "@firebase/eslint-plugin-security-rules": "^0.0.2",
     "cross-env": "^10.1.0",
     "workbox-cli": "^7.4.1",
     "wrangler": "^4.90.0"

@@ -10,6 +10,7 @@ export const LANGUAGE_STORAGE_KEY = "imyanya-lang-v1";
 export const TRANSLATIONS = {
   en: {
     nav: {
+      home: "Home",
       jobs: "Jobs",
       company: "Company",
       talent: "Give Directly",
@@ -29,7 +30,7 @@ export const TRANSLATIONS = {
       language: "Language",
     },
     hero: {
-      badge: "LIVE • RWANDA'S #1 JOB PORTAL",
+      badge: "LIVE • RWANDA JOBS & OPPORTUNITIES",
       titlePrefix: "Find Jobs in Rwanda",
       titleHighlight: "— Imyanya y'akazi",
       subtitle:
@@ -72,10 +73,14 @@ export const TRANSLATIONS = {
       breadcrumbJobs: "Jobs in Rwanda",
       title: "Jobs & Opportunities in Rwanda",
       subtitle:
-        "Browse verified Rwanda job vacancies alongside bilateral scholarships, fellowships, youth grants, public tenders, internships, and remote global opportunities open to Rwandans.",
+        "Browse direct Rwanda job vacancies alongside live auto-refreshed opportunities — scholarships, fellowships, grants, tenders, internships, and remote global roles open to Rwandans.",
       tabVacancies: "Jobs & Vacancies",
+      vacanciesModeDesc:
+        "Direct Rwanda employer vacancies with RWF salary, experience & contract filters",
       tabOpportunities: "All Opportunities",
-      tabOpportunitiesSub: "Scholarships, Grants, Tenders & Remote",
+      tabOpportunitiesSub: "Open-Source Live Feed",
+      opportunitiesModeDesc:
+        "Auto-discovered every 60s from open feeds — scholarships, grants, tenders & remote",
       readyTitle: "Ready to apply?",
       readySubAuth:
         "Browse jobs and apply through Imyanya or the official website when available.",
@@ -84,7 +89,13 @@ export const TRANSLATIONS = {
       signInApply: "Sign in to apply",
       mapTitle: "Jobs & opportunities on the map",
       mapSubtitle:
-        "Explore local roles across Rwanda and international scholarships pinned by capital. Click a pin to inspect.",
+        "Explore local roles across Rwanda and international opportunities pinned by capital. Click a pin to inspect.",
+      mapVacanciesTitle: "Vacancies Pinned Across Rwanda",
+      mapVacanciesSubtitle:
+        "Click any green job pin to inspect direct employer openings across Kigali and every district.",
+      mapOpportunitiesTitle: "Rwanda & Global Opportunities Map",
+      mapOpportunitiesSubtitle:
+        "Explore live open-source opportunities offering roles to Rwanda alongside international fellowships and scholarships pinned by capital.",
       suggestedJobs: "Suggested jobs",
     },
     opp: {
@@ -103,7 +114,11 @@ export const TRANSLATIONS = {
       searchPlaceholderCompact:
         "Search jobs, scholarships, grants, tenders, or remote roles...",
       searchPlaceholderFull:
-        "Search jobs, scholarships, grants, tenders, districts...",
+        "Search roles, scholarships, grants, tenders...",
+      livePipelineTitle: "Open-Source Rwanda Discovery Pipeline",
+      livePipelineDesc:
+        "Continuously discovers, verifies, updates, and publishes opportunities open to Rwandans from Greenhouse boards, RSS feeds, remote boards, and Rwanda official portals.",
+      refreshAllSources: "Refresh all open sources",
       refreshFeeds: "Refresh feeds",
       refreshing: "Refreshing…",
       refresh: "Refresh",
@@ -112,9 +127,9 @@ export const TRANSLATIONS = {
         "Loading local Rwanda jobs, scholarships, fellowships, grants, tenders, internships, and remote roles…",
       subtitleCount:
         "{{count}} live opportunities from {{sources}} free public feeds and official Rwanda portals.",
-      searchResults: "Search results",
+      searchResults: "Open-source opportunity feed",
       opportunitiesCount: "{{count}} opportunities",
-      sourcesConnected: "{{sources}} free public sources connected",
+      sourcesConnected: "{{sources}} open sources active",
       noMatch: "No opportunities matched your filters",
       resetFilters: "Reset filters",
       categoriesTitle: "Opportunity categories",
@@ -181,6 +196,8 @@ export const TRANSLATIONS = {
       aboutTitle: "About Imyanya",
       faqTitle: "Frequently Asked Questions",
       contactTitle: "Contact Imyanya",
+      contactSubtitle:
+        "Reach our team for job seeker support, employer onboarding, paid application assistance, or verification requests.",
     },
     community: {
       badge: "DIRECT JOBS COMMUNITY",
@@ -198,7 +215,7 @@ export const TRANSLATIONS = {
     talent: {
       title: "Signed-Up Public Profiles & Talent Map",
       subtitle:
-        "Browse registered job seekers who created an account on Imyanya. Employers and hiring teams can view skills and contact signed-up members directly.",
+        "Browse every signed-up job seeker on Imyanya publicly here — no sign-in needed to view or contact candidates, unless a user deletes their account.",
       signUpBtn: "Sign up free to appear publicly",
       manageProfileBtn: "Update my profile",
       joinDirectBtn: "Direct Jobs WhatsApp & Telegram",
@@ -226,6 +243,7 @@ export const TRANSLATIONS = {
   },
   rw: {
     nav: {
+      home: "Ahabanza",
       jobs: "Imyanya",
       company: "Ibigo",
       talent: "Give Directly",
@@ -245,7 +263,7 @@ export const TRANSLATIONS = {
       language: "Ururimi",
     },
     hero: {
-      badge: "LIVE • URUBUGA RWA #1 RW'AKAZI MU RWANDA",
+      badge: "AKO KANYA • IMYANYA Y'AKAZI MU RWANDA",
       titlePrefix: "Shaka Akazi mu Rwanda",
       titleHighlight: "— Imyanya y'akazi",
       subtitle:
@@ -288,10 +306,14 @@ export const TRANSLATIONS = {
       breadcrumbJobs: "Imyanya y'akazi mu Rwanda",
       title: "Akazi n'Amahirwe Yose mu Rwanda",
       subtitle:
-        "Reba imyanya y'akazi yagenzuwe mu Rwanda hamwe na buruse zo kwiga hanze, inkunga z'urubyiruko na ba rwiyemezamirimo, amasoko ya Umucyo, imenyerezamwuga n'akazi ko kuri murandasi.",
+        "Reba imyanya y'akazi yagenzuwe mu Rwanda hamwe n'amahirwe avugururwa buri kanya — buruse, inkunga, amasoko ya Umucyo, imenyerezamwuga n'akazi ko kuri murandasi.",
       tabVacancies: "Imyanya y'Akazi",
+      vacanciesModeDesc:
+        "Akazi mu Rwanda hamwe n'ibyiciro by'umushahara muri RWF n'uburambe",
       tabOpportunities: "Amahirwe Yose",
-      tabOpportunitiesSub: "Buruse, Inkunga, Amasoko & Kure",
+      tabOpportunitiesSub: "Isoko ry'ubuntu buri 60s",
+      opportunitiesModeDesc:
+        "Bishakishwa buri masegonda 60 — buruse, inkunga, amasoko n'akazi ko kuri murandasi",
       readyTitle: "Witeguye gusaba akazi?",
       readySubAuth:
         "Hitamo umwanya ushaka maze usabe ukoresheje Imyanya cyangwa urubuga nyir'izina.",
@@ -300,7 +322,13 @@ export const TRANSLATIONS = {
       signInApply: "Injira usabe akazi",
       mapTitle: "Akazi n'amahirwe ku ikarita",
       mapSubtitle:
-        "Shakisha imyanya mu turere tw'u Rwanda ndetse na buruse ziri mu mijyi mikuru y'amahanga. Kanda ku ikimenyetso urebe ibirambuye.",
+        "Shakisha imyanya mu turere tw'u Rwanda ndetse n'amahirwe ari mu mijyi mikuru y'amahanga.",
+      mapVacanciesTitle: "Imyanya y'Akazi ku Ikarita y'u Rwanda",
+      mapVacanciesSubtitle:
+        "Kanda ku ikimenyetso cy'akazi urebe imyanya iboneka i Kigali no mu tundi turere.",
+      mapOpportunitiesTitle: "Ikarita y'Amahirwe mu Rwanda n'Isi",
+      mapOpportunitiesSubtitle:
+        "Reba amahirwe avuye ku masoko y'ubuntu atangwa mu Rwanda n'ayo mu mahanga.",
       suggestedJobs: "Imyanya yagufasha",
     },
     opp: {
@@ -319,7 +347,11 @@ export const TRANSLATIONS = {
       searchPlaceholderCompact:
         "Shaka akazi, buruse, inkunga, amasoko cyangwa akazi ka kure...",
       searchPlaceholderFull:
-        "Shaka akazi, buruse, inkunga, amasoko, akarere...",
+        "Shaka akazi, buruse, inkunga, amasoko...",
+      livePipelineTitle: "Ishakisha ry'Amahirwe ku Masoko y'Ubuntu",
+      livePipelineDesc:
+        "Bishakisha, bikagenzura kandi bikavugurura amahirwe agenerwa abari mu Rwanda avuye kuri Greenhouse, RSS, Remote n'imbuga za Leta.",
+      refreshAllSources: "Vugurura amasoko yose",
       refreshFeeds: "Vugurura amakuru",
       refreshing: "Birimo kuvugururwa…",
       refresh: "Vugurura",
@@ -328,7 +360,7 @@ export const TRANSLATIONS = {
         "Turimo gushakisha akazi mu Rwanda, buruse, amahugurwa, inkunga, amasoko n'akazi ko kuri murandasi…",
       subtitleCount:
         "Amahirwe {{count}} aboneka ako kanya avuye ku masoko {{sources}} y'ubuntu n'imbuga zemewe mu Rwanda.",
-      searchResults: "Ibyabonetse",
+      searchResults: "Amahirwe avuye ku masoko y'ubuntu",
       opportunitiesCount: "amahirwe {{count}}",
       sourcesConnected: "Amasoko {{sources}} y'ubuntu arahujwe",
       noMatch: "Nta mahirwe ahuye n'ibyo washatse yabonetse",
@@ -397,6 +429,8 @@ export const TRANSLATIONS = {
       aboutTitle: "Ibyerekeye Imyanya",
       faqTitle: "Ibibazo Bikunze Kubazwa",
       contactTitle: "Twandikire kuri Imyanya",
+      contactSubtitle:
+        "Twandikire ku bufasha bw'abashaka akazi, abakoresha, ubufasha bwo gusaba akazi, cyangwa igenzura.",
     },
     community: {
       badge: "AMAKURU Y'AKAZI AKO KANYA",
@@ -414,7 +448,7 @@ export const TRANSLATIONS = {
     talent: {
       title: "Umwirondoro w'Abiyandikishije n'Ikarita y'Abakozi",
       subtitle:
-        "Reba abafite ubumenyi biyandikishije kuri Imyanya biteguye gukora mu Rwanda hose. Abakoresha bashobora gukanda ku mwirondoro bakabavugisha ako kanya.",
+        "Reba abafite ubumenyi bose biyandikishije kuri Imyanya hano ku mugaragaro — ntibisaba kwinjira mu konti kugira ngo ubarebe cyangwa ubahamagare, keretse uwisibye konti ye.",
       signUpBtn: "Iyandikishe ku buntu ugaragare hano",
       manageProfileBtn: "Vugurura umwirondoro wanjye",
       joinDirectBtn: "Akazi Ako Kanya (WhatsApp & Telegram)",
@@ -442,6 +476,7 @@ export const TRANSLATIONS = {
   },
   fr: {
     nav: {
+      home: "Accueil",
       jobs: "Emplois",
       company: "Entreprises",
       talent: "Give Directly",
@@ -461,7 +496,7 @@ export const TRANSLATIONS = {
       language: "Langue",
     },
     hero: {
-      badge: "EN DIRECT • PORTAIL N°1 AU RWANDA",
+      badge: "EN DIRECT • OFFRES D'EMPLOI AU RWANDA",
       titlePrefix: "Trouvez un emploi au Rwanda",
       titleHighlight: "— Imyanya y'akazi",
       subtitle:
@@ -505,10 +540,14 @@ export const TRANSLATIONS = {
       breadcrumbJobs: "Emplois au Rwanda",
       title: "Emplois & Opportunités au Rwanda",
       subtitle:
-        "Parcourez les offres vérifiées au Rwanda ainsi que les bourses bilatérales, bourses de recherche, subventions, marchés publics, stages et postes en télétravail.",
+        "Parcourez les offres vérifiées au Rwanda ainsi que les opportunités actualisées en continu — bourses, subventions, marchés publics, stages et postes en télétravail.",
       tabVacancies: "Emplois & Offres",
+      vacanciesModeDesc:
+        "Offres locales vérifiées avec filtres salaire RWF, expérience et contrat",
       tabOpportunities: "Toutes les opportunités",
-      tabOpportunitiesSub: "Bourses, Subventions, Appels d'offres & Télétravail",
+      tabOpportunitiesSub: "Flux open-source 60s",
+      opportunitiesModeDesc:
+        "Découverte automatique — bourses, subventions, appels d'offres et télétravail",
       readyTitle: "Prêt à postuler ?",
       readySubAuth:
         "Consultez les offres et postulez sur Imyanya ou via le site officiel.",
@@ -517,7 +556,13 @@ export const TRANSLATIONS = {
       signInApply: "Se connecter pour postuler",
       mapTitle: "Emplois et opportunités sur la carte",
       mapSubtitle:
-        "Explorez les postes au Rwanda et les bourses internationales épinglées par capitale.",
+        "Explorez les postes au Rwanda et les opportunités internationales épinglées par capitale.",
+      mapVacanciesTitle: "Postes ouverts au Rwanda sur la carte",
+      mapVacanciesSubtitle:
+        "Cliquez sur une épingle verte pour consulter les offres locales à Kigali et dans chaque district.",
+      mapOpportunitiesTitle: "Carte des opportunités Rwanda & Monde",
+      mapOpportunitiesSubtitle:
+        "Explorez les flux open-source offrant des opportunités au Rwanda et à l'international.",
       suggestedJobs: "Emplois suggérés",
     },
     opp: {
@@ -536,7 +581,11 @@ export const TRANSLATIONS = {
       searchPlaceholderCompact:
         "Rechercher emplois, bourses, subventions, marchés ou télétravail...",
       searchPlaceholderFull:
-        "Rechercher emplois, bourses, subventions, appels d'offres, districts...",
+        "Rechercher offres, bourses, subventions...",
+      livePipelineTitle: "Découverte Open-Source pour le Rwanda",
+      livePipelineDesc:
+        "Découvre, vérifie, met à jour et publie automatiquement les opportunités ouvertes au Rwanda depuis Greenhouse, flux RSS, télétravail et portails officiels.",
+      refreshAllSources: "Actualiser toutes les sources",
       refreshFeeds: "Actualiser les flux",
       refreshing: "Actualisation…",
       refresh: "Actualiser",
@@ -545,9 +594,9 @@ export const TRANSLATIONS = {
         "Chargement des emplois au Rwanda, bourses, subventions, appels d'offres, stages et télétravail…",
       subtitleCount:
         "{{count}} opportunités actives issues de {{sources}} sources publiques gratuites et portails rwandais officiels.",
-      searchResults: "Résultats de recherche",
+      searchResults: "Flux d'opportunités open-source",
       opportunitiesCount: "{{count}} opportunités",
-      sourcesConnected: "{{sources}} sources gratuites connectées",
+      sourcesConnected: "{{sources}} sources ouvertes actives",
       noMatch: "Aucune opportunité ne correspond à vos filtres",
       resetFilters: "Réinitialiser les filtres",
       categoriesTitle: "Catégories d'opportunités",
@@ -614,6 +663,8 @@ export const TRANSLATIONS = {
       aboutTitle: "À propos d'Imyanya",
       faqTitle: "Foire aux questions",
       contactTitle: "Contacter Imyanya",
+      contactSubtitle:
+        "Contactez notre équipe pour l'assistance candidats, l'espace employeurs, l'aide à la candidature ou la vérification.",
     },
     community: {
       badge: "OFFRES DIRECTES EN TEMPS RÉEL",
@@ -631,7 +682,7 @@ export const TRANSLATIONS = {
     talent: {
       title: "Profils Publics des Membres Inscrits & Carte",
       subtitle:
-        "Découvrez les chercheurs d'emploi inscrits sur Imyanya. Les employeurs peuvent consulter leurs profils et contacter uniquement des membres inscrits.",
+        "Découvrez publiquement tous les candidats inscrits sur Imyanya ici — aucune connexion requise pour les consulter ou les contacter, sauf suppression de compte.",
       signUpBtn: "S'inscrire gratuitement pour apparaître ici",
       manageProfileBtn: "Mettre à jour mon profil",
       joinDirectBtn: "Emplois directs WhatsApp & Telegram",

@@ -3,19 +3,20 @@ import {
   Box,
   Button,
   Card,
-  Chip,
   Grid,
   Stack,
-  Tab,
-  Tabs,
   Typography,
 } from "@mui/material";
 import LoginIcon from "@mui/icons-material/Login";
 import WorkOutlineIcon from "@mui/icons-material/WorkOutline";
 import PublicIcon from "@mui/icons-material/Public";
-import PersonPinCircleIcon from "@mui/icons-material/PersonPinCircle";
 import { useSelector } from "react-redux";
-import { Link as RouterLink, useLocation, useNavigate, useSearchParams } from "react-router-dom";
+import {
+  Link as RouterLink,
+  useLocation,
+  useNavigate,
+  useSearchParams,
+} from "react-router-dom";
 
 import { TabTitle } from "../../../utils/generalFunction";
 import { getRedirectParam } from "../../../utils/funcUtils";
@@ -29,7 +30,6 @@ import OrganisationsMap from "../../../components/OrganisationsMap";
 import RwandaOpportunitiesHub from "../../../components/RwandaOpportunitiesHub";
 import AppIntroductionCard from "../../../components/AppIntroductionCard";
 import MainJobRightBanner from "../../../components/MainJobRightBanner";
-import HiringCTA from "../../../components/HiringCTA";
 import NeedHelpSubscribe from "../../../components/NeedHelpSubscribe";
 import DirectJobsCommunityBanner from "../../../components/DirectJobsCommunityBanner";
 
@@ -62,7 +62,7 @@ const JobPage = ({ defaultTab = "jobs" }) => {
     nav(`/${ROUTES.AUTH.LOGIN}${getRedirectParam(location.pathname)}`);
   };
 
-  const handleTabChange = (event, nextTab) => {
+  const handleTabChange = (nextTab) => {
     const normalized = normalizeTab(nextTab);
     if (location.pathname.includes("opportunities")) {
       nav(
@@ -82,16 +82,17 @@ const JobPage = ({ defaultTab = "jobs" }) => {
     setSearchParams(nextParams, { replace: true });
   };
 
+  const isOpportunities = activeTab === "opportunities";
+
   return (
     <Box sx={{ mt: 2 }}>
       <SeoBreadcrumbs
         items={[
           { label: t("jobsPage.breadcrumbHome"), href: "/" },
           {
-            label:
-              activeTab === "opportunities"
-                ? t("jobsPage.tabOpportunities")
-                : t("jobsPage.breadcrumbJobs"),
+            label: isOpportunities
+              ? t("jobsPage.tabOpportunities")
+              : t("jobsPage.breadcrumbJobs"),
           },
         ]}
       />
@@ -119,7 +120,7 @@ const JobPage = ({ defaultTab = "jobs" }) => {
         >
           jobs by location
         </Typography>
-        {", "}
+        {", and "}
         <Typography
           component={RouterLink}
           to={`/${ROUTES.JOB_SEEKER.JOBS_BY_TYPE_EN}`}
@@ -127,184 +128,285 @@ const JobPage = ({ defaultTab = "jobs" }) => {
         >
           jobs by type
         </Typography>
-        {", and "}
-        <Typography
-          component={RouterLink}
-          to={`/${ROUTES.JOB_SEEKER.COMPANY_EN}`}
-          sx={{ color: "primary.main", textDecoration: "none", fontWeight: 600 }}
-        >
-          companies hiring in Rwanda
-        </Typography>
-        {", or "}
-        <Typography
-          component={RouterLink}
-          to={`/${ROUTES.JOB_SEEKER.TALENT}`}
-          sx={{ color: "info.main", textDecoration: "none", fontWeight: 700 }}
-        >
-          browse public candidate profiles on the map
-        </Typography>
         .
       </Typography>
 
-      {/* Unified Jobs / All Opportunities Tab Switcher inside Jobs Nav Tab */}
-      <Card
-        variant="outlined"
-        sx={{
-          mb: 3,
-          p: 0.75,
-          borderRadius: 3,
-          bgcolor: "background.paper",
-        }}
+      {/* Distinct 2-Mode Switcher separating Jobs & Vacancies from All Opportunities */}
+      <Grid
+        container
+        spacing={1.5}
+        role="tablist"
+        aria-label="Jobs and opportunities sections"
+        sx={{ mb: 3 }}
       >
-        <Tabs
-          value={activeTab}
-          onChange={handleTabChange}
-          variant="scrollable"
-          scrollButtons="auto"
-          aria-label="Jobs and opportunities sections"
-          sx={{
-            p: 0,
-            minHeight: 48,
-            bgcolor: "transparent",
-          }}
-        >
-          <Tab
-            value="jobs"
+        <Grid item xs={12} md={6}>
+          <Button
+            type="button"
+            fullWidth
+            role="tab"
+            aria-selected={!isOpportunities}
             data-testid="jobs-subtab-vacancies"
-            icon={<WorkOutlineIcon fontSize="small" />}
-            iconPosition="start"
-            label={t("jobsPage.tabVacancies")}
-            sx={{
+            onClick={() => handleTabChange("jobs")}
+            sx={(theme) => ({
+              justifyContent: "flex-start",
+              textAlign: "left",
+              textTransform: "none",
+              p: 2,
               borderRadius: 2.5,
-              px: 2.5,
-              fontWeight: 700,
-              minHeight: 44,
-              maxWidth: "none",
-              whiteSpace: "nowrap",
-            }}
-          />
-          <Tab
-            value="opportunities"
-            data-testid="jobs-subtab-opportunities"
-            icon={<PublicIcon fontSize="small" />}
-            iconPosition="start"
-            label={
-              <Stack direction="row" spacing={1} alignItems="center" sx={{ whiteSpace: "nowrap" }}>
-                <span>{t("jobsPage.tabOpportunities")}</span>
-                <Chip
-                  label={t("jobsPage.tabOpportunitiesSub")}
-                  size="small"
-                  color="secondary"
-                  sx={{
-                    height: 22,
-                    fontSize: 11,
-                    fontWeight: 800,
-                    display: { xs: "none", sm: "inline-flex" },
-                  }}
-                />
-              </Stack>
-            }
-            sx={{
-              borderRadius: 2.5,
-              px: 2.5,
-              fontWeight: 700,
-              minHeight: 44,
-              maxWidth: "none",
-              flexShrink: 0,
-            }}
-          />
-        </Tabs>
-      </Card>
-
-      {!isJobSeeker && activeTab === "jobs" && (
-        <Card
-          variant="outlined"
-          sx={{
-            mb: 3,
-            p: 2,
-            borderRadius: 2,
-            borderColor: (theme) =>
-              theme.palette.mode === "dark"
-                ? "rgba(56, 189, 248, 0.28)"
-                : "#d2e3fc",
-            background: (theme) =>
-              theme.palette.mode === "dark"
-                ? "linear-gradient(90deg, rgba(30, 58, 138, 0.28) 0%, #121826 100%)"
-                : "linear-gradient(90deg, #f8fbff 0%, #ffffff 100%)",
-          }}
-        >
-          <Stack
-            direction={{ xs: "column", sm: "row" }}
-            spacing={1.5}
-            alignItems={{ xs: "stretch", sm: "center" }}
-            justifyContent="space-between"
+              border: "1px solid",
+              borderColor: !isOpportunities
+                ? "#441da0"
+                : theme.palette.divider,
+              borderTopWidth: !isOpportunities ? 3 : 1,
+              bgcolor: !isOpportunities
+                ? theme.palette.mode === "dark"
+                  ? "rgba(109, 40, 217, 0.16)"
+                  : "#f8f5ff"
+                : "background.paper",
+              boxShadow: "none",
+              "&:hover": {
+                borderColor: "#441da0",
+                bgcolor:
+                  theme.palette.mode === "dark"
+                    ? "rgba(109, 40, 217, 0.12)"
+                    : "#f8f5ff",
+              },
+            })}
           >
-            <Box>
-              <Typography fontWeight={700} color="text.primary">
-                {t("jobsPage.readyTitle")}
-              </Typography>
-              <Typography variant="body2" color="text.secondary">
-                {isAuthenticated
-                  ? t("jobsPage.readySubAuth")
-                  : t("jobsPage.readySubGuest")}
-              </Typography>
-            </Box>
-            {!isAuthenticated && (
-              <Button
-                variant="contained"
-                startIcon={<LoginIcon />}
-                onClick={handleSignIn}
+            <Stack direction="row" spacing={1.5} alignItems="flex-start" sx={{ width: "100%" }}>
+              <Box
                 sx={{
-                  textTransform: "none",
-                  fontWeight: 700,
-                  borderRadius: "20px",
-                  boxShadow: "none",
+                  mt: 0.25,
+                  width: 36,
+                  height: 36,
+                  borderRadius: 2,
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  flexShrink: 0,
+                  bgcolor: !isOpportunities ? "#441da0" : "action.hover",
+                  color: !isOpportunities ? "#ffffff" : "text.secondary",
                 }}
               >
-                {t("jobsPage.signInApply")}
-              </Button>
-            )}
-          </Stack>
-        </Card>
-      )}
-
-      <Box sx={{ mb: 3 }}>
-        <DirectJobsCommunityBanner />
-      </Box>
-
-      <Box sx={{ mb: 4 }}>
-        <Stack direction="row" justifyContent="flex-end" sx={{ mb: 1 }}>
-          <Button
-            component={RouterLink}
-            to={`/${ROUTES.JOB_SEEKER.TALENT}`}
-            size="small"
-            variant="outlined"
-            startIcon={<PersonPinCircleIcon />}
-            sx={{ borderRadius: 999, fontWeight: 700, textTransform: "none" }}
-          >
-            {t("nav.talent")} &amp; Map →
+                <WorkOutlineIcon fontSize="small" />
+              </Box>
+              <Box sx={{ minWidth: 0, flex: 1 }}>
+                <Stack
+                  direction="row"
+                  spacing={1}
+                  alignItems="center"
+                  justifyContent="space-between"
+                  flexWrap="wrap"
+                >
+                  <Typography
+                    variant="subtitle1"
+                    fontWeight={800}
+                    color={!isOpportunities ? "primary.main" : "text.primary"}
+                  >
+                    {t("jobsPage.tabVacancies")}
+                  </Typography>
+                  <Typography
+                    variant="caption"
+                    fontWeight={700}
+                    sx={{
+                      color: !isOpportunities ? "primary.main" : "text.secondary",
+                    }}
+                  >
+                    Rwanda · RWF
+                  </Typography>
+                </Stack>
+                <Typography
+                  variant="body2"
+                  color="text.secondary"
+                  sx={{ mt: 0.25, lineHeight: 1.45 }}
+                >
+                  {t("jobsPage.vacanciesModeDesc")}
+                </Typography>
+              </Box>
+            </Stack>
           </Button>
-        </Stack>
-        <OrganisationsMap
-          compact
-          hideFilters
-          defaultShow={activeTab === "opportunities" ? "all" : "jobs"}
-          title={t("jobsPage.mapTitle")}
-          subtitle={t("jobsPage.mapSubtitle")}
-        />
-      </Box>
+        </Grid>
 
-      {activeTab === "opportunities" ? (
-        <Box>
+        <Grid item xs={12} md={6}>
+          <Button
+            type="button"
+            fullWidth
+            role="tab"
+            aria-selected={isOpportunities}
+            data-testid="jobs-subtab-opportunities"
+            onClick={() => handleTabChange("opportunities")}
+            sx={(theme) => ({
+              justifyContent: "flex-start",
+              textAlign: "left",
+              textTransform: "none",
+              p: 2,
+              borderRadius: 2.5,
+              border: "1px solid",
+              borderColor: isOpportunities
+                ? "#0f766e"
+                : theme.palette.divider,
+              borderTopWidth: isOpportunities ? 3 : 1,
+              bgcolor: isOpportunities
+                ? theme.palette.mode === "dark"
+                  ? "rgba(15, 118, 110, 0.16)"
+                  : "#f0fdfa"
+                : "background.paper",
+              boxShadow: "none",
+              "&:hover": {
+                borderColor: "#0f766e",
+                bgcolor:
+                  theme.palette.mode === "dark"
+                    ? "rgba(15, 118, 110, 0.12)"
+                    : "#f0fdfa",
+              },
+            })}
+          >
+            <Stack direction="row" spacing={1.5} alignItems="flex-start" sx={{ width: "100%" }}>
+              <Box
+                sx={{
+                  mt: 0.25,
+                  width: 36,
+                  height: 36,
+                  borderRadius: 2,
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  flexShrink: 0,
+                  bgcolor: isOpportunities ? "#0f766e" : "action.hover",
+                  color: isOpportunities ? "#ffffff" : "text.secondary",
+                }}
+              >
+                <PublicIcon fontSize="small" />
+              </Box>
+              <Box sx={{ minWidth: 0, flex: 1 }}>
+                <Stack
+                  direction="row"
+                  spacing={1}
+                  alignItems="center"
+                  justifyContent="space-between"
+                  flexWrap="wrap"
+                >
+                  <Typography
+                    variant="subtitle1"
+                    fontWeight={800}
+                    sx={{
+                      color: isOpportunities
+                        ? (theme) =>
+                            theme.palette.mode === "dark" ? "#2dd4bf" : "#0f766e"
+                        : "text.primary",
+                    }}
+                  >
+                    {t("jobsPage.tabOpportunities")}
+                  </Typography>
+                  <Typography
+                    variant="caption"
+                    fontWeight={700}
+                    sx={{
+                      color: isOpportunities
+                        ? (theme) =>
+                            theme.palette.mode === "dark" ? "#2dd4bf" : "#0f766e"
+                        : "text.secondary",
+                    }}
+                  >
+                    {t("jobsPage.tabOpportunitiesSub")}
+                  </Typography>
+                </Stack>
+                <Typography
+                  variant="body2"
+                  color="text.secondary"
+                  sx={{ mt: 0.25, lineHeight: 1.45 }}
+                >
+                  {t("jobsPage.opportunitiesModeDesc")}
+                </Typography>
+              </Box>
+            </Stack>
+          </Button>
+        </Grid>
+      </Grid>
+
+      {isOpportunities ? (
+        /* ALL OPPORTUNITIES VIEW — Open-source live discovery first, then Rwanda + Global opportunity map */
+        <Box data-testid="opportunities-tab-panel">
           <RwandaOpportunitiesHub />
+
+          <Box sx={{ mt: 4 }}>
+            <OrganisationsMap
+              compact
+              hideFilters
+              hideOrganisations
+              hideDirectory
+              jobSpotFilter="all"
+              defaultShow="jobs"
+              title={t("jobsPage.mapOpportunitiesTitle")}
+              subtitle={t("jobsPage.mapOpportunitiesSubtitle")}
+            />
+          </Box>
+
+          <Box sx={{ mt: 4 }}>
+            <DirectJobsCommunityBanner />
+          </Box>
         </Box>
       ) : (
-        <>
+        /* JOBS & VACANCIES VIEW — Structured search & RWF vacancies first, then Rwanda-only vacancy map */
+        <Box data-testid="vacancies-tab-panel">
+          {!isJobSeeker && (
+            <Card
+              variant="outlined"
+              sx={{
+                mb: 3,
+                p: 2,
+                borderRadius: 2,
+                borderColor: (theme) =>
+                  theme.palette.mode === "dark"
+                    ? "rgba(56, 189, 248, 0.28)"
+                    : "#d2e3fc",
+                background: (theme) =>
+                  theme.palette.mode === "dark"
+                    ? "linear-gradient(90deg, rgba(30, 58, 138, 0.28) 0%, #121826 100%)"
+                    : "linear-gradient(90deg, #f8fbff 0%, #ffffff 100%)",
+              }}
+            >
+              <Stack
+                direction={{ xs: "column", sm: "row" }}
+                spacing={1.5}
+                alignItems={{ xs: "stretch", sm: "center" }}
+                justifyContent="space-between"
+              >
+                <Box>
+                  <Typography fontWeight={700} color="text.primary">
+                    {t("jobsPage.readyTitle")}
+                  </Typography>
+                  <Typography variant="body2" color="text.secondary">
+                    {isAuthenticated
+                      ? t("jobsPage.readySubAuth")
+                      : t("jobsPage.readySubGuest")}
+                  </Typography>
+                </Box>
+                {!isAuthenticated && (
+                  <Button
+                    variant="contained"
+                    startIcon={<LoginIcon />}
+                    onClick={handleSignIn}
+                    sx={{
+                      textTransform: "none",
+                      fontWeight: 700,
+                      borderRadius: 2,
+                      boxShadow: "none",
+                      whiteSpace: "nowrap",
+                    }}
+                  >
+                    {t("jobsPage.signInApply")}
+                  </Button>
+                )}
+              </Stack>
+            </Card>
+          )}
+
           <Box>
             <JobPostSearch />
           </Box>
 
-          <Box sx={{ mt: 4 }}>
+          <Box sx={{ mt: 3 }}>
             <Grid container spacing={3}>
               <Grid item xs={12} lg={8}>
                 <MainJobPostCard />
@@ -316,7 +418,6 @@ const JobPage = ({ defaultTab = "jobs" }) => {
                   </Typography>
                 </Box>
                 <SuggestedJobPostCard fullWidth />
-                <HiringCTA variant="card" />
                 <Box sx={{ mt: 2 }}>
                   <DirectJobsCommunityBanner variant="compact" />
                 </Box>
@@ -334,13 +435,26 @@ const JobPage = ({ defaultTab = "jobs" }) => {
               </Grid>
             </Grid>
           </Box>
-        </>
+
+          <Box sx={{ mt: 4 }}>
+            <OrganisationsMap
+              compact
+              hideFilters
+              hideOrganisations
+              hideDirectory
+              jobSpotFilter="rwanda"
+              defaultShow="jobs"
+              title={t("jobsPage.mapVacanciesTitle")}
+              subtitle={t("jobsPage.mapVacanciesSubtitle")}
+            />
+          </Box>
+        </Box>
       )}
 
       <Box sx={{ mt: 4 }}>
         <NeedHelpSubscribe
           title="Get help with anything you need"
-          subtitle="Subscribe for help with job search, applications, interviews, CV writing, scholarships, or employer support."
+          subtitle="Subscribe for help with job search, applications, interviews, CV writing, scholarships, or support."
           source="jobs-in-rwanda-footer"
         />
       </Box>

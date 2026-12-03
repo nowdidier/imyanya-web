@@ -366,7 +366,7 @@ const Footer = () => {
                 <ListItemText
                   sx={{ cursor: 'pointer' }}
                   onClick={() => nav(`/${ROUTES.JOB_SEEKER.JOBS_EN}`)}
-                  primary="Jobs in Rwanda — #1 Portal"
+                  primary="Jobs in Rwanda — Open Vacancies"
                 />
               </ListItem>
               <ListItem>
@@ -576,7 +576,7 @@ const Footer = () => {
           align="center"
           sx={{ color: 'rgba(255,255,255,0.8)', maxWidth: 900, mx: 'auto', lineHeight: 1.8, px: 2 }}
         >
-          {APP_NAME} (Imyanya y&apos;akazi) — Rwanda&apos;s #1 job portal for jobs in Rwanda: Kigali vacancies,
+          {APP_NAME} (Imyanya y&apos;akazi) — Jobs &amp; Opportunities in Rwanda: Kigali vacancies,
           NGO jobs, internships, scholarships, grants, tenders, remote &amp; government roles. Free CV builder, job alerts &amp; 1-click apply.
         </Typography>
 

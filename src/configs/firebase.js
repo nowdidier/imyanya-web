@@ -1,5 +1,7 @@
-import { initializeApp } from 'firebase/app';
+import { getApp, getApps, initializeApp } from 'firebase/app';
 import { getDatabase } from 'firebase/database';
+
+const RTDB_APP_NAME = 'imyanya-rtdb';
 
 const firebaseConfig = {
   apiKey: process.env.REACT_APP_FIREBASE_API_KEY,
@@ -11,17 +13,13 @@ const firebaseConfig = {
   databaseURL: process.env.REACT_APP_FIREBASE_DATABASE_URL,
 };
 
-// Guard against missing REACT_APP_FIREBASE_* env vars (e.g. not set in the
-// Cloudflare Pages dashboard at build time). Without this, initializeApp
-// throws synchronously at import time and crashes the whole app.
 let database = null;
 try {
-  if (!firebaseConfig.apiKey || !firebaseConfig.projectId) {
-    console.warn(
-      'Firebase Realtime Database is disabled: missing REACT_APP_FIREBASE_API_KEY / REACT_APP_FIREBASE_PROJECT_ID.'
-    );
+  if (!firebaseConfig.apiKey || !firebaseConfig.projectId || !firebaseConfig.databaseURL) {
+    database = null;
   } else {
-    const app = initializeApp(firebaseConfig);
+    const existing = getApps().find((app) => app.name === RTDB_APP_NAME);
+    const app = existing ? getApp(RTDB_APP_NAME) : initializeApp(firebaseConfig, RTDB_APP_NAME);
     database = getDatabase(app);
   }
 } catch (error) {

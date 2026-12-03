@@ -104,6 +104,16 @@ export const slugifyProfileName = (fullName = "", existingSlugs = []) => {
   return `${candidateSlug}-${suffix}`;
 };
 
+export const toFirestoreSlug = (rawSlug = "") => {
+  const cleaned = String(rawSlug || "")
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9_-]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 128);
+  return cleaned || "talent-member";
+};
+
 export const formatRwandaWhatsappDigits = (phone = "") => {
   const digits = String(phone || "").replace(/[^\d]/g, "");
   if (!digits) return "";
@@ -258,9 +268,18 @@ export const normalizePublicProfile = (raw = {}, spreadIndex = 0) => {
     email: String(raw.email || "").trim(),
     telegramHandle: String(raw.telegramHandle || "").trim(),
     verified: Boolean(raw.verified),
-    isSignedUpUser: Boolean(raw.isSignedUpUser || raw.source === "imyanya-resume" || raw.source === "signed-up"),
+    isSignedUpUser: Boolean(
+      raw.isSignedUpUser ||
+        raw.isSignedUp ||
+        raw.source === "imyanya-resume" ||
+        raw.source === "signed-up"
+    ),
+    isDeleted: Boolean(raw.isDeleted),
+    isActive: raw.isActive !== false,
     userId: raw.userId || null,
-    source: raw.source || (raw.isSignedUpUser ? "signed-up" : "unknown"),
+    source:
+      raw.source ||
+      (raw.isSignedUpUser || raw.isSignedUp ? "signed-up" : "unknown"),
     viewsCount: Math.max(0, Number(raw.viewsCount || 0)),
     inquiriesCount: Math.max(0, Number(raw.inquiriesCount || 0)),
     updatedAt: raw.updatedAt || new Date().toISOString(),
@@ -270,6 +289,8 @@ export const normalizePublicProfile = (raw = {}, spreadIndex = 0) => {
 export const isSignedUpPublicProfile = (profile) =>
   Boolean(
     profile &&
+      profile.isDeleted !== true &&
+      profile.isActive !== false &&
       (profile.isSignedUpUser === true ||
         profile.source === "signed-up" ||
         profile.source === "imyanya-resume")
@@ -410,7 +431,8 @@ export const mapResumeApiRecordToPublicProfile = (resume, allConfig = {}, index 
   return normalizePublicProfile(
     {
       id: `resume-${resume.id || resume.slug}`,
-      slug: `talent-${resume.slug}`,
+      userId: user.id || null,
+      slug: toFirestoreSlug(`talent-${resume.slug}`),
       fullName: user.fullName || "Imyanya Candidate",
       headline: resume.title || careerName,
       category: TALENT_CATEGORY_OPTIONS.find((cat) =>
@@ -433,6 +455,78 @@ export const mapResumeApiRecordToPublicProfile = (resume, allConfig = {}, index 
     },
     index
   );
+};
+
+export const buildFirestorePublicProfilePayload = (rawProfile = {}) => {
+  const normalized = normalizePublicProfile(rawProfile);
+  if (!isSignedUpPublicProfile(normalized)) {
+    return null;
+  }
+
+  const clampNum = (val, min, max, fallback) => {
+    const n = Number(val);
+    if (!Number.isFinite(n)) return fallback;
+    return Math.min(max, Math.max(min, n));
+  };
+
+  const truncate = (val, maxLen, fallback = "") => {
+    const str = String(val ?? "").trim();
+    return (str || fallback).slice(0, maxLen);
+  };
+
+  const docId = toFirestoreSlug(normalized.slug);
+  const source =
+    normalized.source === "imyanya-resume" ? "imyanya-resume" : "signed-up";
+  const skills = (Array.isArray(normalized.skills) ? normalized.skills : [])
+    .map((s) => truncate(s, 60))
+    .filter(Boolean)
+    .slice(0, 20);
+  const languages = (Array.isArray(normalized.languages) ? normalized.languages : [])
+    .map((l) => truncate(l, 40))
+    .filter(Boolean)
+    .slice(0, 15);
+
+  const updatableFields = {
+    userId: truncate(normalized.userId || "", 128),
+    fullName: truncate(normalized.fullName, 120, "Imyanya Member"),
+    headline: truncate(normalized.headline, 160, "Open to Work"),
+    category: truncate(normalized.category, 80, "Technology"),
+    experienceLabel: truncate(normalized.experienceLabel, 80, "Available for work"),
+    experienceYears: clampNum(normalized.experienceYears, 0, 80, 0),
+    availability: truncate(normalized.availability, 80, "Immediate"),
+    district: truncate(normalized.district, 80, "Kigali"),
+    cityName: truncate(normalized.cityName, 80, "Kigali"),
+    sectorAddress: truncate(normalized.sectorAddress, 200, "Kigali, Rwanda"),
+    lat: clampNum(normalized.lat, -90, 90, -1.9441),
+    lng: clampNum(normalized.lng, -180, 180, 30.0619),
+    skills,
+    languages,
+    education: truncate(normalized.education, 200),
+    salaryExpectation: truncate(normalized.salaryExpectation, 80),
+    bio: truncate(normalized.bio, 1000),
+    whatsappPhone: truncate(normalized.whatsappPhone, 40),
+    email: truncate(normalized.email, 160),
+    telegramHandle: truncate(normalized.telegramHandle, 80),
+    verified: Boolean(normalized.verified),
+    source,
+  };
+
+  const createFields = {
+    id: truncate(normalized.id || `signedup-${docId}`, 128),
+    slug: docId,
+    ...updatableFields,
+    isSignedUpUser: true,
+    isDeleted: false,
+    isActive: true,
+    viewsCount: Math.max(0, Number(normalized.viewsCount || 0) || 0),
+    inquiriesCount: Math.max(0, Number(normalized.inquiriesCount || 0) || 0),
+  };
+
+  return {
+    docId,
+    createFields,
+    updatableFields,
+  };
 };
 
 export const filterPublicProfiles = (

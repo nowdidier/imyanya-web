@@ -45,6 +45,7 @@ import {
   TALENT_PROFILES_UPDATED_EVENT,
   fetchAllPublicProfiles,
   getSynchronizedPublicProfiles,
+  subscribePublicProfiles,
 } from "../../../services/publicProfilesService";
 import SeoBreadcrumbs from "../../../components/SeoBreadcrumbs";
 import OrganisationsMap from "../../../components/OrganisationsMap";
@@ -82,8 +83,15 @@ const TalentPage = () => {
       })
       .catch(() => {});
 
+    const unsubscribe = subscribePublicProfiles((liveList) => {
+      if (mounted && Array.isArray(liveList)) {
+        setProfiles(liveList);
+      }
+    });
+
     return () => {
       mounted = false;
+      unsubscribe();
     };
   }, [allConfig, currentUser, isAuthenticated]);
 
@@ -225,6 +233,7 @@ const TalentPage = () => {
         <OrganisationsMap
           compact
           hideDirectory
+          includeTalent
           defaultShow="talent"
           focusPin={focusPin}
           title={t("talent.mapTitle")}

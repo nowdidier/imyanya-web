@@ -6,7 +6,6 @@ import {
   Button,
   Card,
   CardContent,
-  Chip,
   Divider,
   FormControl,
   Grid,
@@ -21,17 +20,21 @@ import {
 import SearchIcon from "@mui/icons-material/Search";
 import RefreshIcon from "@mui/icons-material/Refresh";
 import LaunchIcon from "@mui/icons-material/Launch";
-
 import AutorenewIcon from "@mui/icons-material/Autorenew";
+import PublicIcon from "@mui/icons-material/Public";
 
 import {
   AUTO_REFRESH_INTERVAL_MS,
+  OPPS_AUTO_REFRESH_CHANGED_EVENT,
   OPPS_REFRESHED_EVENT,
   OPPS_VIEWS_UPDATED_EVENT,
   fetchAllRwandaOpportunities,
+  getConfiguredOpenSourcesCount,
   getLastOpportunitiesFetchTime,
+  getOpportunitiesAutoRefresh,
   incrementAggregatedOpportunityView,
   readCachedAggregatedItems,
+  setOpportunitiesAutoRefresh,
 } from "../../services/opportunitiesAggregatorService";
 import { OFFICIAL_RWANDA_OPPORTUNITY_PORTALS } from "../../data/rwandaOpportunitySources";
 import { ROUTES } from "../../configs/constants";
@@ -40,7 +43,6 @@ import JobPost from "../JobPost";
 import JobPostLarge from "../JobPostLarge";
 import NoDataCard from "../NoDataCard";
 import SectionHeader from "../SectionHeader";
-import HiringCTA from "../HiringCTA";
 import NeedHelpSubscribe from "../NeedHelpSubscribe";
 import MainJobRightBanner from "../MainJobRightBanner";
 import {
@@ -103,8 +105,15 @@ const RwandaOpportunitiesHub = ({
   const itemsCountRef = React.useRef(items.length);
   itemsCountRef.current = items.length;
   const [activeSourceCount, setActiveSourceCount] = React.useState(1);
+  const configuredSourceCount = React.useMemo(
+    () => getConfiguredOpenSourcesCount(),
+    []
+  );
+  const [pipelineStats, setPipelineStats] = React.useState(null);
   const [lastUpdatedAt, setLastUpdatedAt] = React.useState("");
-  const [autoRefreshEnabled, setAutoRefreshEnabled] = React.useState(true);
+  const [autoRefreshEnabled, setAutoRefreshEnabled] = React.useState(() =>
+    getOpportunitiesAutoRefresh()
+  );
   const [isLoading, setIsLoading] = React.useState(() => items.length === 0);
   const [isRefreshing, setIsRefreshing] = React.useState(false);
   const [query, setQuery] = React.useState("");
@@ -154,6 +163,7 @@ const RwandaOpportunitiesHub = ({
         });
         setItems(result.items || []);
         setActiveSourceCount(result.activeSourceCount || 0);
+        setPipelineStats(result.pipelineStats || null);
         setLastUpdatedAt(result.fetchedAt || new Date().toISOString());
       } finally {
         if (!background) {
@@ -169,7 +179,7 @@ const RwandaOpportunitiesHub = ({
     loadOpportunities();
   }, [loadOpportunities]);
 
-  // Continuous live auto-refresh (every 60s + tab focus wake-up)
+  // Continuous live auto-refresh (every 60s + tab focus wake-up) synced with global aggregator
   React.useEffect(() => {
     if (!autoRefreshEnabled || typeof window === "undefined") {
       return undefined;
@@ -198,7 +208,7 @@ const RwandaOpportunitiesHub = ({
     };
   }, [autoRefreshEnabled, loadOpportunities]);
 
-  // Keep view counts and refreshed feeds in sync across all mounted cards
+  // Keep view counts, auto-refresh state, and refreshed feeds in sync across all mounted cards
   React.useEffect(() => {
     if (typeof window === "undefined") return undefined;
 
@@ -219,19 +229,48 @@ const RwandaOpportunitiesHub = ({
       if (payload.activeSourceCount) {
         setActiveSourceCount(payload.activeSourceCount);
       }
+      if (payload.pipelineStats) {
+        setPipelineStats(payload.pipelineStats);
+      }
       if (payload.fetchedAt) {
         setLastUpdatedAt(payload.fetchedAt);
       }
     };
 
+    const handleAutoRefreshChanged = (event) => {
+      if (typeof event?.detail?.enabled === "boolean") {
+        setAutoRefreshEnabled(event.detail.enabled);
+      }
+    };
+
     window.addEventListener(OPPS_VIEWS_UPDATED_EVENT, handleViewsUpdated);
     window.addEventListener(OPPS_REFRESHED_EVENT, handleFeedsRefreshed);
+    window.addEventListener(
+      OPPS_AUTO_REFRESH_CHANGED_EVENT,
+      handleAutoRefreshChanged
+    );
 
     return () => {
       window.removeEventListener(OPPS_VIEWS_UPDATED_EVENT, handleViewsUpdated);
       window.removeEventListener(OPPS_REFRESHED_EVENT, handleFeedsRefreshed);
+      window.removeEventListener(
+        OPPS_AUTO_REFRESH_CHANGED_EVENT,
+        handleAutoRefreshChanged
+      );
     };
   }, []);
+
+  const handleToggleAutoRefresh = React.useCallback(() => {
+    const next = !autoRefreshEnabled;
+    setAutoRefreshEnabled(next);
+    setOpportunitiesAutoRefresh(next, {
+      cityDict,
+      refreshImmediately: false,
+    });
+    if (next) {
+      loadOpportunities({ forceRefresh: true });
+    }
+  }, [autoRefreshEnabled, cityDict, loadOpportunities]);
 
   const kindCounts = React.useMemo(
     () => countOpportunitiesByKind(items),
@@ -280,7 +319,11 @@ const RwandaOpportunitiesHub = ({
   // HOME PAGE COMPACT VIEW
   if (compact) {
     return (
-      <Box component="section" aria-label={t("home.titleAllOpp")} data-testid="rwanda-opportunities-hub">
+      <Box
+        component="section"
+        aria-label={t("home.titleAllOpp")}
+        data-testid="rwanda-opportunities-hub"
+      >
         <SectionHeader
           eyebrow={t("home.eyebrowAllOpp")}
           title={t("home.titleAllOpp")}
@@ -302,7 +345,7 @@ const RwandaOpportunitiesHub = ({
                 sx={{
                   textTransform: "none",
                   fontWeight: 700,
-                  borderRadius: "20px",
+                  borderRadius: 2,
                   boxShadow: "none",
                 }}
               >
@@ -312,7 +355,10 @@ const RwandaOpportunitiesHub = ({
           }
         />
 
-        <Card variant="outlined" sx={{ p: { xs: 1.5, sm: 2, md: 3 }, borderRadius: 3 }}>
+        <Card
+          variant="outlined"
+          sx={{ p: { xs: 1.5, sm: 2, md: 3 }, borderRadius: 3 }}
+        >
           <Stack
             direction={{ xs: "column", md: "row" }}
             spacing={1.5}
@@ -356,24 +402,37 @@ const RwandaOpportunitiesHub = ({
               </Select>
             </FormControl>
 
-            <Stack direction="row" spacing={1} alignItems="center" sx={{ flexShrink: 0 }}>
-              <Chip
-                clickable
-                size="small"
-                icon={<AutorenewIcon sx={{ fontSize: 15 }} />}
-                label={
-                  autoRefreshEnabled
-                    ? t("opp.autoRefreshOn")
-                    : t("opp.autoRefreshOff")
-                }
-                color={autoRefreshEnabled ? "success" : "default"}
-                variant={autoRefreshEnabled ? "outlined" : "filled"}
-                onClick={() => setAutoRefreshEnabled((prev) => !prev)}
-                sx={{ fontWeight: 700 }}
-              />
+            <Stack
+              direction="row"
+              spacing={1}
+              alignItems="center"
+              sx={{ flexShrink: 0 }}
+            >
               <Button
                 type="button"
-                variant="outlined"
+                size="small"
+                variant={autoRefreshEnabled ? "outlined" : "text"}
+                color={autoRefreshEnabled ? "success" : "inherit"}
+                aria-pressed={autoRefreshEnabled}
+                startIcon={<AutorenewIcon sx={{ fontSize: 16 }} />}
+                onClick={handleToggleAutoRefresh}
+                sx={{
+                  textTransform: "none",
+                  fontWeight: 700,
+                  borderRadius: 2,
+                  whiteSpace: "nowrap",
+                  borderColor: autoRefreshEnabled
+                    ? "success.main"
+                    : "divider",
+                }}
+              >
+                {autoRefreshEnabled
+                  ? t("opp.autoRefreshOn")
+                  : t("opp.autoRefreshOff")}
+              </Button>
+              <Button
+                type="button"
+                variant="contained"
                 size="small"
                 disabled={isLoading || isRefreshing}
                 startIcon={<RefreshIcon />}
@@ -384,16 +443,21 @@ const RwandaOpportunitiesHub = ({
                   borderRadius: 2,
                   whiteSpace: "nowrap",
                   flexShrink: 0,
+                  boxShadow: "none",
+                  bgcolor: "#0f766e",
+                  "&:hover": { bgcolor: "#0d5f59" },
                 }}
               >
-                {isRefreshing ? t("opp.refreshing") : t("opp.refreshFeeds")}
+                {isRefreshing
+                  ? t("opp.updating")
+                  : t("opp.refreshAllSources")}
               </Button>
             </Stack>
           </Stack>
 
           <Stack
             direction="row"
-            spacing={1}
+            spacing={0.75}
             useFlexGap
             flexWrap="wrap"
             role="group"
@@ -404,19 +468,35 @@ const RwandaOpportunitiesHub = ({
               const active = activeKind === kind.id;
               const count = kindCounts[kind.id] ?? 0;
               return (
-                <Chip
+                <Button
                   key={kind.id}
-                  clickable
-                  label={`${getKindLabel(kind.id)} (${count})`}
-                  color={active ? "primary" : "default"}
-                  variant={active ? "filled" : "outlined"}
+                  type="button"
+                  size="small"
+                  variant={active ? "contained" : "outlined"}
                   aria-pressed={active}
                   onClick={() => setActiveKind(kind.id)}
                   sx={{
+                    textTransform: "none",
                     fontWeight: active ? 700 : 600,
                     fontVariantNumeric: "tabular-nums",
+                    whiteSpace: "nowrap",
+                    boxShadow: "none",
+                    "&&": { borderRadius: "8px" },
+                    ...(active
+                      ? {
+                          bgcolor: "#0f766e",
+                          color: "#fff",
+                          borderColor: "#0f766e",
+                          "&:hover": { bgcolor: "#0d5f59" },
+                        }
+                      : {
+                          color: "text.primary",
+                          borderColor: "divider",
+                        }),
                   }}
-                />
+                >
+                  {getKindLabel(kind.id)} · {count}
+                </Button>
               );
             })}
           </Stack>
@@ -448,7 +528,10 @@ const RwandaOpportunitiesHub = ({
                 <Grid container spacing={2}>
                   {paginatedItems.map((item) => {
                     const slug = getSlugFromItem(item);
-                    const published = formatPublishedDate(item.publishedAt, lang);
+                    const published = formatPublishedDate(
+                      item.publishedAt,
+                      lang
+                    );
                     return (
                       <Grid item xs={12} sm={6} md={4} key={item.id}>
                         <JobPost
@@ -501,153 +584,251 @@ const RwandaOpportunitiesHub = ({
     );
   }
 
-  // FULL PAGE TEMPLATE
+  // FULL PAGE TEMPLATE (Redesigned distinctly from Jobs & Vacancies)
   return (
     <Box data-testid="rwanda-opportunities-hub">
       <Card
+        variant="outlined"
         sx={{
-          p: 3,
-          boxShadow: 0,
-          backgroundColor: (theme) =>
-            theme.palette.mode === "dark" ? "#3b1d8a" : "#441da0",
-          borderRadius: 2,
+          borderRadius: 2.5,
+          overflow: "hidden",
+          borderColor: (theme) =>
+            theme.palette.mode === "dark"
+              ? "rgba(45, 212, 191, 0.28)"
+              : "rgba(15, 118, 110, 0.28)",
+          bgcolor: "background.paper",
         }}
       >
-        <Grid container spacing={2} alignItems="center">
-          <Grid item xs={12} md={5}>
-            <Box
-              sx={{
-                bgcolor: "background.paper",
-                color: "text.primary",
-                borderRadius: 1.5,
-                px: 1.5,
-                py: 0.75,
-                display: "flex",
-                alignItems: "center",
-              }}
-            >
-              <SearchIcon sx={{ color: "text.secondary", mr: 1 }} />
-              <InputBase
-                fullWidth
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder={t("opp.searchPlaceholderFull")}
-                inputProps={{ "aria-label": t("opp.searchPlaceholderFull") }}
-                sx={{ color: "text.primary" }}
-              />
-            </Box>
-          </Grid>
-
-          <Grid item xs={12} sm={6} md={3}>
-            <FormControl fullWidth size="small">
-              <Select
-                value={activeKind}
-                onChange={(e) => setActiveKind(e.target.value)}
-                inputProps={{ "aria-label": t("opp.categoriesTitle") }}
-                sx={{
-                  bgcolor: "background.paper",
-                  color: "text.primary",
-                  borderRadius: 1.5,
-                }}
-              >
-                {OPPORTUNITY_KINDS.map((kind) => (
-                  <MenuItem key={kind.id} value={kind.id}>
-                    {getKindLabel(kind.id)} ({kindCounts[kind.id] ?? 0})
-                  </MenuItem>
-                ))}
-              </Select>
-            </FormControl>
-          </Grid>
-
-          <Grid item xs={12} sm={6} md={2}>
-            <FormControl fullWidth size="small">
-              <Select
-                value={activeScope}
-                onChange={(e) => setActiveScope(e.target.value)}
-                inputProps={{ "aria-label": t("opp.scopeAll") }}
-                sx={{
-                  bgcolor: "background.paper",
-                  color: "text.primary",
-                  borderRadius: 1.5,
-                }}
-              >
-                {OPPORTUNITY_SCOPES.map((scope) => (
-                  <MenuItem key={scope.id} value={scope.id}>
-                    {getScopeLabel(scope.id)}
-                  </MenuItem>
-                ))}
-              </Select>
-            </FormControl>
-          </Grid>
-
-          <Grid item xs={12} md={2}>
-            <Button
-              fullWidth
-              type="button"
-              variant="contained"
-              disabled={isLoading || isRefreshing}
-              startIcon={<RefreshIcon />}
-              onClick={() => loadOpportunities({ forceRefresh: true })}
-              sx={{
-                py: 1,
-                textTransform: "none",
-                fontWeight: 700,
-                boxShadow: "none",
-                "&&": {
-                  background: "#ffffff",
-                  backgroundImage: "none",
-                  color: "#441da0",
-                  boxShadow: "none",
-                },
-                "&&:hover": {
-                  background: "#f3efff",
-                  backgroundImage: "none",
-                  boxShadow: "none",
-                },
-                "&&.Mui-disabled": {
-                  background: "#f3efff",
-                  backgroundImage: "none",
-                  color: "#441da0",
-                  opacity: 0.92,
-                },
-              }}
-            >
-              {isRefreshing ? t("opp.updating") : t("opp.refresh")}
-            </Button>
-          </Grid>
-        </Grid>
-      </Card>
-
-      <Card variant="outlined" sx={{ p: 1.5, mt: 1.5, borderRadius: 2 }}>
-        <Stack
-          direction="row"
-          spacing={1}
-          useFlexGap
-          flexWrap="wrap"
-          alignItems="center"
-          role="group"
-          aria-label={t("opp.categoriesTitle")}
+        <Box
+          sx={{
+            px: { xs: 2, md: 3 },
+            py: 2.25,
+            borderBottom: "1px solid",
+            borderColor: "divider",
+            bgcolor: (theme) =>
+              theme.palette.mode === "dark"
+                ? "rgba(15, 118, 110, 0.14)"
+                : "#f0fdfa",
+          }}
         >
-          {OPPORTUNITY_KINDS.map((kind) => {
-            const active = activeKind === kind.id;
-            const count = kindCounts[kind.id] ?? 0;
-            return (
-              <Chip
-                key={kind.id}
-                clickable
-                label={`${getKindLabel(kind.id)} (${count})`}
-                color={active ? "primary" : "default"}
-                variant={active ? "filled" : "outlined"}
-                aria-pressed={active}
-                onClick={() => setActiveKind(kind.id)}
+          <Stack
+            direction={{ xs: "column", md: "row" }}
+            spacing={2}
+            alignItems={{ xs: "stretch", md: "center" }}
+            justifyContent="space-between"
+          >
+            <Box sx={{ maxWidth: 680 }}>
+              <Stack direction="row" spacing={1} alignItems="center" sx={{ mb: 0.5 }}>
+                <PublicIcon
+                  sx={{
+                    fontSize: 20,
+                    color: (theme) =>
+                      theme.palette.mode === "dark" ? "#2dd4bf" : "#0f766e",
+                  }}
+                />
+                <Typography
+                  variant="subtitle1"
+                  fontWeight={800}
+                  sx={{
+                    color: (theme) =>
+                      theme.palette.mode === "dark" ? "#99f6e4" : "#115e59",
+                  }}
+                >
+                  {t("opp.livePipelineTitle")}
+                </Typography>
+              </Stack>
+              <Typography variant="body2" color="text.secondary" sx={{ lineHeight: 1.6 }}>
+                {t("opp.livePipelineDesc")}
+              </Typography>
+            </Box>
+
+            <Stack
+              direction={{ xs: "column", sm: "row" }}
+              spacing={1}
+              alignItems={{ xs: "stretch", sm: "center" }}
+              sx={{ flexShrink: 0 }}
+            >
+              <Button
+                type="button"
+                variant="outlined"
+                data-testid="toggle-auto-refresh-btn"
+                aria-pressed={autoRefreshEnabled}
+                startIcon={
+                  <AutorenewIcon
+                    sx={{
+                      fontSize: 18,
+                      color: autoRefreshEnabled ? "#0f766e" : "text.secondary",
+                    }}
+                  />
+                }
+                onClick={handleToggleAutoRefresh}
                 sx={{
-                  fontWeight: active ? 700 : 600,
-                  fontVariantNumeric: "tabular-nums",
+                  textTransform: "none",
+                  fontWeight: 700,
+                  borderRadius: 2,
+                  whiteSpace: "nowrap",
+                  height: 40,
+                  borderColor: autoRefreshEnabled
+                    ? "rgba(15, 118, 110, 0.45)"
+                    : "divider",
+                  color: autoRefreshEnabled ? "#0f766e" : "text.secondary",
+                  bgcolor: "background.paper",
                 }}
-              />
-            );
-          })}
-        </Stack>
+              >
+                {autoRefreshEnabled
+                  ? t("opp.autoRefreshOn")
+                  : t("opp.autoRefreshOff")}
+              </Button>
+
+              <Button
+                type="button"
+                variant="contained"
+                data-testid="refresh-all-sources-btn"
+                disabled={isLoading || isRefreshing}
+                startIcon={<RefreshIcon />}
+                onClick={() => loadOpportunities({ forceRefresh: true })}
+                sx={{
+                  textTransform: "none",
+                  fontWeight: 700,
+                  borderRadius: 2,
+                  whiteSpace: "nowrap",
+                  height: 40,
+                  px: 2.25,
+                  boxShadow: "none",
+                  "&&": {
+                    backgroundColor: "#0f766e",
+                    backgroundImage: "none",
+                    color: "#ffffff",
+                  },
+                  "&&:hover": {
+                    backgroundColor: "#0d5f59",
+                    backgroundImage: "none",
+                  },
+                  "&&.Mui-disabled": {
+                    backgroundColor: "#0f766e",
+                    color: "#ffffff",
+                    opacity: 0.72,
+                  },
+                }}
+              >
+                {isRefreshing
+                  ? t("opp.updating")
+                  : t("opp.refreshAllSources")}
+              </Button>
+            </Stack>
+          </Stack>
+        </Box>
+
+        <Box sx={{ p: { xs: 2, md: 3 } }}>
+          <Grid container spacing={1.5} alignItems="center">
+            <Grid item xs={12} md={6}>
+              <Box
+                sx={{
+                  border: "1px solid",
+                  borderColor: "divider",
+                  bgcolor: "background.paper",
+                  color: "text.primary",
+                  borderRadius: 1.5,
+                  px: 1.5,
+                  py: 0.75,
+                  display: "flex",
+                  alignItems: "center",
+                }}
+              >
+                <SearchIcon sx={{ color: "text.secondary", mr: 1 }} />
+                <InputBase
+                  fullWidth
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  placeholder={t("opp.searchPlaceholderFull")}
+                  inputProps={{ "aria-label": t("opp.searchPlaceholderFull") }}
+                  sx={{ color: "text.primary" }}
+                />
+              </Box>
+            </Grid>
+
+            <Grid item xs={12} sm={6} md={3}>
+              <FormControl fullWidth size="small">
+                <Select
+                  value={activeScope}
+                  onChange={(e) => setActiveScope(e.target.value)}
+                  inputProps={{ "aria-label": t("opp.scopeAll") }}
+                  sx={{ borderRadius: 1.5 }}
+                >
+                  {OPPORTUNITY_SCOPES.map((scope) => (
+                    <MenuItem key={scope.id} value={scope.id}>
+                      {getScopeLabel(scope.id)}
+                    </MenuItem>
+                  ))}
+                </Select>
+              </FormControl>
+            </Grid>
+
+            <Grid item xs={12} sm={6} md={3}>
+              <FormControl fullWidth size="small">
+                <Select
+                  value={activeKind}
+                  onChange={(e) => setActiveKind(e.target.value)}
+                  inputProps={{ "aria-label": t("opp.categoriesTitle") }}
+                  sx={{ borderRadius: 1.5 }}
+                >
+                  {OPPORTUNITY_KINDS.map((kind) => (
+                    <MenuItem key={kind.id} value={kind.id}>
+                      {getKindLabel(kind.id)} ({kindCounts[kind.id] ?? 0})
+                    </MenuItem>
+                  ))}
+                </Select>
+              </FormControl>
+            </Grid>
+          </Grid>
+
+          <Stack
+            direction="row"
+            spacing={0.75}
+            useFlexGap
+            flexWrap="wrap"
+            alignItems="center"
+            role="group"
+            aria-label={t("opp.categoriesTitle")}
+            sx={{ mt: 2 }}
+          >
+            {OPPORTUNITY_KINDS.map((kind) => {
+              const active = activeKind === kind.id;
+              const count = kindCounts[kind.id] ?? 0;
+              return (
+                <Button
+                  key={kind.id}
+                  type="button"
+                  size="small"
+                  variant={active ? "contained" : "outlined"}
+                  aria-pressed={active}
+                  onClick={() => setActiveKind(kind.id)}
+                  sx={{
+                    textTransform: "none",
+                    fontWeight: active ? 700 : 600,
+                    fontVariantNumeric: "tabular-nums",
+                    whiteSpace: "nowrap",
+                    boxShadow: "none",
+                    "&&": { borderRadius: "8px" },
+                    ...(active
+                      ? {
+                          bgcolor: "#0f766e",
+                          color: "#fff",
+                          borderColor: "#0f766e",
+                          "&:hover": { bgcolor: "#0d5f59" },
+                        }
+                      : {
+                          color: "text.primary",
+                          borderColor: "divider",
+                        }),
+                  }}
+                >
+                  {getKindLabel(kind.id)} · {count}
+                </Button>
+              );
+            })}
+          </Stack>
+        </Box>
       </Card>
 
       <Box sx={{ mt: 3 }}>
@@ -658,7 +839,7 @@ const RwandaOpportunitiesHub = ({
                 pt: 1,
                 pb: 2,
                 display: "flex",
-                alignItems: "center",
+                alignItems: "baseline",
                 justifyContent: "space-between",
                 flexWrap: "wrap",
                 gap: 1,
@@ -667,70 +848,46 @@ const RwandaOpportunitiesHub = ({
                 mb: 2,
               }}
             >
-              <Typography
-                variant="h5"
-                sx={{
-                  color: "text.primary",
-                  fontWeight: 600,
-                  display: "flex",
-                  alignItems: "center",
-                  flexWrap: "wrap",
-                  gap: 1,
-                }}
-              >
-                {t("opp.searchResults")}
-                <Box
-                  component="span"
+              <Stack direction="row" spacing={1.5} alignItems="baseline" flexWrap="wrap">
+                <Typography variant="h5" color="text.primary" fontWeight={700}>
+                  {t("opp.searchResults")}
+                </Typography>
+                <Typography
+                  variant="body2"
+                  fontWeight={700}
                   sx={{
-                    color: "primary.main",
-                    fontWeight: 600,
-                    backgroundColor: "primary.background",
-                    padding: "4px 12px",
-                    borderRadius: "20px",
-                    fontSize: "0.9em",
+                    color: (theme) =>
+                      theme.palette.mode === "dark" ? "#2dd4bf" : "#0f766e",
                     fontVariantNumeric: "tabular-nums",
                   }}
                 >
                   {t("opp.opportunitiesCount", {
                     count: filteredItems.length.toLocaleString(),
                   })}
-                </Box>
-              </Typography>
-
-              <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
-                <Chip
-                  clickable
-                  size="small"
-                  icon={<AutorenewIcon sx={{ fontSize: 15 }} />}
-                  label={
-                    autoRefreshEnabled
-                      ? t("opp.autoRefreshOn")
-                      : t("opp.autoRefreshOff")
-                  }
-                  color={autoRefreshEnabled ? "success" : "default"}
-                  variant="outlined"
-                  onClick={() => setAutoRefreshEnabled((prev) => !prev)}
-                  sx={{ fontWeight: 700 }}
-                />
-                {lastUpdatedAt && (
-                  <Typography
-                    variant="caption"
-                    color="text.secondary"
-                    sx={{ fontVariantNumeric: "tabular-nums" }}
-                  >
-                    {t("opp.updatedAt", {
-                      time: formatClockTime(lastUpdatedAt, lang),
-                    })}
-                  </Typography>
-                )}
-                <Typography
-                  variant="caption"
-                  color="text.secondary"
-                  sx={{ fontVariantNumeric: "tabular-nums" }}
-                >
-                  · {t("opp.sourcesConnected", { sources: activeSourceCount })}
                 </Typography>
               </Stack>
+
+              <Typography
+                variant="caption"
+                color="text.secondary"
+                sx={{ fontVariantNumeric: "tabular-nums" }}
+              >
+                {lastUpdatedAt
+                  ? `${t("opp.updatedAt", {
+                      time: formatClockTime(lastUpdatedAt, lang),
+                    })} · `
+                  : ""}
+                {t("opp.sourcesConnected", {
+                  sources: `${activeSourceCount}/${configuredSourceCount}`,
+                })}
+                {pipelineStats
+                  ? ` · Verified (${pipelineStats.verifiedCount ?? items.length}${
+                      pipelineStats.rejectedCount > 0
+                        ? `, ${pipelineStats.rejectedCount} filtered`
+                        : ""
+                    })`
+                  : ""}
+              </Typography>
             </Box>
 
             <Stack spacing={2}>
@@ -757,7 +914,10 @@ const RwandaOpportunitiesHub = ({
                 <>
                   {paginatedItems.map((item) => {
                     const slug = getSlugFromItem(item);
-                    const published = formatPublishedDate(item.publishedAt, lang);
+                    const published = formatPublishedDate(
+                      item.publishedAt,
+                      lang
+                    );
                     return (
                       <JobPostLarge
                         key={item.id}
@@ -824,31 +984,42 @@ const RwandaOpportunitiesHub = ({
             <Card variant="outlined" sx={{ borderRadius: 2.5, mb: 3 }}>
               <CardContent sx={{ p: 2 }}>
                 <Stack spacing={0.5}>
-                  {OPPORTUNITY_KINDS.filter((k) => k.id !== "all").map((kind) => {
-                    const count = kindCounts[kind.id] ?? 0;
-                    const active = activeKind === kind.id;
-                    return (
-                      <Button
-                        key={kind.id}
-                        type="button"
-                        onClick={() => setActiveKind(active ? "all" : kind.id)}
-                        sx={{
-                          justifyContent: "space-between",
-                          textTransform: "none",
-                          fontWeight: active ? 700 : 600,
-                          color: active ? "primary.main" : "text.primary",
-                          bgcolor: active ? "primary.background" : "transparent",
-                          borderRadius: 1.5,
-                          px: 1.5,
-                          py: 0.9,
-                          fontVariantNumeric: "tabular-nums",
-                        }}
-                      >
-                        <span>{getKindLabel(kind.id)}</span>
-                        <span>{count}</span>
-                      </Button>
-                    );
-                  })}
+                  {OPPORTUNITY_KINDS.filter((k) => k.id !== "all").map(
+                    (kind) => {
+                      const count = kindCounts[kind.id] ?? 0;
+                      const active = activeKind === kind.id;
+                      return (
+                        <Button
+                          key={kind.id}
+                          type="button"
+                          onClick={() =>
+                            setActiveKind(active ? "all" : kind.id)
+                          }
+                          sx={{
+                            justifyContent: "space-between",
+                            textTransform: "none",
+                            fontWeight: active ? 700 : 600,
+                            color: active
+                              ? (theme) =>
+                                  theme.palette.mode === "dark"
+                                    ? "#2dd4bf"
+                                    : "#0f766e"
+                              : "text.primary",
+                            bgcolor: active
+                              ? "rgba(15, 118, 110, 0.1)"
+                              : "transparent",
+                            borderRadius: 1.5,
+                            px: 1.5,
+                            py: 0.9,
+                            fontVariantNumeric: "tabular-nums",
+                          }}
+                        >
+                          <span>{getKindLabel(kind.id)}</span>
+                          <span>{count}</span>
+                        </Button>
+                      );
+                    }
+                  )}
                 </Stack>
               </CardContent>
             </Card>
@@ -890,6 +1061,10 @@ const RwandaOpportunitiesHub = ({
                           textTransform: "none",
                           fontWeight: 700,
                           minWidth: 0,
+                          color: (theme) =>
+                            theme.palette.mode === "dark"
+                              ? "#2dd4bf"
+                              : "#0f766e",
                         }}
                       >
                         {t("opp.visitPortal")}
@@ -899,8 +1074,6 @@ const RwandaOpportunitiesHub = ({
                 </Stack>
               </CardContent>
             </Card>
-
-            <HiringCTA variant="card" />
 
             <Box sx={{ mt: 2 }}>
               <NeedHelpSubscribe

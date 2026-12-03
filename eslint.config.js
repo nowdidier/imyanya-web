@@ -2,6 +2,7 @@ const js = require('@eslint/js');
 const globals = require('globals');
 const react = require('eslint-plugin-react');
 const reactHooks = require('eslint-plugin-react-hooks');
+const firebaseRulesPlugin = require('@firebase/eslint-plugin-security-rules');
 
 const cleanGlobals = (...globalSets) =>
   Object.fromEntries(
@@ -19,6 +20,7 @@ module.exports = [
       '.tmp/**',
     ],
   },
+  firebaseRulesPlugin.flatRecommended,
   js.configs.recommended,
   {
     files: ['*.config.js', 'eslint.config.js', 'craco.config.js'],

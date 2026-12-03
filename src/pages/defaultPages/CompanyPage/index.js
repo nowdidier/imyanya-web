@@ -4,11 +4,13 @@ import { Link as RouterLink } from 'react-router-dom';
 
 import { TabTitle } from '../../../utils/generalFunction';
 import { ROUTES } from '../../../configs/constants';
+import AllCompaniesCarousel from '../../../components/AllCompaniesCarousel';
 import CompanySearch from '../../components/defaults/CompanySearch';
 import Companies from '../../../components/Companies';
 import SeoBreadcrumbs from '../../../components/SeoBreadcrumbs';
 import NeedHelpSubscribe from '../../../components/NeedHelpSubscribe';
 import HiringCTA from '../../../components/HiringCTA';
+import OrganisationsMap from '../../../components/OrganisationsMap';
 import { useLanguage } from '../../../contexts/LanguageContext';
 
 const CompanyPage = () => {
@@ -24,14 +26,21 @@ const CompanyPage = () => {
         ]}
       />
       <Box sx={{ mt: 2, mb: 6 }}>
-        <Typography variant="h3" component="h1" fontWeight={800} sx={{ mb: 1 }}>
+        <Typography
+          variant="h3"
+          component="h1"
+          fontWeight={800}
+          sx={{ mb: 1, textWrap: 'balance' }}
+        >
           {t('pages.companiesTitle')}
         </Typography>
         <Typography color="text.secondary" sx={{ maxWidth: 860, mb: 3, lineHeight: 1.7 }}>
-          {t('pages.companiesSubtitle')}
+          Browse slide cards for companies actively posting jobs on this site — including
+          organisations synced automatically from trusted open sources with their profiles and
+          logos — alongside employers already signed up on Imyanya.
         </Typography>
 
-        <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5} sx={{ mb: 3 }}>
+        <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5} sx={{ mb: 4 }}>
           <Button
             component={RouterLink}
             to={`/${ROUTES.JOB_SEEKER.JOBS_EN}`}
@@ -50,6 +59,16 @@ const CompanyPage = () => {
           </Button>
         </Stack>
 
+        <Box sx={{ mb: 4 }}>
+          <Typography variant="h6" component="h2" fontWeight={700} sx={{ mb: 0.5 }}>
+            Verified Hiring &amp; Signed-Up Employers
+          </Typography>
+          <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+            Only signed-up companies and organisations with active job openings appear here.
+          </Typography>
+          <AllCompaniesCarousel />
+        </Box>
+
         <Box sx={{ mt: 2, mb: 4 }}>
           <CompanySearch />
         </Box>
@@ -66,6 +85,15 @@ const CompanyPage = () => {
         >
           <Companies />
         </Card>
+
+        <Box sx={{ mt: 5 }} data-testid="company-organisations-map">
+          <OrganisationsMap
+            defaultShow="orgs"
+            includeTalent={false}
+            title="Organisations & Hiring Sector Map"
+            subtitle="Explore signed-up companies and open-source verified organisations hiring for Rwanda on the map. Filter by sector, district, or active roles, and click any pin to inspect open positions."
+          />
+        </Box>
 
         <Box sx={{ mt: 4 }}>
           <HiringCTA variant="banner" />

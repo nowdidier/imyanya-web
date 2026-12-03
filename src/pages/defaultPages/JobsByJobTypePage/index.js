@@ -79,8 +79,11 @@ const JobsByJobTypePage = () => {
       <Box sx={{ mt: 5 }}>
         <OrganisationsMap
           compact
+          hideOrganisations
+          jobSpotFilter="all"
+          defaultShow="jobs"
           title="Where Flexible Work Is Pinned"
-          subtitle="Remote, part-time and contract roles come from real places too. Toggle Hiring only and click any pin to see that employer's open roles."
+          subtitle="Remote, part-time and contract openings across Rwanda and worldwide. Filter by category or district and click any pin to apply."
         />
       </Box>
     </Container>

@@ -19,8 +19,10 @@ import {
   normalizeRemotiveJob,
   normalizeRssOpportunity,
   opportunityToJobDetail,
+  reconcileUpdatedOpportunities,
   resolveKnownOrganizationDomain,
   resolveOrganizationLogoUrls,
+  verifyOpportunityRecord,
 } from "./opportunitiesAggregatorUtils";
 
 test("isRwandaEligibleLocation accepts Kigali/Rwanda/Worldwide and rejects US/Japan/non-English-restricted", () => {
@@ -315,4 +317,83 @@ test("organisation slugs, logo resolution, ReliefWeb author extraction, RemoteOK
   assert.equal(orgProfile.companyName, "One Acre Fund");
   assert.equal(orgProfile.openOpportunitiesCount, 1);
   assert.equal(orgProfile.totalViews, 7);
+});
+
+test("verifyOpportunityRecord and reconcileUpdatedOpportunities enforce verification & publish cleanly", () => {
+  const now = new Date("2026-12-03T00:00:00Z");
+
+  const valid = verifyOpportunityRecord(
+    {
+      id: "valid-1",
+      slug: "opp-valid-1",
+      title: "Data Analyst — Kigali",
+      organization: "Zipline",
+      url: "https://www.zipline.com/careers/1",
+      deadlineLabel: "2026-12-30",
+      summary: "Work with medical delivery analytics in Kigali.",
+    },
+    { now }
+  );
+  assert.equal(valid.verified, true);
+  assert.equal(valid.item.verificationStatus, "verified");
+  assert.equal(valid.item.pipelineStage, "published");
+
+  const expired = verifyOpportunityRecord(
+    {
+      id: "expired-1",
+      title: "Expired Internship",
+      organization: "Old Org",
+      url: "https://example.org/expired",
+      deadlineLabel: "2026-11-01",
+    },
+    { now }
+  );
+  assert.equal(expired.verified, false);
+  assert.equal(expired.reason, "expired");
+
+  const feeScam = verifyOpportunityRecord(
+    {
+      id: "scam-1",
+      title: "Remote Assistant",
+      organization: "Suspicious Org",
+      url: "https://example.org/job",
+      summary: "Application fee via MoMo registration fee required before review.",
+    },
+    { now }
+  );
+  assert.equal(feeScam.verified, false);
+  assert.equal(feeScam.reason, "suspicious-fee-pattern");
+
+  const reconciled = reconcileUpdatedOpportunities(
+    [
+      valid.item,
+      {
+        id: "new-2",
+        slug: "opp-new-2",
+        title: "Grants Officer",
+        organization: "GiveDirectly",
+        url: "https://www.givedirectly.org/careers/2",
+        deadlineLabel: "Open now",
+      },
+      {
+        id: "bad-url",
+        title: "Invalid Script Job",
+        organization: "Bad",
+        url: "javascript:alert(1)",
+      },
+    ],
+    [{ ...valid.item, deadlineLabel: "2026-12-20", viewsCount: 15 }],
+    { now }
+  );
+
+  assert.equal(reconciled.stats.discoveredCount, 3);
+  assert.equal(reconciled.stats.verifiedCount, 2);
+  assert.equal(reconciled.stats.rejectedCount, 1);
+  assert.equal(reconciled.stats.newCount, 1);
+  assert.equal(reconciled.stats.updatedCount, 1);
+  assert.equal(reconciled.publishedItems.length, 2);
+  assert.equal(
+    reconciled.publishedItems.find((i) => i.id === "valid-1").viewsCount,
+    15
+  );
 });

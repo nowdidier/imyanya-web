@@ -1,3 +1,4 @@
+const path = require('path');
 const TerserPlugin = require('terser-webpack-plugin');
 const { whenProd } = require('@craco/craco');
 const webpack = require('webpack');
@@ -131,6 +132,15 @@ module.exports = {
     configure: (webpackConfig) => {
       webpackConfig.parallelism = 4;
       addDocxClassTransform(webpackConfig);
+
+      const moduleScopePlugin = webpackConfig.resolve?.plugins?.find(
+        (plugin) => plugin?.constructor?.name === 'ModuleScopePlugin'
+      );
+      if (moduleScopePlugin?.allowedFiles) {
+        moduleScopePlugin.allowedFiles.add(
+          path.resolve(__dirname, 'firebase-applet-config.json')
+        );
+      }
 
       if (isEnabled(process.env.BUILD_PROGRESS)) {
         webpackConfig.plugins.push(

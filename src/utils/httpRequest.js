@@ -3,6 +3,7 @@ import queryString from "query-string";
 
 import tokenService from "../services/tokenService";
 import { AUTH_CONFIG } from "../configs/constants";
+import { resolveApiBaseUrl } from "./apiConfigUtils";
 
 // ==============================
 // PUBLIC ENDPOINTS
@@ -21,26 +22,17 @@ const notAuthenticationURL = [
 ];
 
 // ==============================
-// API PREFIX
-// ==============================
-
-const prefix = "api";
-
-// ==============================
 // BASE URL
 // ==============================
 
 // Local CRACO, Vercel, and Cloudflare all proxy /api
-// to the backend, avoiding browser CORS.
-//
-// Dev:
-//   React → CRACO Proxy → Backend
-//
-// Production:
-//   Vercel Rewrite → Backend
-//
-// Cloudflare uses public/_worker.js for the same /api path.
-const baseURL = `/${prefix}/`;
+// to the backend, avoiding browser CORS. Direct overrides via
+// REACT_APP_API_BASE_URL are used automatically on non-proxied hosts.
+const baseURL = resolveApiBaseUrl({
+  envBaseUrl: process.env.REACT_APP_API_BASE_URL,
+  hostname: typeof window !== "undefined" ? window.location.hostname : "",
+  forceDirect: process.env.REACT_APP_USE_DIRECT_API === "true",
+});
 
 // ==============================
 // AXIOS INSTANCE

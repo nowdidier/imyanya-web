@@ -6,19 +6,25 @@ import {
   classifyOpportunityScope,
   countOpportunitiesByKind,
   dedupeAndSortOpportunities,
+  detectOpenSourceFeedConfig,
+  ensureNonBlankOpportunityFields,
   extractDeadlineText,
   extractDomainFromUrl,
   filterOpportunities,
   getAggregatedOrganizationProfile,
   isRwandaEligibleLocation,
   normalizeArbeitnowJob,
+  normalizeAshbyJob,
   normalizeGreenhouseJob,
+  normalizeHimalayasJob,
   normalizeImyanyaJob,
+  normalizeLeverJob,
   normalizeOfficialPortal,
   normalizeRemoteOkJob,
   normalizeRemotiveJob,
   normalizeRssOpportunity,
   opportunityToJobDetail,
+  parseRssXmlToItems,
   reconcileUpdatedOpportunities,
   resolveKnownOrganizationDomain,
   resolveOrganizationLogoUrls,
@@ -396,4 +402,94 @@ test("verifyOpportunityRecord and reconcileUpdatedOpportunities enforce verifica
     reconciled.publishedItems.find((i) => i.id === "valid-1").viewsCount,
     15
   );
+});
+
+test("XML/Atom parser, multi-ATS normalizers, URL auto-detection, non-blank synthesis & partial-failure preservation", () => {
+  const xmlItems = parseRssXmlToItems(`
+    <rss><channel>
+      <item>
+        <title><![CDATA[Rwanda Climate Innovation Grant]]></title>
+        <link>https://example.org/grants/1</link>
+        <description><![CDATA[<p>Grants for Rwandan youth entrepreneurs.</p>]]></description>
+        <category>Grants</category>
+      </item>
+    </channel></rss>
+  `);
+  assert.equal(xmlItems.length, 1);
+  assert.equal(xmlItems[0].title, "Rwanda Climate Innovation Grant");
+
+  const ghDetect = detectOpenSourceFeedConfig("https://boards.greenhouse.io/flyzipline", "Zipline");
+  assert.equal(ghDetect.valid, true);
+  assert.equal(ghDetect.config.type, "greenhouse");
+  assert.equal(ghDetect.config.slug, "flyzipline");
+
+  const leverDetect = detectOpenSourceFeedConfig("https://jobs.lever.co/netlify");
+  assert.equal(leverDetect.valid, true);
+  assert.equal(leverDetect.config.type, "lever");
+
+  const ashbyDetect = detectOpenSourceFeedConfig("https://jobs.ashbyhq.com/linear");
+  assert.equal(ashbyDetect.valid, true);
+  assert.equal(ashbyDetect.config.type, "ashby");
+
+  assert.equal(detectOpenSourceFeedConfig("http://127.0.0.1:8000/feed").valid, false);
+  assert.equal(detectOpenSourceFeedConfig("ftp://example.org/feed").valid, false);
+
+  const leverJob = normalizeLeverJob(
+    { id: "lv-1", text: "Operations Lead", hostedUrl: "https://jobs.lever.co/org/lv-1", categories: { location: "Kigali, Rwanda" } },
+    { slug: "org", organization: "Org Rwanda", rwandaOnly: true }
+  );
+  assert.equal(leverJob.scope, "rwanda");
+  assert.equal(Boolean(leverJob.summary), true);
+  assert.equal(Boolean(leverJob.descriptionHtml), true);
+
+  const ashbyJob = normalizeAshbyJob(
+    { id: "ash-1", title: "Platform Engineer", jobUrl: "https://jobs.ashbyhq.com/org/ash-1", location: "Worldwide" },
+    { slug: "org", organization: "Org Global" }
+  );
+  assert.equal(Boolean(ashbyJob.summary), true);
+
+  const himJob = normalizeHimalayasJob({
+    guid: "him-1",
+    title: "Technical Writer",
+    companyName: "OpenDocs",
+    applicationLink: "https://himalayas.app/jobs/1",
+    locationRestrictions: ["Worldwide"],
+  });
+  assert.equal(himJob.sourceName, "Himalayas Remote");
+  assert.equal(Boolean(himJob.descriptionHtml), true);
+
+  const nonBlank = ensureNonBlankOpportunityFields({
+    id: "nb-1",
+    title: "Field Coordinator",
+    organization: "Rwanda NGO",
+    url: "https://example.org/job",
+    kind: "jobs",
+    scope: "rwanda",
+    summary: "",
+    descriptionHtml: "",
+  });
+  assert.ok(nonBlank.summary.length > 10);
+  assert.ok(nonBlank.descriptionHtml.includes("<p>"));
+
+  const prevCached = [
+    {
+      id: "cached-from-failed-source",
+      slug: "opp-cached-from-failed-source",
+      title: "Senior Programme Officer",
+      organization: "UN Partner",
+      sourceName: "Failed Feed Source",
+      url: "https://example.org/un-role",
+      deadlineLabel: "Open now",
+    },
+  ];
+  const preserved = reconcileUpdatedOpportunities(
+    [leverJob],
+    prevCached,
+    {
+      now: new Date("2026-12-03T00:00:00Z"),
+      succeededSourceNames: new Set([leverJob.sourceName]),
+    }
+  );
+  assert.equal(preserved.publishedItems.some((i) => i.id === "cached-from-failed-source"), true);
+  assert.equal(preserved.stats.preservedCount, 1);
 });

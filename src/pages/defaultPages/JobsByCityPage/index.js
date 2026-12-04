@@ -46,6 +46,15 @@ const JobsByCityPage = () => {
         location preferences to employers.
       </Typography>
       <Divider sx={{ mb: 4 }} />
+      <Box sx={{ mb: 5 }}>
+        <OrganisationsMap
+          hideOrganisations
+          jobSpotFilter="rwanda"
+          defaultShow="jobs"
+          title="Jobs by District on the Map"
+          subtitle="Prefer browsing by place? Filter open vacancies by district or city, then click any green job pin to inspect roles nearby."
+        />
+      </Box>
       {cityOptions.length > 0 ? (
         <CategoryCard options={cityOptions} type={'CITY'} />
       ) : (
@@ -82,16 +91,6 @@ const JobsByCityPage = () => {
             </Grid>
           ))}
         </Grid>
-      </Box>
-
-      <Box sx={{ mt: 5 }}>
-        <OrganisationsMap
-          hideOrganisations
-          jobSpotFilter="rwanda"
-          defaultShow="jobs"
-          title="Jobs by District on the Map"
-          subtitle="Prefer browsing by place? Filter open vacancies by district or city, then click any green job pin to inspect roles nearby."
-        />
       </Box>
     </Container>
   );

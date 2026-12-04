@@ -109,18 +109,20 @@ const ContactPage = () => {
                   </Typography>
                   <Box>
                     <Typography fontWeight={700}>
-                      Need help applying? (Nkeneye ubufasha bwo gusaba)
+                      Need help applying? (Paid — Not Free · MoMo Pay 156833 &amp; QR)
                     </Typography>
                     <Typography color="text.secondary" sx={{ lineHeight: 1.75, mb: 1 }}>
-                      We can write your CV or letter and submit your application
-                      for any job on Imyanya — Submit only (1,000 RWF), Letter +
-                      submit (2,000 RWF) or CV + letter + submit (3,000 RWF).
-                      Attach your proof of payment (screenshot or Transaction ID)
-                      inside the form so it arrives in our inbox (
+                      Hands-on assistance is NOT free: Submit only (1,000 RWF),
+                      Letter + submit (2,000 RWF) or CV + letter + submit (3,000 RWF).
+                      Pay first via MoMo Pay Merchant ID <strong>156833</strong> (
+                      <strong>imyanya (Didier iradukunda)</strong>), scan QR, dial{" "}
+                      <strong>*182*8*1*156833*1000#</strong>, or remit via{" "}
+                      <strong>0789 690 247</strong> (Abroad / Global), and attach
+                      your receipt inside the form (
                       <Link href="mailto:nowdidier@gmail.com" underline="hover">
                         nowdidier@gmail.com
                       </Link>
-                      ) — we only reply to confirmed payments.
+                      ) — we only reply to who paid.
                     </Typography>
                     <Button
                       variant="outlined"
@@ -130,20 +132,20 @@ const ContactPage = () => {
                       onClick={handleOpenHelp}
                       sx={{ textTransform: "none", fontWeight: 700 }}
                     >
-                      Nkeneye ubufasha bwo gusaba
+                      Nkeneye ubufasha bwo gusaba (Pay &amp; Attach Proof)
                     </Button>
                   </Box>
                   <Box>
                     <Typography fontWeight={700}>
-                      Need help hiring? (Dukeneye gufashwa gushaka umukozi)
+                      Need help hiring? (Paid — Dukeneye gufashwa gushaka umukozi)
                     </Typography>
                     <Typography color="text.secondary" sx={{ lineHeight: 1.75, mb: 1 }}>
                       We post your job for you (5,000 RWF), write the job
                       description and post it (10,000 RWF), send up to 5
                       shortlisted CVs (25,000 RWF), or run full recruitment
-                      (negotiated, 50% deposit before we start). Fixed-price
-                      requests require proof of payment sent to our inbox and
-                      WhatsApp before reply.
+                      (negotiated, 50% deposit before we start). Any hands-on
+                      work requires payment first via MoMo Pay 156833 &amp; QR
+                      and proof sent to our inbox — we only reply to who paid.
                     </Typography>
                     <Button
                       variant="outlined"

@@ -3,6 +3,7 @@ import "./styles.css";
 import * as React from "react";
 import { Link as RouterLink } from "react-router-dom";
 import {
+  Avatar,
   Box,
   Button,
   Card,
@@ -38,7 +39,12 @@ import { isInRwandaBounds } from "../../data/countryCapitals";
 import ClaimOrganisationButton, { buildClaimUrl } from "../ClaimOrganisationButton";
 import TalentContactDialog from "../TalentContactDialog";
 import { getSynchronizedPublicProfiles } from "../../services/publicProfilesService";
-import { formatRwandaWhatsappDigits, getInitials } from "../../utils/publicProfilesUtils";
+import {
+  formatRwandaWhatsappDigits,
+  getInitials,
+  pickGradientForName,
+  sanitizeProfileMediaUrl,
+} from "../../utils/publicProfilesUtils";
 import MarkerClusterGroup from "./MarkerClusterGroup";
 import JobCategoryFilter from "./JobCategoryFilter";
 import MapLocationSearchOverlay from "./MapLocationSearchOverlay";
@@ -228,14 +234,25 @@ const OrgPinMarker = React.memo(function OrgPinMarker({ org, onRegisterMarker })
 
 const talentSpotPin = (person) => {
   const initials = escapeAttr(getInitials(person?.fullName || "RW"));
+  const safeAvatar = sanitizeProfileMediaUrl(person?.avatarUrl);
+  const safeLogo = sanitizeProfileMediaUrl(person?.logoUrl);
+  const photoImg = safeAvatar
+    ? `<img class="talent-pin-photo" src="${escapeAttr(safeAvatar)}" alt="${escapeAttr(person?.fullName || "")}" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display='none'" />`
+    : "";
+  const logoBadge = safeLogo
+    ? `<img class="talent-pin-logo-badge" src="${escapeAttr(safeLogo)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display='none'" />`
+    : "";
+
   return L.divIcon({
     className: "org-pin talent-pin",
     html:
       `<div class="org-pin-circle talent-pin-circle">` +
       `<span class="talent-pin-initials">${initials}</span>` +
+      photoImg +
       `</div>` +
       `<div class="org-pin-tail" style="--pin:#0284c7"></div>` +
-      `<span class="talent-pin-status" title="Available"></span>`,
+      `<span class="talent-pin-status" title="Available"></span>` +
+      logoBadge,
     iconSize: [46, 56],
     iconAnchor: [23, 52],
     popupAnchor: [0, -52],
@@ -244,26 +261,51 @@ const talentSpotPin = (person) => {
 
 const TalentPinPopup = ({ person, onContact }) => {
   const phoneDigits = formatRwandaWhatsappDigits(person?.whatsappPhone);
+  const safeAvatar = sanitizeProfileMediaUrl(person?.avatarUrl);
+  const safeLogo = sanitizeProfileMediaUrl(person?.logoUrl);
 
   return (
     <Box sx={{ minWidth: 245, maxWidth: 300 }} data-testid={`talent-popup-${person.slug}`}>
       <Stack direction="row" spacing={1.2} alignItems="center">
-        <Box
-          sx={{
-            width: 40,
-            height: 40,
-            borderRadius: "50%",
-            bgcolor: "#0284c7",
-            color: "#ffffff",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            fontWeight: 800,
-            fontSize: 14,
-            flexShrink: 0,
-          }}
-        >
-          {getInitials(person.fullName)}
+        <Box sx={{ position: "relative", width: 40, height: 40, flexShrink: 0 }}>
+          <Avatar
+            src={safeAvatar || undefined}
+            alt={person.fullName}
+            imgProps={{ referrerPolicy: "no-referrer" }}
+            sx={{
+              width: 40,
+              height: 40,
+              backgroundImage: pickGradientForName(person.fullName),
+              color: "#ffffff",
+              fontWeight: 800,
+              fontSize: 14,
+            }}
+          >
+            {getInitials(person.fullName)}
+          </Avatar>
+          {safeLogo && (
+            <Box
+              component="img"
+              src={safeLogo}
+              alt=""
+              referrerPolicy="no-referrer"
+              onError={(e) => {
+                e.currentTarget.style.display = "none";
+              }}
+              sx={{
+                position: "absolute",
+                right: -3,
+                bottom: -2,
+                width: 16,
+                height: 16,
+                borderRadius: "50%",
+                objectFit: "cover",
+                bgcolor: "#ffffff",
+                border: "1.5px solid #ffffff",
+                boxShadow: "0 1px 4px rgba(15, 23, 42, 0.25)",
+              }}
+            />
+          )}
         </Box>
         <Box sx={{ minWidth: 0, flex: 1 }}>
           <Typography fontWeight={800} noWrap sx={{ color: "text.primary" }}>
@@ -384,7 +426,7 @@ const TalentPinMarker = React.memo(function TalentPinMarker({
   const icon = React.useMemo(
     () => talentSpotPin(person),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [person.key, person.fullName]
+    [person.key, person.fullName, person.avatarUrl, person.logoUrl]
   );
   const pinMeta = React.useMemo(
     () => ({
@@ -1655,6 +1697,8 @@ const OrganisationsMap = ({
               <Grid container spacing={1.5}>
                 {visibleTalent.slice(0, 30).map((person) => {
                   const phoneDigits = formatRwandaWhatsappDigits(person.whatsappPhone);
+                  const safeAvatar = sanitizeProfileMediaUrl(person.avatarUrl);
+                  const safeLogo = sanitizeProfileMediaUrl(person.logoUrl);
                   return (
                     <Grid item xs={12} sm={6} md={4} key={person.key}>
                       <Card
@@ -1671,22 +1715,45 @@ const OrganisationsMap = ({
                       >
                         <Stack spacing={0.75} sx={{ p: 1.5 }}>
                           <Stack direction="row" spacing={1} alignItems="center">
-                            <Box
-                              sx={{
-                                width: 38,
-                                height: 38,
-                                borderRadius: "50%",
-                                bgcolor: "#0284c7",
-                                display: "flex",
-                                alignItems: "center",
-                                justifyContent: "center",
-                                color: "#fff",
-                                fontWeight: 800,
-                                fontSize: 13,
-                                flexShrink: 0,
-                              }}
-                            >
-                              {getInitials(person.fullName)}
+                            <Box sx={{ position: "relative", width: 38, height: 38, flexShrink: 0 }}>
+                              <Avatar
+                                src={safeAvatar || undefined}
+                                alt={person.fullName}
+                                imgProps={{ referrerPolicy: "no-referrer" }}
+                                sx={{
+                                  width: 38,
+                                  height: 38,
+                                  backgroundImage: pickGradientForName(person.fullName),
+                                  color: "#fff",
+                                  fontWeight: 800,
+                                  fontSize: 13,
+                                }}
+                              >
+                                {getInitials(person.fullName)}
+                              </Avatar>
+                              {safeLogo && (
+                                <Box
+                                  component="img"
+                                  src={safeLogo}
+                                  alt=""
+                                  referrerPolicy="no-referrer"
+                                  onError={(e) => {
+                                    e.currentTarget.style.display = "none";
+                                  }}
+                                  sx={{
+                                    position: "absolute",
+                                    right: -3,
+                                    bottom: -2,
+                                    width: 16,
+                                    height: 16,
+                                    borderRadius: "50%",
+                                    objectFit: "cover",
+                                    bgcolor: "#ffffff",
+                                    border: "1.5px solid #ffffff",
+                                    boxShadow: "0 1px 4px rgba(15, 23, 42, 0.25)",
+                                  }}
+                                />
+                              )}
                             </Box>
                             <Box sx={{ minWidth: 0, flex: 1 }}>
                               <Typography fontWeight={700} noWrap sx={{ fontSize: 14 }}>

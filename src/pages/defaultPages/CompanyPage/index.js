@@ -59,6 +59,15 @@ const CompanyPage = () => {
           </Button>
         </Stack>
 
+        <Box sx={{ mb: 5 }} data-testid="company-organisations-map">
+          <OrganisationsMap
+            defaultShow="orgs"
+            includeTalent={false}
+            title="Organisations & Hiring Sector Map"
+            subtitle="Explore signed-up companies and open-source verified organisations hiring for Rwanda on the map. Filter by sector, district, or active roles, and click any pin to inspect open positions."
+          />
+        </Box>
+
         <Box sx={{ mb: 4 }}>
           <Typography variant="h6" component="h2" fontWeight={700} sx={{ mb: 0.5 }}>
             Verified Hiring &amp; Signed-Up Employers
@@ -86,23 +95,14 @@ const CompanyPage = () => {
           <Companies />
         </Card>
 
-        <Box sx={{ mt: 5 }} data-testid="company-organisations-map">
-          <OrganisationsMap
-            defaultShow="orgs"
-            includeTalent={false}
-            title="Organisations & Hiring Sector Map"
-            subtitle="Explore signed-up companies and open-source verified organisations hiring for Rwanda on the map. Filter by sector, district, or active roles, and click any pin to inspect open positions."
-          />
-        </Box>
-
         <Box sx={{ mt: 4 }}>
           <HiringCTA variant="banner" />
         </Box>
 
         <Box sx={{ mt: 4 }}>
           <NeedHelpSubscribe
-            title="Need help finding the right company or candidate?"
-            subtitle="Subscribe for help with job search, applications, employer outreach, or hiring support. Tell us what you need."
+            title="Need help finding a company or hiring? (Paid Service — Not Free)"
+            subtitle="Any hands-on employer outreach, job posting, or application help requires payment first via MoMo Pay 156833 & QR. We only reply to confirmed payments."
             source="companies"
           />
         </Box>

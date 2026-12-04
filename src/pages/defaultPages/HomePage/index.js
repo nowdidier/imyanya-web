@@ -41,6 +41,7 @@ import SeoContent from "../../../components/SeoContent";
 import NeedHelpSubscribe from "../../../components/NeedHelpSubscribe";
 import RwandaOpportunitiesHub from "../../../components/RwandaOpportunitiesHub";
 import DirectJobsCommunityBanner from "../../../components/DirectJobsCommunityBanner";
+import OrganisationsMap from "../../../components/OrganisationsMap";
 
 export default function HomePage() {
   TabTitle(`Jobs in Rwanda | Kigali Vacancies, NGOs & Internships | ${APP_NAME}`);
@@ -51,12 +52,22 @@ export default function HomePage() {
 
   return (
     <>
+      <Box sx={{ mt: 4 }} data-testid="home-map-section">
+        <OrganisationsMap
+          compact
+          hideFilters
+          hideDirectory
+          defaultShow="jobs"
+          title={t("jobsPage.mapVacanciesTitle")}
+          subtitle={t("jobsPage.mapVacanciesSubtitle")}
+        />
+      </Box>
       {isGuest && (
-        <Box sx={{ mt: 3 }}>
+        <Box sx={{ mt: 4 }}>
           <SignupNudge variant="banner" />
         </Box>
       )}
-      <Box sx={{ mt: 6 }}>
+      <Box sx={{ mt: 8 }}>
         <SectionHeader
           eyebrow={t("home.eyebrowEmployers")}
           title={t("home.titleEmployers")}
@@ -308,8 +319,8 @@ export default function HomePage() {
 
       <Box sx={{ mt: 8 }}>
         <NeedHelpSubscribe
-          title="Need help with anything?"
-          subtitle="Subscribe for help about jobs, applications, CVs, interviews, or posting and hiring. Tell us what you need and we’ll assist you."
+          title="Need help applying or hiring? (Paid Service — Not Free)"
+          subtitle="Any hands-on work by our team must be paid first via MTN MoMo Pay 156833 & QR (imyanya (Didier iradukunda)). Attach your Transaction ID or receipt — we only reply to who paid."
           source="home"
         />
       </Box>

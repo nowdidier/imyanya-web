@@ -125,6 +125,16 @@
           "maxLength": 80,
           "description": "Telegram handle or link"
         },
+        "avatarUrl": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Candidate profile photo URL"
+        },
+        "logoUrl": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Organisation, company, or personal brand logo URL"
+        },
         "verified": {
           "type": "boolean",
           "description": "Whether account email is verified"
@@ -175,6 +185,95 @@
         "isDeleted",
         "isActive",
         "source",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PublicCompanyProfile": {
+      "title": "PublicCompanyProfile",
+      "description": "Publicly synced employer company logo, cover photo, and profile metadata.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "description": "Unique company identifier"
+        },
+        "slug": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "URL slug for the employer company"
+        },
+        "companyName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160,
+          "description": "Employer company name"
+        },
+        "companyImageUrl": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Company logo image URL"
+        },
+        "companyCoverImageUrl": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Company cover photo URL"
+        },
+        "fieldOperation": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Company industry or sector"
+        },
+        "cityName": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "City name"
+        },
+        "address": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "Company street address"
+        },
+        "websiteUrl": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "Company website URL"
+        },
+        "lat": {
+          "type": "number",
+          "description": "Latitude coordinate"
+        },
+        "lng": {
+          "type": "number",
+          "description": "Longitude coordinate"
+        },
+        "isSignedUp": {
+          "type": "boolean",
+          "description": "True only for signed-up employer accounts"
+        },
+        "isActive": {
+          "type": "boolean",
+          "description": "Active status flag"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp"
+        }
+      },
+      "required": [
+        "id",
+        "slug",
+        "companyName",
+        "isSignedUp",
+        "isActive",
         "createdAt",
         "updatedAt"
       ]
@@ -323,6 +422,12 @@
         "$ref": "#/entities/PublicProfile"
       },
       "description": "Public Give Directly directory of signed-up job seekers."
+    },
+    "/publicCompanies/{slug}": {
+      "schema": {
+        "$ref": "#/entities/PublicCompanyProfile"
+      },
+      "description": "Public directory of signed-up employer logos, cover photos, and company metadata."
     },
     "/accounts/{userId}": {
       "schema": {

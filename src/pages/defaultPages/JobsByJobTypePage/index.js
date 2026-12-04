@@ -38,6 +38,16 @@ const JobsByJobTypePage = () => {
         for each category.
       </Typography>
       <Divider sx={{ mb: 4 }} />
+      <Box sx={{ mb: 5 }}>
+        <OrganisationsMap
+          compact
+          hideOrganisations
+          jobSpotFilter="all"
+          defaultShow="jobs"
+          title="Where Flexible Work Is Pinned"
+          subtitle="Remote, part-time and contract openings across Rwanda and worldwide. Filter by category or district and click any pin to apply."
+        />
+      </Box>
       {jobTypeOptions.length > 0 ? (
         <CategoryCard options={jobTypeOptions} type={'JOB_TYPE'} />
       ) : (
@@ -74,17 +84,6 @@ const JobsByJobTypePage = () => {
             </Grid>
           ))}
         </Grid>
-      </Box>
-
-      <Box sx={{ mt: 5 }}>
-        <OrganisationsMap
-          compact
-          hideOrganisations
-          jobSpotFilter="all"
-          defaultShow="jobs"
-          title="Where Flexible Work Is Pinned"
-          subtitle="Remote, part-time and contract openings across Rwanda and worldwide. Filter by category or district and click any pin to apply."
-        />
       </Box>
     </Container>
   );

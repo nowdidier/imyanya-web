@@ -29,8 +29,8 @@ const servicesText = services
 const faqs = [
   {
     question:
-      "How do I apply for a job? (Nkeneye ubufasha bwo gusaba — can someone apply for me?)",
-    answer: `Yes. Imyanya offers a paid help-to-apply service: ${servicesText}. Send the fee to our MoMo number, then send the payment screenshot on WhatsApp; our team prepares or submits your documents and sends you proof of submission. The fee covers our service only — it is not a guarantee that you will get the job.`,
+      "Is 'Need help applying?' free? (Nkeneye ubufasha bwo gusaba — how do I pay?)",
+    answer: `No — hands-on application assistance is NOT free. Paid packages: ${servicesText}. Pay first using MTN MoMo Pay Merchant ID 156833 (imyanya (Didier iradukunda)), scan the QR code, dial *182*8*1*156833*1000#, or remit via MoMo Line 0789 690 247 (Abroad / Global), then attach your Transaction ID or screenshot in the payment form. We only reply to who paid. The fee covers our service only — it is not a guarantee that you will get the job.`,
     helpCta: true,
   },
   {

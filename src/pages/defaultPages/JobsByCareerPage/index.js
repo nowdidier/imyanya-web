@@ -37,6 +37,15 @@ const JobsByCareerPage = () => {
         pinned on the map — click a pin to inspect open roles.
       </Typography>
       <Divider sx={{ mb: 4 }} />
+      <Box sx={{ mb: 5 }}>
+        <OrganisationsMap
+          hideOrganisations
+          jobSpotFilter="rwanda"
+          defaultShow="jobs"
+          title="Active Jobs Pinned by Career"
+          subtitle="Browse open roles across Rwanda by career field and district. Click any green job pin to view role details and apply."
+        />
+      </Box>
       {careerOptions.length > 0 ? (
         <CategoryCard options={careerOptions} type={'CARRER'} />
       ) : (
@@ -77,16 +86,6 @@ const JobsByCareerPage = () => {
             </Grid>
           ))}
         </Grid>
-      </Box>
-
-      <Box sx={{ mt: 5 }}>
-        <OrganisationsMap
-          hideOrganisations
-          jobSpotFilter="rwanda"
-          defaultShow="jobs"
-          title="Active Jobs Pinned by Career"
-          subtitle="Browse open roles across Rwanda by career field and district. Click any green job pin to view role details and apply."
-        />
       </Box>
     </Container>
   );

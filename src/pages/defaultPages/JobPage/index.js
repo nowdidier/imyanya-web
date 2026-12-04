@@ -325,11 +325,9 @@ const JobPage = ({ defaultTab = "jobs" }) => {
       </Grid>
 
       {isOpportunities ? (
-        /* ALL OPPORTUNITIES VIEW — Open-source live discovery first, then Rwanda + Global opportunity map */
+        /* ALL OPPORTUNITIES VIEW — Interactive Rwanda + Global opportunity map at top, then open-source hub */
         <Box data-testid="opportunities-tab-panel">
-          <RwandaOpportunitiesHub />
-
-          <Box sx={{ mt: 4 }}>
+          <Box sx={{ mb: 4 }} data-testid="opportunities-map-section">
             <OrganisationsMap
               compact
               hideFilters
@@ -342,13 +340,30 @@ const JobPage = ({ defaultTab = "jobs" }) => {
             />
           </Box>
 
+          <Box>
+            <RwandaOpportunitiesHub />
+          </Box>
+
           <Box sx={{ mt: 4 }}>
             <DirectJobsCommunityBanner />
           </Box>
         </Box>
       ) : (
-        /* JOBS & VACANCIES VIEW — Structured search & RWF vacancies first, then Rwanda-only vacancy map */
+        /* JOBS & VACANCIES VIEW — Rwanda-only vacancy map at top, then search & RWF listings */
         <Box data-testid="vacancies-tab-panel">
+          <Box sx={{ mb: 4 }} data-testid="vacancies-map-section">
+            <OrganisationsMap
+              compact
+              hideFilters
+              hideOrganisations
+              hideDirectory
+              jobSpotFilter="rwanda"
+              defaultShow="jobs"
+              title={t("jobsPage.mapVacanciesTitle")}
+              subtitle={t("jobsPage.mapVacanciesSubtitle")}
+            />
+          </Box>
+
           {!isJobSeeker && (
             <Card
               variant="outlined"
@@ -424,8 +439,8 @@ const JobPage = ({ defaultTab = "jobs" }) => {
                 <Box sx={{ mt: 2 }}>
                   <NeedHelpSubscribe
                     compact
-                    title="Need help applying?"
-                    subtitle="Subscribe for help with applications, CVs, or any job-related need."
+                    title="Need help applying? (Paid — Not Free)"
+                    subtitle="Paid hands-on assistance (from 1,000 RWF). Pay first via MoMo Pay 156833 & QR — we only reply to confirmed payments."
                     source="jobs-in-rwanda"
                   />
                 </Box>
@@ -435,26 +450,13 @@ const JobPage = ({ defaultTab = "jobs" }) => {
               </Grid>
             </Grid>
           </Box>
-
-          <Box sx={{ mt: 4 }}>
-            <OrganisationsMap
-              compact
-              hideFilters
-              hideOrganisations
-              hideDirectory
-              jobSpotFilter="rwanda"
-              defaultShow="jobs"
-              title={t("jobsPage.mapVacanciesTitle")}
-              subtitle={t("jobsPage.mapVacanciesSubtitle")}
-            />
-          </Box>
         </Box>
       )}
 
       <Box sx={{ mt: 4 }}>
         <NeedHelpSubscribe
-          title="Get help with anything you need"
-          subtitle="Subscribe for help with job search, applications, interviews, CV writing, scholarships, or support."
+          title="Need help applying or hiring? (Paid Service — Not Free)"
+          subtitle="Any hands-on assistance (applications, CVs, letters, job posting) requires payment first via MoMo Pay 156833 & QR (imyanya (Didier iradukunda)). We only reply to confirmed payments."
           source="jobs-in-rwanda-footer"
         />
       </Box>

@@ -13,6 +13,7 @@ import {
   normalizeDistrictLocation,
   normalizePublicProfile,
   parseSkillsList,
+  sanitizeProfileMediaUrl,
   slugifyProfileName,
   toFirestoreSlug,
   toTalentMapPin,
@@ -247,3 +248,59 @@ test("buildFirestorePublicProfilePayload enforces blueprint field bounds and exc
     null
   );
 });
+
+test("sanitizeProfileMediaUrl, signed-up sync, avatar deletion, Firestore payload, and talent map pins handle photos & logos cleanly", () => {
+  assert.equal(
+    sanitizeProfileMediaUrl("https://cdn.example.com/photos/nadine.jpg"),
+    "https://cdn.example.com/photos/nadine.jpg"
+  );
+  assert.equal(
+    sanitizeProfileMediaUrl("https://res.cloudinary.com/demo/image/upload/v1/default_avatar.png"),
+    ""
+  );
+  assert.equal(
+    sanitizeProfileMediaUrl("https://res.cloudinary.com/demo/image/upload/v1/company_logo_default.png"),
+    ""
+  );
+  assert.equal(sanitizeProfileMediaUrl("javascript:alert(1)"), "");
+  assert.equal(
+    sanitizeProfileMediaUrl(`https://cdn.example.com/${"a".repeat(520)}.png`),
+    ""
+  );
+
+  const synced = buildPublicProfileFromSignedUpUser({
+    user: {
+      id: 99,
+      fullName: "Nadine Uwimana",
+      email: "nadine@example.com",
+      roleName: "JOB_SEEKER",
+      avatarUrl: "https://cdn.example.com/avatars/nadine.jpg",
+      logoUrl: "https://cdn.example.com/logos/studio-rw.png",
+    },
+  });
+  assert.equal(synced.avatarUrl, "https://cdn.example.com/avatars/nadine.jpg");
+  assert.equal(synced.logoUrl, "https://cdn.example.com/logos/studio-rw.png");
+
+  const deletedAvatar = buildPublicProfileFromSignedUpUser({
+    user: {
+      id: 99,
+      fullName: "Nadine Uwimana",
+      email: "nadine@example.com",
+      roleName: "JOB_SEEKER",
+      avatarUrl: null,
+    },
+    existing: synced,
+  });
+  assert.equal(deletedAvatar.avatarUrl, "");
+  assert.equal(deletedAvatar.logoUrl, "https://cdn.example.com/logos/studio-rw.png");
+
+  const payload = buildFirestorePublicProfilePayload(synced);
+  assert.equal(payload.updatableFields.avatarUrl, "https://cdn.example.com/avatars/nadine.jpg");
+  assert.equal(payload.updatableFields.logoUrl, "https://cdn.example.com/logos/studio-rw.png");
+  assert.equal(payload.createFields.avatarUrl, "https://cdn.example.com/avatars/nadine.jpg");
+
+  const pin = toTalentMapPin(synced);
+  assert.equal(pin.avatarUrl, "https://cdn.example.com/avatars/nadine.jpg");
+  assert.equal(pin.logoUrl, "https://cdn.example.com/logos/studio-rw.png");
+});
+

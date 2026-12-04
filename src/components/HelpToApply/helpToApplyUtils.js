@@ -2,14 +2,26 @@ export const HELP_ORDERS_STORAGE_KEY = "imyanya-help-orders-v1";
 export const MAX_PROOF_FILE_BYTES = 5 * 1024 * 1024;
 const ALLOWED_PROOF_EXTENSIONS = /\.(png|jpe?g|webp|gif|pdf)$/i;
 
+export const MOMO_PAY_MERCHANT_ID = "156833";
+export const MOMO_MERCHANT_NAME = "imyanya (Didier iradukunda)";
+export const MOMO_LINE_DISPLAY = "0789 690 247";
+
 export const PAYMENT_METHODS = [
   {
     id: "mtn-momo",
-    label: "MTN MoMo",
-    ussdLabel: "Dial MTN MoMo USSD",
-    ussdPrefix: "*182*1*1",
+    label: "MoMo Pay 156833 & QR",
+    ussdLabel: "Dial USSD",
+    ussdPrefix: "*182*8*1",
     helper:
-      "Tap 'Pay on phone' to pre-fill the USSD amount, or copy the MoMo number and send directly.",
+      "Scan the MTN MoMo Pay 156833 QR code, dial Quick USSD, or pay Merchant ID 156833 (imyanya (Didier iradukunda)) first. We only reply to who paid.",
+  },
+  {
+    id: "abroad-global",
+    label: "Abroad / Global",
+    ussdLabel: "Dial USSD",
+    ussdPrefix: "*182*8*1",
+    helper:
+      "Abroad / Global: send via WorldRemit, Remitly, Wise, or MTN Global MoMo to MoMo Line 0789 690 247 (imyanya (Didier iradukunda)) or MoMo Pay 156833, then attach proof below.",
   },
   {
     id: "airtel-money",
@@ -17,7 +29,7 @@ export const PAYMENT_METHODS = [
     ussdLabel: "Dial Airtel Money",
     ussdPrefix: "*182*2*2*1",
     helper:
-      "Send via Airtel Money transfer (*500# / Airtel Money app) to the number below.",
+      "Send via Airtel Money (*500# / Airtel Money app) to MoMo Line 0789 690 247, then attach your Transaction ID or screenshot below.",
   },
   {
     id: "payment-link",
@@ -25,7 +37,7 @@ export const PAYMENT_METHODS = [
     ussdLabel: "",
     ussdPrefix: "",
     helper:
-      "Need Visa, Mastercard, or an invoice link? Enter your name and contact below to request your link.",
+      "Need a Visa / Mastercard link from abroad? Enter your details below to request your link — hands-on work begins only after payment clears.",
   },
 ];
 
@@ -41,12 +53,28 @@ export const normalizeRwandaLocalPhone = (phone = "") => {
   return digits;
 };
 
-export const buildMomoUssdCode = (methodId, phoneDisplay, amount) => {
+export const buildMomoUssdCode = (
+  methodId,
+  phoneDisplay,
+  amount,
+  merchantId = MOMO_PAY_MERCHANT_ID
+) => {
   const method = PAYMENT_METHODS.find((item) => item.id === methodId);
-  const cleanPhone = normalizeRwandaLocalPhone(phoneDisplay);
   const numericAmount = Math.round(Number(amount || 0));
 
-  if (!method || !method.ussdPrefix || !cleanPhone || numericAmount <= 0) {
+  if (!method || !method.ussdPrefix || numericAmount <= 0) {
+    return "";
+  }
+
+  if (methodId === "mtn-momo" || methodId === "abroad-global") {
+    const cleanMerchant =
+      String(merchantId || MOMO_PAY_MERCHANT_ID).replace(/\D+/g, "") ||
+      MOMO_PAY_MERCHANT_ID;
+    return `${method.ussdPrefix}*${cleanMerchant}*${numericAmount}#`;
+  }
+
+  const cleanPhone = normalizeRwandaLocalPhone(phoneDisplay);
+  if (!cleanPhone) {
     return "";
   }
 
@@ -59,8 +87,23 @@ export const buildMomoTelUri = (ussdCode = "") => {
   return `tel:${trimmed.replace(/#/g, "%23")}`;
 };
 
+export const buildMomoQrPayload = ({
+  merchantId = MOMO_PAY_MERCHANT_ID,
+  amount = 1000,
+} = {}) => {
+  const cleanMerchant =
+    String(merchantId || MOMO_PAY_MERCHANT_ID).replace(/\D+/g, "") ||
+    MOMO_PAY_MERCHANT_ID;
+  const numericAmount = Math.round(Number(amount || 0));
+  if (numericAmount > 0) {
+    return `tel:*182*8*1*${cleanMerchant}*${numericAmount}#`;
+  }
+  return `tel:*182*8*1*${cleanMerchant}#`;
+};
+
 export const generateHelpOrderRef = (now = new Date(), randomSuffix = "") => {
-  const date = now instanceof Date && !Number.isNaN(now.getTime()) ? now : new Date();
+  const date =
+    now instanceof Date && !Number.isNaN(now.getTime()) ? now : new Date();
   const yy = String(date.getFullYear()).slice(-2);
   const mm = String(date.getMonth() + 1).padStart(2, "0");
   const dd = String(date.getDate()).padStart(2, "0");
@@ -86,7 +129,8 @@ export const validateProofFile = (file) => {
   if (!isAllowedType) {
     return {
       valid: false,
-      error: "Upload an image screenshot (PNG, JPG, WEBP) or PDF payment receipt.",
+      error:
+        "Upload an image screenshot (PNG, JPG, WEBP) or PDF payment receipt.",
     };
   }
   if (size > MAX_PROOF_FILE_BYTES) {
@@ -118,7 +162,8 @@ export const validatePaymentProofSubmission = ({
   const cleanTxId = String(txId || "").trim();
 
   if (!cleanName) {
-    errors.fullName = "Please enter your full name so we can match your payment.";
+    errors.fullName =
+      "Please enter your full name so we can match your payment.";
   }
 
   if (!cleanPhone && !cleanEmail) {
@@ -135,7 +180,7 @@ export const validatePaymentProofSubmission = ({
     const hasProof = Boolean(proofFile) || cleanTxId.length >= 4;
     if (!hasProof) {
       errors.proof =
-        "Attach your payment screenshot OR enter your MoMo/Airtel Transaction ID. We only reply to paid requests.";
+        "Attach your payment screenshot OR enter your MoMo Pay 156833 / transfer Transaction ID. We only reply to who paid.";
     }
   }
 
@@ -170,7 +215,7 @@ export const buildApplicantMessage = ({
   const methodObj =
     PAYMENT_METHODS.find((item) => item.id === paymentMethod) ||
     PAYMENT_METHODS[0];
-  const lines = ["Nkeneye ubufasha bwo gusaba (Help to apply)"];
+  const lines = ["Nkeneye ubufasha bwo gusaba (Paid Help to apply)"];
 
   if (orderRef) {
     lines.push(`Reference: ${orderRef}`);
@@ -185,6 +230,9 @@ export const buildApplicantMessage = ({
   lines.push(`Service: ${service?.label || ""}`);
   lines.push(`Price: ${helpPriceLabel(service?.price)}`);
   lines.push(`Payment method: ${methodObj.label}`);
+  lines.push(
+    `MoMo Pay Merchant: ${MOMO_PAY_MERCHANT_ID} — ${MOMO_MERCHANT_NAME} (Line ${MOMO_LINE_DISPLAY})`
+  );
 
   if (String(fullName || "").trim()) {
     lines.push(`Applicant name: ${String(fullName).trim()}`);
@@ -206,13 +254,13 @@ export const buildApplicantMessage = ({
     lines.push(
       `Muraho, ndifuza payment link ya ${helpPriceLabel(
         service?.price
-      )} kugira ngo nishyure serivisi.`
+      )} kugira ngo nishyure serivisi mbere y'uko mutangira.`
     );
   } else if (String(txId || "").trim()) {
     lines.push(
       `Nishyuye ${helpPriceLabel(
         service?.price
-      )} (Ref: ${String(txId).trim()}), ndabatumikira hano.`
+      )} kuri MoMo Pay 156833 (Ref: ${String(txId).trim()}), ndabatumikira hano.`
     );
   } else {
     lines.push(
@@ -250,7 +298,7 @@ export const buildEmployerMessage = ({
   const methodObj =
     PAYMENT_METHODS.find((item) => item.id === paymentMethod) ||
     PAYMENT_METHODS[0];
-  const lines = ["Muraho, turi umukoresha dukeneye ubufasha:", ""];
+  const lines = ["Muraho, turi umukoresha dukeneye ubufasha (Paid Service):", ""];
 
   if (orderRef) {
     lines.push(`Reference: ${orderRef}`);
@@ -269,6 +317,9 @@ export const buildEmployerMessage = ({
   if (service?.price) {
     lines.push(`Igiciro: ${helpPriceLabel(service.price)}`);
     lines.push(`Uburyo bwo kwishyura: ${methodObj.label}`);
+    lines.push(
+      `MoMo Pay Merchant: ${MOMO_PAY_MERCHANT_ID} — ${MOMO_MERCHANT_NAME} (Line ${MOMO_LINE_DISPLAY})`
+    );
     if (String(fullName || "").trim()) {
       lines.push(`Contact name: ${String(fullName).trim()}`);
     }
@@ -286,11 +337,11 @@ export const buildEmployerMessage = ({
     }
     lines.push(
       paymentMethod === "payment-link"
-        ? "Mutwoherereze invoice / payment link twishyure."
-        : "Narishyuye, screenshot ndayiboherereje hano."
+        ? "Mutwoherereze invoice / payment link twishyure mbere yo gutangira."
+        : "Narishyuye kuri MoMo Pay 156833, screenshot ndayiboherereje hano."
     );
   } else {
-    lines.push("Igiciro: Tuvugane");
+    lines.push("Igiciro: Tuvugane (50% deposit before start)");
     lines.push("Mwambwira igiciro tuvugane.");
   }
 
@@ -323,15 +374,24 @@ export const buildPaymentProofPayload = ({
   const methodObj =
     PAYMENT_METHODS.find((item) => item.id === paymentMethod) ||
     PAYMENT_METHODS[0];
-  const amountLabel = service?.price ? helpPriceLabel(service.price) : "Quote / Tuvugane";
-  const subjectPrefix = paymentMethod === "payment-link" ? "Payment Link Request" : "PAID Order Proof";
+  const amountLabel = service?.price
+    ? helpPriceLabel(service.price)
+    : "Quote / Tuvugane";
+  const subjectPrefix =
+    paymentMethod === "payment-link"
+      ? "Payment Link Request"
+      : "PAID Order Proof (MoMo Pay 156833)";
 
   const fields = {
     _subject: `[Imyanya ${subjectPrefix}] ${orderRef} — ${service?.label || "Service"} (${amountLabel})`,
     _template: "table",
     _captcha: "false",
     "Order Reference": orderRef,
-    Category: isEmployer ? "Employer Hiring Service" : "Job Seeker Application / CV Service",
+    "MoMo Pay Merchant ID": MOMO_PAY_MERCHANT_ID,
+    "Merchant Name": MOMO_MERCHANT_NAME,
+    Category: isEmployer
+      ? "Employer Hiring Service"
+      : "Job Seeker Application / CV Service",
     "Service Package": service?.label || "",
     Amount: amountLabel,
     "Payment Method": methodObj.label,
@@ -339,7 +399,9 @@ export const buildPaymentProofPayload = ({
     "Payment Phone": String(payerPhone || "").trim() || "-",
     "Customer Email": String(payerEmail || "").trim() || "-",
     "Transaction ID": String(txId || "").trim() || "-",
-    "Proof File": proofFile?.name || (String(txId || "").trim() ? "Transaction ID provided" : "Pending"),
+    "Proof File":
+      proofFile?.name ||
+      (String(txId || "").trim() ? "Transaction ID provided" : "Pending"),
     "Company / Organisation": String(company || "").trim() || "-",
     "Job Title": String(jobTitle || "").trim() || "-",
     "Job URL": String(jobUrl || "").trim() || "-",
@@ -377,6 +439,8 @@ export const buildInboxEmailMailtoUrl = ({
   const subject = `[Imyanya Paid Order ${orderRef}] ${service?.label || "Service"} (${amountLabel})`;
   const bodyLines = [
     `Order Reference: ${orderRef}`,
+    `MoMo Pay Merchant ID: ${MOMO_PAY_MERCHANT_ID} (${MOMO_MERCHANT_NAME})`,
+    `MoMo Line: ${MOMO_LINE_DISPLAY}`,
     `Type: ${isEmployer ? "Employer Paid Service" : "Job Seeker Paid Service"}`,
     `Service: ${service?.label || ""}`,
     `Amount: ${amountLabel}`,
@@ -385,7 +449,9 @@ export const buildInboxEmailMailtoUrl = ({
     `Phone Used to Pay: ${String(payerPhone || "").trim() || "-"}`,
     `Reply Email: ${String(payerEmail || "").trim() || "-"}`,
     `Transaction ID: ${String(txId || "").trim() || "-"}`,
-    `Proof Screenshot File: ${proofFileName || "(Please attach your screenshot before sending)"}`,
+    `Proof Screenshot File: ${
+      proofFileName || "(Please attach your screenshot before sending)"
+    }`,
     company ? `Company: ${company}` : null,
     jobTitle ? `Job: ${jobTitle}` : null,
     jobUrl ? `Job Link: ${jobUrl}` : null,
@@ -418,7 +484,11 @@ export const submitPaymentProofToInbox = async ({
     }
   });
   if (proofFile) {
-    formData.append("attachment", proofFile, proofFile.name || "payment-proof.png");
+    formData.append(
+      "attachment",
+      proofFile,
+      proofFile.name || "payment-proof.png"
+    );
   }
 
   try {
@@ -431,13 +501,18 @@ export const submitPaymentProofToInbox = async ({
     });
     const data = await response.json().catch(() => null);
     const succeeded =
-      response.ok && (data === null || data.success === true || data.success === "true" || !data.error);
+      response.ok &&
+      (data === null ||
+        data.success === true ||
+        data.success === "true" ||
+        !data.error);
 
     if (!succeeded) {
       return {
         ok: false,
         channel: "fallback",
-        message: data?.message || "Could not deliver directly via form endpoint.",
+        message:
+          data?.message || "Could not deliver directly via form endpoint.",
       };
     }
 

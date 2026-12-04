@@ -22,22 +22,28 @@ import RefreshIcon from "@mui/icons-material/Refresh";
 import LaunchIcon from "@mui/icons-material/Launch";
 import AutorenewIcon from "@mui/icons-material/Autorenew";
 import PublicIcon from "@mui/icons-material/Public";
+import AddCircleOutlineIcon from "@mui/icons-material/AddCircleOutline";
+import CloseIcon from "@mui/icons-material/Close";
 
 import {
   AUTO_REFRESH_INTERVAL_MS,
   OPPS_AUTO_REFRESH_CHANGED_EVENT,
   OPPS_REFRESHED_EVENT,
   OPPS_VIEWS_UPDATED_EVENT,
+  addCustomOpenSource,
   fetchAllRwandaOpportunities,
   getConfiguredOpenSourcesCount,
+  getCustomOpenSources,
   getLastOpportunitiesFetchTime,
   getOpportunitiesAutoRefresh,
   incrementAggregatedOpportunityView,
   readCachedAggregatedItems,
+  removeCustomOpenSource,
   setOpportunitiesAutoRefresh,
 } from "../../services/opportunitiesAggregatorService";
 import { OFFICIAL_RWANDA_OPPORTUNITY_PORTALS } from "../../data/rwandaOpportunitySources";
 import { ROUTES } from "../../configs/constants";
+import toastMessages from "../../utils/toastMessages";
 import { useLanguage } from "../../contexts/LanguageContext";
 import JobPost from "../JobPost";
 import JobPostLarge from "../JobPostLarge";
@@ -105,9 +111,16 @@ const RwandaOpportunitiesHub = ({
   const itemsCountRef = React.useRef(items.length);
   itemsCountRef.current = items.length;
   const [activeSourceCount, setActiveSourceCount] = React.useState(1);
+  const [customSources, setCustomSources] = React.useState(() =>
+    getCustomOpenSources()
+  );
+  const [customUrlInput, setCustomUrlInput] = React.useState("");
+  const [customNameInput, setCustomNameInput] = React.useState("");
+  const [customError, setCustomError] = React.useState("");
   const configuredSourceCount = React.useMemo(
     () => getConfiguredOpenSourcesCount(),
-    []
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [customSources.length]
   );
   const [pipelineStats, setPipelineStats] = React.useState(null);
   const [lastUpdatedAt, setLastUpdatedAt] = React.useState("");
@@ -121,7 +134,7 @@ const RwandaOpportunitiesHub = ({
   const [activeScope, setActiveScope] = React.useState("all");
   const [page, setPage] = React.useState(1);
 
-  const pageSize = compact ? 9 : 10;
+  const pageSize = compact ? 9 : 12;
 
   const getKindLabel = React.useCallback(
     (kindId) => {
@@ -271,6 +284,33 @@ const RwandaOpportunitiesHub = ({
       loadOpportunities({ forceRefresh: true });
     }
   }, [autoRefreshEnabled, cityDict, loadOpportunities]);
+
+  const handleAddCustomSource = async (event) => {
+    event?.preventDefault?.();
+    const res = addCustomOpenSource({
+      url: customUrlInput,
+      name: customNameInput,
+    });
+    if (!res.ok) {
+      setCustomError(res.error || "Invalid open-source URL.");
+      return;
+    }
+    setCustomError("");
+    setCustomSources(res.sources || []);
+    setCustomUrlInput("");
+    setCustomNameInput("");
+    toastMessages.success(
+      `Connected "${res.config.name}" (${res.config.type.toUpperCase()}). Syncing now...`
+    );
+    await loadOpportunities({ forceRefresh: true });
+  };
+
+  const handleRemoveCustomSource = async (sourceId) => {
+    const next = removeCustomOpenSource(sourceId);
+    setCustomSources(next);
+    toastMessages.info("Custom source removed. Refreshing feed...");
+    await loadOpportunities({ forceRefresh: true });
+  };
 
   const kindCounts = React.useMemo(
     () => countOpportunitiesByKind(items),
@@ -828,6 +868,105 @@ const RwandaOpportunitiesHub = ({
               );
             })}
           </Stack>
+
+          <Box
+            component="form"
+            onSubmit={handleAddCustomSource}
+            data-testid="custom-open-source-form"
+            sx={{
+              mt: 2.25,
+              pt: 2,
+              borderTop: "1px dashed",
+              borderColor: "divider",
+            }}
+          >
+            <Typography variant="caption" fontWeight={700} color="text.secondary" sx={{ display: "block", mb: 1 }}>
+              Sync any open source (unlimited): paste an RSS / Atom feed, Greenhouse, Lever, Ashby, WordPress (/wp-json/), or JSON feed URL
+            </Typography>
+            <Stack direction={{ xs: "column", md: "row" }} spacing={1} alignItems={{ md: "center" }}>
+              <InputBase
+                value={customUrlInput}
+                onChange={(e) => {
+                  setCustomUrlInput(e.target.value);
+                  if (customError) setCustomError("");
+                }}
+                placeholder="https://example.org/feed/ or https://boards.greenhouse.io/company"
+                inputProps={{ "aria-label": "Open-source feed URL" }}
+                sx={{
+                  flex: 2,
+                  border: "1px solid",
+                  borderColor: customError ? "error.main" : "divider",
+                  borderRadius: 1.5,
+                  px: 1.5,
+                  py: 0.6,
+                  fontSize: 13.5,
+                  bgcolor: "background.paper",
+                }}
+              />
+              <InputBase
+                value={customNameInput}
+                onChange={(e) => setCustomNameInput(e.target.value)}
+                placeholder="Source label (optional)"
+                inputProps={{ "aria-label": "Custom source label" }}
+                sx={{
+                  flex: 1,
+                  border: "1px solid",
+                  borderColor: "divider",
+                  borderRadius: 1.5,
+                  px: 1.5,
+                  py: 0.6,
+                  fontSize: 13.5,
+                  bgcolor: "background.paper",
+                }}
+              />
+              <Button
+                type="submit"
+                size="small"
+                variant="outlined"
+                startIcon={<AddCircleOutlineIcon />}
+                sx={{
+                  textTransform: "none",
+                  fontWeight: 700,
+                  borderRadius: 1.5,
+                  height: 36,
+                  whiteSpace: "nowrap",
+                  borderColor: "#0f766e",
+                  color: "#0f766e",
+                }}
+              >
+                Sync open source
+              </Button>
+            </Stack>
+            {customError && (
+              <Typography variant="caption" color="error" sx={{ display: "block", mt: 0.5 }}>
+                {customError}
+              </Typography>
+            )}
+            {customSources.length > 0 && (
+              <Stack direction="row" spacing={0.75} flexWrap="wrap" useFlexGap sx={{ mt: 1 }}>
+                {customSources.map((src) => (
+                  <Button
+                    key={src.id}
+                    type="button"
+                    size="small"
+                    variant="outlined"
+                    endIcon={<CloseIcon sx={{ fontSize: 13 }} />}
+                    onClick={() => handleRemoveCustomSource(src.id)}
+                    sx={{
+                      textTransform: "none",
+                      fontSize: 11.5,
+                      fontWeight: 600,
+                      borderRadius: 1.5,
+                      py: 0.25,
+                      px: 1,
+                    }}
+                  >
+                    {src.name} ({src.type})
+                  </Button>
+                ))}
+              </Stack>
+            )}
+          </Box>
         </Box>
       </Card>
 
@@ -1078,8 +1217,8 @@ const RwandaOpportunitiesHub = ({
             <Box sx={{ mt: 2 }}>
               <NeedHelpSubscribe
                 compact
-                title="Need help applying?"
-                subtitle="Subscribe for help with applications, CVs, scholarships, or tender proposals."
+                title="Need help applying? (Paid — Not Free)"
+                subtitle="Paid hands-on assistance (from 1,000 RWF) via MoMo Pay 156833 & QR. We only reply to confirmed payments."
                 source="opportunities-hub"
               />
             </Box>

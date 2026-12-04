@@ -36,6 +36,7 @@ import {
   formatRwandaWhatsappDigits,
   getInitials,
   pickGradientForName,
+  sanitizeProfileMediaUrl,
 } from "../../../utils/publicProfilesUtils";
 import {
   TALENT_PROFILES_UPDATED_EVENT,
@@ -128,6 +129,8 @@ const TalentDetailPage = () => {
   const telegramUrl = buildCandidateTelegramUrl(profile);
   const mailtoUrl = buildCandidateMailtoUrl(profile);
   const phoneDigits = formatRwandaWhatsappDigits(profile.whatsappPhone);
+  const safeAvatar = sanitizeProfileMediaUrl(profile.avatarUrl);
+  const safeLogo = sanitizeProfileMediaUrl(profile.logoUrl);
 
   return (
     <Box sx={{ mt: 2, mb: 5 }} data-testid="talent-detail-page">
@@ -180,19 +183,47 @@ const TalentDetailPage = () => {
             justifyContent="space-between"
           >
             <Stack direction={{ xs: "column", sm: "row" }} spacing={2.25} alignItems={{ sm: "center" }}>
-              <Avatar
-                sx={{
-                  width: 80,
-                  height: 80,
-                  backgroundImage: pickGradientForName(profile.fullName),
-                  color: "#ffffff",
-                  fontWeight: 800,
-                  fontSize: 26,
-                  boxShadow: "0 10px 24px -8px rgba(2, 132, 199, 0.45)",
-                }}
-              >
-                {getInitials(profile.fullName)}
-              </Avatar>
+              <Box sx={{ position: "relative", width: 80, height: 80, flexShrink: 0 }}>
+                <Avatar
+                  src={safeAvatar || undefined}
+                  alt={profile.fullName}
+                  imgProps={{ referrerPolicy: "no-referrer" }}
+                  sx={{
+                    width: 80,
+                    height: 80,
+                    backgroundImage: pickGradientForName(profile.fullName),
+                    color: "#ffffff",
+                    fontWeight: 800,
+                    fontSize: 26,
+                    boxShadow: "0 10px 24px -8px rgba(2, 132, 199, 0.45)",
+                  }}
+                >
+                  {getInitials(profile.fullName)}
+                </Avatar>
+                {safeLogo && (
+                  <Box
+                    component="img"
+                    src={safeLogo}
+                    alt=""
+                    referrerPolicy="no-referrer"
+                    onError={(e) => {
+                      e.currentTarget.style.display = "none";
+                    }}
+                    sx={{
+                      position: "absolute",
+                      right: -4,
+                      bottom: -2,
+                      width: 28,
+                      height: 28,
+                      borderRadius: "50%",
+                      objectFit: "cover",
+                      bgcolor: "#ffffff",
+                      border: "2.5px solid #ffffff",
+                      boxShadow: "0 3px 10px rgba(15, 23, 42, 0.25)",
+                    }}
+                  />
+                )}
+              </Box>
               <Box>
                 <Stack direction="row" spacing={0.75} alignItems="center" sx={{ flexWrap: "wrap" }}>
                   <Typography variant="h4" component="h1" fontWeight={800}>

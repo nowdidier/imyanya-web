@@ -46,6 +46,20 @@ export const pickGradientForName = (name = "") => {
   return TALENT_AVATAR_GRADIENTS[Math.abs(hash) % TALENT_AVATAR_GRADIENTS.length];
 };
 
+export const sanitizeProfileMediaUrl = (url = "", maxLen = 500) => {
+  const trimmed = String(url || "").trim();
+  if (!trimmed || trimmed.length > maxLen) return "";
+  if (!/^https?:\/\/\S+$/i.test(trimmed)) return "";
+  if (
+    /(default[_-]?avatar|avatar[_-]?default|company_logo_default|company_cover_image_default|no[_-]?avatar|placeholder)/i.test(
+      trimmed
+    )
+  ) {
+    return "";
+  }
+  return trimmed;
+};
+
 export const parseSkillsList = (rawSkills) => {
   if (Array.isArray(rawSkills)) {
     return rawSkills.map((s) => String(s || "").trim()).filter(Boolean);
@@ -267,6 +281,10 @@ export const normalizePublicProfile = (raw = {}, spreadIndex = 0) => {
     whatsappPhone: String(raw.whatsappPhone || raw.phone || "").trim(),
     email: String(raw.email || "").trim(),
     telegramHandle: String(raw.telegramHandle || "").trim(),
+    avatarUrl: sanitizeProfileMediaUrl(raw.avatarUrl || raw.photoUrl || ""),
+    logoUrl: sanitizeProfileMediaUrl(
+      raw.logoUrl || raw.companyLogoUrl || raw.organizationLogoUrl || ""
+    ),
     verified: Boolean(raw.verified),
     isSignedUpUser: Boolean(
       raw.isSignedUpUser ||
@@ -371,6 +389,28 @@ export const buildPublicProfileFromSignedUpUser = ({
   const resolvedName = fullName || email.split("@")[0] || "Imyanya Member";
   const slug = existing?.slug || slugifyProfileName(resolvedName, existingSlugs);
 
+  const hasExplicitAvatar =
+    user !== null &&
+    typeof user === "object" &&
+    Object.prototype.hasOwnProperty.call(user, "avatarUrl");
+  const rawAvatar = hasExplicitAvatar
+    ? user.avatarUrl
+    : profile?.user?.avatarUrl ??
+      resume?.user?.avatarUrl ??
+      existing?.avatarUrl ??
+      "";
+  const avatarUrl = sanitizeProfileMediaUrl(rawAvatar);
+
+  const hasExplicitLogo =
+    (user !== null &&
+      typeof user === "object" &&
+      Object.prototype.hasOwnProperty.call(user, "logoUrl")) ||
+    Boolean(profile?.logoUrl || resume?.companyLogoUrl || resume?.logoUrl);
+  const rawLogo = hasExplicitLogo
+    ? user?.logoUrl || profile?.logoUrl || resume?.companyLogoUrl || resume?.logoUrl
+    : existing?.logoUrl || "";
+  const logoUrl = sanitizeProfileMediaUrl(rawLogo);
+
   return normalizePublicProfile(
     {
       ...existing,
@@ -401,6 +441,8 @@ export const buildPublicProfileFromSignedUpUser = ({
       whatsappPhone: String(profile?.phone || existing?.whatsappPhone || "").trim(),
       email,
       telegramHandle: existing?.telegramHandle || "",
+      avatarUrl,
+      logoUrl,
       verified: Boolean(user?.isVerifyEmail ?? user?.emailVerified ?? existing?.verified ?? true),
       isSignedUpUser: true,
       source: "signed-up",
@@ -447,6 +489,8 @@ export const mapResumeApiRecordToPublicProfile = (resume, allConfig = {}, index 
       bio: resume.description || `Active candidate registered on Imyanya in ${districtName}.`,
       whatsappPhone: profile.phone || "",
       email: user.email || "",
+      avatarUrl: user.avatarUrl || resume.avatarUrl || "",
+      logoUrl: resume.logoUrl || resume.companyLogoUrl || user.logoUrl || "",
       verified: true,
       isSignedUpUser: true,
       viewsCount: Number(resume.viewEmployerNumber || 0),
@@ -507,6 +551,8 @@ export const buildFirestorePublicProfilePayload = (rawProfile = {}) => {
     whatsappPhone: truncate(normalized.whatsappPhone, 40),
     email: truncate(normalized.email, 160),
     telegramHandle: truncate(normalized.telegramHandle, 80),
+    avatarUrl: sanitizeProfileMediaUrl(normalized.avatarUrl, 500),
+    logoUrl: sanitizeProfileMediaUrl(normalized.logoUrl, 500),
     verified: Boolean(normalized.verified),
     source,
   };
@@ -607,5 +653,7 @@ export const toTalentMapPin = (profile) => {
     mailtoUrl: buildCandidateMailtoUrl(profile),
     whatsappPhone: profile.whatsappPhone || "",
     email: profile.email || "",
+    avatarUrl: sanitizeProfileMediaUrl(profile.avatarUrl),
+    logoUrl: sanitizeProfileMediaUrl(profile.logoUrl),
   };
 };

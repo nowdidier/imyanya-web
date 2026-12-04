@@ -1,9 +1,12 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
+  buildFirestorePublicCompanyPayload,
   buildVerifiedCompanyDirectory,
   filterVerifiedCompanies,
   isEligibleDirectoryCompany,
+  mergeSyncedCompanyMedia,
+  sanitizeCompanyMediaUrl,
 } from "./companyDirectoryUtils";
 
 test("includes signed-up companies even when jobPostNumber is 0", () => {
@@ -168,3 +171,70 @@ test("filterVerifiedCompanies searches across signed-up and open-source companie
   assert.equal(kigaliSearch.length, 1);
   assert.equal(kigaliSearch[0].slug, "bank-of-kigali");
 });
+
+test("sanitizeCompanyMediaUrl, buildFirestorePublicCompanyPayload & mergeSyncedCompanyMedia sync company photos and logos", () => {
+  assert.equal(
+    sanitizeCompanyMediaUrl("https://cdn.example.com/companies/logo.png"),
+    "https://cdn.example.com/companies/logo.png"
+  );
+  assert.equal(
+    sanitizeCompanyMediaUrl("https://res.cloudinary.com/demo/image/upload/company_cover_image_default.png"),
+    ""
+  );
+  assert.equal(sanitizeCompanyMediaUrl("javascript:alert(1)"), "");
+
+  const payload = buildFirestorePublicCompanyPayload({
+    id: 77,
+    slug: "Kigali Labs!",
+    companyName: "Kigali Labs",
+    companyImageUrl: "https://cdn.example.com/companies/kigali-labs-logo.png",
+    companyCoverImageUrl: "https://cdn.example.com/companies/kigali-labs-cover.jpg",
+    fieldOperation: "Software Engineering",
+    location: { address: "KG 7 Ave", lat: -1.94, lng: 30.06 },
+  });
+  assert.ok(payload);
+  assert.equal(payload.docId, "kigali-labs");
+  assert.equal(payload.createFields.isSignedUp, true);
+  assert.equal(payload.createFields.isActive, true);
+  assert.equal(
+    payload.updatableFields.companyImageUrl,
+    "https://cdn.example.com/companies/kigali-labs-logo.png"
+  );
+  assert.equal(
+    payload.updatableFields.companyCoverImageUrl,
+    "https://cdn.example.com/companies/kigali-labs-cover.jpg"
+  );
+
+  const merged = mergeSyncedCompanyMedia({
+    baseCompanies: [
+      {
+        id: 77,
+        slug: "kigali-labs",
+        companyName: "Kigali Labs",
+        companyImageUrl: "https://res.cloudinary.com/demo/image/upload/company_logo_default.png",
+        companyCoverImageUrl: null,
+        jobPostNumber: 2,
+      },
+    ],
+    syncedCompanies: [
+      {
+        id: "77",
+        slug: "kigali-labs",
+        companyName: "Kigali Labs",
+        companyImageUrl: "https://cdn.example.com/companies/new-logo.png",
+        companyCoverImageUrl: "https://cdn.example.com/companies/new-cover.jpg",
+      },
+    ],
+  });
+
+  assert.equal(merged.length, 1);
+  assert.equal(
+    merged[0].companyImageUrl,
+    "https://cdn.example.com/companies/new-logo.png"
+  );
+  assert.equal(
+    merged[0].companyCoverImageUrl,
+    "https://cdn.example.com/companies/new-cover.jpg"
+  );
+});
+

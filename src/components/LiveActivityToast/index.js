@@ -95,6 +95,7 @@ const LiveActivityToast = () => {
   return (
     <ToastCard
       sx={{
+        display: { xs: 'none', sm: 'block' },
         opacity: isVisible ? 1 : 0,
         transform: isVisible ? 'translateY(0)' : 'translateY(12px)',
         transition: 'opacity 0.4s ease, transform 0.4s ease',

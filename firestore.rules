@@ -32,8 +32,8 @@ service cloud.firestore {
           'experienceLabel', 'experienceYears', 'availability', 'district',
           'cityName', 'sectorAddress', 'lat', 'lng', 'skills', 'languages',
           'education', 'salaryExpectation', 'bio', 'whatsappPhone', 'email',
-          'telegramHandle', 'verified', 'isSignedUpUser', 'isDeleted',
-          'isActive', 'source', 'viewsCount', 'inquiriesCount',
+          'telegramHandle', 'avatarUrl', 'logoUrl', 'verified', 'isSignedUpUser',
+          'isDeleted', 'isActive', 'source', 'viewsCount', 'inquiriesCount',
           'createdAt', 'updatedAt'
         ]) &&
         data.id is string && data.id.size() > 0 && data.id.size() <= 128 &&
@@ -58,6 +58,8 @@ service cloud.firestore {
         data.whatsappPhone is string && data.whatsappPhone.size() <= 40 &&
         data.email is string && data.email.size() <= 160 &&
         data.telegramHandle is string && data.telegramHandle.size() <= 80 &&
+        (!('avatarUrl' in data) || (data.avatarUrl is string && data.avatarUrl.size() <= 500)) &&
+        (!('logoUrl' in data) || (data.logoUrl is string && data.logoUrl.size() <= 500)) &&
         data.verified is bool &&
         data.isSignedUpUser == true &&
         data.isDeleted == false &&
@@ -65,6 +67,34 @@ service cloud.firestore {
         data.source in ['signed-up', 'imyanya-resume'] &&
         data.viewsCount is number && data.viewsCount >= 0 &&
         data.inquiriesCount is number && data.inquiriesCount >= 0 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidPublicCompany(data, slug) {
+      return data.keys().hasAll([
+          'id', 'slug', 'companyName', 'companyImageUrl', 'companyCoverImageUrl',
+          'fieldOperation', 'cityName', 'address', 'websiteUrl', 'lat', 'lng',
+          'isSignedUp', 'isActive', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'slug', 'companyName', 'companyImageUrl', 'companyCoverImageUrl',
+          'fieldOperation', 'cityName', 'address', 'websiteUrl', 'lat', 'lng',
+          'isSignedUp', 'isActive', 'createdAt', 'updatedAt'
+        ]) &&
+        data.id is string && data.id.size() > 0 && data.id.size() <= 128 &&
+        data.slug is string && data.slug == slug && data.slug.size() <= 128 &&
+        data.companyName is string && data.companyName.size() >= 1 && data.companyName.size() <= 160 &&
+        data.companyImageUrl is string && data.companyImageUrl.size() <= 500 &&
+        data.companyCoverImageUrl is string && data.companyCoverImageUrl.size() <= 500 &&
+        data.fieldOperation is string && data.fieldOperation.size() <= 120 &&
+        data.cityName is string && data.cityName.size() <= 80 &&
+        data.address is string && data.address.size() <= 200 &&
+        data.websiteUrl is string && data.websiteUrl.size() <= 300 &&
+        data.lat is number && data.lat >= -90 && data.lat <= 90 &&
+        data.lng is number && data.lng >= -180 && data.lng <= 180 &&
+        data.isSignedUp == true &&
+        data.isActive == true &&
         data.createdAt is timestamp &&
         data.updatedAt is timestamp;
     }
@@ -103,7 +133,8 @@ service cloud.firestore {
             'experienceYears', 'availability', 'district', 'cityName',
             'sectorAddress', 'lat', 'lng', 'skills', 'languages',
             'education', 'salaryExpectation', 'bio', 'whatsappPhone',
-            'email', 'telegramHandle', 'verified', 'source', 'updatedAt'
+            'email', 'telegramHandle', 'avatarUrl', 'logoUrl',
+            'verified', 'source', 'updatedAt'
           ]) ||
           (
             incoming().diff(existing()).affectedKeys().hasOnly(['viewsCount', 'updatedAt']) &&
@@ -116,6 +147,35 @@ service cloud.firestore {
         );
 
       allow delete: if isValidId(slug);
+    }
+
+    match /publicCompanies/{slug} {
+      allow get: if isValidId(slug) && (
+        resource == null || (
+          existing().isSignedUp == true &&
+          existing().isActive == true
+        )
+      );
+
+      allow list: if resource.data.isSignedUp == true &&
+        resource.data.isActive == true;
+
+      allow create: if isValidId(slug) &&
+        isValidPublicCompany(incoming(), slug) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isValidId(slug) &&
+        isValidPublicCompany(incoming(), slug) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().id == existing().id &&
+        incoming().slug == existing().slug &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'companyName', 'companyImageUrl', 'companyCoverImageUrl',
+          'fieldOperation', 'cityName', 'address', 'websiteUrl',
+          'lat', 'lng', 'updatedAt'
+        ]);
     }
 
     match /accounts/{userId} {

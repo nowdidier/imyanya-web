@@ -4,6 +4,7 @@ import {
   buildApplicantMessage,
   buildEmployerMessage,
   buildInboxEmailMailtoUrl,
+  buildMomoQrPayload,
   buildMomoTelUri,
   buildMomoUssdCode,
   buildPaymentProofPayload,
@@ -15,19 +16,30 @@ import {
   validateProofFile,
 } from "./helpToApplyUtils";
 
-test("normalizeRwandaLocalPhone & USSD/tel builders generate dialable payment URIs", () => {
+test("normalizeRwandaLocalPhone, MoMo Pay 156833 USSD & QR builders generate dialable payment URIs", () => {
   assert.equal(normalizeRwandaLocalPhone("250 789 690 247"), "0789690247");
   assert.equal(normalizeRwandaLocalPhone("0789 690 247"), "0789690247");
 
-  const ussd = buildMomoUssdCode("mtn-momo", "0789 690 247", 2000);
-  assert.equal(ussd, "*182*1*1*0789690247*2000#");
-  assert.equal(buildMomoTelUri(ussd), "tel:*182*1*1*0789690247*2000%23");
+  const ussd1000 = buildMomoUssdCode("mtn-momo", "0789 690 247", 1000);
+  assert.equal(ussd1000, "*182*8*1*156833*1000#");
+  assert.equal(buildMomoTelUri(ussd1000), "tel:*182*8*1*156833*1000%23");
+
+  const abroad2000 = buildMomoUssdCode("abroad-global", "0789 690 247", 2000);
+  assert.equal(abroad2000, "*182*8*1*156833*2000#");
+
+  const airtel1000 = buildMomoUssdCode("airtel-money", "0789 690 247", 1000);
+  assert.equal(airtel1000, "*182*2*2*1*0789690247*1000#");
+
+  assert.equal(
+    buildMomoQrPayload({ merchantId: "156833", amount: 1000 }),
+    "tel:*182*8*1*156833*1000#"
+  );
 
   assert.equal(buildMomoUssdCode("payment-link", "0789 690 247", 2000), "");
   assert.equal(buildMomoUssdCode("mtn-momo", "0789 690 247", 0), "");
 });
 
-test("generateHelpOrderRef & message formatters produce clean structured WhatsApp orders", () => {
+test("generateHelpOrderRef & message formatters include MoMo Pay 156833 details", () => {
   const ref = generateHelpOrderRef(new Date("2026-12-02T10:00:00Z"), "AB12");
   assert.equal(ref, "IMY-261202-AB12");
   assert.equal(helpPriceLabel(3000), "3,000 RWF");
@@ -48,7 +60,9 @@ test("generateHelpOrderRef & message formatters produce clean structured WhatsAp
     notes: "Please submit before Friday",
   });
   assert.equal(applicantMsg.includes("Reference: IMY-261202-AB12"), true);
-  assert.equal(applicantMsg.includes("Payment method: MTN MoMo"), true);
+  assert.equal(applicantMsg.includes("Payment method: MoMo Pay 156833 & QR"), true);
+  assert.equal(applicantMsg.includes("156833"), true);
+  assert.equal(applicantMsg.includes("imyanya (Didier iradukunda)"), true);
   assert.equal(applicantMsg.includes("Transaction ID: TX998811"), true);
   assert.equal(applicantMsg.includes("Proof of payment file: momo-receipt.png"), true);
   assert.equal(applicantMsg.includes("Source: Job page"), true);

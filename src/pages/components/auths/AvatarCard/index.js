@@ -9,6 +9,7 @@ import BackdropLoading from '../../../../components/loading/BackdropLoading';
 import toastMessages from '../../../../utils/toastMessages';
 import MuiImageCustom from '../../../../components/MuiImageCustom';
 import { deleteAvatar, updateAvatar } from '../../../../redux/userSlice';
+import { syncSignedUpUserProfile } from '../../../../services/publicProfilesService';
 
 import { Upload } from 'antd';
 import ImgCrop from 'antd-img-crop';
@@ -16,6 +17,7 @@ import ImgCrop from 'antd-img-crop';
 const AvatarCard = () => {
   const dispatch = useDispatch();
   const { currentUser } = useSelector((state) => state.user);
+  const { allConfig } = useSelector((state) => state.config || {});
   const [isFullScreenLoading, setIsFullScreenLoading] = React.useState(false);
 
   const handleUpload = async (options) => {
@@ -27,7 +29,16 @@ const AvatarCard = () => {
 
     dispatch(updateAvatar(formData))
       .unwrap()
-      .then(() => {
+      .then((res) => {
+        if (currentUser) {
+          syncSignedUpUserProfile({
+            user: {
+              ...currentUser,
+              avatarUrl: res?.avatarUrl || '',
+            },
+            allConfig,
+          });
+        }
         toastMessages.success('Avatar updated successfully.');
       })
       .catch(() => {
@@ -42,7 +53,16 @@ const AvatarCard = () => {
 
       dispatch(deleteAvatar())
         .unwrap()
-        .then(() => {
+        .then((res) => {
+          if (currentUser) {
+            syncSignedUpUserProfile({
+              user: {
+                ...currentUser,
+                avatarUrl: res?.avatarUrl || '',
+              },
+              allConfig,
+            });
+          }
           toastMessages.success('Avatar deleted successfully.');
         })
         .catch(() => {

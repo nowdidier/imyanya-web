@@ -66,6 +66,12 @@ import {
   sanitizeCoverImageUrl,
 } from "../../../components/CompanyGoogleProfileCard/googleProfileUtils";
 import { sanitizeEmployerLogoUrl } from "../../../components/JobsInRwandaExplorer/jobsExplorerUtils";
+import { sanitizeCompanyMediaUrl } from "../../../utils/companyDirectoryUtils";
+import {
+  COMPANY_PROFILES_UPDATED_EVENT,
+  fetchPublicCompanyBySlug,
+  getSynchronizedPublicCompanies,
+} from "../../../services/companyProfileSyncService";
 
 import FilterJobPostCard from "../../components/defaults/FilterJobPostCard";
 import HiringCTA from "../../../components/HiringCTA";
@@ -939,28 +945,48 @@ const CompanyDetailPage = () => {
           return;
         }
 
-        const companyImages = data?.companyImages || [];
-        setCompanyDetail(data);
-        TabTitle(data?.companyName);
+        const syncedRemote = await fetchPublicCompanyBySlug(companySlug).catch(
+          () => null
+        );
+        if (!active) return;
 
-        const plainDescription = stripHtml(data.description);
+        const mergedData = syncedRemote
+          ? {
+              ...data,
+              companyImageUrl:
+                sanitizeCompanyMediaUrl(syncedRemote.companyImageUrl) ||
+                data.companyImageUrl,
+              companyCoverImageUrl:
+                sanitizeCompanyMediaUrl(syncedRemote.companyCoverImageUrl) ||
+                data.companyCoverImageUrl,
+            }
+          : data;
+
+        const companyImages = mergedData?.companyImages || [];
+        setCompanyDetail(mergedData);
+        TabTitle(mergedData?.companyName);
+
+        const plainDescription = stripHtml(mergedData.description);
         const hasDescription = plainDescription.length > 0;
-        const hasJobs = Number(data.jobPostNumber || 0) > 0;
+        const hasJobs = Number(mergedData.jobPostNumber || 0) > 0;
 
         setContentNoindex(!hasDescription && !hasJobs ? "thin-company" : null);
 
         const cityName =
-          data.location?.address ||
-          allConfig?.cityDict?.[data.location?.city] ||
+          mergedData.location?.address ||
+          allConfig?.cityDict?.[mergedData.location?.city] ||
           "Rwanda";
 
         setCompanySeo({
-          companyName: data.companyName,
+          companyName: mergedData.companyName,
           slug: companySlug,
           description: plainDescription,
           location: cityName,
-          imageUrl: data.companyImageUrl || data.companyCoverImageUrl || null,
-          websiteUrl: data.websiteUrl || null,
+          imageUrl:
+            mergedData.companyImageUrl ||
+            mergedData.companyCoverImageUrl ||
+            null,
+          websiteUrl: mergedData.websiteUrl || null,
         });
 
         const imagelistNew = companyImages.map((img) => ({
@@ -978,8 +1004,35 @@ const CompanyDetailPage = () => {
 
     getCompanyDetail(slug);
 
+    const onCompaniesUpdated = () => {
+      const hit = getSynchronizedPublicCompanies().find(
+        (item) => item.slug === slug
+      );
+      if (!hit || !active) return;
+      setCompanyDetail((prev) => {
+        if (!prev) return prev;
+        return {
+          ...prev,
+          companyImageUrl:
+            sanitizeCompanyMediaUrl(hit.companyImageUrl) ||
+            prev.companyImageUrl,
+          companyCoverImageUrl:
+            sanitizeCompanyMediaUrl(hit.companyCoverImageUrl) ||
+            prev.companyCoverImageUrl,
+        };
+      });
+    };
+    window.addEventListener(
+      COMPANY_PROFILES_UPDATED_EVENT,
+      onCompaniesUpdated
+    );
+
     return () => {
       active = false;
+      window.removeEventListener(
+        COMPANY_PROFILES_UPDATED_EVENT,
+        onCompaniesUpdated
+      );
       setCompanySeo(null);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps

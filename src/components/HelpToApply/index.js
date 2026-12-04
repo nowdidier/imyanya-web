@@ -45,6 +45,7 @@ import {
   EMPLOYER_HELP_CONFIG,
   HELP_TO_APPLY_CONFIG,
 } from "../../configs/constants";
+import MomoPayQrCard from "./MomoPayQrCard";
 import {
   PAYMENT_METHODS,
   buildApplicantMessage,
@@ -65,6 +66,9 @@ import {
 export { helpPriceLabel };
 
 const HelpToApplyContext = React.createContext(null);
+
+export const useOptionalHelpToApply = () =>
+  React.useContext(HelpToApplyContext);
 
 export const useHelpToApply = () => {
   const context = React.useContext(HelpToApplyContext);
@@ -112,8 +116,8 @@ const getHelpMode = (mode, isDark = false) => {
       ? "Dukeneye gufashwa gushaka umukozi"
       : "Nkeneye ubufasha bwo gusaba",
     subtitle: isEmployer
-      ? "We help you hire — pay and send proof directly to our inbox so we reply and start."
-      : "We apply for you — pay via MoMo and attach your proof so your request reaches our inbox.",
+      ? "NOT FREE — Pay first via MoMo Pay 156833 & QR and attach proof. We only reply to confirmed payments."
+      : "NOT FREE — Pay first via MoMo Pay 156833 & QR and attach proof. We only reply to who paid.",
     accentColor: isEmployer
       ? isDark
         ? "#a78bfa"
@@ -177,10 +181,13 @@ const HelpToApplyModal = () => {
         requestMode.defaultServiceId
     );
     setCompany(request.company || "");
-    setPaymentMethod("mtn-momo");
+    setPaymentMethod(request.paymentMethod || "mtn-momo");
     setOrderRef(generateHelpOrderRef());
-    setTxId("");
-    setNotes("");
+    setFullName(request.initialName || "");
+    setPayerPhone(request.initialPhone || "");
+    setPayerEmail(request.initialEmail || "");
+    setTxId(request.initialTxId || "");
+    setNotes(request.initialNotes || "");
     setProofFile(null);
     setErrors({});
     setIsSubmitting(false);
@@ -206,7 +213,8 @@ const HelpToApplyModal = () => {
     : buildMomoUssdCode(
         paymentMethod,
         config.MOMO_NUMBER_DISPLAY,
-        service.price
+        service.price,
+        config.MOMO_MERCHANT_ID
       );
   const telUri = buildMomoTelUri(ussdCode);
 
@@ -269,15 +277,15 @@ const HelpToApplyModal = () => {
     paymentMethod === "payment-link"
       ? [
           `Reference: ${orderRef} (${helpPriceLabel(service.price)}).`,
-          "Enter your full name and phone or email below to request a Card / Payment link.",
-          'Click "Send Request to Our Inbox" — once paid, send your receipt and we start immediately.',
+          "Enter your full name and email/phone below to request a Visa / Mastercard payment link.",
+          "Hands-on work starts ONLY after payment clears — we only reply to paid requests.",
         ]
       : [
           ussdCode
-            ? `Pay ${helpPriceLabel(service.price)} via "Pay on phone" (${ussdCode}) or send to ${config.MOMO_NUMBER_DISPLAY} (${config.MOMO_OWNER}).`
-            : `Send ${helpPriceLabel(service.price)} to ${config.MOMO_NUMBER_DISPLAY} (${config.MOMO_OWNER}).`,
-          "Enter your MoMo/Airtel Transaction ID OR upload your payment confirmation screenshot below.",
-          `Submit below so your proof lands directly in our inbox (${config.SUPPORT_INBOX_EMAIL}) — we only reply to confirmed payments.`,
+            ? `Pay ${helpPriceLabel(service.price)} via QR scan, Quick Dial (${ussdCode}), Merchant ID ${config.MOMO_MERCHANT_ID} (${config.MOMO_OWNER}), or MoMo Line ${config.MOMO_NUMBER_DISPLAY}.`
+            : `Send ${helpPriceLabel(service.price)} to ${config.MOMO_NUMBER_DISPLAY} (${config.MOMO_OWNER}) or Merchant ID ${config.MOMO_MERCHANT_ID}.`,
+          "Enter your Transaction ID OR upload your payment confirmation screenshot below.",
+          `Submit below (${config.SUPPORT_INBOX_EMAIL}) — we only reply to who paid.`,
         ];
 
   const handleCopyText = async (value, successMsg) => {
@@ -632,8 +640,8 @@ const HelpToApplyModal = () => {
               ) : (
                 <>
                   <Paper variant="outlined" sx={{ p: 1.75, borderRadius: 2 }}>
-                    <Typography fontWeight={700} gutterBottom>
-                      Step 1 — Quick Payment Options
+                    <Typography fontWeight={800} gutterBottom>
+                      Step 1 — Pay First (MoMo Pay {config.MOMO_MERCHANT_ID} &amp; QR)
                     </Typography>
 
                     <Tabs
@@ -642,7 +650,8 @@ const HelpToApplyModal = () => {
                         setPaymentMethod(val);
                         setErrors((prev) => ({ ...prev, proof: undefined }));
                       }}
-                      variant="fullWidth"
+                      variant="scrollable"
+                      scrollButtons="auto"
                       sx={{
                         minHeight: 38,
                         mb: 1.5,
@@ -651,9 +660,10 @@ const HelpToApplyModal = () => {
                         "& .MuiTab-root": {
                           minHeight: 38,
                           py: 0.5,
+                          px: 1.25,
                           textTransform: "none",
                           fontWeight: 700,
-                          fontSize: 13,
+                          fontSize: 12.5,
                         },
                       }}
                     >
@@ -670,7 +680,23 @@ const HelpToApplyModal = () => {
                       {activeMethod.helper}
                     </Typography>
 
-                    {paymentMethod !== "payment-link" && (
+                    {(paymentMethod === "mtn-momo" ||
+                      paymentMethod === "abroad-global") && (
+                      <Box sx={{ mb: 1.5 }}>
+                        <MomoPayQrCard
+                          amount={service.price}
+                          merchantId={config.MOMO_MERCHANT_ID}
+                          merchantName={config.MOMO_OWNER}
+                          momoLine={config.MOMO_NUMBER_DISPLAY}
+                          abroadMode={paymentMethod === "abroad-global"}
+                          onToggleAbroad={(next) =>
+                            setPaymentMethod(next ? "abroad-global" : "mtn-momo")
+                          }
+                        />
+                      </Box>
+                    )}
+
+                    {paymentMethod === "airtel-money" && (
                       <Stack
                         direction="row"
                         alignItems="center"
@@ -711,19 +737,7 @@ const HelpToApplyModal = () => {
                               boxShadow: "none",
                             }}
                           >
-                            Pay on phone
-                          </Button>
-                        )}
-                        {ussdCode && (
-                          <Button
-                            size="small"
-                            variant="text"
-                            onClick={() =>
-                              handleCopyText(ussdCode, `USSD code ${ussdCode} copied.`)
-                            }
-                            sx={{ textTransform: "none", fontWeight: 600 }}
-                          >
-                            Copy {ussdCode}
+                            Dial {ussdCode}
                           </Button>
                         )}
                       </Stack>

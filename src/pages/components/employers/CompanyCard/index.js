@@ -1,4 +1,5 @@
 import React from "react";
+import { useSelector } from "react-redux";
 import { Box, Button, Stack, Typography, Paper } from "@mui/material";
 import SaveOutlinedIcon from "@mui/icons-material/SaveOutlined";
 import CameraAltOutlinedIcon from "@mui/icons-material/CameraAltOutlined";
@@ -13,11 +14,14 @@ import BackdropLoading from "../../../../components/loading/BackdropLoading";
 import CompanyForm from "../CompanyForm";
 import companyService from "../../../../services/companyService";
 import MuiImageCustom from "../../../../components/MuiImageCustom";
+import { syncSignedUpCompanyProfile } from "../../../../services/companyProfileSyncService";
+import { sanitizeCompanyMediaUrl } from "../../../../utils/companyDirectoryUtils";
 
 import { Upload } from "antd";
 import ImgCrop from "antd-img-crop";
 
 const CompanyCard = () => {
+  const { allConfig } = useSelector((state) => state.config || {});
   const [isSuccess, setIsSuccess] = React.useState(false);
   const [isLoadingCompany, setIsLoadingCompany] = React.useState(true);
   const [isFullScreenLoading, setIsFullScreenLoading] = React.useState(false);
@@ -53,6 +57,10 @@ const CompanyCard = () => {
         setCompanyCoverImageUrl((prev) =>
           prev === null ? data?.companyCoverImageUrl : prev
         );
+        syncSignedUpCompanyProfile({
+          company: resData.data,
+          allConfig,
+        });
       } catch (error) {
         errorHandling(error);
       } finally {
@@ -61,14 +69,22 @@ const CompanyCard = () => {
     };
 
     loadCompany();
-  }, [isSuccess]);
+  }, [isSuccess, allConfig]);
 
   const handleUpdate = (data) => {
     const update = async (id, data) => {
       setIsFullScreenLoading(true);
 
      try {
-        await companyService.updateCompany(id, data);
+        const resData = await companyService.updateCompany(id, data);
+        const updatedCompany = {
+          ...(editData || {}),
+          ...(resData?.data || data),
+          companyImageUrl: companyImageUrl ?? editData?.companyImageUrl,
+          companyCoverImageUrl:
+            companyCoverImageUrl ?? editData?.companyCoverImageUrl,
+        };
+        syncSignedUpCompanyProfile({ company: updatedCompany, allConfig });
 
         setIsSuccess(!isSuccess);
         if (serverErrors !== null) setServerErrors(null);
@@ -98,6 +114,17 @@ const CompanyCard = () => {
 
         toastMessages.success("Update logo company successfully.");
         setCompanyImageUrl(data?.companyImageUrl);
+        if (editData) {
+          syncSignedUpCompanyProfile({
+            company: {
+              ...editData,
+              companyImageUrl: data?.companyImageUrl,
+              companyCoverImageUrl:
+                companyCoverImageUrl ?? editData?.companyCoverImageUrl,
+            },
+            allConfig,
+          });
+        }
       } catch (error) {
         errorHandling(error);
       } finally {
@@ -123,6 +150,16 @@ const CompanyCard = () => {
 
         toastMessages.success("Company cover image updated successfully.");
         setCompanyCoverImageUrl(data?.companyCoverImageUrl);
+        if (editData) {
+          syncSignedUpCompanyProfile({
+            company: {
+              ...editData,
+              companyImageUrl: companyImageUrl ?? editData?.companyImageUrl,
+              companyCoverImageUrl: data?.companyCoverImageUrl,
+            },
+            allConfig,
+          });
+        }
       } catch (error) {
         errorHandling(error);
       } finally {
@@ -151,7 +188,7 @@ const CompanyCard = () => {
           </Typography>
           <Box sx={{ position: "relative" }}>
             <MuiImageCustom
-              src={companyImageUrl}
+              src={sanitizeCompanyMediaUrl(companyImageUrl) || companyImageUrl}
               width={120}
               height={120}
               sx={{
@@ -210,7 +247,10 @@ const CompanyCard = () => {
           </Typography>
           <Box sx={{ position: "relative" }}>
             <MuiImageCustom
-              src={companyCoverImageUrl}
+              src={
+                sanitizeCompanyMediaUrl(companyCoverImageUrl) ||
+                companyCoverImageUrl
+              }
               height={160}
               width="60%"
               sx={{

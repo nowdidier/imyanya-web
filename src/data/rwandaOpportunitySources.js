@@ -49,7 +49,6 @@ export const FREE_GREENHOUSE_BOARDS = [
     defaultScope: "remote",
     defaultKind: "remote",
     rwandaOnly: false,
-    maxItems: 12,
     homepageUrl: "https://canonical.com/careers",
   },
   {
@@ -63,7 +62,6 @@ export const FREE_GREENHOUSE_BOARDS = [
     defaultScope: "remote",
     defaultKind: "remote",
     rwandaOnly: false,
-    maxItems: 8,
     homepageUrl: "https://wikimediafoundation.org/about/jobs/",
   },
   {
@@ -77,7 +75,6 @@ export const FREE_GREENHOUSE_BOARDS = [
     defaultScope: "remote",
     defaultKind: "remote",
     rwandaOnly: false,
-    maxItems: 10,
     homepageUrl: "https://about.gitlab.com/jobs/",
   },
   {
@@ -91,7 +88,6 @@ export const FREE_GREENHOUSE_BOARDS = [
     defaultScope: "remote",
     defaultKind: "remote",
     rwandaOnly: false,
-    maxItems: 10,
     homepageUrl: "https://www.mozilla.org/en-US/careers/",
   },
 ];
@@ -107,9 +103,9 @@ export const FREE_RSS_FEEDS = [
     about:
       "Curated pan-African directory publishing verified scholarships, fellowships, youth grants, awards, and international conferences open to Rwandans.",
     rssUrl: "https://www.opportunitiesforafricans.com/feed/",
+    wpApiUrl: "https://www.opportunitiesforafricans.com/wp-json/wp/v2/posts?per_page=100",
     defaultScope: "global",
     defaultKind: "fellowships",
-    maxItems: 12,
   },
   {
     id: "opportunity-desk",
@@ -121,9 +117,9 @@ export const FREE_RSS_FEEDS = [
     about:
       "Global youth opportunity platform sharing funded fellowships, seed grants, summits, and exchange programmes accessible from Rwanda.",
     rssUrl: "https://opportunitydesk.org/feed/",
+    wpApiUrl: "https://opportunitydesk.org/wp-json/wp/v2/posts?per_page=100",
     defaultScope: "global",
     defaultKind: "fellowships",
-    maxItems: 12,
   },
   {
     id: "scholars4dev",
@@ -135,9 +131,9 @@ export const FREE_RSS_FEEDS = [
     about:
       "Dedicated international scholarship database featuring funded undergraduate, Master's, and PhD programmes open to applicants from Rwanda.",
     rssUrl: "https://www.scholars4dev.com/feed/",
+    wpApiUrl: "https://www.scholars4dev.com/wp-json/wp/v2/posts?per_page=100",
     defaultScope: "global",
     defaultKind: "scholarships",
-    maxItems: 10,
   },
   {
     id: "we-work-remotely",
@@ -152,7 +148,6 @@ export const FREE_RSS_FEEDS = [
     defaultScope: "remote",
     defaultKind: "remote",
     filterRwandaEligible: true,
-    maxItems: 10,
   },
   {
     id: "reliefweb-rwanda",
@@ -167,7 +162,6 @@ export const FREE_RSS_FEEDS = [
     defaultScope: "rwanda",
     defaultKind: "jobs",
     useAuthorAsOrg: true,
-    maxItems: 20,
   },
   {
     id: "fundsforngos-grants",
@@ -179,9 +173,9 @@ export const FREE_RSS_FEEDS = [
     about:
       "International grantmaking feed indexing open calls for NGOs, youth-led civil society organisations, agribusiness, and climate funds in Rwanda and Africa.",
     rssUrl: "https://www2.fundsforngos.org/feed/",
+    wpApiUrl: "https://www2.fundsforngos.org/wp-json/wp/v2/posts?per_page=100",
     defaultScope: "global",
     defaultKind: "grants",
-    maxItems: 12,
   },
   {
     id: "scholarship-roar",
@@ -193,9 +187,37 @@ export const FREE_RSS_FEEDS = [
     about:
       "Publishes fully funded international Bachelor's, Master's, and PhD scholarships and government fellowship calls open worldwide including Rwanda.",
     rssUrl: "https://scholarshiproar.com/feed/",
+    wpApiUrl: "https://scholarshiproar.com/wp-json/wp/v2/posts?per_page=100",
     defaultScope: "global",
     defaultKind: "scholarships",
-    maxItems: 10,
+  },
+  {
+    id: "youth-opportunities",
+    name: "Youth Opportunities",
+    domain: "youthop.com",
+    homepageUrl: "https://www.youthop.com/",
+    sector: "Global Youth Fellowships, Internships & Grants",
+    headquarters: "Global / Worldwide",
+    about:
+      "Worldwide youth portal sharing fully funded conferences, fellowships, competitions, internships, and scholarships open to applicants in Rwanda.",
+    rssUrl: "https://www.youthop.com/feed",
+    wpApiUrl: "https://www.youthop.com/wp-json/wp/v2/posts?per_page=100",
+    defaultScope: "global",
+    defaultKind: "fellowships",
+  },
+  {
+    id: "afterschool-africa",
+    name: "AfterSchool Africa",
+    domain: "afterschoolafrica.com",
+    homepageUrl: "https://www.afterschoolafrica.com/",
+    sector: "African Scholarships, Grants & Fellowships",
+    headquarters: "Pan-African / International",
+    about:
+      "Pan-African education & career resource compiling scholarships, postdoctoral awards, innovation grants, and graduate programmes.",
+    rssUrl: "https://www.afterschoolafrica.com/feed/",
+    wpApiUrl: "https://www.afterschoolafrica.com/wp-json/wp/v2/posts?per_page=100",
+    defaultScope: "global",
+    defaultKind: "scholarships",
   },
 ];
 

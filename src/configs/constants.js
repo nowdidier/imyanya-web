@@ -94,30 +94,35 @@ const HELP_TO_APPLY_CONFIG = {
     process.env.REACT_APP_HELP_WHATSAPP_PHONE ||
     process.env.REACT_APP_WHATSAPP_PHONE ||
     "250789690247",
-  // MTN MoMo number applicants send money to (display format).
+  // MTN MoMo Pay Merchant ID + registered name + direct MoMo line.
+  MOMO_MERCHANT_ID: process.env.REACT_APP_MOMO_MERCHANT_ID || "156833",
   MOMO_NUMBER_DISPLAY: process.env.REACT_APP_MOMO_NUMBER || "0789 690 247",
-  MOMO_OWNER: process.env.REACT_APP_MOMO_OWNER || "Imyanya",
+  MOMO_OWNER:
+    process.env.REACT_APP_MOMO_OWNER &&
+    process.env.REACT_APP_MOMO_OWNER.trim().toLowerCase() !== "imyanya"
+      ? process.env.REACT_APP_MOMO_OWNER
+      : "imyanya (Didier iradukunda)",
   SERVICES: {
     SUBMIT_ONLY: {
       id: "submit-only",
       label: "Submit only",
       price: 1000,
       description:
-        "We submit your documents (CV, letter, certificates, ID) for you.",
+        "Paid hands-on service — we submit your documents (CV, letter, certificates, ID) for you.",
     },
     LETTER_SUBMIT: {
       id: "letter-submit",
       label: "Letter + submit",
       price: 2000,
       description:
-        "We write your application letter from your details and CV, you approve it, then we submit everything.",
+        "Paid hands-on service — we write your application letter from your details and CV, then submit everything.",
     },
     CV_LETTER_SUBMIT: {
       id: "cv-letter-submit",
       label: "CV + letter + submit",
       price: 3000,
       description:
-        "We collect your education, experience and referees, write a professional CV + letter, you approve both, then we submit.",
+        "Paid hands-on service — we write a professional CV + letter from your background, then submit your application.",
     },
   },
   // Which service is pre-selected per placement (placement = `source`).
@@ -140,23 +145,24 @@ const HELP_TO_APPLY_CONFIG = {
     contact: "Contact page",
   },
   RULES: [
-    "The fee covers our service only — it is not a guarantee that you will get the job.",
-    "We only reply to confirmed payments: attach your MoMo/Airtel payment screenshot or Transaction ID so it arrives in our inbox and WhatsApp.",
+    "NOT FREE: Any hands-on help (submitting applications, writing CVs/letters, posting jobs, or follow-up) must be paid FIRST.",
+    "We ONLY reply to who paid: pay via MTN MoMo Pay Merchant ID 156833 (imyanya (Didier iradukunda)) or scan QR / dial *182*8*1*156833*1000# and attach your Transaction ID or payment screenshot.",
+    "Abroad / Global applicants: remit to MoMo Line 0789 690 247 (imyanya (Didier iradukunda)), pay Merchant ID 156833, or request a Visa/Mastercard link first.",
+    "The fee covers our hands-on service only — it is not a guarantee that you will get the job.",
     "One free correction round on your CV or letter is included.",
   ],
 };
 
 /**
  * Paid "Help to hire" (Dukeneye gufashwa gushaka umukozi) service for employers.
- * Employers pick a service, pay the fixed amount to the same MoMo number, then
- * open WhatsApp with a pre-filled message (company, service, price + source).
- * Full recruitment has no fixed price: the employer opens WhatsApp first so the
- * price can be agreed, then a deposit is taken before the search starts.
+ * Employers pick a service, pay the fixed amount to MoMo Merchant ID 156833 or 0789 690 247,
+ * then attach payment proof so our team replies and starts immediately.
  */
 const EMPLOYER_HELP_CONFIG = {
   SUPPORT_INBOX_EMAIL: HELP_TO_APPLY_CONFIG.SUPPORT_INBOX_EMAIL,
   INBOX_ENDPOINT: HELP_TO_APPLY_CONFIG.INBOX_ENDPOINT,
   SUPPORT_WHATSAPP_PHONE: HELP_TO_APPLY_CONFIG.SUPPORT_WHATSAPP_PHONE,
+  MOMO_MERCHANT_ID: HELP_TO_APPLY_CONFIG.MOMO_MERCHANT_ID,
   MOMO_NUMBER_DISPLAY: HELP_TO_APPLY_CONFIG.MOMO_NUMBER_DISPLAY,
   MOMO_OWNER: HELP_TO_APPLY_CONFIG.MOMO_OWNER,
   SERVICES: {
@@ -215,8 +221,9 @@ const EMPLOYER_HELP_CONFIG = {
     footer: "Footer",
   },
   RULES: [
+    "NOT FREE: Any hands-on recruitment assistance requires payment FIRST — we only reply to confirmed payments.",
+    "Pay via MTN MoMo Pay Merchant ID 156833 (imyanya (Didier iradukunda)), MoMo Line 0789 690 247, or attach your payment screenshot/Transaction ID below.",
     "We verify each employer (business name, RDB certificate or a phone call) before posting or searching on your behalf.",
-    "We only reply to confirmed payments: attach your payment screenshot or Transaction ID so your order lands directly in our inbox and WhatsApp.",
     "For full recruitment we take a 50% deposit before we start; the balance is agreed on WhatsApp.",
     "The fee covers our service only — it does not guarantee that a candidate will accept your offer.",
   ],
@@ -276,11 +283,12 @@ const AUTH_CONFIG = {
   PASSWORD_KEY: "password",
   CONVERT_TOKEN_KEY: "convert_token",
 
-  // Social auth
-  FACEBOOK_CLIENT_ID: process.env.REACT_APP_FACEBOOK_CLIENT_ID,
-  FACEBOOK_CLIENT_SECRET: process.env.REACT_APP_FACEBOOK_CLIENT_SECRET,
-  GOOGLE_CLIENT_ID: process.env.REACT_APP_GOOGLE_CLIENT_ID,
-  GOOGLE_CLIENT_SECRET: process.env.REACT_APP_GOOGLE_CLIENT_SECRET,
+  // Public browser OAuth client IDs (secrets stay strictly on Django backend)
+  FACEBOOK_CLIENT_ID:
+    process.env.REACT_APP_FACEBOOK_CLIENT_ID || "1594664218457318",
+  GOOGLE_CLIENT_ID:
+    process.env.REACT_APP_GOOGLE_CLIENT_ID ||
+    "139891808970-92vejo6c8f9pdik09v2e33dctokrar08.apps.googleusercontent.com",
 
   // Maps
   GOONGAPI_KEY: process.env.REACT_APP_GOONGAPI_KEY,

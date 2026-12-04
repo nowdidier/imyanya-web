@@ -212,8 +212,8 @@ const CareerGuidePage = () => {
 
         <Box sx={{ mt: 5 }}>
           <NeedHelpSubscribe
-            title="Need help with your career journey?"
-            subtitle="Subscribe for help with job search, CVs, applications, interviews, or anything else you need. We’re here to support you."
+            title="Need help applying? (Paid Service — Not Free)"
+            subtitle="Any hands-on CV writing, application letter, or submission service requires payment first via MoMo Pay 156833 & QR. We only reply to who paid."
             source="rwanda-career-guide"
           />
         </Box>

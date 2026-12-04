@@ -119,8 +119,14 @@ const PersonalInfoCard = ({ title }) => {
 
         setProfile(resData.data);
         if (resData?.data) {
+          const mergedUser = {
+            ...(currentUser || {}),
+            ...(resData.data?.user || {}),
+            avatarUrl:
+              resData.data?.user?.avatarUrl ?? currentUser?.avatarUrl ?? "",
+          };
           syncSignedUpUserProfile({
-            user: resData.data?.user || currentUser,
+            user: mergedUser,
             profile: resData.data,
             allConfig,
           });

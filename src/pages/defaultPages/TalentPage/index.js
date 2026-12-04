@@ -39,6 +39,7 @@ import {
   formatRwandaWhatsappDigits,
   getInitials,
   pickGradientForName,
+  sanitizeProfileMediaUrl,
   toTalentMapPin,
 } from "../../../utils/publicProfilesUtils";
 import {
@@ -442,19 +443,52 @@ const TalentPage = () => {
                 >
                   <CardContent sx={{ flex: 1, display: "flex", flexDirection: "column", p: 2.25 }}>
                     <Stack direction="row" spacing={1.5} alignItems="center">
-                      <Avatar
-                        sx={{
-                          width: 48,
-                          height: 48,
-                          backgroundImage: pickGradientForName(person.fullName),
-                          color: "#ffffff",
-                          fontWeight: 800,
-                          fontSize: 16,
-                          flexShrink: 0,
-                        }}
-                      >
-                        {getInitials(person.fullName)}
-                      </Avatar>
+                      {(() => {
+                        const safeAvatar = sanitizeProfileMediaUrl(person.avatarUrl);
+                        const safeLogo = sanitizeProfileMediaUrl(person.logoUrl);
+                        return (
+                          <Box sx={{ position: "relative", width: 48, height: 48, flexShrink: 0 }}>
+                            <Avatar
+                              src={safeAvatar || undefined}
+                              alt={person.fullName}
+                              imgProps={{ referrerPolicy: "no-referrer" }}
+                              sx={{
+                                width: 48,
+                                height: 48,
+                                backgroundImage: pickGradientForName(person.fullName),
+                                color: "#ffffff",
+                                fontWeight: 800,
+                                fontSize: 16,
+                              }}
+                            >
+                              {getInitials(person.fullName)}
+                            </Avatar>
+                            {safeLogo && (
+                              <Box
+                                component="img"
+                                src={safeLogo}
+                                alt=""
+                                referrerPolicy="no-referrer"
+                                onError={(e) => {
+                                  e.currentTarget.style.display = "none";
+                                }}
+                                sx={{
+                                  position: "absolute",
+                                  right: -4,
+                                  bottom: -2,
+                                  width: 20,
+                                  height: 20,
+                                  borderRadius: "50%",
+                                  objectFit: "cover",
+                                  bgcolor: "#ffffff",
+                                  border: "2px solid #ffffff",
+                                  boxShadow: "0 2px 6px rgba(15, 23, 42, 0.22)",
+                                }}
+                              />
+                            )}
+                          </Box>
+                        );
+                      })()}
                       <Box sx={{ minWidth: 0, flex: 1 }}>
                         <Stack direction="row" spacing={0.5} alignItems="center">
                           <Typography

@@ -24,10 +24,165 @@ export const normalizeCompanyKey = (name = "") =>
     .replace(/[\u0300-\u036f]/g, "")
     .replace(/[^a-z0-9]+/g, "");
 
+export const toCompanyFirestoreSlug = (rawSlug = "") => {
+  const cleaned = String(rawSlug || "")
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9_-]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 128);
+  return cleaned || "company-profile";
+};
+
+export const sanitizeCompanyMediaUrl = (url = "", maxLen = 500) => {
+  const trimmed = String(url || "").trim();
+  if (!trimmed || trimmed.length > maxLen) return "";
+  if (!/^https?:\/\/\S+$/i.test(trimmed)) return "";
+  if (
+    /(company_logo_default|company_cover_image_default|cover-image-default|coverImageDefault|default[_-]?avatar|placeholder)/i.test(
+      trimmed
+    )
+  ) {
+    return "";
+  }
+  return trimmed;
+};
+
 export const isEligibleDirectoryCompany = (company) => {
   if (!company || typeof company !== "object") return false;
   if (!String(company.companyName || "").trim()) return false;
   return Boolean(company.isSignedUp) || Number(company.jobPostNumber || 0) > 0;
+};
+
+export const buildFirestorePublicCompanyPayload = (company = {}) => {
+  if (!company || !String(company.companyName || "").trim()) {
+    return null;
+  }
+
+  const truncate = (val, maxLen, fallback = "") => {
+    const str = String(val ?? "").trim();
+    return (str || fallback).slice(0, maxLen);
+  };
+
+  const clampNum = (val, min, max, fallback) => {
+    const n = Number(val);
+    if (!Number.isFinite(n)) return fallback;
+    return Math.min(max, Math.max(min, n));
+  };
+
+  const docId = toCompanyFirestoreSlug(company.slug || company.companyName);
+  const loc = company.location || {};
+  const locDict = company.locationDict || {};
+  const resolvedLat = clampNum(
+    loc.lat ?? loc.latitude ?? locDict.latitude ?? company.lat,
+    -90,
+    90,
+    -1.9441
+  );
+  const resolvedLng = clampNum(
+    loc.lng ?? loc.longitude ?? locDict.longitude ?? company.lng,
+    -180,
+    180,
+    30.0619
+  );
+
+  const updatableFields = {
+    companyName: truncate(company.companyName, 160, "Employer"),
+    companyImageUrl: sanitizeCompanyMediaUrl(company.companyImageUrl, 500),
+    companyCoverImageUrl: sanitizeCompanyMediaUrl(
+      company.companyCoverImageUrl,
+      500
+    ),
+    fieldOperation: truncate(company.fieldOperation, 120),
+    cityName: truncate(company.cityName || locDict.cityName, 80),
+    address: truncate(loc.address || locDict.address || company.address, 200),
+    websiteUrl: truncate(company.websiteUrl, 300),
+    lat: resolvedLat,
+    lng: resolvedLng,
+  };
+
+  const createFields = {
+    id: truncate(company.id ? String(company.id) : `company-${docId}`, 128),
+    slug: docId,
+    ...updatableFields,
+    isSignedUp: true,
+    isActive: true,
+  };
+
+  return {
+    docId,
+    createFields,
+    updatableFields,
+  };
+};
+
+export const mergeSyncedCompanyMedia = ({
+  baseCompanies = [],
+  syncedCompanies = [],
+} = {}) => {
+  const baseList = Array.isArray(baseCompanies) ? baseCompanies : [];
+  const syncedList = Array.isArray(syncedCompanies) ? syncedCompanies : [];
+  if (syncedList.length === 0) return baseList;
+
+  const bySlug = new Map();
+  const byKey = new Map();
+  for (const s of syncedList) {
+    if (!s) continue;
+    if (s.slug) bySlug.set(toCompanyFirestoreSlug(s.slug), s);
+    const k = normalizeCompanyKey(s.companyName || s.slug || "");
+    if (k) byKey.set(k, s);
+  }
+
+  const matchedSlugs = new Set();
+  const merged = baseList.map((company) => {
+    if (!company) return company;
+    const slugKey = company.slug ? toCompanyFirestoreSlug(company.slug) : "";
+    const nameKey = normalizeCompanyKey(company.companyName || "");
+    const synced = (slugKey && bySlug.get(slugKey)) || (nameKey && byKey.get(nameKey));
+    if (!synced) return company;
+    if (synced.slug) matchedSlugs.add(toCompanyFirestoreSlug(synced.slug));
+
+    const cleanLogo = sanitizeCompanyMediaUrl(synced.companyImageUrl);
+    const cleanCover = sanitizeCompanyMediaUrl(synced.companyCoverImageUrl);
+
+    return {
+      ...company,
+      companyName: synced.companyName || company.companyName,
+      companyImageUrl: cleanLogo || company.companyImageUrl,
+      companyCoverImageUrl: cleanCover || company.companyCoverImageUrl,
+      fieldOperation: synced.fieldOperation || company.fieldOperation,
+      cityName: synced.cityName || company.cityName,
+      websiteUrl: synced.websiteUrl || company.websiteUrl,
+    };
+  });
+
+  for (const synced of syncedList) {
+    if (!synced?.companyName || !synced?.slug) continue;
+    const slugKey = toCompanyFirestoreSlug(synced.slug);
+    if (matchedSlugs.has(slugKey)) continue;
+    merged.push({
+      id: synced.id || null,
+      slug: synced.slug,
+      companyName: synced.companyName,
+      companyImageUrl: sanitizeCompanyMediaUrl(synced.companyImageUrl) || null,
+      companyCoverImageUrl:
+        sanitizeCompanyMediaUrl(synced.companyCoverImageUrl) || null,
+      fieldOperation: synced.fieldOperation || "",
+      cityName: synced.cityName || "",
+      locationDict: synced.address ? { address: synced.address } : undefined,
+      location: {
+        address: synced.address || "",
+        lat: synced.lat ?? null,
+        lng: synced.lng ?? null,
+      },
+      websiteUrl: synced.websiteUrl || "",
+      isSignedUp: true,
+      jobPostNumber: Number(synced.jobPostNumber || 0),
+      followNumber: Number(synced.followNumber || 0),
+    });
+  }
+
+  return merged;
 };
 
 export const buildVerifiedCompanyDirectory = ({
@@ -88,7 +243,8 @@ export const buildVerifiedCompanyDirectory = ({
       companyName: String(c.companyName).trim(),
       companyImageUrl: logos.companyImageUrl || null,
       fallbackLogoUrl: logos.fallbackLogoUrl || null,
-      companyCoverImageUrl: c.companyCoverImageUrl || null,
+      companyCoverImageUrl:
+        sanitizeCompanyMediaUrl(c.companyCoverImageUrl) || null,
       employeeSize: c.employeeSize ?? null,
       sizeName: c.sizeName || null,
       fieldOperation: c.fieldOperation || null,

@@ -5,96 +5,255 @@ import {
   Button,
   Card,
   CardContent,
+  CircularProgress,
+  Grid,
+  IconButton,
+  MenuItem,
   Stack,
   TextField,
   Typography,
 } from "@mui/material";
-import SupportAgentIcon from "@mui/icons-material/SupportAgent";
+import CloudUploadIcon from "@mui/icons-material/CloudUpload";
+import DeleteOutlineIcon from "@mui/icons-material/DeleteOutline";
+import EmailOutlinedIcon from "@mui/icons-material/EmailOutlined";
+import LockOutlinedIcon from "@mui/icons-material/LockOutlined";
+import MarkEmailReadOutlinedIcon from "@mui/icons-material/MarkEmailReadOutlined";
 import WhatsAppIcon from "@mui/icons-material/WhatsApp";
-import NotificationsActiveIcon from "@mui/icons-material/NotificationsActive";
 
-import myjobService from "../../services/myjobService";
 import toastMessages from "../../utils/toastMessages";
 import { buildWhatsAppUrl } from "../../utils/funcUtils";
-import { HELP_TO_APPLY_CONFIG } from "../../configs/constants";
+import {
+  EMPLOYER_HELP_CONFIG,
+  HELP_TO_APPLY_CONFIG,
+} from "../../configs/constants";
+import MomoPayQrCard from "../HelpToApply/MomoPayQrCard";
+import { useOptionalHelpToApply } from "../HelpToApply";
+import {
+  buildApplicantMessage,
+  buildInboxEmailMailtoUrl,
+  buildPaymentProofPayload,
+  generateHelpOrderRef,
+  helpPriceLabel,
+  saveHelpOrder,
+  submitPaymentProofToInbox,
+  validatePaymentProofSubmission,
+  validateProofFile,
+} from "../HelpToApply/helpToApplyUtils";
+
+const SERVICE_OPTIONS = [
+  ...Object.values(HELP_TO_APPLY_CONFIG.SERVICES),
+  EMPLOYER_HELP_CONFIG.SERVICES.POST_JOB,
+  EMPLOYER_HELP_CONFIG.SERVICES.WRITE_AND_POST,
+];
 
 const NeedHelpSubscribe = ({
-  title = "Need help with jobs, applications, or hiring?",
-  subtitle = "Subscribe for help and updates. Tell us what you need and our team will follow up.",
+  title = "Need help applying? (Paid Service — Not Free)",
+  subtitle = "Any request needing our hands-on help must be paid first via MTN MoMo Pay 156833 & QR. We only reply to who paid.",
   source = "website",
   compact = false,
 }) => {
-  const [form, setForm] = React.useState({ name: "", contact: "", need: "" });
-  const [isSubmitting, setIsSubmitting] = React.useState(false);
-  const [isDone, setIsDone] = React.useState(false);
+  const helpContext = useOptionalHelpToApply();
+  const openHelpModal = helpContext?.openHelp || null;
 
-  const onChange = (field) => (e) =>
+  const [serviceId, setServiceId] = React.useState(SERVICE_OPTIONS[0].id);
+  const [abroadMode, setAbroadMode] = React.useState(false);
+  const [orderRef] = React.useState(() => generateHelpOrderRef());
+  const [form, setForm] = React.useState({
+    name: "",
+    contact: "",
+    txId: "",
+    need: "",
+  });
+  const [proofFile, setProofFile] = React.useState(null);
+  const [errors, setErrors] = React.useState({});
+  const [isSubmitting, setIsSubmitting] = React.useState(false);
+  const [resultInfo, setResultInfo] = React.useState(null);
+  const fileInputRef = React.useRef(null);
+
+  const selectedService =
+    SERVICE_OPTIONS.find((item) => item.id === serviceId) || SERVICE_OPTIONS[0];
+  const paymentMethod = abroadMode ? "abroad-global" : "mtn-momo";
+
+  const onChange = (field) => (e) => {
     setForm((prev) => ({ ...prev, [field]: e.target.value }));
+    setErrors((prev) => ({ ...prev, [field]: undefined, contact: undefined, proof: undefined }));
+  };
+
+  const handleFileChange = (event) => {
+    const file = event.target.files?.[0] || null;
+    if (!file) return;
+    const check = validateProofFile(file);
+    if (!check.valid) {
+      setErrors((prev) => ({ ...prev, proof: check.error }));
+      toastMessages.error(check.error);
+      return;
+    }
+    setProofFile(file);
+    setErrors((prev) => ({ ...prev, proof: undefined }));
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    const need = String(form.need || "").trim();
-    const contact = String(form.contact || "").trim();
-    if (!need) {
-      toastMessages.warn("Please tell us what you need help with.");
+    const contactStr = String(form.contact || "").trim();
+    const isEmail = contactStr.includes("@");
+    const needStr = String(form.need || "").trim();
+
+    const validation = validatePaymentProofSubmission({
+      isQuoteOnly: false,
+      paymentMethod,
+      fullName: form.name,
+      payerPhone: isEmail ? "" : contactStr,
+      payerEmail: isEmail ? contactStr : "",
+      txId: form.txId,
+      proofFile,
+    });
+
+    const mergedErrors = { ...validation.errors };
+    if (!needStr) {
+      mergedErrors.need = "Describe what you need help with (e.g. job title/link, CV, or posting).";
+    }
+
+    if (!validation.valid || mergedErrors.need) {
+      setErrors(mergedErrors);
+      toastMessages.error(
+        "Payment first required: attach your MoMo Pay 156833 Transaction ID or screenshot. We only reply to who paid."
+      );
       return;
     }
+
+    setErrors({});
     setIsSubmitting(true);
-    try {
-      await myjobService.createFeedback({
-        fullName: String(form.name || "").trim() || "Website visitor",
-        email: contact.includes("@") ? contact : "",
-        phone: !contact.includes("@") ? contact : "",
-        subject: `Help subscription/request (${source})`,
-        content: [
-          `Need: ${need}`,
-          `Contact: ${contact || "Not provided"}`,
-          `Name: ${String(form.name || "").trim() || "Not provided"}`,
-          `Source: ${source}`,
-          "Subscribed: yes",
-        ].join("\n"),
-      });
-      setIsDone(true);
-      setForm({ name: "", contact: "", need: "" });
-      toastMessages.success("Submitted. We received your request.");
-    } catch (error) {
-      toastMessages.info(
-        "Could not submit right now. You can contact us on WhatsApp for quick help."
+
+    const payload = buildPaymentProofPayload({
+      orderRef,
+      service: selectedService,
+      isEmployer:
+        selectedService.id === EMPLOYER_HELP_CONFIG.SERVICES.POST_JOB.id ||
+        selectedService.id === EMPLOYER_HELP_CONFIG.SERVICES.WRITE_AND_POST.id,
+      source,
+      sourceLabels: HELP_TO_APPLY_CONFIG.SOURCE_LABELS,
+      paymentMethod,
+      fullName: form.name,
+      payerPhone: isEmail ? "" : contactStr,
+      payerEmail: isEmail ? contactStr : "",
+      txId: form.txId,
+      proofFile,
+      notes: needStr,
+    });
+
+    const res = await submitPaymentProofToInbox({
+      endpoint: HELP_TO_APPLY_CONFIG.INBOX_ENDPOINT,
+      payload,
+      proofFile,
+    });
+
+    saveHelpOrder({
+      ref: orderRef,
+      serviceLabel: selectedService.label,
+      amount: selectedService.price,
+      paymentMethod: abroadMode ? "Abroad / Global" : "MoMo Pay 156833 & QR",
+      jobTitle: needStr.slice(0, 60),
+      payerPhone: isEmail ? "" : contactStr,
+      payerEmail: isEmail ? contactStr : "",
+      txId: String(form.txId || "").trim(),
+      proofFileName: proofFile?.name || "",
+      inboxStatus: res.ok ? "sent-inbox" : "email-fallback",
+      createdAt: new Date().toISOString(),
+    });
+
+    const whatsappMsg = buildApplicantMessage({
+      service: selectedService,
+      source,
+      sourceLabels: HELP_TO_APPLY_CONFIG.SOURCE_LABELS,
+      orderRef,
+      paymentMethod,
+      fullName: form.name,
+      payerPhone: isEmail ? "" : contactStr,
+      payerEmail: isEmail ? contactStr : "",
+      txId: form.txId,
+      proofFileName: proofFile?.name || "",
+      notes: needStr,
+    });
+
+    const mailtoUrl = buildInboxEmailMailtoUrl({
+      inboxEmail: HELP_TO_APPLY_CONFIG.SUPPORT_INBOX_EMAIL,
+      orderRef,
+      service: selectedService,
+      paymentMethod,
+      fullName: form.name,
+      payerPhone: isEmail ? "" : contactStr,
+      payerEmail: isEmail ? contactStr : "",
+      txId: form.txId,
+      proofFileName: proofFile?.name || "",
+      notes: needStr,
+    });
+
+    setIsSubmitting(false);
+    setResultInfo({
+      ok: res.ok,
+      orderRef,
+      whatsappUrl: buildWhatsAppUrl(
+        HELP_TO_APPLY_CONFIG.SUPPORT_WHATSAPP_PHONE,
+        whatsappMsg
+      ),
+      mailtoUrl,
+    });
+
+    if (res.ok) {
+      toastMessages.success(
+        `Paid order ${orderRef} & proof sent to our inbox (${HELP_TO_APPLY_CONFIG.SUPPORT_INBOX_EMAIL}).`
       );
-    } finally {
-      setIsSubmitting(false);
+    } else {
+      toastMessages.warn(
+        `Order ${orderRef} saved — click Send Proof on WhatsApp or Open Email below to deliver receipt.`
+      );
     }
   };
 
-  const whatsappUrl = buildWhatsAppUrl(
+  const prefilledWhatsappUrl = buildWhatsAppUrl(
     HELP_TO_APPLY_CONFIG.SUPPORT_WHATSAPP_PHONE,
-    "Hello Imyanya, I need help with: "
+    buildApplicantMessage({
+      service: selectedService,
+      source,
+      sourceLabels: HELP_TO_APPLY_CONFIG.SOURCE_LABELS,
+      orderRef,
+      paymentMethod,
+      fullName: form.name,
+      payerPhone: String(form.contact || "").includes("@") ? "" : form.contact,
+      payerEmail: String(form.contact || "").includes("@") ? form.contact : "",
+      txId: form.txId,
+      proofFileName: proofFile?.name || "",
+      notes: form.need,
+    })
+  );
+
+  const fileInputId = React.useMemo(
+    () => `need-help-proof-${source}-${Math.random().toString(36).slice(2, 7)}`,
+    [source]
   );
 
   return (
     <Card
       variant="outlined"
+      data-testid="need-help-paid-card"
       sx={{
         borderRadius: 3,
-        borderColor: (theme) =>
-          theme.palette.mode === "dark"
-            ? "rgba(167, 139, 250, 0.25)"
-            : "#d2e3fc",
+        borderColor: "#f59e0b",
         background: (theme) =>
           theme.palette.mode === "dark"
-            ? "linear-gradient(135deg, #121826 0%, #172033 60%, #1e1b4b 100%)"
-            : "linear-gradient(135deg, #f8fbff 0%, #ffffff 60%, #f3efff 100%)",
+            ? "linear-gradient(135deg, #171522 0%, #1c1917 100%)"
+            : "linear-gradient(135deg, #fffdf5 0%, #ffffff 55%, #fffbeb 100%)",
       }}
     >
-      <CardContent sx={{ p: { xs: 2, sm: 3 } }}>
-        <Stack spacing={2}>
+      <CardContent sx={{ p: { xs: 2, sm: compact ? 2 : 3 } }}>
+        <Stack spacing={1.75}>
           <Stack direction="row" spacing={1.5} alignItems="flex-start">
             <Box
               sx={{
                 width: 40,
                 height: 40,
                 borderRadius: "50%",
-                bgcolor: "#441da0",
+                bgcolor: "#b45309",
                 color: "#fff",
                 display: "flex",
                 alignItems: "center",
@@ -102,97 +261,297 @@ const NeedHelpSubscribe = ({
                 flexShrink: 0,
               }}
             >
-              <NotificationsActiveIcon fontSize="small" />
+              <LockOutlinedIcon fontSize="small" />
             </Box>
-            <Box>
+            <Box sx={{ flex: 1, minWidth: 0 }}>
               <Typography variant={compact ? "h6" : "h5"} fontWeight={800} color="text.primary">
                 {title}
               </Typography>
-              <Typography variant="body2" color="text.secondary" sx={{ mt: 0.25 }}>
+              <Typography variant="body2" color="text.secondary" sx={{ mt: 0.25, lineHeight: 1.55 }}>
                 {subtitle}
               </Typography>
             </Box>
           </Stack>
 
-          {isDone ? (
-            <Alert severity="success" sx={{ borderRadius: 2 }}>
-              Thanks! You’re subscribed for help. We’ll get back to you as soon as possible.
-            </Alert>
+          <Alert severity="warning" sx={{ borderRadius: 2, py: 0.5 }}>
+            <Typography variant="caption" fontWeight={700} sx={{ display: "block", lineHeight: 1.5 }}>
+              NOT FREE — Pay First Policy: Anything that needs our hands-on work must be paid FIRST via MoMo Pay 156833 or QR. We ONLY reply to who paid.
+            </Typography>
+          </Alert>
+
+          {resultInfo ? (
+            <Stack spacing={1.5} data-testid="need-help-submitted-box">
+              <Alert
+                severity={resultInfo.ok ? "success" : "info"}
+                icon={<MarkEmailReadOutlinedIcon />}
+                sx={{ borderRadius: 2 }}
+              >
+                <Typography variant="body2" fontWeight={700}>
+                  {resultInfo.ok
+                    ? `Order ${resultInfo.orderRef} & proof sent to ${HELP_TO_APPLY_CONFIG.SUPPORT_INBOX_EMAIL}`
+                    : `Order ${resultInfo.orderRef} prepared — send your receipt below to confirm`}
+                </Typography>
+                <Typography variant="caption" sx={{ display: "block", mt: 0.5 }}>
+                  Once our team verifies payment on MoMo Pay 156833 ({HELP_TO_APPLY_CONFIG.MOMO_NUMBER_DISPLAY}), we reply and process your request.
+                </Typography>
+              </Alert>
+              <Stack direction={{ xs: "column", sm: "row" }} spacing={1}>
+                <Button
+                  component="a"
+                  href={resultInfo.whatsappUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  variant="contained"
+                  fullWidth
+                  startIcon={<WhatsAppIcon />}
+                  sx={{
+                    textTransform: "none",
+                    fontWeight: 700,
+                    bgcolor: "#25D366",
+                    color: "#fff",
+                    "&:hover": { bgcolor: "#1ebe5d" },
+                  }}
+                >
+                  Send Proof on WhatsApp
+                </Button>
+                <Button
+                  component="a"
+                  href={resultInfo.mailtoUrl}
+                  variant="outlined"
+                  fullWidth
+                  startIcon={<EmailOutlinedIcon />}
+                  sx={{ textTransform: "none", fontWeight: 700 }}
+                >
+                  Open Email ({HELP_TO_APPLY_CONFIG.SUPPORT_INBOX_EMAIL})
+                </Button>
+              </Stack>
+              <Button
+                size="small"
+                variant="text"
+                onClick={() => setResultInfo(null)}
+                sx={{ textTransform: "none", fontWeight: 700, alignSelf: "flex-start" }}
+              >
+                Submit another paid request
+              </Button>
+            </Stack>
           ) : (
             <Box component="form" onSubmit={handleSubmit}>
               <Stack spacing={1.5}>
-                {!compact && (
-                  <Stack direction={{ xs: "column", sm: "row" }} spacing={1.5}>
+                <TextField
+                  select
+                  size="small"
+                  fullWidth
+                  label="Choose Paid Service Package"
+                  value={serviceId}
+                  onChange={(e) => setServiceId(e.target.value)}
+                >
+                  {SERVICE_OPTIONS.map((srv) => (
+                    <MenuItem key={srv.id} value={srv.id}>
+                      {srv.label} — {helpPriceLabel(srv.price)}
+                    </MenuItem>
+                  ))}
+                </TextField>
+
+                <MomoPayQrCard
+                  compact={compact}
+                  amount={selectedService.price}
+                  merchantId={HELP_TO_APPLY_CONFIG.MOMO_MERCHANT_ID}
+                  merchantName={HELP_TO_APPLY_CONFIG.MOMO_OWNER}
+                  momoLine={HELP_TO_APPLY_CONFIG.MOMO_NUMBER_DISPLAY}
+                  abroadMode={abroadMode}
+                  onToggleAbroad={setAbroadMode}
+                />
+
+                {(errors.contact || errors.proof) && (
+                  <Alert severity="error" sx={{ borderRadius: 2 }}>
+                    {errors.contact || errors.proof}
+                  </Alert>
+                )}
+
+                <Grid container spacing={1.25}>
+                  <Grid item xs={12} sm={compact ? 12 : 6}>
                     <TextField
                       size="small"
-                      label="Your name (optional)"
+                      fullWidth
+                      required
+                      label="Your Full Name"
                       value={form.name}
+                      error={Boolean(errors.fullName)}
+                      helperText={errors.fullName}
                       onChange={onChange("name")}
-                      fullWidth
                     />
+                  </Grid>
+                  <Grid item xs={12} sm={compact ? 12 : 6}>
                     <TextField
                       size="small"
-                      label="Email or phone (optional)"
-                      value={form.contact}
-                      onChange={onChange("contact")}
                       fullWidth
+                      required
+                      label="MoMo Phone or Reply Email"
+                      placeholder="078... or email@example.com"
+                      value={form.contact}
+                      error={Boolean(errors.contact)}
+                      onChange={onChange("contact")}
                     />
+                  </Grid>
+                  <Grid item xs={12} sm={compact ? 12 : 6}>
+                    <TextField
+                      size="small"
+                      fullWidth
+                      label="MoMo Pay 156833 / Transfer Transaction ID"
+                      placeholder="e.g. MP261204.1234"
+                      value={form.txId}
+                      onChange={onChange("txId")}
+                    />
+                  </Grid>
+                  <Grid item xs={12} sm={compact ? 12 : 6}>
+                    <input
+                      ref={fileInputRef}
+                      type="file"
+                      accept="image/png,image/jpeg,image/webp,image/gif,application/pdf"
+                      onChange={handleFileChange}
+                      style={{ display: "none" }}
+                      id={fileInputId}
+                    />
+                    <Button
+                      component="label"
+                      htmlFor={fileInputId}
+                      variant="outlined"
+                      color={errors.proof ? "error" : "warning"}
+                      fullWidth
+                      startIcon={<CloudUploadIcon />}
+                      sx={{
+                        textTransform: "none",
+                        fontWeight: 700,
+                        borderRadius: 1.5,
+                        height: 40,
+                      }}
+                    >
+                      {proofFile ? "Change Proof File" : "Attach Screenshot / PDF"}
+                    </Button>
+                  </Grid>
+                </Grid>
+
+                {proofFile && (
+                  <Stack
+                    direction="row"
+                    alignItems="center"
+                    justifyContent="space-between"
+                    sx={{
+                      px: 1.25,
+                      py: 0.75,
+                      borderRadius: 1.5,
+                      bgcolor: "background.paper",
+                      border: "1px solid",
+                      borderColor: "divider",
+                    }}
+                  >
+                    <Typography variant="caption" fontWeight={700} noWrap>
+                      {proofFile.name}
+                    </Typography>
+                    <IconButton
+                      size="small"
+                      color="error"
+                      aria-label="Remove proof attachment"
+                      onClick={() => {
+                        setProofFile(null);
+                        if (fileInputRef.current) fileInputRef.current.value = "";
+                      }}
+                    >
+                      <DeleteOutlineIcon fontSize="small" />
+                    </IconButton>
                   </Stack>
                 )}
+
                 <TextField
                   size="small"
-                  label="What do you need help with?"
-                  placeholder="e.g. applying for a job, writing a CV, posting a job, finding candidates..."
+                  label="What do you need hands-on help with?"
+                  placeholder="Job title & link, CV/letter request, or hiring details..."
                   value={form.need}
+                  error={Boolean(errors.need)}
+                  helperText={errors.need}
                   onChange={onChange("need")}
                   fullWidth
                   multiline
                   minRows={compact ? 2 : 3}
                   required
                 />
-                <Stack direction={{ xs: "column", sm: "row" }} spacing={1}>
+
+                <Stack direction={{ xs: "column", sm: compact ? "column" : "row" }} spacing={1}>
                   <Button
                     type="submit"
                     variant="contained"
+                    color="warning"
+                    fullWidth={compact}
                     disabled={isSubmitting}
-                    startIcon={<SupportAgentIcon />}
+                    startIcon={
+                      isSubmitting ? (
+                        <CircularProgress size={16} color="inherit" />
+                      ) : (
+                        <EmailOutlinedIcon />
+                      )
+                    }
                     sx={{
                       textTransform: "none",
-                      fontWeight: 700,
-                      borderRadius: "20px",
+                      fontWeight: 800,
+                      borderRadius: 2,
                       boxShadow: "none",
+                      color: "#111827",
                     }}
                   >
-                    {isSubmitting ? "Submitting..." : "Subscribe for help"}
+                    {isSubmitting
+                      ? "Sending Proof..."
+                      : `Submit Proof & Request (${helpPriceLabel(selectedService.price)})`}
                   </Button>
-                  {whatsappUrl && (
+
+                  {openHelpModal ? (
                     <Button
+                      type="button"
                       variant="outlined"
-                      component="a"
-                      href={whatsappUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      startIcon={<WhatsAppIcon />}
+                      fullWidth={compact}
+                      onClick={() => {
+                        const contactStr = String(form.contact || "").trim();
+                        const isEmail = contactStr.includes("@");
+                        openHelpModal({
+                          source,
+                          preselectService: selectedService.id,
+                          paymentMethod,
+                          initialName: form.name,
+                          initialPhone: isEmail ? "" : contactStr,
+                          initialEmail: isEmail ? contactStr : "",
+                          initialTxId: form.txId,
+                          initialNotes: form.need,
+                        });
+                      }}
                       sx={{
                         textTransform: "none",
                         fontWeight: 700,
-                        borderRadius: "20px",
-                        color: (theme) =>
-                          theme.palette.mode === "dark" ? "#4ade80" : "#128C7E",
-                        borderColor: (theme) =>
-                          theme.palette.mode === "dark" ? "#4ade80" : "#128C7E",
-                        "&:hover": {
-                          borderColor: (theme) =>
-                            theme.palette.mode === "dark" ? "#86efac" : "#075E54",
-                          backgroundColor: (theme) =>
-                            theme.palette.mode === "dark"
-                              ? "rgba(74, 222, 128, 0.1)"
-                              : "#f0fdf4",
-                        },
+                        borderRadius: 2,
                       }}
                     >
-                      Chat on WhatsApp
+                      Full Payment Modal
                     </Button>
+                  ) : (
+                    prefilledWhatsappUrl && (
+                      <Button
+                        variant="outlined"
+                        component="a"
+                        href={prefilledWhatsappUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        startIcon={<WhatsAppIcon />}
+                        sx={{
+                          textTransform: "none",
+                          fontWeight: 700,
+                          borderRadius: 2,
+                          color: (theme) =>
+                            theme.palette.mode === "dark" ? "#4ade80" : "#128C7E",
+                          borderColor: (theme) =>
+                            theme.palette.mode === "dark" ? "#4ade80" : "#128C7E",
+                        }}
+                      >
+                        Send Payment Proof on WhatsApp
+                      </Button>
+                    )
                   )}
                 </Stack>
               </Stack>

@@ -9,7 +9,15 @@ import {
   getLastOpportunitiesFetchTime,
   readCachedAggregatedItems,
 } from "../services/opportunitiesAggregatorService";
-import { buildVerifiedCompanyDirectory } from "../utils/companyDirectoryUtils";
+import {
+  COMPANY_PROFILES_UPDATED_EVENT,
+  fetchFirestorePublicCompanies,
+  getSynchronizedPublicCompanies,
+} from "../services/companyProfileSyncService";
+import {
+  buildVerifiedCompanyDirectory,
+  mergeSyncedCompanyMedia,
+} from "../utils/companyDirectoryUtils";
 
 export default function useVerifiedCompanies() {
   const { allConfig } = useSelector((state) => state.config);
@@ -18,7 +26,12 @@ export default function useVerifiedCompanies() {
     [allConfig?.cityDict]
   );
 
-  const [signedUpCompanies, setSignedUpCompanies] = React.useState([]);
+  const [signedUpCompanies, setSignedUpCompanies] = React.useState(() =>
+    getSynchronizedPublicCompanies()
+  );
+  const [syncedCompanies, setSyncedCompanies] = React.useState(() =>
+    getSynchronizedPublicCompanies()
+  );
   const [topSlugs, setTopSlugs] = React.useState([]);
   const [nativeJobs, setNativeJobs] = React.useState([]);
   const [aggregatedItems, setAggregatedItems] = React.useState(() =>
@@ -37,13 +50,19 @@ export default function useVerifiedCompanies() {
     const loadAll = async () => {
       setIsLoading(true);
       try {
-        const [companiesRes, topRes, jobsRes] = await Promise.allSettled([
-          companyService.getCompanies({ page: 1, pageSize: 100 }),
-          companyService.getTopCompanies(),
-          jobService.getJobPosts({ page: 1, pageSize: 50 }),
-        ]);
+        const [companiesRes, syncedRes, topRes, jobsRes] =
+          await Promise.allSettled([
+            companyService.getCompanies({ page: 1, pageSize: 100 }),
+            fetchFirestorePublicCompanies(),
+            companyService.getTopCompanies(),
+            jobService.getJobPosts({ page: 1, pageSize: 50 }),
+          ]);
 
         if (!active) return;
+
+        if (syncedRes.status === "fulfilled" && Array.isArray(syncedRes.value)) {
+          setSyncedCompanies(syncedRes.value);
+        }
 
         if (companiesRes.status === "fulfilled") {
           const raw =
@@ -100,26 +119,46 @@ export default function useVerifiedCompanies() {
       const nextItems = event?.detail?.items || readCachedAggregatedItems();
       setAggregatedItems(Array.isArray(nextItems) ? nextItems : []);
     };
+    const onCompaniesUpdated = () => {
+      setSyncedCompanies(getSynchronizedPublicCompanies());
+    };
     const onFocus = () => setRefreshTick((t) => t + 1);
 
     window.addEventListener(OPPS_REFRESHED_EVENT, onRefreshed);
+    window.addEventListener(
+      COMPANY_PROFILES_UPDATED_EVENT,
+      onCompaniesUpdated
+    );
     window.addEventListener("focus", onFocus);
     return () => {
       window.removeEventListener(OPPS_REFRESHED_EVENT, onRefreshed);
+      window.removeEventListener(
+        COMPANY_PROFILES_UPDATED_EVENT,
+        onCompaniesUpdated
+      );
       window.removeEventListener("focus", onFocus);
     };
   }, []);
 
+  const mergedSignedUp = React.useMemo(
+    () =>
+      mergeSyncedCompanyMedia({
+        baseCompanies: signedUpCompanies,
+        syncedCompanies,
+      }),
+    [signedUpCompanies, syncedCompanies]
+  );
+
   const companies = React.useMemo(
     () =>
       buildVerifiedCompanyDirectory({
-        signedUpCompanies,
+        signedUpCompanies: mergedSignedUp,
         topCompanySlugs: topSlugs,
         nativeJobs,
         aggregatedOpportunities: aggregatedItems,
         cityDict,
       }),
-    [signedUpCompanies, topSlugs, nativeJobs, aggregatedItems, cityDict]
+    [mergedSignedUp, topSlugs, nativeJobs, aggregatedItems, cityDict]
   );
 
   const topSlugSet = React.useMemo(() => new Set(topSlugs), [topSlugs]);

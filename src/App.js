@@ -148,12 +148,12 @@ function AppShell() {
 
     const initializeApp = async () => {
       try {
-        await dispatch(getAllConfig()).unwrap();
+        const loadedConfig = await dispatch(getAllConfig()).unwrap();
 
         try {
           const user = await dispatch(getUserInfo()).unwrap();
           if (user?.roleName === ROLES_NAME.JOB_SEEKER) {
-            syncSignedUpUserProfile({ user });
+            syncSignedUpUserProfile({ user, allConfig: loadedConfig });
             Promise.allSettled([
               jobSeekerProfileService.getProfile(),
               user.jobSeekerProfileId
@@ -166,6 +166,7 @@ function AppShell() {
                 user,
                 profile: profRes?.status === "fulfilled" ? profRes.value?.data : null,
                 resume: resumeRes?.status === "fulfilled" ? resumeRes.value?.data : null,
+                allConfig: loadedConfig,
               });
             });
           }

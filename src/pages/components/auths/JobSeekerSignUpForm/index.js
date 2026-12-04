@@ -13,6 +13,7 @@ import PasswordTextFieldCustom from "../../../../components/controls/PasswordTex
 import { AUTH_CONFIG } from "../../../../configs/constants";
 import { getSocialAuthConfigIssue } from "../../../../utils/authErrorMessage";
 import toastMessages from "../../../../utils/toastMessages";
+import { getSocialLoginRedirectUri } from "../../../../utils/socialLogin";
 
 const StyledButton = styled(Button)(() => ({
   padding: "8px 16px",
@@ -61,6 +62,8 @@ const JobSeekerSignUpForm = ({
   onSocialReject,
   serverErrors = {},
 }) => {
+  const socialRedirectUri = getSocialLoginRedirectUri();
+
   const facebookIssue = getSocialAuthConfigIssue('facebook', {
     facebookAppId: AUTH_CONFIG.FACEBOOK_CLIENT_ID,
   });
@@ -204,8 +207,10 @@ const JobSeekerSignUpForm = ({
       >
         <LoginSocialFacebook
           appId={AUTH_CONFIG.FACEBOOK_CLIENT_ID}
+          scope="email,public_profile"
           fieldsProfile={"id"}
           isOnlyGetToken={true}
+          redirect_uri={socialRedirectUri}
           ux_mode="popup"
           onResolve={onFacebookRegister}
           onReject={(err) => {

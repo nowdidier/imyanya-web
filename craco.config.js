@@ -203,7 +203,17 @@ module.exports = {
     liveReload: false,
     proxy: {
       '/api': {
-        target: 'https://philosophical-ariel-novarwa-4fd2a870.koyeb.app',
+        target: (() => {
+          const candidate = String(process.env.REACT_APP_API_PROXY_TARGET || '').trim();
+          if (candidate && /^https?:\/\//i.test(candidate)) {
+            try {
+              return new URL(candidate).origin;
+            } catch {
+              // ignore invalid URL and fall back
+            }
+          }
+          return 'https://philosophical-ariel-novarwa-4fd2a870.koyeb.app';
+        })(),
         changeOrigin: true,
         secure: true,
         ws: true,        // ← add this for WebSocket support (chat/notifications)

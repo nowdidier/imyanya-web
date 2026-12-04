@@ -26,6 +26,15 @@ import {
   subscribePublicProfiles,
 } from "../../services/publicProfilesService";
 import { toTalentMapPin } from "../../utils/publicProfilesUtils";
+import {
+  COMPANY_PROFILES_UPDATED_EVENT,
+  fetchFirestorePublicCompanies,
+  getSynchronizedPublicCompanies,
+} from "../../services/companyProfileSyncService";
+import {
+  mergeSyncedCompanyMedia,
+  sanitizeCompanyMediaUrl,
+} from "../../utils/companyDirectoryUtils";
 
 // Per-job exact positions hydrated from the detail endpoint (the list
 // endpoint omits coordinates). Cached persistently — each job's detail is
@@ -225,7 +234,7 @@ export const toOrgsFromSamples = () =>
         address: c.headquarters.address,
         lat: Number(c.headquarters.latitude),
         lng: Number(c.headquarters.longitude),
-        logo: c.logoUrl || IMAGES.coverImageDefault,
+        logo: sanitizeCompanyMediaUrl(c.logoUrl) || null,
         jobPostNumber: 0,
         source: "directory",
       };
@@ -280,6 +289,7 @@ const useOrganisations = ({ includeTalent = false, includeOrgs = true } = {}) =>
     const id = setInterval(() => setRefreshKey((k) => k + 1), 90000);
     const onFocus = () => setRefreshKey((k) => k + 1);
     const onOppsRefreshed = () => setRefreshKey((k) => k + 1);
+    const onCompaniesUpdated = () => setRefreshKey((k) => k + 1);
     const onTalentUpdated = () => {
       if (!includeTalent) return;
       setTalentPins(
@@ -288,11 +298,16 @@ const useOrganisations = ({ includeTalent = false, includeOrgs = true } = {}) =>
     };
     window.addEventListener("focus", onFocus);
     window.addEventListener(OPPS_REFRESHED_EVENT, onOppsRefreshed);
+    window.addEventListener(COMPANY_PROFILES_UPDATED_EVENT, onCompaniesUpdated);
     window.addEventListener(TALENT_PROFILES_UPDATED_EVENT, onTalentUpdated);
     return () => {
       clearInterval(id);
       window.removeEventListener("focus", onFocus);
       window.removeEventListener(OPPS_REFRESHED_EVENT, onOppsRefreshed);
+      window.removeEventListener(
+        COMPANY_PROFILES_UPDATED_EVENT,
+        onCompaniesUpdated
+      );
       window.removeEventListener(TALENT_PROFILES_UPDATED_EVENT, onTalentUpdated);
     };
   }, [includeTalent]);
@@ -330,9 +345,18 @@ const useOrganisations = ({ includeTalent = false, includeOrgs = true } = {}) =>
     let mounted = true;
     const loadCompanies = async () => {
       try {
-        const list = await fetchAllPages((page) =>
-          companyService.getCompanies({ page, pageSize: PAGE_SIZE })
-        );
+        const [apiList, remoteSynced] = await Promise.all([
+          fetchAllPages((page) =>
+            companyService.getCompanies({ page, pageSize: PAGE_SIZE })
+          ),
+          fetchFirestorePublicCompanies().catch(() =>
+            getSynchronizedPublicCompanies()
+          ),
+        ]);
+        const list = mergeSyncedCompanyMedia({
+          baseCompanies: apiList,
+          syncedCompanies: remoteSynced,
+        });
         if (!mounted) return;
         const cityCounters = {};
         const live = [];
@@ -426,7 +450,9 @@ const useOrganisations = ({ includeTalent = false, includeOrgs = true } = {}) =>
             address,
             lat,
             lng,
-            logo: company.companyImageUrl || IMAGES.coverImageDefault,
+            logo:
+              sanitizeCompanyMediaUrl(company.companyImageUrl) ||
+              IMAGES.coverImageDefault,
             jobPostNumber: Number(company.jobPostNumber || 0),
             source: "live",
           });

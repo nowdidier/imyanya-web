@@ -42,6 +42,13 @@ const AGGREGATOR_HOSTS = new Set([
   "boards.greenhouse.io",
   "boards-api.greenhouse.io",
   "job-boards.greenhouse.io",
+  "lever.co",
+  "jobs.lever.co",
+  "api.lever.co",
+  "ashbyhq.com",
+  "jobs.ashbyhq.com",
+  "api.ashbyhq.com",
+  "himalayas.app",
   "api.rss2json.com",
   "rss2json.com",
   "remotive.com",
@@ -92,8 +99,11 @@ export const decodeHtmlEntities = (value) => {
     .replace(/&amp;/gi, "&")
     .replace(/&lt;/gi, "<")
     .replace(/&gt;/gi, ">")
-    .replace(/&#39;|&#039;|&apos;/gi, "'")
-    .replace(/&quot;/gi, '"');
+    .replace(/&#39;|&#039;|&apos;|&rsquo;|&lsquo;/gi, "'")
+    .replace(/&quot;|&ldquo;|&rdquo;/gi, '"')
+    .replace(/&ndash;/gi, "-")
+    .replace(/&mdash;/gi, "—")
+    .replace(/&hellip;/gi, "...");
 };
 
 export const sanitizeOpportunityHtml = (html, maxLen = 12000) => {
@@ -931,6 +941,547 @@ export const normalizeOfficialPortal = (portal) => {
   };
 };
 
+export const ensureNonBlankOpportunityFields = (item) => {
+  if (!item || typeof item !== "object") return item;
+  const title = stripOpportunityHtml(item.title || "") || "Verified Opportunity";
+  const organization =
+    stripOpportunityHtml(item.organization || item.sourceName || "") ||
+    "Open Source Partner";
+  const locationLabel =
+    String(item.locationLabel || "").trim() ||
+    (item.scope === "rwanda"
+      ? "Kigali, Rwanda"
+      : item.scope === "remote"
+        ? "Remote Worldwide"
+        : "Rwanda / International");
+  const sourceName = String(item.sourceName || organization).trim() || "Open Source Feed";
+  const kindLabel = KIND_LABEL_MAP[item.kind] || "Opportunity";
+
+  const cleanSummary =
+    String(item.summary || "").trim() ||
+    buildOpportunityExcerpt(item.descriptionHtml || "", 240) ||
+    `${title} — ${kindLabel} offered by ${organization} (${locationLabel}). Synced automatically from ${sourceName}.`;
+
+  const hasDescriptionText = stripOpportunityHtml(item.descriptionHtml || "").length > 0;
+  const descriptionHtml = hasDescriptionText
+    ? item.descriptionHtml
+    : [
+        `<p><strong>${escapeHtml(title)}</strong> is listed by <strong>${escapeHtml(
+          organization
+        )}</strong> (${escapeHtml(locationLabel)}) via ${escapeHtml(sourceName)}.</p>`,
+        `<p>${escapeHtml(cleanSummary)}</p>`,
+        item.organizationAbout
+          ? `<p><strong>About ${escapeHtml(organization)}:</strong> ${escapeHtml(
+              item.organizationAbout
+            )}</p>`
+          : "",
+        item.url
+          ? `<p>Review full requirements, deadlines, and instructions on the official source link before applying.</p>`
+          : "",
+      ]
+        .filter(Boolean)
+        .join("");
+
+  return {
+    ...item,
+    title,
+    organization,
+    locationLabel,
+    sourceName,
+    summary: cleanSummary,
+    descriptionHtml,
+    deadlineLabel: String(item.deadlineLabel || "").trim() || "Active opening",
+    eligibility:
+      String(item.eligibility || "").trim() ||
+      `Open to qualified candidates (${locationLabel}).`,
+  };
+};
+
+const stripCdata = (raw = "") =>
+  String(raw || "")
+    .replace(/^<!\[CDATA\[([\s\S]*?)\]\]>$/i, "$1")
+    .trim();
+
+const extractXmlTagValue = (block = "", tagNames = []) => {
+  for (const tag of tagNames) {
+    const escapedTag = tag.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const regex = new RegExp(
+      `<${escapedTag}(?:\\s[^>]*)?>([\\s\\S]*?)<\\/${escapedTag}>`,
+      "i"
+    );
+    const match = block.match(regex);
+    if (match?.[1]) {
+      return stripCdata(match[1]);
+    }
+  }
+  return "";
+};
+
+const extractAtomLinkHref = (block = "") => {
+  const linkMatch = block.match(
+    /<link\b[^>]*rel=["']alternate["'][^>]*href=["']([^"']+)["'][^>]*\/?>/i
+  );
+  if (linkMatch?.[1]) return decodeHtmlEntities(linkMatch[1].trim());
+  const anyLinkMatch = block.match(/<link\b[^>]*href=["']([^"']+)["'][^>]*\/?>/i);
+  if (anyLinkMatch?.[1]) return decodeHtmlEntities(anyLinkMatch[1].trim());
+  return "";
+};
+
+export const parseRssXmlToItems = (xmlText = "") => {
+  const text = String(xmlText || "");
+  if (!text.trim()) return [];
+  const items = [];
+
+  const rssItemRegex = /<item\b[^>]*>([\s\S]*?)<\/item>/gi;
+  let match;
+  while ((match = rssItemRegex.exec(text)) !== null) {
+    const block = match[1];
+    const title = decodeHtmlEntities(extractXmlTagValue(block, ["title"]));
+    const link = decodeHtmlEntities(extractXmlTagValue(block, ["link", "guid"]));
+    const description = extractXmlTagValue(block, [
+      "content:encoded",
+      "description",
+      "summary",
+    ]);
+    const author = decodeHtmlEntities(
+      extractXmlTagValue(block, ["dc:creator", "author", "source"])
+    );
+    const pubDate = extractXmlTagValue(block, ["pubDate", "dc:date", "published"]);
+    const categories = [];
+    const catRegex = /<category\b[^>]*>([\s\S]*?)<\/category>/gi;
+    let catMatch;
+    while ((catMatch = catRegex.exec(block)) !== null) {
+      const cat = stripOpportunityHtml(stripCdata(catMatch[1]));
+      if (cat) categories.push(cat);
+    }
+    if (title && link) {
+      items.push({ title, link, description, content: description, author, pubDate, categories });
+    }
+  }
+
+  if (items.length > 0) return items;
+
+  const atomEntryRegex = /<entry\b[^>]*>([\s\S]*?)<\/entry>/gi;
+  while ((match = atomEntryRegex.exec(text)) !== null) {
+    const block = match[1];
+    const title = decodeHtmlEntities(extractXmlTagValue(block, ["title"]));
+    const link =
+      extractAtomLinkHref(block) ||
+      decodeHtmlEntities(extractXmlTagValue(block, ["id"]));
+    const description = extractXmlTagValue(block, ["content", "summary"]);
+    const author = decodeHtmlEntities(
+      extractXmlTagValue(block, ["name", "author"])
+    );
+    const pubDate = extractXmlTagValue(block, ["updated", "published"]);
+    if (title && link) {
+      items.push({ title, link, description, content: description, author, pubDate, categories: [] });
+    }
+  }
+
+  return items;
+};
+
+export const normalizeWordpressPost = (post, feedConfig) => {
+  const title = stripOpportunityHtml(post?.title?.rendered || post?.title || "");
+  const url = String(post?.link || "").trim();
+  if (!title || !url) return null;
+  return normalizeRssOpportunity(
+    {
+      title,
+      link: url,
+      description: post?.content?.rendered || post?.excerpt?.rendered || "",
+      pubDate: post?.date_gmt || post?.date || new Date().toISOString(),
+      categories: [],
+    },
+    feedConfig
+  );
+};
+
+export const normalizeHimalayasJob = (job) => {
+  const title = stripOpportunityHtml(job?.title || "");
+  const url = String(job?.applicationLink || job?.guid || "").trim();
+  const restrictions = Array.isArray(job?.locationRestrictions)
+    ? job.locationRestrictions.join(", ")
+    : "Worldwide";
+  const locText = restrictions || "Worldwide";
+  if (!title || !url || !isRwandaEligibleLocation(locText, title)) return null;
+
+  const rawBody = String(job?.description || job?.excerpt || "");
+  const summary =
+    buildOpportunityExcerpt(rawBody, 240) ||
+    `${title} at ${job?.companyName || "Remote Team"} (${locText}).`;
+  const kind = classifyOpportunityKind({
+    title,
+    category: Array.isArray(job?.categories) ? job.categories.join(" ") : "",
+    description: rawBody,
+    defaultKind: "remote",
+  });
+  const scope = RWANDA_LOCAL_REGEX.test(locText) ? "rwanda" : "remote";
+  const id = `himalayas-${job?.guid || url}`;
+  const slug = buildOpportunitySlug(id, title);
+  const organization = stripOpportunityHtml(job?.companyName || "Remote Employer");
+  const locationLabel = `Remote (${locText})`;
+  const geo = resolveOpportunityLocationCoords({
+    locationLabel,
+    title,
+    summary,
+    scope,
+  });
+  const logos = resolveOrganizationLogoUrls({
+    explicitLogo: job?.companyLogo || "",
+    jobUrl: url,
+    organizationName: organization,
+  });
+
+  const minSal = Number(job?.minSalary || 0);
+  const maxSal = Number(job?.maxSalary || 0);
+  const cur = job?.currency || "USD";
+  const salaryLabel =
+    minSal > 0 && maxSal > 0
+      ? `${cur} ${minSal.toLocaleString()} - ${maxSal.toLocaleString()}/yr`
+      : minSal > 0
+        ? `From ${cur} ${minSal.toLocaleString()}/yr`
+        : "";
+
+  return ensureNonBlankOpportunityFields({
+    id,
+    slug,
+    title,
+    organization,
+    organizationSlug: buildOrganizationSlug(organization),
+    organizationDomain: logos.organizationDomain,
+    organizationHomepage: url,
+    organizationSector:
+      Array.isArray(job?.categories) && job.categories.length > 0
+        ? job.categories.slice(0, 2).join(" · ")
+        : "Remote Worldwide",
+    organizationAbout: `${organization} publishes remote openings via Himalayas open feed.`,
+    companyImageUrl: logos.companyImageUrl,
+    fallbackLogoUrl: logos.fallbackLogoUrl,
+    viewsCount: 0,
+    kind: kind === "jobs" ? "remote" : kind,
+    scope,
+    locationLabel,
+    sourceName: "Himalayas Remote",
+    publishedAt: job?.pubDate
+      ? new Date(Number(job.pubDate) * 1000).toISOString()
+      : new Date().toISOString(),
+    deadlineLabel: "Open now",
+    salaryLabel,
+    internalPath: `/viec-lam/${slug}`,
+    url,
+    summary,
+    descriptionHtml: sanitizeOpportunityHtml(rawBody),
+    eligibility: `Eligible region: ${locText}`,
+    isOfficialPortal: false,
+    priority: 1,
+    geo,
+  });
+};
+
+export const normalizeLeverJob = (job, board) => {
+  const title = stripOpportunityHtml(job?.text || job?.title || "");
+  const url = String(job?.hostedUrl || job?.applyUrl || "").trim();
+  const location = String(
+    job?.categories?.location ||
+      (Array.isArray(job?.categories?.allLocations)
+        ? job.categories.allLocations.join(", ")
+        : "") ||
+      "Remote / Global"
+  ).trim();
+  if (!title || !url) return null;
+  if (!isRwandaEligibleLocation(location, title) && board?.rwandaOnly) {
+    return null;
+  }
+
+  const rawBody = String(
+    job?.description || job?.descriptionPlain || job?.additional || ""
+  );
+  const scope = RWANDA_LOCAL_REGEX.test(`${location} ${title}`) ? "rwanda" : "remote";
+  const kind = classifyOpportunityKind({
+    title,
+    category: job?.categories?.team || job?.categories?.department || "",
+    description: rawBody,
+    defaultKind: scope === "rwanda" ? "jobs" : board?.defaultKind || "remote",
+  });
+  const id = `lever-${board?.slug || "custom"}-${job?.id || url}`;
+  const slug = buildOpportunitySlug(id, title);
+  const orgName = board?.organization || "Hiring Organisation";
+  const logos = resolveOrganizationLogoUrls({
+    explicitLogo: board?.logoUrl || "",
+    homepageUrl: board?.homepageUrl || url,
+    jobUrl: url,
+    fallbackDomain: board?.domain || "",
+    organizationName: orgName,
+  });
+  const geo = resolveOpportunityLocationCoords({
+    locationLabel: location,
+    title,
+    summary: buildOpportunityExcerpt(rawBody, 180),
+    scope,
+  });
+
+  return ensureNonBlankOpportunityFields({
+    id,
+    slug,
+    title,
+    organization: orgName,
+    organizationSlug: buildOrganizationSlug(orgName),
+    organizationDomain: logos.organizationDomain,
+    organizationHomepage: board?.homepageUrl || url,
+    organizationSector:
+      job?.categories?.department || board?.sector || "Direct Employer",
+    organizationAbout: board?.about || `${orgName} open positions synced via Lever ATS.`,
+    companyImageUrl: logos.companyImageUrl,
+    fallbackLogoUrl: logos.fallbackLogoUrl,
+    viewsCount: 0,
+    kind,
+    scope,
+    locationLabel: location,
+    sourceName: `${orgName} (Lever ATS)`,
+    publishedAt: job?.createdAt
+      ? new Date(Number(job.createdAt)).toISOString()
+      : new Date().toISOString(),
+    deadlineLabel: extractDeadlineText(rawBody) || "Active opening",
+    salaryLabel: "",
+    internalPath: `/viec-lam/${slug}`,
+    url,
+    summary: buildOpportunityExcerpt(rawBody, 240),
+    descriptionHtml: sanitizeOpportunityHtml(rawBody),
+    eligibility:
+      scope === "rwanda"
+        ? "Open to candidates applying in Rwanda."
+        : `Location: ${location}`,
+    isOfficialPortal: false,
+    priority: scope === "rwanda" ? 3 : 2,
+    geo,
+  });
+};
+
+export const normalizeAshbyJob = (job, board) => {
+  const title = stripOpportunityHtml(job?.title || "");
+  const url = String(job?.jobUrl || job?.applyUrl || "").trim();
+  const location = String(job?.location || "Remote / Global").trim();
+  if (!title || !url) return null;
+  if (board?.rwandaOnly && !RWANDA_LOCAL_REGEX.test(`${location} ${title}`)) {
+    return null;
+  }
+  const rawBody = String(job?.descriptionHtml || job?.descriptionPlain || "");
+  const scope = RWANDA_LOCAL_REGEX.test(`${location} ${title}`) ? "rwanda" : "remote";
+  const kind = classifyOpportunityKind({
+    title,
+    category: job?.department || "",
+    description: rawBody,
+    defaultKind: scope === "rwanda" ? "jobs" : board?.defaultKind || "remote",
+  });
+  const id = `ashby-${board?.slug || "custom"}-${job?.id || url}`;
+  const slug = buildOpportunitySlug(id, title);
+  const orgName = board?.organization || "Hiring Organisation";
+  const logos = resolveOrganizationLogoUrls({
+    homepageUrl: board?.homepageUrl || url,
+    jobUrl: url,
+    fallbackDomain: board?.domain || "",
+    organizationName: orgName,
+  });
+  const geo = resolveOpportunityLocationCoords({
+    locationLabel: location,
+    title,
+    summary: buildOpportunityExcerpt(rawBody, 180),
+    scope,
+  });
+
+  return ensureNonBlankOpportunityFields({
+    id,
+    slug,
+    title,
+    organization: orgName,
+    organizationSlug: buildOrganizationSlug(orgName),
+    organizationDomain: logos.organizationDomain,
+    organizationHomepage: board?.homepageUrl || url,
+    organizationSector: job?.department || board?.sector || "Direct Employer",
+    organizationAbout: board?.about || `${orgName} open positions synced via Ashby ATS.`,
+    companyImageUrl: logos.companyImageUrl,
+    fallbackLogoUrl: logos.fallbackLogoUrl,
+    viewsCount: 0,
+    kind,
+    scope,
+    locationLabel: location,
+    sourceName: `${orgName} (Ashby ATS)`,
+    publishedAt: job?.publishedAt || new Date().toISOString(),
+    deadlineLabel: extractDeadlineText(rawBody) || "Active opening",
+    salaryLabel: "",
+    internalPath: `/viec-lam/${slug}`,
+    url,
+    summary: buildOpportunityExcerpt(rawBody, 240),
+    descriptionHtml: sanitizeOpportunityHtml(rawBody),
+    eligibility:
+      scope === "rwanda"
+        ? "Open to candidates applying in Rwanda."
+        : `Location: ${location}`,
+    isOfficialPortal: false,
+    priority: scope === "rwanda" ? 3 : 2,
+    geo,
+  });
+};
+
+export const detectOpenSourceFeedConfig = (rawUrl = "", customName = "") => {
+  const input = String(rawUrl || "").trim();
+  if (!input) {
+    return { valid: false, error: "Enter a public http/https open-source URL." };
+  }
+  let parsed;
+  try {
+    parsed = new URL(input);
+  } catch {
+    return { valid: false, error: "Invalid URL format." };
+  }
+  if (parsed.protocol !== "https:" && parsed.protocol !== "http:") {
+    return { valid: false, error: "Only http:// or https:// URLs are supported." };
+  }
+  const host = parsed.hostname.toLowerCase();
+  if (
+    host === "localhost" ||
+    host.endsWith(".local") ||
+    /^(127\.|10\.|192\.168\.|169\.254\.|0\.|::1$|fc00:|fd)/i.test(host)
+  ) {
+    return { valid: false, error: "Private or local network URLs are not allowed." };
+  }
+
+  const cleanDomain = host.replace(/^www\./, "");
+  const pathParts = parsed.pathname.split("/").filter(Boolean);
+  const derivedName =
+    String(customName || "").trim() ||
+    cleanDomain.split(".")[0].replace(/[-_]+/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+
+  if (
+    cleanDomain === "boards.greenhouse.io" ||
+    cleanDomain === "job-boards.greenhouse.io" ||
+    cleanDomain === "boards-api.greenhouse.io"
+  ) {
+    const slug =
+      pathParts[0] === "v1" && pathParts[1] === "boards"
+        ? pathParts[2]
+        : pathParts[0];
+    if (!slug) {
+      return { valid: false, error: "Greenhouse URL must include the board slug." };
+    }
+    return {
+      valid: true,
+      config: {
+        id: `custom-gh-${slug}`,
+        type: "greenhouse",
+        slug,
+        name: customName || slug,
+        organization: customName || slug,
+        url: input,
+        domain: cleanDomain,
+        homepageUrl: parsed.origin,
+        defaultScope: "remote",
+        defaultKind: "jobs",
+        rwandaOnly: false,
+      },
+    };
+  }
+
+  if (cleanDomain === "jobs.lever.co" || cleanDomain === "api.lever.co") {
+    const slug =
+      pathParts[0] === "v0" && pathParts[1] === "postings"
+        ? pathParts[2]
+        : pathParts[0];
+    if (!slug) {
+      return { valid: false, error: "Lever URL must include the company slug." };
+    }
+    return {
+      valid: true,
+      config: {
+        id: `custom-lever-${slug}`,
+        type: "lever",
+        slug,
+        name: customName || slug,
+        organization: customName || slug,
+        url: input,
+        domain: cleanDomain,
+        homepageUrl: parsed.origin,
+        defaultScope: "remote",
+        defaultKind: "jobs",
+        rwandaOnly: false,
+      },
+    };
+  }
+
+  if (cleanDomain === "jobs.ashbyhq.com" || cleanDomain === "api.ashbyhq.com") {
+    const slug = pathParts[pathParts.length - 1] || pathParts[0];
+    if (!slug) {
+      return { valid: false, error: "Ashby URL must include the board slug." };
+    }
+    return {
+      valid: true,
+      config: {
+        id: `custom-ashby-${slug}`,
+        type: "ashby",
+        slug,
+        name: customName || slug,
+        organization: customName || slug,
+        url: input,
+        domain: cleanDomain,
+        homepageUrl: parsed.origin,
+        defaultScope: "remote",
+        defaultKind: "jobs",
+        rwandaOnly: false,
+      },
+    };
+  }
+
+  if (parsed.pathname.includes("/wp-json/")) {
+    return {
+      valid: true,
+      config: {
+        id: `custom-wp-${fnv1aHash(input)}`,
+        type: "wordpress",
+        name: derivedName,
+        url: input,
+        wpApiUrl: input,
+        domain: cleanDomain,
+        homepageUrl: parsed.origin,
+        defaultScope: "global",
+        defaultKind: "jobs",
+      },
+    };
+  }
+
+  if (/\.json$/i.test(parsed.pathname)) {
+    return {
+      valid: true,
+      config: {
+        id: `custom-json-${fnv1aHash(input)}`,
+        type: "json-feed",
+        name: derivedName,
+        url: input,
+        domain: cleanDomain,
+        homepageUrl: parsed.origin,
+        defaultScope: "global",
+        defaultKind: "jobs",
+      },
+    };
+  }
+
+  return {
+    valid: true,
+    config: {
+      id: `custom-rss-${fnv1aHash(input)}`,
+      type: "rss",
+      name: derivedName,
+      url: input,
+      rssUrl: input,
+      wpApiUrl: `${parsed.origin}/wp-json/wp/v2/posts?per_page=100`,
+      domain: cleanDomain,
+      homepageUrl: parsed.origin,
+      defaultScope: "global",
+      defaultKind: "jobs",
+    },
+  };
+};
+
 // Map any aggregated opportunity onto JobDetailPage's native jobPostDetail schema so
 // every aggregated card & map pin opens directly in the website's own native template.
 export const opportunityToJobDetail = (item) => {
@@ -1289,7 +1840,7 @@ export const verifyOpportunityRecord = (item, { now = new Date() } = {}) => {
 export const reconcileUpdatedOpportunities = (
   discoveredItems = [],
   previousItems = [],
-  { now = new Date() } = {}
+  { now = new Date(), succeededSourceNames = null } = {}
 ) => {
   const prevByKey = new Map();
   for (const prev of Array.isArray(previousItems) ? previousItems : []) {
@@ -1299,19 +1850,22 @@ export const reconcileUpdatedOpportunities = (
   }
 
   const verifiedItems = [];
+  const seenKeys = new Set();
   let rejectedCount = 0;
   let newCount = 0;
   let updatedCount = 0;
+  let preservedCount = 0;
 
   for (const rawItem of Array.isArray(discoveredItems) ? discoveredItems : []) {
-    const check = verifyOpportunityRecord(rawItem, { now });
+    const check = verifyOpportunityRecord(ensureNonBlankOpportunityFields(rawItem), { now });
     if (!check.verified || !check.item) {
       rejectedCount += 1;
       continue;
     }
 
-    const clean = check.item;
+    const clean = ensureNonBlankOpportunityFields(check.item);
     const key = clean.id || clean.slug;
+    if (key) seenKeys.add(key);
     const prev = key ? prevByKey.get(key) : null;
 
     if (!prev) {
@@ -1334,6 +1888,27 @@ export const reconcileUpdatedOpportunities = (
     });
   }
 
+  // Zero-blank safeguard: if a source temporarily failed or timed out during this cycle,
+  // retain verified non-expired opportunities from previousItems instead of blanking out listings.
+  if (succeededSourceNames) {
+    const succeededSet =
+      succeededSourceNames instanceof Set
+        ? succeededSourceNames
+        : new Set(Array.isArray(succeededSourceNames) ? succeededSourceNames : []);
+    for (const prev of Array.isArray(previousItems) ? previousItems : []) {
+      if (!prev) continue;
+      const key = prev.id || prev.slug;
+      if (key && seenKeys.has(key)) continue;
+      if (prev.sourceName && succeededSet.has(prev.sourceName)) continue;
+      const check = verifyOpportunityRecord(ensureNonBlankOpportunityFields(prev), { now });
+      if (check.verified && check.item) {
+        if (key) seenKeys.add(key);
+        verifiedItems.push(ensureNonBlankOpportunityFields(check.item));
+        preservedCount += 1;
+      }
+    }
+  }
+
   const publishedItems = dedupeAndSortOpportunities(verifiedItems);
 
   return {
@@ -1341,6 +1916,7 @@ export const reconcileUpdatedOpportunities = (
     stats: {
       discoveredCount: Array.isArray(discoveredItems) ? discoveredItems.length : 0,
       verifiedCount: verifiedItems.length,
+      preservedCount,
       rejectedCount,
       newCount,
       updatedCount,

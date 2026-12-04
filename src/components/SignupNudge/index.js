@@ -6,7 +6,6 @@ import {
   Button,
   Card,
   CardContent,
-  Chip,
   Collapse,
   IconButton,
   Stack,
@@ -14,8 +13,7 @@ import {
 } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
 import PersonAddAltIcon from "@mui/icons-material/PersonAddAlt";
-import CheckCircleIcon from "@mui/icons-material/CheckCircle";
-import BoltIcon from "@mui/icons-material/Bolt";
+import CheckCircleOutlinedIcon from "@mui/icons-material/CheckCircleOutlined";
 import { ROUTES } from "../../configs/constants";
 import { shouldShowSignupNudge, dismissSignupNudge, getReferredBy } from "../../utils/referral";
 import { useLanguage } from "../../contexts/LanguageContext";
@@ -52,24 +50,35 @@ const SignupNudge = ({ variant = "banner" }) => {
     return (
       <Box
         sx={{
-          position: "fixed", left: 0, right: 0, bottom: 0, zIndex: 1300,
-          px: { xs: 1.5, sm: 3 }, pb: { xs: 1.5, sm: 2 }, pointerEvents: "none",
+          position: "fixed",
+          left: 0,
+          right: 0,
+          bottom: 0,
+          zIndex: 1300,
+          px: { xs: 1, sm: 3 },
+          pb: { xs: 1, sm: 1.5 },
+          pointerEvents: "none",
         }}
       >
         <Collapse in={visible}>
           <Card
             sx={{
-              pointerEvents: "auto", maxWidth: 720, mx: "auto", borderRadius: 4, overflow: "hidden",
-              border: "1px solid rgba(255,152,0,0.45)",
-              backgroundImage: "linear-gradient(120deg,#2f1578 0%,#441da0 55%,#6d28d9 100%)",
-              color: "white", boxShadow: "0 18px 50px -12px rgba(47,21,120,0.7)",
+              pointerEvents: "auto",
+              maxWidth: 680,
+              mx: "auto",
+              borderRadius: 2.5,
+              overflow: "hidden",
+              border: "1px solid rgba(255,255,255,0.16)",
+              bgcolor: "#17113b",
+              color: "#ffffff",
+              boxShadow: "0 12px 32px -10px rgba(15,23,42,0.7)",
             }}
           >
-            <Box sx={{ height: 3, background: "linear-gradient(90deg,#ff9800,#ffb74d,#8b5cf6)" }} />
             <CardContent
               sx={{
-                p: { xs: 1.25, sm: 2 },
-                "&:last-child": { pb: { xs: 1.25, sm: 2 } },
+                py: { xs: 0.75, sm: 1.25 },
+                px: { xs: 1.25, sm: 2 },
+                "&:last-child": { pb: { xs: 0.75, sm: 1.25 } },
                 display: "flex",
                 gap: { xs: 1, sm: 1.5 },
                 alignItems: "center",
@@ -77,10 +86,11 @@ const SignupNudge = ({ variant = "banner" }) => {
             >
               <Box sx={{ flex: 1, minWidth: 0 }}>
                 <Typography
-                  fontWeight={800}
+                  fontWeight={700}
+                  noWrap
                   sx={{
-                    fontSize: { xs: 12.5, sm: 15 },
-                    lineHeight: 1.3,
+                    fontSize: { xs: 12.5, sm: 14 },
+                    lineHeight: 1.25,
                     color: "#ffffff",
                   }}
                 >
@@ -89,9 +99,9 @@ const SignupNudge = ({ variant = "banner" }) => {
                 <Typography
                   variant="caption"
                   sx={{
-                    color: "rgba(255,255,255,0.85)",
+                    color: "rgba(255,255,255,0.78)",
                     display: { xs: "none", sm: "block" },
-                    mt: 0.25,
+                    mt: 0.15,
                   }}
                 >
                   {t("nudge.stickySubline")}
@@ -103,28 +113,32 @@ const SignupNudge = ({ variant = "banner" }) => {
                 variant="contained"
                 size="small"
                 sx={{
-                  borderRadius: 999,
-                  px: { xs: 1.5, sm: 2.5 },
-                  py: { xs: 0.65, sm: 0.75 },
-                  fontSize: { xs: 11.5, sm: 13 },
+                  px: { xs: 1.5, sm: 2 },
+                  py: 0.5,
+                  fontSize: { xs: 12, sm: 13 },
                   whiteSpace: "nowrap",
                   flexShrink: 0,
-                  fontWeight: 800,
+                  fontWeight: 700,
                   "&&": {
                     background: "#ff9800",
                     backgroundImage: "none",
-                    color: "#2f1578",
+                    color: "#17113b",
+                    boxShadow: "none",
                   },
                   "&&:hover": {
                     background: "#ffb74d",
-                    backgroundImage: "none",
                   },
                 }}
               >
                 {t("nudge.signUpFree")}
               </Button>
-              <IconButton size="small" aria-label="Dismiss signup bar" onClick={handleDismiss} sx={{ color: "rgba(255,255,255,0.78)", flexShrink: 0 }}>
-                <CloseIcon fontSize="small" />
+              <IconButton
+                size="small"
+                aria-label="Dismiss signup bar"
+                onClick={handleDismiss}
+                sx={{ color: "rgba(255,255,255,0.72)", p: 0.5, flexShrink: 0 }}
+              >
+                <CloseIcon sx={{ fontSize: 16 }} />
               </IconButton>
             </CardContent>
           </Card>
@@ -137,64 +151,95 @@ const SignupNudge = ({ variant = "banner" }) => {
     <Card
       component="section"
       aria-label="Create a free Imyanya account"
+      variant="outlined"
       sx={{
-        position: "relative", overflow: "hidden", borderRadius: 4,
-        border: (theme) =>
-          theme.palette.mode === "dark"
-            ? "1px solid rgba(167, 139, 250, 0.28)"
-            : "1px solid rgba(109,40,217,0.22)",
-        backgroundImage: (theme) =>
-          theme.palette.mode === "dark"
-            ? "linear-gradient(135deg, #121826 0%, #1e1b4b 60%, #2b1d3d 100%)"
-            : "linear-gradient(135deg,#ffffff 0%,#f5f0ff 55%,#fff7ed 100%)",
-        boxShadow: (theme) => theme.customShadows.glow,
+        position: "relative",
+        overflow: "hidden",
+        borderRadius: 3,
+        bgcolor: "background.paper",
+        borderColor: "divider",
       }}
     >
-      <Box sx={{ height: 4, background: "linear-gradient(90deg,#441da0,#6d28d9 45%,#ff9800)" }} />
-      <IconButton aria-label="Dismiss signup nudge" size="small" onClick={handleDismiss} sx={{ position: "absolute", top: 8, right: 8, color: "text.secondary" }}>
+      <IconButton
+        aria-label="Dismiss signup nudge"
+        size="small"
+        onClick={handleDismiss}
+        sx={{ position: "absolute", top: 10, right: 10, color: "text.secondary" }}
+      >
         <CloseIcon fontSize="small" />
       </IconButton>
       <CardContent sx={{ p: { xs: 2.5, sm: 3.5 } }}>
-        <Stack direction={{ xs: "column", md: "row" }} spacing={2.5} alignItems={{ md: "center" }}>
+        <Stack direction={{ xs: "column", md: "row" }} spacing={3} alignItems={{ md: "center" }}>
           <Box
             sx={{
-              width: 58, height: 58, borderRadius: 4, flexShrink: 0, display: "grid", placeItems: "center",
-              backgroundImage: "linear-gradient(135deg,#441da0,#6d28d9)", color: "white",
-              boxShadow: "0 10px 26px -8px rgba(109,40,217,0.6)",
+              width: 52,
+              height: 52,
+              borderRadius: 2.5,
+              flexShrink: 0,
+              display: "grid",
+              placeItems: "center",
+              bgcolor: (theme) => theme.palette.primary.background,
+              color: "primary.main",
+              border: "1px solid",
+              borderColor: "divider",
             }}
           >
-            <PersonAddAltIcon sx={{ fontSize: 30 }} />
+            <PersonAddAltIcon sx={{ fontSize: 26 }} />
           </Box>
           <Box sx={{ flex: 1, minWidth: 0 }}>
-            <Stack direction="row" spacing={1} alignItems="center" sx={{ flexWrap: "wrap", rowGap: 1 }}>
-              <Chip icon={<BoltIcon sx={{ fontSize: 14 }} />} label={t("nudge.freeForever")} size="small" sx={{ bgcolor: "#ff9800", color: "#2f1578", fontWeight: 800, fontSize: 11 }} />
+            <Stack direction="row" spacing={1.5} alignItems="center" sx={{ flexWrap: "wrap" }}>
+              <Typography
+                sx={{
+                  fontFamily: "'JetBrains Mono', monospace",
+                  fontSize: 11,
+                  fontWeight: 700,
+                  letterSpacing: "0.08em",
+                  textTransform: "uppercase",
+                  color: "primary.main",
+                }}
+              >
+                {t("nudge.freeForever")}
+              </Typography>
               {referredBy && (
-                <Chip label={`Invited by ${referredBy} — claim your bonus`} size="small" variant="outlined" sx={{ fontWeight: 700 }} />
+                <Typography variant="caption" fontWeight={700} color="secondary.dark">
+                  · Invited by {referredBy} — claim your bonus
+                </Typography>
               )}
             </Stack>
-            <Typography variant="h5" fontWeight={800} color="text.primary" sx={{ mt: 1, lineHeight: 1.25 }}>
+            <Typography variant="h5" fontWeight={800} color="text.primary" sx={{ mt: 0.75, lineHeight: 1.25 }}>
               {t("nudge.headline")}
             </Typography>
             <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5, lineHeight: 1.65 }}>
               {t("nudge.subline")}
             </Typography>
-            <Stack direction="row" spacing={1} sx={{ mt: 1.25, flexWrap: "wrap", rowGap: 1 }}>
+            <Stack direction="row" spacing={2} sx={{ mt: 1.5, flexWrap: "wrap", rowGap: 0.75 }}>
               {BENEFITS.map((b) => (
-                <Chip key={b} icon={<CheckCircleIcon sx={{ fontSize: 15 }} />} label={b} size="small" variant="outlined" sx={{ fontWeight: 600 }} />
+                <Stack key={b} direction="row" spacing={0.5} alignItems="center">
+                  <CheckCircleOutlinedIcon sx={{ fontSize: 15, color: "success.main" }} />
+                  <Typography variant="caption" fontWeight={600} color="text.secondary">
+                    {b}
+                  </Typography>
+                </Stack>
               ))}
             </Stack>
           </Box>
-          <Stack spacing={1.25} sx={{ minWidth: { md: 230 } }}>
+          <Stack spacing={1.25} sx={{ minWidth: { md: 230 }, pr: { md: 2 } }}>
             <Button
               component={RouterLink}
               to={`/${ROUTES.AUTH.REGISTER}`}
               variant="contained"
               size="large"
-              sx={{ fontWeight: 800, borderRadius: 999, px: 3.5, py: 1.4 }}
+              sx={{ fontWeight: 700, px: 3 }}
             >
               {t("nudge.createAccount")}
             </Button>
-            <Button component={RouterLink} to={`/${ROUTES.AUTH.LOGIN}`} variant="outlined" size="large" sx={{ fontWeight: 700, borderRadius: 999 }}>
+            <Button
+              component={RouterLink}
+              to={`/${ROUTES.AUTH.LOGIN}`}
+              variant="outlined"
+              size="medium"
+              sx={{ fontWeight: 600 }}
+            >
               {t("nudge.haveAccount")}
             </Button>
             <Typography variant="caption" color="text.secondary" textAlign="center">

@@ -1,7 +1,6 @@
 import React from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Link } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
-import { Link } from "react-router-dom";
 import { Grid, Stack, Typography } from "@mui/material";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faChevronRight } from "@fortawesome/free-solid-svg-icons";
@@ -10,6 +9,29 @@ import { searchJobPost } from "../../../../redux/filterSlice";
 import { ROUTES } from "../../../../configs/constants";
 
 const maxItem = 6;
+
+const COLUMN_LINK_SX = {
+  cursor: "pointer",
+  py: 0.65,
+  px: 1.25,
+  borderRadius: 1.5,
+  color: "text.secondary",
+  transition: "background-color 0.16s ease, color 0.16s ease, transform 0.16s ease",
+  "&:hover": {
+    bgcolor: (theme) => theme.palette.primary.background,
+    color: "primary.main",
+    fontWeight: 600,
+    transform: "translateX(4px)",
+  },
+};
+
+const COLUMN_TITLE_SX = {
+  fontWeight: 700,
+  color: "text.primary",
+  pb: 1.25,
+  borderBottom: "1px solid",
+  borderColor: "divider",
+};
 
 const JobByCategory = () => {
   const { allConfig } = useSelector((state) => state.config);
@@ -39,59 +61,17 @@ const JobByCategory = () => {
   };
 
   return (
-    <Grid container spacing={4}>
-      <Grid item xs={12} sm={12} md={4} lg={4} xl={4}>
-        <Stack
-          spacing={2.5}
-          sx={{
-            p: 3,
-            height: "100%",
-          }}
-        >
-          <Typography
-            variant="h6"
-            sx={{
-              fontWeight: 800,
-              pb: 1,
-              background:
-                "linear-gradient(120deg, #2f1578 20%, #6d28d9 60%, #b45309 110%)",
-              backgroundClip: "text",
-              WebkitBackgroundClip: "text",
-              color: "transparent",
-              "&:after": {
-                content: '""',
-                display: "block",
-                width: 44,
-                height: 3,
-                mt: 0.75,
-                borderRadius: 999,
-                background:
-                  "linear-gradient(90deg, #6d28d9 0%, #ff9800 100%)",
-              },
-            }}
-          >
+    <Grid container spacing={2}>
+      <Grid item xs={12} md={4}>
+        <Stack spacing={1.5} sx={{ p: { xs: 2.5, md: 3 }, height: "100%" }}>
+          <Typography variant="h6" sx={COLUMN_TITLE_SX}>
             Jobs by Career in Rwanda
           </Typography>
-          <Stack spacing={1.5}>
+          <Stack spacing={0.5}>
             {careerOptions?.slice(0, maxItem).map((item) => (
               <Typography
-                sx={{
-                  cursor: "pointer",
-                  py: 0.5,
-                  px: 1.5,
-                  borderRadius: 2,
-                  border: "1px solid transparent",
-                  transition: "all 0.2s ease-in-out",
-                  "&:hover": {
-                    background:
-                      "linear-gradient(90deg, rgba(68,29,160,0.07) 0%, rgba(139,92,246,0.07) 100%)",
-                    borderColor: "rgba(109, 40, 217, 0.25)",
-                    color: "primary.main",
-                    fontWeight: 600,
-                    transform: "translateX(8px)",
-                    boxShadow: "0 4px 12px -6px rgba(109, 40, 217, 0.4)",
-                  },
-                }}
+                variant="body2"
+                sx={COLUMN_LINK_SX}
                 key={item.id}
                 onClick={() => handleFilter(item.id, "CARRER")}
               >
@@ -103,16 +83,14 @@ const JobByCategory = () => {
                 variant="subtitle2"
                 sx={{
                   mt: 1,
-                  display: "flex",
+                  px: 1.25,
+                  display: "inline-flex",
                   alignItems: "center",
                   gap: 1,
                   color: "primary.main",
-                  fontWeight: 600,
-                  cursor: "pointer",
+                  fontWeight: 700,
                   textDecoration: "none",
-                  "&:hover": {
-                    color: "primary.dark",
-                  },
+                  "&:hover": { textDecoration: "underline" },
                 }}
                 component={Link}
                 to={`/${ROUTES.JOB_SEEKER.JOBS_BY_CAREER_EN}`}
@@ -124,58 +102,16 @@ const JobByCategory = () => {
         </Stack>
       </Grid>
 
-      <Grid item xs={12} sm={12} md={4} lg={4} xl={4}>
-        <Stack
-          spacing={2.5}
-          sx={{
-            p: 3,
-            height: "100%",
-          }}
-        >
-          <Typography
-            variant="h6"
-            sx={{
-              fontWeight: 800,
-              pb: 1,
-              background:
-                "linear-gradient(120deg, #2f1578 20%, #6d28d9 60%, #b45309 110%)",
-              backgroundClip: "text",
-              WebkitBackgroundClip: "text",
-              color: "transparent",
-              "&:after": {
-                content: '""',
-                display: "block",
-                width: 44,
-                height: 3,
-                mt: 0.75,
-                borderRadius: 999,
-                background:
-                  "linear-gradient(90deg, #6d28d9 0%, #ff9800 100%)",
-              },
-            }}
-          >
+      <Grid item xs={12} md={4}>
+        <Stack spacing={1.5} sx={{ p: { xs: 2.5, md: 3 }, height: "100%" }}>
+          <Typography variant="h6" sx={COLUMN_TITLE_SX}>
             Jobs by Location in Rwanda
           </Typography>
-          <Stack spacing={1.5}>
+          <Stack spacing={0.5}>
             {cityOptions?.slice(0, maxItem).map((item) => (
               <Typography
-                sx={{
-                  cursor: "pointer",
-                  py: 0.5,
-                  px: 1.5,
-                  borderRadius: 2,
-                  border: "1px solid transparent",
-                  transition: "all 0.2s ease-in-out",
-                  "&:hover": {
-                    background:
-                      "linear-gradient(90deg, rgba(68,29,160,0.07) 0%, rgba(139,92,246,0.07) 100%)",
-                    borderColor: "rgba(109, 40, 217, 0.25)",
-                    color: "primary.main",
-                    fontWeight: 600,
-                    transform: "translateX(8px)",
-                    boxShadow: "0 4px 12px -6px rgba(109, 40, 217, 0.4)",
-                  },
-                }}
+                variant="body2"
+                sx={COLUMN_LINK_SX}
                 key={item.id}
                 onClick={() => handleFilter(item.id, "CITY")}
               >
@@ -187,16 +123,14 @@ const JobByCategory = () => {
                 variant="subtitle2"
                 sx={{
                   mt: 1,
-                  display: "flex",
+                  px: 1.25,
+                  display: "inline-flex",
                   alignItems: "center",
                   gap: 1,
                   color: "primary.main",
-                  fontWeight: 600,
-                  cursor: "pointer",
+                  fontWeight: 700,
                   textDecoration: "none",
-                  "&:hover": {
-                    color: "primary.main",
-                  },
+                  "&:hover": { textDecoration: "underline" },
                 }}
                 component={Link}
                 to={`/${ROUTES.JOB_SEEKER.JOBS_BY_CITY_EN}`}
@@ -208,58 +142,16 @@ const JobByCategory = () => {
         </Stack>
       </Grid>
 
-      <Grid item xs={12} sm={12} md={4} lg={4} xl={4}>
-        <Stack
-          spacing={2.5}
-          sx={{
-            p: 3,
-            height: "100%",
-          }}
-        >
-          <Typography
-            variant="h6"
-            sx={{
-              fontWeight: 800,
-              pb: 1,
-              background:
-                "linear-gradient(120deg, #2f1578 20%, #6d28d9 60%, #b45309 110%)",
-              backgroundClip: "text",
-              WebkitBackgroundClip: "text",
-              color: "transparent",
-              "&:after": {
-                content: '""',
-                display: "block",
-                width: 44,
-                height: 3,
-                mt: 0.75,
-                borderRadius: 999,
-                background:
-                  "linear-gradient(90deg, #6d28d9 0%, #ff9800 100%)",
-              },
-            }}
-          >
+      <Grid item xs={12} md={4}>
+        <Stack spacing={1.5} sx={{ p: { xs: 2.5, md: 3 }, height: "100%" }}>
+          <Typography variant="h6" sx={COLUMN_TITLE_SX}>
             Jobs by Job Type in Rwanda
           </Typography>
-          <Stack spacing={1.5}>
+          <Stack spacing={0.5}>
             {jobTypeOptions?.slice(0, maxItem).map((item) => (
               <Typography
-                sx={{
-                  cursor: "pointer",
-                  py: 0.5,
-                  px: 1.5,
-                  borderRadius: 2,
-                  border: "1px solid transparent",
-                  transition: "all 0.2s ease-in-out",
-                  "&:hover": {
-                    background:
-                      "linear-gradient(90deg, rgba(68,29,160,0.07) 0%, rgba(139,92,246,0.07) 100%)",
-                    borderColor: "rgba(109, 40, 217, 0.25)",
-                    color: "primary.main",
-                    fontWeight: 600,
-                    transform: "translateX(8px)",
-                    boxShadow: "0 4px 12px -6px rgba(109, 40, 217, 0.4)",
-                  },
-                }}
+                variant="body2"
+                sx={COLUMN_LINK_SX}
                 key={item.id}
                 onClick={() => handleFilter(item.id, "JOB_TYPE")}
               >
@@ -271,22 +163,19 @@ const JobByCategory = () => {
                 variant="subtitle2"
                 sx={{
                   mt: 1,
-                  display: "flex",
+                  px: 1.25,
+                  display: "inline-flex",
                   alignItems: "center",
                   gap: 1,
                   color: "primary.main",
-                  fontWeight: 600,
-                  cursor: "pointer",
+                  fontWeight: 700,
                   textDecoration: "none",
-                  "&:hover": {
-                    color: "primary.main",
-                  },
+                  "&:hover": { textDecoration: "underline" },
                 }}
                 component={Link}
                 to={`/${ROUTES.JOB_SEEKER.JOBS_BY_TYPE_EN}`}
               >
-                View all job types{" "}
-                <FontAwesomeIcon icon={faChevronRight} />
+                View all job types <FontAwesomeIcon icon={faChevronRight} />
               </Typography>
             )}
           </Stack>

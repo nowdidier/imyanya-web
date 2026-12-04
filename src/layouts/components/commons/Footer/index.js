@@ -38,14 +38,7 @@ const Footer = () => {
 
   return (
     <Box>
-      <Box
-        sx={{
-          height: 4,
-          background:
-            'linear-gradient(90deg, #441da0 0%, #6d28d9 40%, #ff9800 75%, #ffb74d 100%)',
-        }}
-      />
-      <Container maxWidth="lg" sx={{ pt: 5 }}>
+      <Container maxWidth="lg" sx={{ pt: 2 }}>
         <Grid container spacing={4}>
           <Grid xs={12} sm={6} md={3} item>
             <List disablePadding>
@@ -148,19 +141,11 @@ const Footer = () => {
                 <Typography
                   variant="subtitle1"
                   sx={{
-                    fontWeight: 800,
-                    mb: 1,
-                    letterSpacing: '0.01em',
-                    '&:after': {
-                      content: '""',
-                      display: 'block',
-                      width: 36,
-                      height: 3,
-                      mt: 0.75,
-                      borderRadius: 999,
-                      background:
-                        'linear-gradient(90deg, #6d28d9 0%, #ff9800 100%)',
-                    },
+                    fontWeight: 700,
+                    mb: 0.75,
+                    pb: 0.75,
+                    width: '100%',
+                    borderBottom: '1px solid rgba(255,255,255,0.16)',
                   }}
                 >
                   {t('footer.forEmployers')}
@@ -258,19 +243,11 @@ const Footer = () => {
                 <Typography
                   variant="subtitle1"
                   sx={{
-                    fontWeight: 800,
-                    mb: 1,
-                    letterSpacing: '0.01em',
-                    '&:after': {
-                      content: '""',
-                      display: 'block',
-                      width: 36,
-                      height: 3,
-                      mt: 0.75,
-                      borderRadius: 999,
-                      background:
-                        'linear-gradient(90deg, #6d28d9 0%, #ff9800 100%)',
-                    },
+                    fontWeight: 700,
+                    mb: 0.75,
+                    pb: 0.75,
+                    width: '100%',
+                    borderBottom: '1px solid rgba(255,255,255,0.16)',
                   }}
                 >
                   {t('footer.forJobSeekers')}
@@ -344,19 +321,11 @@ const Footer = () => {
                 <Typography
                   variant="subtitle1"
                   sx={{
-                    fontWeight: 800,
-                    mb: 1,
-                    letterSpacing: '0.01em',
-                    '&:after': {
-                      content: '""',
-                      display: 'block',
-                      width: 36,
-                      height: 3,
-                      mt: 0.75,
-                      borderRadius: 999,
-                      background:
-                        'linear-gradient(90deg, #6d28d9 0%, #ff9800 100%)',
-                    },
+                    fontWeight: 700,
+                    mb: 0.75,
+                    pb: 0.75,
+                    width: '100%',
+                    borderBottom: '1px solid rgba(255,255,255,0.16)',
                   }}
                 >
                   {t('footer.popularSearches')}
@@ -419,19 +388,11 @@ const Footer = () => {
                 <Typography
                   variant="subtitle1"
                   sx={{
-                    fontWeight: 800,
-                    mb: 1,
-                    letterSpacing: '0.01em',
-                    '&:after': {
-                      content: '""',
-                      display: 'block',
-                      width: 36,
-                      height: 3,
-                      mt: 0.75,
-                      borderRadius: 999,
-                      background:
-                        'linear-gradient(90deg, #6d28d9 0%, #ff9800 100%)',
-                    },
+                    fontWeight: 700,
+                    mb: 0.75,
+                    pb: 0.75,
+                    width: '100%',
+                    borderBottom: '1px solid rgba(255,255,255,0.16)',
                   }}
                 >
                   {t('footer.mobileApp')}
@@ -466,19 +427,11 @@ const Footer = () => {
                 <Typography
                   variant="subtitle1"
                   sx={{
-                    fontWeight: 800,
-                    mb: 1,
-                    letterSpacing: '0.01em',
-                    '&:after': {
-                      content: '""',
-                      display: 'block',
-                      width: 36,
-                      height: 3,
-                      mt: 0.75,
-                      borderRadius: 999,
-                      background:
-                        'linear-gradient(90deg, #6d28d9 0%, #ff9800 100%)',
-                    },
+                    fontWeight: 700,
+                    mb: 0.75,
+                    pb: 0.75,
+                    width: '100%',
+                    borderBottom: '1px solid rgba(255,255,255,0.16)',
                   }}
                 >
                   {t('footer.connectWith')}

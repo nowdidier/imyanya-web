@@ -116,12 +116,15 @@ const InputBaseSearchHomeCustom = ({
             {...attrs}
             sx={{
               display: showResult ? 'block' : 'none',
-              backgroundColor: 'white',
+              backgroundColor: 'background.paper',
+              color: 'text.primary',
+              border: '1px solid',
+              borderColor: 'divider',
               py: 2,
               px: 2,
               width: inputSearchRef.current?.offsetWidth,
-              boxShadow: 4,
-              borderRadius: 1,
+              boxShadow: (t) => t.customShadows.large,
+              borderRadius: 2,
               maxHeight: '60vh',
               overflowY: 'auto',
             }}
@@ -218,16 +221,18 @@ const InputBaseSearchHomeCustom = ({
           ref={inputSearchRef}
           sx={{
             boxShadow: 0,
-            borderRadius: 1,
-            p: '3.5px 4px',
+            borderRadius: 1.5,
+            border: '1px solid',
+            borderColor: 'divider',
+            p: '4px 6px 4px 10px',
             display: 'flex',
             alignItems: 'center',
             width: '100%',
             backgroundColor:
-              theme.palette.mode === 'light' ? 'white' : '#121212',
+              theme.palette.mode === 'light' ? '#ffffff' : '#121826',
           }}
         >
-          <SearchIcon color="disabled" />
+          <SearchIcon sx={{ color: 'text.secondary', fontSize: 20 }} />
           <Controller
             name={name}
             control={control}

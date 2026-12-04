@@ -1,41 +1,18 @@
-import 'swiper/css';
-import 'swiper/css/grid';
-import 'swiper/css/pagination';
-
 import React from 'react';
 import { useDispatch } from 'react-redux';
 import { useNavigate, Link as RouterLink } from 'react-router-dom';
-import { Swiper, SwiperSlide } from 'swiper/react';
-import { Pagination, Autoplay } from 'swiper';
-import { Box, Chip, Link, Stack, Typography } from '@mui/material';
-import BoltIcon from '@mui/icons-material/Bolt';
-import VerifiedIcon from '@mui/icons-material/Verified';
+import { Box, Grid, Link, Stack, Typography } from '@mui/material';
+import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
+import VerifiedOutlinedIcon from '@mui/icons-material/VerifiedOutlined';
 import TrendingUpIcon from '@mui/icons-material/TrendingUp';
+import OpenInNewIcon from '@mui/icons-material/OpenInNew';
 
 import HomeSearch from '../../../../pages/components/defaults/HomeSearch';
-import MuiImageCustom from '../../../../components/MuiImageCustom';
 import myjobService from '../../../../services/myjobService';
 import { BANNER_TYPES, ROUTES } from '../../../../configs/constants';
 import { searchJobPost } from '../../../../redux/filterSlice';
 import { useLanguage } from '../../../../contexts/LanguageContext';
-
-const styles = {
-  ".swiper-pagination-bullet": {
-    width: 10,
-    height: 10,
-    opacity: 0.5,
-    backgroundColor: "#c4b5fd",
-  },
-  ".swiper-pagination-bullet-active": {
-    width: 28,
-    height: 10,
-    opacity: 1,
-    borderRadius: 999,
-    backgroundImage:
-      "linear-gradient(90deg, #ff9800 0%, #8b5cf6 100%)",
-    boxShadow: "0 2px 10px rgba(139, 92, 246, 0.7)",
-  },
-};
+import heroKigaliWorkspace from '../../../../assets/images/hero_kigali_workspace_1796380082088.jpg';
 
 const TRENDING = [
   "Kigali jobs",
@@ -46,27 +23,43 @@ const TRENDING = [
   "Teaching",
 ];
 
-const RenderItem = ({ item }) => {
-  return (
-    <MuiImageCustom
-      width="100%"
-      height={420}
-      src={item.imageUrl}
-      fit="cover"
-    />
-  );
-};
-
 const TopSlide = () => {
   const [banners, setBanners] = React.useState([]);
   const dispatch = useDispatch();
   const nav = useNavigate();
   const { t } = useLanguage();
 
-  const trustChips = [
+  const trustItems = [
     t("hero.trustFree"),
     t("hero.trustVerified"),
     t("hero.trustDaily"),
+  ];
+
+  const pathways = [
+    {
+      index: "01",
+      title: t("jobsPage.tabVacancies") || "Jobs & Vacancies",
+      desc: t("jobsPage.vacanciesModeDesc") || "Direct Rwanda employer openings with RWF filters",
+      to: `/${ROUTES.JOB_SEEKER.JOBS_EN}`,
+    },
+    {
+      index: "02",
+      title: t("jobsPage.tabOpportunities") || "All Opportunities",
+      desc: t("jobsPage.opportunitiesModeDesc") || "Auto-synced scholarships, grants, tenders & remote",
+      to: `/${ROUTES.JOB_SEEKER.JOBS_EN}?tab=opportunities`,
+    },
+    {
+      index: "03",
+      title: t("home.titleEmployers") || "Verified Companies",
+      desc: "Explore active Rwandan employers & verified open-source logos",
+      to: `/${ROUTES.JOB_SEEKER.COMPANY_EN}`,
+    },
+    {
+      index: "04",
+      title: t("nav.talent") || "Give Directly",
+      desc: "Browse signed-up job seeker public profiles across Rwanda",
+      to: `/${ROUTES.JOB_SEEKER.TALENT}`,
+    },
   ];
 
   React.useEffect(() => {
@@ -93,148 +86,341 @@ const TopSlide = () => {
     nav(`/${ROUTES.JOB_SEEKER.JOBS_EN}`);
   };
 
+  const featuredBanner = banners[0] || null;
+  const heroPhotoSrc = heroKigaliWorkspace;
+
   return (
     <Box
       component="section"
       aria-label="Find jobs in Rwanda — search"
-      className="justify-content-center"
-      style={{ minHeight: 420, position: 'relative' }}
       sx={{
-        borderRadius: 4,
+        mt: { xs: 0, md: 2.5 },
+        borderRadius: { xs: 0, md: 3 },
         overflow: "hidden",
-        backgroundImage:
-          "linear-gradient(120deg, #1e0b4d 0%, #2f1578 30%, #441da0 55%, #6d28d9 80%, #b45309 135%)",
-        boxShadow: "0 18px 50px -16px rgba(47, 21, 120, 0.55)",
-        border: "1px solid rgba(255, 255, 255, 0.14)",
+        bgcolor: (theme) =>
+          theme.palette.mode === "dark" ? "#111827" : "#ffffff",
+        border: "1px solid",
+        borderColor: "divider",
+        boxShadow: (theme) => theme.customShadows.medium,
       }}
     >
-      <Box sx={{ position: "absolute", inset: 0, pointerEvents: "none", zIndex: 1 }}>
-        <Box sx={{ position: "absolute", top: -80, right: -60, width: 320, height: 320, borderRadius: "50%", background: "radial-gradient(circle, rgba(255,152,0,0.35), transparent 65%)" }} />
-        <Box sx={{ position: "absolute", bottom: -100, left: -60, width: 360, height: 360, borderRadius: "50%", background: "radial-gradient(circle, rgba(139,92,246,0.4), transparent 65%)" }} />
-      </Box>
-
-      {banners.length > 0 && (
-        <Box sx={{ position: "absolute", inset: 0, opacity: 0.35, zIndex: 0 }}>
-          <Box sx={styles}>
-            <Swiper
-              spaceBetween={30}
-              pagination={{ clickable: true, dynamicBullets: true }}
-              autoplay={{ delay: 6000, disableOnInteraction: false }}
-              modules={[Autoplay, Pagination]}
-              className="mySwiper"
-              style={{ height: '100%' }}
-            >
-              {banners.map((value) => (
-                <Box key={value.id}>
-                  <SwiperSlide style={{ cursor: 'pointer' }}>
-                    <Link href={value?.buttonLink} target="_blank">
-                      <RenderItem item={value} />{' '}
-                    </Link>
-                  </SwiperSlide>
-                </Box>
-              ))}
-            </Swiper>
-          </Box>
-        </Box>
-      )}
-
-      <Box
-        sx={{
-          position: 'absolute',
-          left: 0, right: 0, bottom: 0, height: 140,
-          background: 'linear-gradient(180deg, rgba(30,11,77,0) 0%, rgba(30,11,77,0.55) 100%)',
-          pointerEvents: 'none', zIndex: 5,
-        }}
-      />
-
-      <Box
-        sx={{
-          position: 'relative', zIndex: 10,
-          display: 'flex', justifyContent: 'center',
-          px: { xs: 2, sm: 4, md: 6 }, py: { xs: 4, sm: 5, md: 6 },
-        }}
-      >
-        <Box sx={{ width: '100%', maxWidth: 860, textAlign: "center" }}>
-          <Chip
-            icon={<BoltIcon sx={{ fontSize: 14 }} />}
-            label={t("hero.badge")}
-            size="small"
-            sx={{
-              bgcolor: "rgba(255,152,0,0.16)", color: "#ffd54f",
-              border: "1px solid rgba(255,152,0,0.5)", fontWeight: 800,
-              letterSpacing: 1.1, fontSize: 11, mb: 1.5,
-              animation: "heroGlow 2.4s ease-in-out infinite",
-              "@keyframes heroGlow": {
-                "0%,100%": { boxShadow: "0 0 0 0 rgba(255,152,0,0.45)" },
-                "50%": { boxShadow: "0 0 0 8px rgba(255,152,0,0)" },
-              },
-            }}
-          />
-          <Typography
-            component="h1"
-            variant="h1"
-            sx={{
-              color: "white", fontWeight: 800, lineHeight: 1.12,
-              fontSize: { xs: 30, sm: 40, md: 48 }, letterSpacing: "-0.02em",
-              textShadow: "0 4px 30px rgba(0,0,0,0.4)",
-            }}
-          >
-            {t("hero.titlePrefix")}{" "}
-            <Box component="span" sx={{ backgroundImage: "linear-gradient(90deg,#ffb74d,#ff9800)", WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent" }}>
-              {t("hero.titleHighlight")}
-            </Box>
-          </Typography>
-          <Typography
-            variant="body1"
-            sx={{ color: "rgba(255,255,255,0.88)", mt: 1.5, mb: 2.5, fontSize: { xs: 15, sm: 17 }, lineHeight: 1.65, maxWidth: 680, mx: "auto" }}
-          >
-            {t("hero.subtitle")}
-          </Typography>
-
-          <Box sx={{ textAlign: "left" }}>
-            <HomeSearch />
-          </Box>
-
-          <Stack direction="row" spacing={1} alignItems="center" justifyContent="center" sx={{ mt: 2, flexWrap: "wrap", rowGap: 1 }}>
-            <Typography variant="caption" sx={{ color: "rgba(255,255,255,0.7)", fontWeight: 700, display: "flex", alignItems: "center", gap: 0.5 }}>
-              <TrendingUpIcon sx={{ fontSize: 14 }} /> {t("hero.trending")}
-            </Typography>
-            {TRENDING.map((kw) => (
-              <Chip
-                key={kw}
-                label={kw}
-                size="small"
-                clickable
-                onClick={() => handleTrending(kw)}
+      <Grid container alignItems="stretch">
+        <Grid item xs={12} md={7} sx={{ display: "flex", flexDirection: "column", justifyContent: "center" }}>
+          <Box sx={{ px: { xs: 2.25, sm: 4, md: 5 }, py: { xs: 3, sm: 4, md: 4.5 } }}>
+            <Stack direction="row" spacing={1} alignItems="center" sx={{ mb: 1.5 }}>
+              <Box
+                component="span"
+                aria-hidden="true"
                 sx={{
-                  bgcolor: "rgba(255,255,255,0.12)", color: "white",
-                  border: "1px solid rgba(255,255,255,0.22)", fontWeight: 600,
-                  "&:hover": { bgcolor: "rgba(255,255,255,0.22)" },
+                  width: 8,
+                  height: 8,
+                  borderRadius: "50%",
+                  bgcolor: "#16a34a",
+                  display: "inline-block",
                 }}
               />
-            ))}
-          </Stack>
+              <Typography
+                component="span"
+                sx={{
+                  fontFamily: "'JetBrains Mono', monospace",
+                  fontSize: 11.5,
+                  fontWeight: 700,
+                  letterSpacing: "0.08em",
+                  textTransform: "uppercase",
+                  color: "primary.main",
+                }}
+              >
+                {t("hero.badge")}
+              </Typography>
+            </Stack>
 
-          <Stack direction="row" spacing={1} justifyContent="center" sx={{ mt: 1.5, flexWrap: "wrap", rowGap: 1 }}>
-            {trustChips.map((item) => (
-              <Chip
-                key={item}
-                icon={<VerifiedIcon sx={{ fontSize: 14, color: "#4caf50 !important" }} />}
-                label={item}
-                size="small"
-                sx={{ bgcolor: "rgba(255,255,255,0.95)", fontWeight: 700, color: "#2f1578" }}
-              />
-            ))}
-            <Chip
-              component={RouterLink}
-              to={`/${ROUTES.AUTH.REGISTER}`}
-              label={t("hero.joinFree")}
-              size="small"
-              clickable
-              sx={{ bgcolor: "#ff9800", color: "#2f1578", fontWeight: 800, "&:hover": { bgcolor: "#ffb74d" } }}
+            <Typography
+              component="h1"
+              variant="h1"
+              sx={{
+                color: "text.primary",
+                fontWeight: 800,
+                lineHeight: 1.08,
+                fontSize: { xs: "2rem", sm: "2.65rem", md: "3.1rem" },
+                letterSpacing: "-0.03em",
+                textWrap: "balance",
+              }}
+            >
+              {t("hero.titlePrefix")}{" "}
+              <Box
+                component="span"
+                sx={{
+                  color: (theme) =>
+                    theme.palette.mode === "dark" ? "#ffb74d" : "#441da0",
+                }}
+              >
+                {t("hero.titleHighlight")}
+              </Box>
+            </Typography>
+
+            <Typography
+              variant="body1"
+              sx={{
+                color: "text.secondary",
+                mt: 1.5,
+                mb: 2.5,
+                fontSize: { xs: "0.95rem", sm: "1.05rem" },
+                lineHeight: 1.6,
+                maxWidth: 580,
+              }}
+            >
+              {t("hero.subtitle")}
+            </Typography>
+
+            <HomeSearch />
+
+            <Stack
+              direction="row"
+              spacing={1}
+              alignItems="center"
+              sx={{ mt: 2, flexWrap: "wrap", rowGap: 0.75 }}
+            >
+              <Typography
+                variant="caption"
+                sx={{
+                  color: "text.secondary",
+                  fontWeight: 700,
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: 0.5,
+                }}
+              >
+                <TrendingUpIcon sx={{ fontSize: 14, color: "primary.main" }} />
+                {t("hero.trending")}
+              </Typography>
+              {TRENDING.map((kw, index) => (
+                <React.Fragment key={kw}>
+                  <Link
+                    component="button"
+                    type="button"
+                    underline="hover"
+                    onClick={() => handleTrending(kw)}
+                    sx={{
+                      fontSize: "0.8rem",
+                      fontWeight: 600,
+                      color: "text.primary",
+                      cursor: "pointer",
+                      "&:hover": { color: "primary.main" },
+                    }}
+                  >
+                    {kw}
+                  </Link>
+                  {index < TRENDING.length - 1 && (
+                    <Typography variant="caption" color="text.disabled" aria-hidden="true">
+                      ·
+                    </Typography>
+                  )}
+                </React.Fragment>
+              ))}
+            </Stack>
+
+            <Stack
+              direction={{ xs: "column", sm: "row" }}
+              spacing={{ xs: 1, sm: 2 }}
+              alignItems={{ xs: "flex-start", sm: "center" }}
+              justifyContent="space-between"
+              sx={{
+                mt: 2.5,
+                pt: 2,
+                borderTop: "1px solid",
+                borderColor: "divider",
+              }}
+            >
+              <Stack direction="row" spacing={1.5} alignItems="center" flexWrap="wrap" useFlexGap>
+                {trustItems.map((item) => (
+                  <Stack key={item} direction="row" spacing={0.5} alignItems="center">
+                    <VerifiedOutlinedIcon sx={{ fontSize: 15, color: "success.main" }} />
+                    <Typography variant="caption" fontWeight={600} color="text.secondary">
+                      {item}
+                    </Typography>
+                  </Stack>
+                ))}
+              </Stack>
+
+              <Link
+                component={RouterLink}
+                to={`/${ROUTES.AUTH.REGISTER}`}
+                underline="none"
+                sx={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: 0.5,
+                  fontSize: "0.84rem",
+                  fontWeight: 700,
+                  color: "primary.main",
+                  whiteSpace: "nowrap",
+                  "&:hover": { textDecoration: "underline" },
+                }}
+              >
+                {t("hero.joinFree")}
+              </Link>
+            </Stack>
+          </Box>
+        </Grid>
+
+        <Grid item xs={12} md={5}>
+          <Box
+            sx={{
+              position: "relative",
+              height: "100%",
+              minHeight: { xs: 240, sm: 300, md: 420 },
+              bgcolor: "#1e1b4b",
+              backgroundImage: "linear-gradient(135deg, #1e1b4b 0%, #312e81 100%)",
+            }}
+          >
+            <Box
+              component="img"
+              src={heroPhotoSrc}
+              alt="Modern career workspace overlooking Kigali, Rwanda"
+              sx={{
+                position: "absolute",
+                inset: 0,
+                width: "100%",
+                height: "100%",
+                objectFit: "cover",
+                objectPosition: "center",
+              }}
             />
-          </Stack>
-        </Box>
+            <Box
+              sx={{
+                position: "absolute",
+                inset: 0,
+                background:
+                  "linear-gradient(180deg, rgba(15,23,42,0.06) 20%, rgba(15,23,42,0.84) 100%)",
+                pointerEvents: "none",
+              }}
+            />
+            <Box
+              sx={{
+                position: "relative",
+                zIndex: 2,
+                height: "100%",
+                display: "flex",
+                flexDirection: "column",
+                justifyContent: "flex-end",
+                p: { xs: 2.5, sm: 3.5 },
+                color: "#ffffff",
+              }}
+            >
+              <Typography
+                sx={{
+                  fontFamily: "'JetBrains Mono', monospace",
+                  fontSize: 11,
+                  fontWeight: 700,
+                  letterSpacing: "0.08em",
+                  textTransform: "uppercase",
+                  color: "#fbbf24",
+                  mb: 0.5,
+                }}
+              >
+                KIGALI · RWANDA
+              </Typography>
+              <Typography
+                variant="h5"
+                sx={{
+                  color: "#ffffff",
+                  fontWeight: 700,
+                  lineHeight: 1.25,
+                  textShadow: "0 1px 12px rgba(0,0,0,0.4)",
+                }}
+              >
+                Direct vacancies, global scholarships &amp; verified Rwandan employers.
+              </Typography>
+              {featuredBanner?.buttonLink && (
+                <Link
+                  href={featuredBanner.buttonLink}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  underline="hover"
+                  sx={{
+                    mt: 1,
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: 0.5,
+                    color: "#e2e8f0",
+                    fontSize: "0.82rem",
+                    fontWeight: 600,
+                  }}
+                >
+                  {featuredBanner?.title || "View featured campaign"}
+                  <OpenInNewIcon sx={{ fontSize: 14 }} />
+                </Link>
+              )}
+            </Box>
+          </Box>
+        </Grid>
+      </Grid>
+
+      <Box
+        sx={{
+          display: "grid",
+          gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr", md: "repeat(4, 1fr)" },
+          borderTop: "1px solid",
+          borderColor: "divider",
+          bgcolor: (theme) =>
+            theme.palette.mode === "dark" ? "#0f172a" : "#f8fafc",
+        }}
+      >
+        {pathways.map((item, idx) => (
+          <Box
+            key={item.index}
+            component={RouterLink}
+            to={item.to}
+            sx={{
+              textDecoration: "none",
+              color: "inherit",
+              p: { xs: 2, sm: 2.5 },
+              display: "flex",
+              flexDirection: "column",
+              justifyContent: "space-between",
+              gap: 0.75,
+              borderTop: { xs: idx > 0 ? "1px solid" : 0, sm: idx > 1 ? "1px solid" : 0, md: 0 },
+              borderLeft: { sm: idx % 2 === 1 ? "1px solid" : 0, md: idx > 0 ? "1px solid" : 0 },
+              borderColor: "divider",
+              transition: "background-color 0.16s ease",
+              "&:hover": {
+                bgcolor: (theme) => theme.palette.primary.background,
+                "& .pathway-arrow": {
+                  transform: "translateX(3px)",
+                  color: "primary.main",
+                },
+              },
+            }}
+          >
+            <Stack direction="row" alignItems="center" justifyContent="space-between">
+              <Typography
+                component="span"
+                sx={{
+                  fontFamily: "'JetBrains Mono', monospace",
+                  fontSize: 12,
+                  fontWeight: 700,
+                  color: "primary.main",
+                }}
+              >
+                {item.index}
+              </Typography>
+              <ArrowForwardIcon
+                className="pathway-arrow"
+                sx={{
+                  fontSize: 16,
+                  color: "text.secondary",
+                  transition: "transform 0.18s ease, color 0.18s ease",
+                }}
+              />
+            </Stack>
+            <Typography variant="subtitle1" fontWeight={700} color="text.primary" sx={{ lineHeight: 1.25 }}>
+              {item.title}
+            </Typography>
+            <Typography variant="caption" color="text.secondary" sx={{ lineHeight: 1.45 }}>
+              {item.desc}
+            </Typography>
+          </Box>
+        ))}
       </Box>
     </Box>
   );

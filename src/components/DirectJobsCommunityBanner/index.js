@@ -4,12 +4,10 @@ import {
   Button,
   Card,
   CardContent,
-  Chip,
   Stack,
   Typography,
 } from "@mui/material";
-import BoltIcon from "@mui/icons-material/Bolt";
-import CheckCircleIcon from "@mui/icons-material/CheckCircle";
+import CheckCircleOutlinedIcon from "@mui/icons-material/CheckCircleOutlined";
 import ContentCopyIcon from "@mui/icons-material/ContentCopy";
 import { FaTelegramPlane, FaWhatsapp } from "react-icons/fa";
 
@@ -56,31 +54,25 @@ const DirectJobsCommunityBanner = ({ variant = "banner" }) => {
         data-testid="direct-jobs-community-compact"
         sx={{
           borderRadius: 3,
-          borderColor: (theme) =>
-            theme.palette.mode === "dark"
-              ? "rgba(37, 211, 102, 0.35)"
-              : "rgba(18, 140, 126, 0.25)",
-          background: (theme) =>
-            theme.palette.mode === "dark"
-              ? "linear-gradient(135deg, #10192b 0%, #102a2e 55%, #172033 100%)"
-              : "linear-gradient(135deg, #f0fdf4 0%, #eff6ff 100%)",
+          bgcolor: "background.paper",
+          borderColor: "divider",
         }}
       >
         <CardContent sx={{ p: 2.25 }}>
           <Stack spacing={1.25}>
-            <Chip
-              icon={<BoltIcon sx={{ fontSize: 15 }} />}
-              label={t("community.badge")}
-              size="small"
+            <Typography
               sx={{
-                alignSelf: "flex-start",
-                fontWeight: 800,
-                fontSize: 11,
-                bgcolor: "#25D366",
-                color: "#052e16",
+                fontFamily: "'JetBrains Mono', monospace",
+                fontSize: 10.5,
+                fontWeight: 700,
+                letterSpacing: "0.08em",
+                textTransform: "uppercase",
+                color: "success.main",
               }}
-            />
-            <Typography variant="subtitle1" fontWeight={800} color="text.primary">
+            >
+              {t("community.badge")}
+            </Typography>
+            <Typography variant="subtitle1" fontWeight={700} color="text.primary">
               {t("community.title")}
             </Typography>
             <Typography variant="caption" color="text.secondary" sx={{ lineHeight: 1.55 }}>
@@ -97,17 +89,15 @@ const DirectJobsCommunityBanner = ({ variant = "banner" }) => {
                   size="small"
                   startIcon={<FaWhatsapp />}
                   sx={{
-                    borderRadius: 999,
-                    fontWeight: 800,
-                    textTransform: "none",
+                    fontWeight: 700,
                     "&&": {
-                      bgcolor: "#25D366",
-                      color: "#052e16",
+                      bgcolor: "#16a34a",
+                      color: "#ffffff",
                       backgroundImage: "none",
+                      boxShadow: "none",
                     },
                     "&&:hover": {
-                      bgcolor: "#1ebe5d",
-                      backgroundImage: "none",
+                      bgcolor: "#15803d",
                     },
                   }}
                 >
@@ -124,17 +114,15 @@ const DirectJobsCommunityBanner = ({ variant = "banner" }) => {
                   size="small"
                   startIcon={<FaTelegramPlane />}
                   sx={{
-                    borderRadius: 999,
-                    fontWeight: 800,
-                    textTransform: "none",
+                    fontWeight: 700,
                     "&&": {
-                      bgcolor: "#229ED9",
+                      bgcolor: "#0284c7",
                       color: "#ffffff",
                       backgroundImage: "none",
+                      boxShadow: "none",
                     },
                     "&&:hover": {
-                      bgcolor: "#1b89be",
-                      backgroundImage: "none",
+                      bgcolor: "#0369a1",
                     },
                   }}
                 >
@@ -153,170 +141,129 @@ const DirectJobsCommunityBanner = ({ variant = "banner" }) => {
       component="section"
       aria-label={t("community.title")}
       data-testid="direct-jobs-community-banner"
+      variant="outlined"
       sx={{
-        position: "relative",
-        overflow: "hidden",
-        borderRadius: 4,
-        border: (theme) =>
-          theme.palette.mode === "dark"
-            ? "1px solid rgba(56, 189, 248, 0.3)"
-            : "1px solid rgba(34, 158, 217, 0.25)",
-        backgroundImage: (theme) =>
-          theme.palette.mode === "dark"
-            ? "linear-gradient(135deg, #0f172a 0%, #0f2933 55%, #172554 100%)"
-            : "linear-gradient(135deg, #ecfdf5 0%, #f0f9ff 55%, #f5f3ff 100%)",
-        boxShadow: (theme) => theme.customShadows.medium,
+        borderRadius: 3,
+        bgcolor: "background.paper",
+        borderColor: "divider",
       }}
     >
-      <Box
+      <CardContent
         sx={{
-          height: 4,
-          background: "linear-gradient(90deg, #25D366 0%, #229ED9 50%, #6d28d9 100%)",
+          p: { xs: 2.5, sm: 3 },
+          display: "flex",
+          flexDirection: "column",
+          gap: 2.25,
         }}
-      />
-      <CardContent sx={{ p: { xs: 2.5, sm: 3.5 } }}>
-        <Stack
-          direction={{ xs: "column", md: "row" }}
-          spacing={3}
-          alignItems={{ md: "center" }}
-          justifyContent="space-between"
-        >
-          <Box sx={{ flex: 1, minWidth: 0 }}>
-            <Stack direction="row" spacing={1} alignItems="center" sx={{ flexWrap: "wrap", rowGap: 1 }}>
-              <Chip
-                icon={<BoltIcon sx={{ fontSize: 15 }} />}
-                label={t("community.badge")}
-                size="small"
-                sx={{
-                  bgcolor: "#25D366",
-                  color: "#052e16",
-                  fontWeight: 800,
-                  fontSize: 11,
-                }}
-              />
-              <Chip
-                label="WhatsApp + Telegram"
-                size="small"
-                sx={{
-                  bgcolor: "#229ED9",
-                  color: "#ffffff",
-                  fontWeight: 800,
-                  fontSize: 11,
-                }}
-              />
-            </Stack>
+      >
+        <Box>
+          <Typography
+            sx={{
+              fontFamily: "'JetBrains Mono', monospace",
+              fontSize: 11,
+              fontWeight: 700,
+              letterSpacing: "0.08em",
+              textTransform: "uppercase",
+              color: "success.main",
+            }}
+          >
+            {t("community.badge")} · WHATSAPP + TELEGRAM
+          </Typography>
 
-            <Typography variant="h5" fontWeight={800} color="text.primary" sx={{ mt: 1.25 }}>
-              {t("community.title")}
-            </Typography>
-            <Typography
-              variant="body2"
-              color="text.secondary"
-              sx={{ mt: 0.75, lineHeight: 1.65, maxWidth: 680 }}
-            >
-              {t("community.subtitle")}
-            </Typography>
+          <Typography variant="h5" fontWeight={800} color="text.primary" sx={{ mt: 1 }}>
+            {t("community.title")}
+          </Typography>
+          <Typography
+            variant="body2"
+            color="text.secondary"
+            sx={{ mt: 0.75, lineHeight: 1.65 }}
+          >
+            {t("community.subtitle")}
+          </Typography>
 
-            <Stack
-              direction="row"
-              spacing={1}
-              sx={{ mt: 1.5, flexWrap: "wrap", rowGap: 1 }}
-            >
-              {[t("community.benefit1"), t("community.benefit2"), t("community.benefit3")].map(
-                (item) => (
-                  <Chip
-                    key={item}
-                    icon={<CheckCircleIcon sx={{ fontSize: 15 }} />}
-                    label={item}
-                    size="small"
-                    variant="outlined"
-                    sx={{ fontWeight: 600 }}
-                  />
-                )
-              )}
-            </Stack>
-          </Box>
-
-          <Stack spacing={1.25} sx={{ minWidth: { md: 255 }, flexShrink: 0 }}>
-            {whatsappUrl && (
-              <Button
-                component="a"
-                href={whatsappUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                variant="contained"
-                size="large"
-                data-testid="community-whatsapp-link"
-                startIcon={<FaWhatsapp size={20} />}
-                sx={{
-                  borderRadius: 999,
-                  fontWeight: 800,
-                  px: 3,
-                  py: 1.25,
-                  textTransform: "none",
-                  "&&": {
-                    bgcolor: "#25D366",
-                    color: "#052e16",
-                    backgroundImage: "none",
-                    boxShadow: "0 8px 20px -6px rgba(37, 211, 102, 0.55)",
-                  },
-                  "&&:hover": {
-                    bgcolor: "#1ebe5d",
-                    backgroundImage: "none",
-                  },
-                }}
-              >
-                {t("community.whatsappBtn")}
-              </Button>
+          <Stack spacing={1} sx={{ mt: 2 }}>
+            {[t("community.benefit1"), t("community.benefit2"), t("community.benefit3")].map(
+              (item) => (
+                <Stack key={item} direction="row" spacing={1} alignItems="center">
+                  <CheckCircleOutlinedIcon sx={{ fontSize: 16, color: "success.main", flexShrink: 0 }} />
+                  <Typography variant="body2" fontWeight={600} color="text.primary">
+                    {item}
+                  </Typography>
+                </Stack>
+              )
             )}
+          </Stack>
+        </Box>
 
-            {telegramUrl && (
-              <Button
-                component="a"
-                href={telegramUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                variant="contained"
-                size="large"
-                data-testid="community-telegram-link"
-                startIcon={<FaTelegramPlane size={20} />}
-                sx={{
-                  borderRadius: 999,
-                  fontWeight: 800,
-                  px: 3,
-                  py: 1.25,
-                  textTransform: "none",
-                  "&&": {
-                    bgcolor: "#229ED9",
-                    color: "#ffffff",
-                    backgroundImage: "none",
-                    boxShadow: "0 8px 20px -6px rgba(34, 158, 217, 0.55)",
-                  },
-                  "&&:hover": {
-                    bgcolor: "#1b89be",
-                    backgroundImage: "none",
-                  },
-                }}
-              >
-                {t("community.telegramBtn")}
-              </Button>
-            )}
-
+        <Stack spacing={1.15}>
+          {whatsappUrl && (
             <Button
-              type="button"
-              variant="text"
-              size="small"
-              onClick={handleCopyInvite}
-              startIcon={<ContentCopyIcon fontSize="small" />}
+              component="a"
+              href={whatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              variant="contained"
+              size="large"
+              fullWidth
+              data-testid="community-whatsapp-link"
+              startIcon={<FaWhatsapp size={19} />}
               sx={{
-                textTransform: "none",
                 fontWeight: 700,
-                borderRadius: 999,
+                py: 1.15,
+                "&&": {
+                  bgcolor: "#16a34a",
+                  color: "#ffffff",
+                  backgroundImage: "none",
+                  boxShadow: "none",
+                },
+                "&&:hover": {
+                  bgcolor: "#15803d",
+                },
               }}
             >
-              {copied ? t("community.copied") : t("community.copyInvite")}
+              {t("community.whatsappBtn")}
             </Button>
-          </Stack>
+          )}
+
+          {telegramUrl && (
+            <Button
+              component="a"
+              href={telegramUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              variant="contained"
+              size="large"
+              fullWidth
+              data-testid="community-telegram-link"
+              startIcon={<FaTelegramPlane size={18} />}
+              sx={{
+                fontWeight: 700,
+                py: 1.15,
+                "&&": {
+                  bgcolor: "#0284c7",
+                  color: "#ffffff",
+                  backgroundImage: "none",
+                  boxShadow: "none",
+                },
+                "&&:hover": {
+                  bgcolor: "#0369a1",
+                },
+              }}
+            >
+              {t("community.telegramBtn")}
+            </Button>
+          )}
+
+          <Button
+            type="button"
+            variant="outlined"
+            size="small"
+            onClick={handleCopyInvite}
+            startIcon={<ContentCopyIcon fontSize="small" />}
+            sx={{ fontWeight: 600 }}
+          >
+            {copied ? t("community.copied") : t("community.copyInvite")}
+          </Button>
         </Stack>
       </CardContent>
     </Card>

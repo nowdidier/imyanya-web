@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
-import { Container, Stack } from '@mui/material';
+import { Container, IconButton, Stack } from '@mui/material';
 import AppBar from '@mui/material/AppBar';
 import Box from '@mui/material/Box';
 import Toolbar from '@mui/material/Toolbar';
@@ -19,30 +19,37 @@ import { ROUTES } from '../../../../configs/constants';
 const listItems = (items, handleFilter) => (
   <Stack
     direction="row"
-    spacing={2}
-    alignContent="center"
+    spacing={0.5}
+    alignItems="center"
     sx={{
-      overflow: 'hidden',
-      '& .MuiTypography-root:hover': {
-        transform: 'translateY(-2px)',
-        transition: 'transform 0.2s ease-in-out',
-      },
+      overflowX: 'auto',
+      scrollbarWidth: 'none',
+      '&::-webkit-scrollbar': { display: 'none' },
     }}
   >
     {items.map((item) => (
       <Typography
+        component="button"
+        type="button"
         variant="body2"
         key={item.id}
         sx={{
+          border: 0,
+          background: 'transparent',
+          fontFamily: 'inherit',
+          fontSize: '0.84rem',
           fontWeight: 600,
+          color: 'text.secondary',
           cursor: 'pointer',
           whiteSpace: 'nowrap',
-          padding: '6px 12px',
-          borderRadius: '16px',
-          transition: 'all 0.2s ease-in-out',
+          flexShrink: 0,
+          px: 1.5,
+          py: 0.75,
+          borderRadius: 1,
+          transition: 'color 0.16s ease, background-color 0.16s ease',
           '&:hover': {
-            backgroundColor: (theme) => theme.palette.primary.background,
-            color: (theme) => theme.palette.primary.main,
+            color: 'primary.main',
+            bgcolor: (t) => t.palette.primary.background,
           },
         }}
         onClick={() => handleFilter(item.id)}
@@ -97,35 +104,28 @@ const SubHeader = () => {
               variant="dense"
               sx={{
                 color: 'text.primary',
-                py: 0.5,
+                py: 0.35,
                 gap: 1,
+                minHeight: 44,
               }}
             >
-              <Box
+              <IconButton
+                aria-label="Browse all job categories"
+                size="small"
+                onClick={() => setOpen(true)}
                 sx={{
-                  cursor: 'pointer',
-                  width: 40,
-                  height: 40,
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  borderRadius: '12px',
-                  transition: 'all 0.2s ease-in-out',
+                  width: 34,
+                  height: 34,
+                  borderRadius: 1.5,
+                  color: theme.palette.primary.main,
+                  flexShrink: 0,
                   '&:hover': {
                     backgroundColor: theme.palette.primary.background,
-                    transform: 'scale(1.05)',
                   },
                 }}
-                onClick={() => setOpen(true)}
               >
-                <FontAwesomeIcon
-                  icon={faListUl}
-                  fontSize={20}
-                  style={{
-                    color: theme.palette.primary.main,
-                  }}
-                />
-              </Box>
+                <FontAwesomeIcon icon={faListUl} fontSize={16} />
+              </IconButton>
               {listItems(topCareers, handleFilter)}
             </Toolbar>
           </Container>

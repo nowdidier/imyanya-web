@@ -30,7 +30,10 @@ const SingleSelectSearchCustom = ({
               {...params}
               size="small"
               placeholder={placeholder}
-              sx={{ backgroundColor: theme.palette.mode === 'light' ? 'white' : '#121212', borderRadius: 1 }}
+              sx={{
+                backgroundColor: theme.palette.mode === 'light' ? '#ffffff' : '#121826',
+                borderRadius: 1.5,
+              }}
             />
           )}
         />

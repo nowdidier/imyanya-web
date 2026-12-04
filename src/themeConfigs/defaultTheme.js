@@ -125,26 +125,26 @@ export const buildPaletteColors = (mode = "light") => {
 };
 
 const customShadowsFor = (isDark) => ({
-  mini: isDark ? "0 1px 2px rgba(0,0,0,0.4)" : "0 1px 2px rgba(0,0,0,0.1)",
-  small: isDark ? "0 2px 10px rgba(0,0,0,0.45)" : "0 2px 8px rgba(0,0,0,0.1)",
+  mini: isDark ? "0 1px 2px rgba(0,0,0,0.4)" : "0 1px 2px rgba(15,23,42,0.06)",
+  small: isDark ? "0 2px 10px rgba(0,0,0,0.45)" : "0 2px 8px rgba(15,23,42,0.06)",
   medium: isDark
-    ? "0 4px 18px rgba(0, 0, 0, 0.55)"
-    : "0 4px 16px rgba(187, 0, 255, 0.15)",
+    ? "0 6px 20px rgba(0, 0, 0, 0.55)"
+    : "0 6px 20px rgba(15, 23, 42, 0.07)",
   large: isDark
-    ? "0 8px 32px rgba(0, 0, 0, 0.65)"
-    : "0 8px 30px rgba(68, 29, 160, 0.12)",
+    ? "0 12px 32px rgba(0, 0, 0, 0.65)"
+    : "0 12px 30px rgba(15, 23, 42, 0.09)",
   glow: isDark
-    ? "0 0 0 1px rgba(167, 139, 250, 0.22), 0 14px 40px -10px rgba(0, 0, 0, 0.7)"
-    : "0 0 0 1px rgba(109, 40, 217, 0.14), 0 12px 40px -8px rgba(109, 40, 217, 0.35)",
+    ? "0 0 0 1px rgba(167, 139, 250, 0.24), 0 14px 36px -10px rgba(0, 0, 0, 0.72)"
+    : "0 0 0 1px rgba(68, 29, 160, 0.12), 0 12px 32px -12px rgba(15, 23, 42, 0.14)",
   card: isDark
-    ? "0 4px 22px -4px rgba(0, 0, 0, 0.55)"
-    : "0 4px 20px -4px rgba(68, 29, 160, 0.1)",
-  info: isDark ? "0 2px 20px rgba(0, 0, 0, 0.45)" : "0 2px 20px rgba(0, 0, 0, 0.05)",
-  feedback: "0 8px 20px rgba(255, 152, 0, 0.25)",
-  sidebar: isDark ? "0px 2px 20px rgba(0, 0, 0, 0.5)" : "0px 2px 20px rgba(0, 0, 0, 0.05)",
+    ? "0 4px 20px -4px rgba(0, 0, 0, 0.52)"
+    : "0 4px 18px -6px rgba(15, 23, 42, 0.08)",
+  info: isDark ? "0 2px 20px rgba(0, 0, 0, 0.45)" : "0 2px 16px rgba(15, 23, 42, 0.05)",
+  feedback: "0 8px 20px rgba(255, 152, 0, 0.22)",
+  sidebar: isDark ? "0px 2px 20px rgba(0, 0, 0, 0.5)" : "0px 2px 18px rgba(15, 23, 42, 0.05)",
   selectFocus: isDark
     ? "0 0 0 3px rgba(167, 139, 250, 0.28)"
-    : "0 0 0 3px rgba(107, 69, 201, 0.25)",
+    : "0 0 0 3px rgba(68, 29, 160, 0.18)",
 });
 
 export const buildThemeOptions = (inputMode = "light") => {
@@ -169,9 +169,7 @@ export const buildThemeOptions = (inputMode = "light") => {
         styleOverrides: {
           body: {
             backgroundColor: isDark ? "#0b0f19" : "#f8f9fa",
-            backgroundImage: isDark
-              ? "radial-gradient(1200px 600px at 100% -10%, rgba(124, 58, 237, 0.14), transparent 60%), radial-gradient(1000px 500px at -10% 30%, rgba(255, 152, 0, 0.08), transparent 55%)"
-              : "radial-gradient(1200px 600px at 100% -10%, rgba(107, 69, 201, 0.07), transparent 60%), radial-gradient(1000px 500px at -10% 30%, rgba(255, 152, 0, 0.05), transparent 55%)",
+            backgroundImage: "none",
             color: colors.text.primary,
             scrollbarColor: `${colors.primary.main} ${colors.grey[200]}`,
             "&::-webkit-scrollbar, & *::-webkit-scrollbar": {
@@ -195,37 +193,39 @@ export const buildThemeOptions = (inputMode = "light") => {
         styleOverrides: {
           root: {
             textTransform: "none",
-            borderRadius: "12px",
+            borderRadius: "10px",
             fontWeight: 600,
             boxShadow: "none",
             transition:
-              "transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease",
+              "transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.18s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.18s ease, border-color 0.18s ease",
             "&:hover": {
               boxShadow: "none",
             },
             "&.MuiButton-contained": {
               boxShadow: isDark
-                ? "0 4px 14px -4px rgba(0, 0, 0, 0.5)"
-                : "0 4px 14px -4px rgba(68, 29, 160, 0.35)",
+                ? "0 2px 10px -2px rgba(0, 0, 0, 0.45)"
+                : "0 2px 10px -2px rgba(15, 23, 42, 0.14)",
               "&:hover": {
                 transform: "translateY(-1px)",
                 boxShadow: isDark
-                  ? "0 8px 20px -6px rgba(0, 0, 0, 0.65)"
-                  : "0 8px 20px -6px rgba(68, 29, 160, 0.45)",
+                  ? "0 8px 20px -6px rgba(0, 0, 0, 0.6)"
+                  : "0 8px 20px -6px rgba(68, 29, 160, 0.28)",
               },
             },
             "&.MuiButton-containedPrimary": {
-              backgroundImage:
-                "linear-gradient(135deg, #441da0 0%, #6d28d9 60%, #8b5cf6 100%)",
-              backgroundColor: "transparent",
+              backgroundImage: "none",
+              backgroundColor: isDark ? "#7c3aed" : "#441da0",
               color: "#ffffff",
-              boxShadow: "0 6px 18px -6px rgba(109, 40, 217, 0.55)",
+              boxShadow: isDark
+                ? "0 4px 14px -4px rgba(124, 58, 237, 0.4)"
+                : "0 4px 14px -4px rgba(68, 29, 160, 0.32)",
               "&:hover": {
-                backgroundImage:
-                  "linear-gradient(135deg, #3a1890 0%, #5f21c4 60%, #7c3aed 100%)",
-                backgroundColor: "transparent",
+                backgroundImage: "none",
+                backgroundColor: isDark ? "#6d28d9" : "#2f1578",
                 transform: "translateY(-1px)",
-                boxShadow: "0 10px 26px -8px rgba(109, 40, 217, 0.6)",
+                boxShadow: isDark
+                  ? "0 8px 22px -6px rgba(124, 58, 237, 0.48)"
+                  : "0 8px 22px -6px rgba(68, 29, 160, 0.38)",
               },
             },
           },
@@ -285,21 +285,21 @@ export const buildThemeOptions = (inputMode = "light") => {
       MuiCard: {
         styleOverrides: {
           root: {
-            borderRadius: "16px",
+            borderRadius: "14px",
             backgroundColor: isDark ? "#121826" : "#ffffff",
             backgroundImage: "none",
             border: isDark
-              ? "1px solid rgba(148, 163, 184, 0.18)"
-              : "1px solid rgba(68, 29, 160, 0.06)",
+              ? "1px solid rgba(148, 163, 184, 0.16)"
+              : "1px solid #e5e7eb",
             boxShadow: isDark
-              ? "0 2px 12px rgba(0, 0, 0, 0.38)"
-              : "0 1px 3px rgba(31, 38, 135, 0.04), 0 8px 24px -8px rgba(68, 29, 160, 0.10)",
-            transition: "transform 0.2s ease, box-shadow 0.2s ease",
+              ? "0 1px 4px rgba(0, 0, 0, 0.32)"
+              : "0 1px 2px rgba(15, 23, 42, 0.04)",
+            transition: "transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s ease",
             "&:hover": {
               transform: "translateY(-2px)",
               boxShadow: isDark
-                ? "0 12px 32px -10px rgba(0, 0, 0, 0.65)"
-                : "0 2px 6px rgba(31, 38, 135, 0.06), 0 16px 40px -12px rgba(68, 29, 160, 0.18)",
+                ? "0 10px 28px -8px rgba(0, 0, 0, 0.6)"
+                : "0 10px 28px -10px rgba(15, 23, 42, 0.12)",
             },
           },
         },
@@ -549,7 +549,7 @@ export const buildThemeOptions = (inputMode = "light") => {
 
     typography: {
       fontFamily: [
-        "Inter",
+        '"DM Sans"',
         "-apple-system",
         "BlinkMacSystemFont",
         '"Segoe UI"',
@@ -559,45 +559,45 @@ export const buildThemeOptions = (inputMode = "light") => {
         "sans-serif",
       ].join(","),
       h1: {
-        fontFamily: '"Plus Jakarta Sans", Inter, sans-serif',
-        fontSize: "2.75rem",
+        fontFamily: '"Bricolage Grotesque", "DM Sans", sans-serif',
+        fontSize: "2.85rem",
         fontWeight: 800,
-        lineHeight: 1.15,
-        letterSpacing: "-0.025em",
+        lineHeight: 1.08,
+        letterSpacing: "-0.03em",
       },
       h2: {
-        fontFamily: '"Plus Jakarta Sans", Inter, sans-serif',
+        fontFamily: '"Bricolage Grotesque", "DM Sans", sans-serif',
         fontSize: "2.125rem",
         fontWeight: 800,
-        lineHeight: 1.2,
-        letterSpacing: "-0.02em",
+        lineHeight: 1.16,
+        letterSpacing: "-0.025em",
       },
       h3: {
-        fontFamily: '"Plus Jakarta Sans", Inter, sans-serif',
+        fontFamily: '"Bricolage Grotesque", "DM Sans", sans-serif',
         fontSize: "1.75rem",
         fontWeight: 700,
-        lineHeight: 1.25,
-        letterSpacing: "-0.015em",
+        lineHeight: 1.22,
+        letterSpacing: "-0.02em",
       },
       h4: {
-        fontFamily: '"Plus Jakarta Sans", Inter, sans-serif',
+        fontFamily: '"Bricolage Grotesque", "DM Sans", sans-serif',
         fontSize: "1.5rem",
         fontWeight: 700,
-        lineHeight: 1.3,
-        letterSpacing: "-0.01em",
+        lineHeight: 1.26,
+        letterSpacing: "-0.015em",
       },
       h5: {
-        fontFamily: '"Plus Jakarta Sans", Inter, sans-serif',
+        fontFamily: '"Bricolage Grotesque", "DM Sans", sans-serif',
         fontSize: "1.25rem",
         fontWeight: 700,
-        lineHeight: 1.35,
+        lineHeight: 1.32,
         letterSpacing: "-0.01em",
       },
       h6: {
-        fontFamily: '"Plus Jakarta Sans", Inter, sans-serif',
+        fontFamily: '"Bricolage Grotesque", "DM Sans", sans-serif',
         fontSize: "1.125rem",
         fontWeight: 700,
-        lineHeight: 1.4,
+        lineHeight: 1.38,
         letterSpacing: "-0.01em",
       },
       subtitle1: {

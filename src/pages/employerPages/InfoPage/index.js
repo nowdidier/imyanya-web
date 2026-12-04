@@ -5,7 +5,6 @@ import {
   Button,
   Card,
   CardContent,
-  Chip,
   Grid,
   List,
   ListItem,
@@ -23,8 +22,7 @@ import { TabTitle } from "../../../utils/generalFunction";
 import NotFoundPage from "../../errorsPage/NotFoundPage";
 import { EmployerHelpCard } from "../../../components/EmployerHelp";
 import employerInfoPages from "../../../data/employerInfo";
-
-const BRAND = "#441da0";
+import homeEmployerHiringImg from "../../../assets/images/home_employer_hiring_1796380083536.jpg";
 
 const normalizePath = (pathname = "") => {
   const trimmed = pathname.replace(/\/+$/, "");
@@ -34,23 +32,80 @@ const normalizePath = (pathname = "") => {
 const Hero = ({ title, subtitle }) => (
   <Box
     sx={{
-      mt: { xs: 3, md: 5 },
+      mt: { xs: 2.5, md: 4 },
       mb: { xs: 4, md: 6 },
-      px: { xs: 3, sm: 5 },
-      py: { xs: 4, md: 6 },
       borderRadius: 3,
-      color: "white",
-      bgcolor: BRAND,
-      backgroundImage:
-        "linear-gradient(135deg, rgba(255,255,255,0.12) 0%, rgba(255,255,255,0) 60%)",
+      overflow: "hidden",
+      bgcolor: (theme) =>
+        theme.palette.mode === "dark" ? "#111827" : "#ffffff",
+      border: "1px solid",
+      borderColor: "divider",
+      boxShadow: (theme) => theme.customShadows.medium,
     }}
   >
-    <Typography variant="h3" component="h1" fontWeight={800} sx={{ fontSize: { xs: "1.9rem", md: "2.6rem" } }}>
-      {title}
-    </Typography>
-    <Typography variant="body1" sx={{ mt: 1.5, maxWidth: 760, opacity: 0.92, lineHeight: 1.7 }}>
-      {subtitle}
-    </Typography>
+    <Grid container alignItems="stretch">
+      <Grid item xs={12} md={7} sx={{ display: "flex", flexDirection: "column", justifyContent: "center" }}>
+        <Box sx={{ px: { xs: 2.5, sm: 4, md: 5 }, py: { xs: 3.5, md: 5 } }}>
+          <Typography
+            sx={{
+              fontFamily: "'JetBrains Mono', monospace",
+              fontSize: 11.5,
+              fontWeight: 700,
+              letterSpacing: "0.09em",
+              textTransform: "uppercase",
+              color: "primary.main",
+              mb: 1,
+            }}
+          >
+            IMYANYA EMPLOYERS · RWANDA
+          </Typography>
+          <Typography
+            variant="h2"
+            component="h1"
+            fontWeight={800}
+            color="text.primary"
+            sx={{ fontSize: { xs: "1.9rem", md: "2.65rem" }, textWrap: "balance" }}
+          >
+            {title}
+          </Typography>
+          <Typography variant="body1" color="text.secondary" sx={{ mt: 1.5, maxWidth: 640, lineHeight: 1.7 }}>
+            {subtitle}
+          </Typography>
+        </Box>
+      </Grid>
+      <Grid item xs={12} md={5}>
+        <Box
+          sx={{
+            position: "relative",
+            height: "100%",
+            minHeight: { xs: 220, md: 280 },
+            bgcolor: "#17113b",
+          }}
+        >
+          <Box
+            component="img"
+            src={homeEmployerHiringImg}
+            alt="Employer hiring team in Kigali"
+            sx={{
+              position: "absolute",
+              inset: 0,
+              width: "100%",
+              height: "100%",
+              objectFit: "cover",
+            }}
+          />
+          <Box
+            sx={{
+              position: "absolute",
+              inset: 0,
+              background:
+                "linear-gradient(180deg, transparent 40%, rgba(15,23,42,0.75) 100%)",
+              pointerEvents: "none",
+            }}
+          />
+        </Box>
+      </Grid>
+    </Grid>
   </Box>
 );
 
@@ -86,35 +141,39 @@ const Section = ({ heading, paragraphs = [], bullets = [] }) => (
 
 const PlanCard = ({ plan }) => (
   <Card
-    elevation={plan.highlight ? 6 : 1}
+    variant="outlined"
     sx={{
       height: "100%",
       borderRadius: 3,
       position: "relative",
-      border: plan.highlight ? `2px solid ${BRAND}` : "1px solid",
-      borderColor: plan.highlight ? BRAND : "divider",
+      borderColor: plan.highlight ? "primary.main" : "divider",
+      bgcolor: "background.paper",
+      boxShadow: (theme) =>
+        plan.highlight ? theme.customShadows.medium : "none",
     }}
   >
-    {plan.highlight && (
-      <Chip
-        label="Most popular"
-        size="small"
-        sx={{
-          position: "absolute",
-          top: 12,
-          right: 12,
-          bgcolor: BRAND,
-          color: "white",
-          fontWeight: 600,
-        }}
-      />
-    )}
-    <CardContent sx={{ p: 3 }}>
-      <Typography variant="h6" fontWeight={700}>
-        {plan.name}
-      </Typography>
+    <CardContent sx={{ p: 3, display: "flex", flexDirection: "column", height: "100%" }}>
+      <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 0.5 }}>
+        <Typography variant="h6" fontWeight={700}>
+          {plan.name}
+        </Typography>
+        {plan.highlight && (
+          <Typography
+            sx={{
+              fontFamily: "'JetBrains Mono', monospace",
+              fontSize: 10.5,
+              fontWeight: 700,
+              letterSpacing: "0.08em",
+              textTransform: "uppercase",
+              color: "primary.main",
+            }}
+          >
+            MOST POPULAR
+          </Typography>
+        )}
+      </Stack>
       <Stack direction="baseline" spacing={1} sx={{ mt: 1, mb: 0.5 }}>
-        <Typography variant="h4" fontWeight={800} color={BRAND}>
+        <Typography variant="h4" fontWeight={800} color="primary.main" className="tabular-nums">
           {plan.price}
         </Typography>
         {plan.period && (
@@ -126,7 +185,7 @@ const PlanCard = ({ plan }) => (
       <Typography variant="body2" color="text.secondary" sx={{ mb: 2, minHeight: 40 }}>
         {plan.description}
       </Typography>
-      <List dense sx={{ p: 0, mb: 2 }}>
+      <List dense sx={{ p: 0, mb: 2.5, flexGrow: 1 }}>
         {plan.features.map((feature) => (
           <ListItem key={feature} sx={{ px: 0, py: 0.5 }}>
             <ListItemIcon sx={{ minWidth: 28 }}>
@@ -139,9 +198,10 @@ const PlanCard = ({ plan }) => (
       <Button
         fullWidth
         variant={plan.highlight ? "contained" : "outlined"}
+        color="primary"
         href={plan.href}
         endIcon={<ArrowForwardIcon />}
-        sx={{ textTransform: "none", fontWeight: 700, color: plan.highlight ? "white" : BRAND }}
+        sx={{ fontWeight: 700 }}
       >
         {plan.cta}
       </Button>
@@ -163,7 +223,6 @@ const FaqItem = ({ question, answer }) => {
         startIcon={<HelpOutlineIcon color="primary" />}
         sx={{
           justifyContent: "flex-start",
-          textTransform: "none",
           fontWeight: 600,
           py: 1.5,
           color: "text.primary",
@@ -186,21 +245,30 @@ const BlogCard = ({ post }) => (
     href={post.href}
     target="_blank"
     rel="noopener noreferrer"
-    elevation={1}
+    variant="outlined"
     sx={{
       height: "100%",
       display: "flex",
       flexDirection: "column",
-      borderRadius: 3,
+      borderRadius: 2.5,
       textDecoration: "none",
       color: "inherit",
-      transition: "transform 0.2s ease, box-shadow 0.2s ease",
-      "&:hover": { transform: "translateY(-4px)", boxShadow: 6 },
     }}
   >
     <CardContent sx={{ p: 3, flexGrow: 1 }}>
-      <Stack direction="row" spacing={1} sx={{ mb: 1.5 }} alignItems="center">
-        <Chip label={post.category} size="small" color="primary" variant="outlined" />
+      <Stack direction="row" spacing={1.5} sx={{ mb: 1.5 }} alignItems="center">
+        <Typography
+          sx={{
+            fontFamily: "'JetBrains Mono', monospace",
+            fontSize: 11,
+            fontWeight: 700,
+            textTransform: "uppercase",
+            letterSpacing: "0.06em",
+            color: "primary.main",
+          }}
+        >
+          {post.category}
+        </Typography>
         <Stack direction="row" spacing={0.5} alignItems="center" color="text.secondary">
           <AccessTimeIcon fontSize="inherit" sx={{ fontSize: 14 }} />
           <Typography variant="caption">{post.readingTime}</Typography>

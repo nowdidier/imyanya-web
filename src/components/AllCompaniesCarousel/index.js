@@ -126,7 +126,6 @@ const CompanySlideLogo = ({ primarySrc, fallbackSrc, companyName }) => {
           src={activeSrc}
           alt={`${companyName} logo`}
           referrerPolicy="no-referrer"
-          loading="lazy"
           onError={() => setAttempt((prev) => prev + 1)}
           sx={{
             position: 'absolute',

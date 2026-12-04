@@ -2,15 +2,14 @@ import * as React from "react";
 import { useNavigate, Link as RouterLink } from "react-router-dom";
 import { useSelector } from "react-redux";
 import {
-  Avatar,
   Box,
+  Button,
   Card,
   CardContent,
-  CardHeader,
+  Divider,
   Grid,
   Stack,
   Typography,
-  Button,
 } from "@mui/material";
 
 import AccessTimeIcon from "@mui/icons-material/AccessTime";
@@ -18,6 +17,7 @@ import TipsAndUpdatesIcon from "@mui/icons-material/TipsAndUpdates";
 import SearchIcon from "@mui/icons-material/Search";
 import WorkOutlineIcon from "@mui/icons-material/WorkOutline";
 import PersonPinCircleIcon from "@mui/icons-material/PersonPinCircle";
+import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
 
 import { TabTitle } from "../../../utils/generalFunction";
 import {
@@ -42,6 +42,7 @@ import NeedHelpSubscribe from "../../../components/NeedHelpSubscribe";
 import RwandaOpportunitiesHub from "../../../components/RwandaOpportunitiesHub";
 import DirectJobsCommunityBanner from "../../../components/DirectJobsCommunityBanner";
 import OrganisationsMap from "../../../components/OrganisationsMap";
+import careerCvStudioImg from "../../../assets/images/home_career_cv_studio_1796380082848.jpg";
 
 export default function HomePage() {
   TabTitle(`Jobs in Rwanda | Kigali Vacancies, NGOs & Internships | ${APP_NAME}`);
@@ -52,7 +53,8 @@ export default function HomePage() {
 
   return (
     <>
-      <Box sx={{ mt: 4 }} data-testid="home-map-section">
+      {/* 1. Live Vacancies Map + Urgent Roles */}
+      <Box sx={{ mt: { xs: 4, md: 6 } }} data-testid="home-map-section">
         <OrganisationsMap
           compact
           hideFilters
@@ -62,242 +64,174 @@ export default function HomePage() {
           subtitle={t("jobsPage.mapVacanciesSubtitle")}
         />
       </Box>
-      {isGuest && (
-        <Box sx={{ mt: 4 }}>
-          <SignupNudge variant="banner" />
-        </Box>
-      )}
-      <Box sx={{ mt: 8 }}>
+
+      <Box sx={{ mt: { xs: 6, md: 8 } }}>
+        <Card
+          variant="outlined"
+          sx={{
+            borderRadius: 3,
+            overflow: "hidden",
+            bgcolor: "background.paper",
+          }}
+        >
+          <Box
+            sx={{
+              px: { xs: 2, sm: 3 },
+              py: 2,
+              borderBottom: "1px solid",
+              borderColor: "divider",
+              bgcolor: (theme) =>
+                theme.palette.mode === "dark" ? "#0f172a" : "#f8fafc",
+              display: "flex",
+              alignItems: { xs: "flex-start", sm: "center" },
+              justifyContent: "space-between",
+              flexDirection: { xs: "column", sm: "row" },
+              gap: 1.5,
+            }}
+          >
+            <Stack direction="row" spacing={1.5} alignItems="center">
+              <Box
+                sx={{
+                  width: 38,
+                  height: 38,
+                  borderRadius: 2,
+                  bgcolor: (theme) =>
+                    theme.palette.mode === "dark"
+                      ? "rgba(255, 152, 0, 0.16)"
+                      : "#fff7ed",
+                  border: "1px solid",
+                  borderColor: "warning.main",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  color: "warning.dark",
+                  flexShrink: 0,
+                }}
+              >
+                <AccessTimeIcon fontSize="small" />
+              </Box>
+              <Box>
+                <Typography variant="h5" component="h2" fontWeight={800} color="text.primary">
+                  {t("home.urgentTitle")}
+                </Typography>
+                <Typography variant="body2" color="text.secondary">
+                  {t("home.urgentSubtitle")}
+                </Typography>
+              </Box>
+            </Stack>
+
+            <Button
+              component={RouterLink}
+              to={`/${ROUTES.JOB_SEEKER.JOBS_EN}`}
+              variant="text"
+              size="small"
+              endIcon={<ArrowForwardIcon fontSize="small" />}
+              sx={{ fontWeight: 700, flexShrink: 0 }}
+            >
+              {t("home.viewAllJobs")}
+            </Button>
+          </Box>
+          <CardContent sx={{ p: { xs: 1.5, sm: 2.5, md: 3 } }}>
+            <FilterJobPostCard params={{ isUrgent: true }} />
+          </CardContent>
+        </Card>
+      </Box>
+
+      {/* 2. Open-Source Live Opportunities + Verified Companies & Categories */}
+      <Box sx={{ mt: { xs: 6, md: 9 } }}>
+        <RwandaOpportunitiesHub compact showOpenHubLink />
+      </Box>
+
+      <Box sx={{ mt: { xs: 6, md: 9 } }}>
         <SectionHeader
           eyebrow={t("home.eyebrowEmployers")}
           title={t("home.titleEmployers")}
           subtitle={
             <>
-              Top employers first, then every employer on {APP_NAME} in one place —
-              click any logo to open its profile and see all its open roles, or{" "}
-              <Typography
-                component={RouterLink}
-                to={`/${ROUTES.JOB_SEEKER.COMPANY_EN}`}
-                sx={{ color: "primary.main", fontWeight: 600, textDecoration: "none" }}
-              >
-                view all companies hiring in Rwanda
-              </Typography>
-              .
+              Top employers first, then every verified organisation on {APP_NAME} — click
+              any logo to inspect its profile and open roles.
             </>
+          }
+          action={
+            <Button
+              component={RouterLink}
+              to={`/${ROUTES.JOB_SEEKER.COMPANY_EN}`}
+              variant="outlined"
+              endIcon={<ArrowForwardIcon />}
+              sx={{ fontWeight: 700 }}
+            >
+              {t("home.exploreCompanies")}
+            </Button>
           }
         />
         <AllCompaniesCarousel />
       </Box>
 
-      <Box sx={{ mt: 10 }}>
-        <Card variant="outlined" sx={{ boxShadow: 0, overflow: "hidden" }}>
-          <CardHeader
-            avatar={
-              <Avatar sx={{ bgcolor: "white" }} aria-label="urgent">
-                <AccessTimeIcon color="secondary" />
-              </Avatar>
-            }
-            title={
-              <Typography variant="h5" sx={{ color: "white", fontWeight: 800 }}>
-                {t("home.urgentTitle")}
-              </Typography>
-            }
-            subheader={
-              <Typography variant="body2" sx={{ color: "rgba(255,255,255,0.85)" }}>
-                {t("home.urgentSubtitle")}
-              </Typography>
-            }
-            sx={{
-              backgroundImage:
-                "linear-gradient(120deg, #2f1578 0%, #441da0 45%, #6d28d9 100%)",
-              p: { xs: 0.75, sm: 1, md: 1.5, lg: 1.5, xl: 1.5 },
-            }}
-          />
-          <CardContent>
-            <Box sx={{ p: { xs: 0, sm: 0, md: 0, lg: 2, xl: 2 } }}>
-              <FilterJobPostCard
-                params={{
-                  isUrgent: true,
-                }}
-              />
-            </Box>
-          </CardContent>
-        </Card>
-      </Box>
-
-      <Box sx={{ mt: 10 }}>
-        <RwandaOpportunitiesHub compact showOpenHubLink />
-      </Box>
-
-      <Box sx={{ mt: 6 }}>
-        <DirectJobsCommunityBanner />
-      </Box>
-
-      <Box sx={{ mt: 10 }}>
+      <Box sx={{ mt: { xs: 6, md: 9 } }}>
         <SectionHeader
           eyebrow={t("home.eyebrowCareers")}
           title={t("home.titleCareers")}
           subtitle={
             <>
-              Browse the most active career areas and jump straight into the jobs that fit your background.
-              You can also see{" "}
-              <Typography
-                component={RouterLink}
-                to={`/${ROUTES.JOB_SEEKER.COMPANY_EN}`}
-                sx={{ color: "primary.main", fontWeight: 600, textDecoration: "none" }}
-              >
-                which companies are hiring
-              </Typography>
-              .
+              Browse Rwanda&apos;s most active sectors and jump directly into open roles
+              matching your field.
             </>
           }
         />
         <CareerCarousel />
       </Box>
 
-      <Box sx={{ mt: 10 }}>
-        <SectionHeader
-          eyebrow={t("home.eyebrowHow")}
-          title={t("home.titleHow")}
-          subtitle={
-            <>
-              From search to signed offer — follow these four steps, then read the
-              full{" "}
-              <Typography
-                component={RouterLink}
-                to={`/${ROUTES.JOB_SEEKER.CAREER_GUIDE}`}
-                sx={{ color: "primary.main", fontWeight: 600, textDecoration: "none" }}
-              >
-                Rwanda Career Guide
-              </Typography>{" "}
-              for CV templates, interview preparation, and salary advice.
-            </>
-          }
-        />
-        <Grid container spacing={2}>
-          {rwandaJobSearchSteps.map((step, index) => (
-            <Grid item xs={12} sm={6} md={3} key={step.title}>
-              <Card
-                variant="outlined"
-                sx={{
-                  height: "100%",
-                  borderRadius: 3,
-                  transition: "transform 0.2s ease, box-shadow 0.2s ease",
-                  "&:hover": {
-                    transform: "translateY(-4px)",
-                    boxShadow: (theme) => theme.customShadows.medium,
-                  },
-                }}
-              >
-                <CardContent>
-                  <Avatar
-                    sx={{
-                      backgroundImage:
-                        "linear-gradient(135deg, #441da0 0%, #6d28d9 60%, #8b5cf6 100%)",
-                      color: "white",
-                      fontWeight: 800,
-                      mb: 1.5,
-                      boxShadow: "0 6px 16px -6px rgba(109, 40, 217, 0.55)",
-                    }}
-                  >
-                    {index + 1}
-                  </Avatar>
-                  <Typography variant="subtitle1" fontWeight={700} gutterBottom>
-                    {step.title}
-                  </Typography>
-                  <Typography variant="body2" color="text.secondary" sx={{ lineHeight: 1.65 }}>
-                    {step.body}
-                  </Typography>
-                </CardContent>
-              </Card>
-            </Grid>
-          ))}
-        </Grid>
-        <Box sx={{ mt: 2.5, display: "flex", gap: 1.5, flexWrap: "wrap" }}>
-          <Button
-            component={RouterLink}
-            to={`/${ROUTES.JOB_SEEKER.JOBS_EN}`}
-            variant="contained"
-            color="primary"
-            size="large"
-            startIcon={<SearchIcon />}
-          >
-            {t("home.browseJobs")}
-          </Button>
-          <Button
-            component={RouterLink}
-            to={`/${ROUTES.JOB_SEEKER.CV_BUILDER}`}
-            variant="outlined"
-            color="primary"
-            size="large"
-          >
-            {t("home.buildCv")}
-          </Button>
-          <Button
-            component={RouterLink}
-            to={`/${ROUTES.JOB_SEEKER.TALENT}`}
-            variant="outlined"
-            color="info"
-            size="large"
-            startIcon={<PersonPinCircleIcon />}
-          >
-            {t("nav.talent")}
-          </Button>
-        </Box>
-      </Box>
-
+      {/* 3. Recommended Jobs (Auth) + Latest Rwanda Vacancies */}
       {isAuthenticated && currentUser?.roleName === ROLES_NAME.JOB_SEEKER && (
-        <Box sx={{ mt: 10 }}>
-          <Card variant="outlined">
-            <CardHeader
-              avatar={
-                <Avatar sx={{ bgcolor: "white" }} aria-label="recommended">
-                  <TipsAndUpdatesIcon color="secondary" />
-                </Avatar>
-              }
-              title={
-                <Typography variant="h5" sx={{ color: "primary.main", fontWeight: 700 }}>
-                  {t("home.recommendedTitle")}
-                </Typography>
-              }
+        <Box sx={{ mt: { xs: 6, md: 9 } }}>
+          <Card
+            variant="outlined"
+            sx={{
+              borderRadius: 3,
+              overflow: "hidden",
+              bgcolor: "background.paper",
+            }}
+          >
+            <Box
               sx={{
-                backgroundImage: `url('${require("../../../assets/images/banner-explore.png")}')`,
-                backgroundSize: "cover",
-                backgroundRepeat: "no-repeat",
-                p: { xs: 0.75, sm: 1, md: 1.5, lg: 1.5, xl: 1.5 },
-              }}
-            />
-            <CardContent
-              sx={{
-                backgroundColor: (theme) =>
-                  theme.palette.mode === "dark"
-                    ? "rgba(30, 58, 138, 0.2)"
-                    : "#e0f0ff",
+                px: { xs: 2, sm: 3 },
+                py: 2,
+                borderBottom: "1px solid",
+                borderColor: "divider",
+                bgcolor: (theme) =>
+                  theme.palette.mode === "dark" ? "#0f172a" : "#f8fafc",
+                display: "flex",
+                alignItems: "center",
+                gap: 1.5,
               }}
             >
-              <Box sx={{ p: { xs: 0, sm: 0, md: 0, lg: 2, xl: 2 } }}>
-                <SuggestedJobPostCard />
-              </Box>
+              <TipsAndUpdatesIcon color="primary" />
+              <Typography variant="h5" component="h2" fontWeight={800} color="text.primary">
+                {t("home.recommendedTitle")}
+              </Typography>
+            </Box>
+            <CardContent sx={{ p: { xs: 1.5, sm: 2.5, md: 3 } }}>
+              <SuggestedJobPostCard />
             </CardContent>
           </Card>
         </Box>
       )}
 
-      <Box sx={{ mt: 10 }}>
+      <Box sx={{ mt: { xs: 6, md: 9 } }}>
         <SectionHeader
           eyebrow={t("home.eyebrowAllJobs")}
           title={t("home.titleLatestJobs")}
           subtitle={
             <>
-              Browse all available opportunities across Rwanda. Use filters and search on the{" "}
+              Fresh direct vacancies across Kigali and every province. Use filters on{" "}
               <Typography
                 component={RouterLink}
                 to={`/${ROUTES.JOB_SEEKER.JOBS_EN}`}
                 sx={{ color: "primary.main", fontWeight: 600, textDecoration: "none" }}
               >
-                jobs in Rwanda
+                Jobs in Rwanda
               </Typography>{" "}
-              page to find the right match.
+              to narrow by RWF salary, experience, or contract type.
             </>
           }
           action={
@@ -306,58 +240,246 @@ export default function HomePage() {
               to={`/${ROUTES.JOB_SEEKER.JOBS_EN}`}
               variant="contained"
               startIcon={<SearchIcon />}
-              sx={{ textTransform: "none", fontWeight: 700, borderRadius: "20px", boxShadow: "none" }}
+              sx={{ fontWeight: 700 }}
             >
               {t("home.viewAllJobs")}
             </Button>
           }
         />
-        <Card variant="outlined" sx={{ p: { xs: 1.5, sm: 2, md: 3 }, borderRadius: 3 }}>
+        <Card variant="outlined" sx={{ p: { xs: 1.5, sm: 2.5, md: 3 }, borderRadius: 3 }}>
           <FilterJobPostCard params={{}} />
         </Card>
       </Box>
 
-      <Box sx={{ mt: 8 }}>
-        <NeedHelpSubscribe
-          title="Need help applying or hiring? (Paid Service — Not Free)"
-          subtitle="Any hands-on work by our team must be paid first via MTN MoMo Pay 156833 & QR (imyanya (Didier iradukunda)). Attach your Transaction ID or receipt — we only reply to who paid."
-          source="home"
+      {/* 4. How Imyanya Works (Asymmetric Studio Split) + Direct Community & Paid MoMo Assistance Bento */}
+      <Box sx={{ mt: { xs: 7, md: 10 } }}>
+        <SectionHeader
+          eyebrow={t("home.eyebrowHow")}
+          title={t("home.titleHow")}
+          subtitle={
+            <>
+              From search to signed contract in four practical steps — plus our{" "}
+              <Typography
+                component={RouterLink}
+                to={`/${ROUTES.JOB_SEEKER.CAREER_GUIDE}`}
+                sx={{ color: "primary.main", fontWeight: 600, textDecoration: "none" }}
+              >
+                Rwanda Career Guide
+              </Typography>{" "}
+              with CV templates and salary benchmarks.
+            </>
+          }
         />
+
+        <Grid container spacing={3} alignItems="stretch">
+          <Grid item xs={12} md={5}>
+            <Box
+              sx={{
+                position: "relative",
+                borderRadius: 3,
+                overflow: "hidden",
+                height: "100%",
+                minHeight: { xs: 280, md: 360 },
+                border: "1px solid",
+                borderColor: "divider",
+                bgcolor: "#17113b",
+              }}
+            >
+              <Box
+                component="img"
+                src={careerCvStudioImg}
+                alt="Rwandan job seeker preparing applications and CV in bright workspace"
+                loading="lazy"
+                sx={{
+                  position: "absolute",
+                  inset: 0,
+                  width: "100%",
+                  height: "100%",
+                  objectFit: "cover",
+                }}
+              />
+              <Box
+                sx={{
+                  position: "absolute",
+                  inset: 0,
+                  background:
+                    "linear-gradient(180deg, rgba(15,23,42,0.08) 25%, rgba(15,23,42,0.90) 100%)",
+                }}
+              />
+              <Box
+                sx={{
+                  position: "relative",
+                  zIndex: 2,
+                  height: "100%",
+                  display: "flex",
+                  flexDirection: "column",
+                  justifyContent: "flex-end",
+                  p: { xs: 2.5, sm: 3.5 },
+                  color: "#ffffff",
+                }}
+              >
+                <Typography
+                  sx={{
+                    fontFamily: "'JetBrains Mono', monospace",
+                    fontSize: 11,
+                    fontWeight: 700,
+                    letterSpacing: "0.08em",
+                    textTransform: "uppercase",
+                    color: "#fbbf24",
+                    mb: 0.75,
+                  }}
+                >
+                  CANDIDATE TOOLKIT
+                </Typography>
+                <Typography variant="h5" fontWeight={700} color="#ffffff" sx={{ lineHeight: 1.25 }}>
+                  Build a tailored CV &amp; appear on Give Directly
+                </Typography>
+                <Stack direction="row" spacing={1.25} sx={{ mt: 2, flexWrap: "wrap", rowGap: 1 }}>
+                  <Button
+                    component={RouterLink}
+                    to={`/${ROUTES.JOB_SEEKER.CV_BUILDER}`}
+                    variant="contained"
+                    size="medium"
+                    sx={{
+                      "&&": {
+                        bgcolor: "#ffffff",
+                        color: "#17113b",
+                        backgroundImage: "none",
+                      },
+                      "&&:hover": {
+                        bgcolor: "#f1f5f9",
+                      },
+                    }}
+                  >
+                    {t("home.buildCv")}
+                  </Button>
+                  <Button
+                    component={RouterLink}
+                    to={`/${ROUTES.JOB_SEEKER.TALENT}`}
+                    variant="outlined"
+                    size="medium"
+                    startIcon={<PersonPinCircleIcon />}
+                    sx={{
+                      color: "#ffffff",
+                      borderColor: "rgba(255,255,255,0.65)",
+                      "&:hover": {
+                        borderColor: "#ffffff",
+                        bgcolor: "rgba(255,255,255,0.12)",
+                      },
+                    }}
+                  >
+                    {t("nav.talent")}
+                  </Button>
+                </Stack>
+              </Box>
+            </Box>
+          </Grid>
+
+          <Grid item xs={12} md={7}>
+            <Grid container spacing={2} sx={{ height: "100%" }}>
+              {rwandaJobSearchSteps.map((step, index) => (
+                <Grid item xs={12} sm={6} key={step.title}>
+                  <Card
+                    variant="outlined"
+                    sx={{
+                      height: "100%",
+                      borderRadius: 2.5,
+                      bgcolor: "background.paper",
+                    }}
+                  >
+                    <CardContent sx={{ p: 2.5 }}>
+                      <Typography
+                        sx={{
+                          fontFamily: "'JetBrains Mono', monospace",
+                          fontSize: 13,
+                          fontWeight: 700,
+                          color: "primary.main",
+                          mb: 1.25,
+                        }}
+                      >
+                        0{index + 1}
+                      </Typography>
+                      <Typography variant="subtitle1" fontWeight={700} gutterBottom>
+                        {step.title}
+                      </Typography>
+                      <Typography variant="body2" color="text.secondary" sx={{ lineHeight: 1.6 }}>
+                        {step.body}
+                      </Typography>
+                    </CardContent>
+                  </Card>
+                </Grid>
+              ))}
+            </Grid>
+          </Grid>
+        </Grid>
       </Box>
 
+      <Box sx={{ mt: { xs: 5, md: 7 } }}>
+        <Grid container spacing={3} alignItems="flex-start">
+          <Grid item xs={12} md={5}>
+            <DirectJobsCommunityBanner />
+          </Grid>
+          <Grid item xs={12} md={7}>
+            <NeedHelpSubscribe
+              title="Need help applying or hiring? (Paid Service — Not Free)"
+              subtitle="Any hands-on work by our team must be paid first via MTN MoMo Pay 156833 & QR (imyanya (Didier iradukunda)). Attach your Transaction ID or receipt — we only reply to who paid."
+              source="home"
+            />
+          </Grid>
+        </Grid>
+      </Box>
+
+      {/* 5. Community Proof, Discovery Strip, Real Estate Videos & SEO Directory */}
       <Box
         sx={{
-          borderRadius: 4,
-          p: 4,
-          mt: 8,
-          backgroundImage: `url('${require("../../../assets/images/banner-explore-pc.png")}')`,
-          backgroundSize: "cover",
-          backgroundRepeat: "no-repeat",
-          boxShadow: (theme) => theme.customShadows.glow,
-          border: "1px solid rgba(109, 40, 217, 0.2)",
+          borderRadius: 3,
+          p: { xs: 3, sm: 4 },
+          mt: { xs: 6, md: 8 },
+          bgcolor: (theme) =>
+            theme.palette.mode === "dark" ? "#0f172a" : "#17113b",
+          color: "#ffffff",
+          border: "1px solid",
+          borderColor: (theme) =>
+            theme.palette.mode === "dark"
+              ? "rgba(148,163,184,0.22)"
+              : "rgba(255,255,255,0.1)",
         }}
       >
         <Stack
-          direction={{ xs: "column", sm: "row" }}
+          direction={{ xs: "column", md: "row" }}
           justifyContent="space-between"
-          spacing={2}
-          alignItems={{ sm: "center" }}
+          spacing={3}
+          alignItems={{ md: "center" }}
         >
-          <Box>
-            <Typography fontSize={{ xs: 24, sm: 32 }} fontWeight="bold" color="white">
+          <Box sx={{ maxWidth: 660 }}>
+            <Typography
+              variant="h4"
+              component="h2"
+              fontWeight={800}
+              sx={{ color: "#ffffff", textWrap: "balance" }}
+            >
               {t("home.ctaBannerTitle")}
             </Typography>
-            <Typography sx={{ color: "rgba(255,255,255,0.9)", mt: 0.5 }}>
+            <Typography sx={{ color: "rgba(255,255,255,0.82)", mt: 0.75, lineHeight: 1.6 }}>
               {t("home.ctaBannerSubtitle")}
             </Typography>
           </Box>
-          <Stack direction={{ xs: "column", sm: "row" }} spacing={1.5}>
+          <Stack direction={{ xs: "column", sm: "row" }} spacing={1.5} sx={{ flexShrink: 0 }}>
             <Button
               variant="contained"
-              color="primary"
               size="large"
               startIcon={<SearchIcon />}
               onClick={() => nav(`/${ROUTES.JOB_SEEKER.JOBS_EN}`)}
+              sx={{
+                "&&": {
+                  bgcolor: "#ff9800",
+                  color: "#17113b",
+                  backgroundImage: "none",
+                },
+                "&&:hover": {
+                  bgcolor: "#ffb74d",
+                },
+              }}
             >
               {t("home.viewAllJobs")}
             </Button>
@@ -366,7 +488,14 @@ export default function HomePage() {
               size="large"
               startIcon={<WorkOutlineIcon />}
               onClick={() => nav(`/${ROUTES.JOB_SEEKER.COMPANY_EN}`)}
-              sx={{ color: "white", borderColor: "rgba(255,255,255,0.7)", "&:hover": { borderColor: "white" } }}
+              sx={{
+                color: "#ffffff",
+                borderColor: "rgba(255,255,255,0.55)",
+                "&:hover": {
+                  borderColor: "#ffffff",
+                  bgcolor: "rgba(255,255,255,0.08)",
+                },
+              }}
             >
               {t("home.exploreCompanies")}
             </Button>
@@ -375,16 +504,16 @@ export default function HomePage() {
       </Box>
 
       {isGuest && (
-        <Box sx={{ mt: 6 }}>
+        <Box sx={{ mt: { xs: 5, md: 7 } }}>
           <SignupNudge variant="banner" />
         </Box>
       )}
 
-      <Box sx={{ mt: 6 }}>
+      <Box sx={{ mt: { xs: 5, md: 7 } }}>
         <TicketsPromo variant="banner" />
       </Box>
 
-      <Box sx={{ mt: 10 }}>
+      <Box sx={{ mt: { xs: 6, md: 9 } }}>
         <YouTubeVideoSection
           title="Places for sale on video"
           subtitle="Watch recent Imyanya videos for plots, houses, land, and places for sale in Rwanda."
@@ -395,7 +524,7 @@ export default function HomePage() {
         />
       </Box>
 
-      <Box sx={{ mt: 10 }}>
+      <Box sx={{ mt: { xs: 6, md: 9 } }}>
         <SectionHeader
           eyebrow={t("home.eyebrowCommunity")}
           title={t("home.ratingsTitle")}
@@ -404,18 +533,21 @@ export default function HomePage() {
         <FeedbackCarousel />
       </Box>
 
-      <Box sx={{ mt: 10 }}>
-        <Box
+      <Box sx={{ mt: { xs: 6, md: 9 } }}>
+        <Card
+          variant="outlined"
           sx={{
             backgroundColor: "background.paper",
-            borderRadius: 2,
+            borderRadius: 3,
           }}
         >
           <JobByCategory />
-        </Box>
+        </Card>
       </Box>
 
-      <Box sx={{ mt: 6 }}>
+      <Divider sx={{ mt: 6, mb: 4 }} />
+
+      <Box sx={{ pb: 2 }}>
         <SeoContent />
       </Box>
     </>

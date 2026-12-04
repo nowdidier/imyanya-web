@@ -171,23 +171,28 @@ const CareerCarousel = () => {
               <SwiperSlide key={value}>{Loading}</SwiperSlide>
             ))
           : topCareers.map((value) => (
-              <SwiperSlide key={value.id}>
+              <SwiperSlide key={value.id} style={{ height: "auto" }}>
                 <Card
                   variant="outlined"
                   sx={{
+                    height: "100%",
+                    minHeight: 196,
+                    display: "flex",
+                    flexDirection: "column",
                     alignItems: "center",
-                    p: 2,
+                    justifyContent: "space-between",
+                    p: 2.25,
                     mb: 0.5,
                     cursor: "pointer",
                     boxShadow: 0,
                     backgroundColor: (theme) => theme.palette.background.paper,
-                    borderRadius: "16px",
-                    borderColor: "grey.200",
-                    transition: "all 0.3s ease",
+                    borderRadius: "14px",
+                    borderColor: "divider",
+                    transition: "transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease",
                     "&:hover": {
-                     transform: "translateY(-4px)",
-                      boxShadow: (theme) => theme.customShadows.glow,
-                      borderColor: "rgba(109, 40, 217, 0.35)",
+                      transform: "translateY(-3px)",
+                      boxShadow: (theme) => theme.customShadows.medium,
+                      borderColor: "primary.main",
                       "& .career-icon": {
                         transform: "scale(1.05)",
                       },
@@ -201,59 +206,57 @@ const CareerCarousel = () => {
                   <Stack
                     direction="row"
                     justifyContent="center"
+                    alignItems="center"
                     sx={{
-                      p: 2,
+                      width: 68,
+                      height: 68,
+                      borderRadius: 2,
+                      overflow: "hidden",
+                      flexShrink: 0,
+                      backgroundColor: (theme) => theme.palette.primary.background,
                       "& .career-icon": {
-                       transition: "transform 0.3s ease",
+                        transition: "transform 0.25s ease",
                       },
                     }}
                   >
                     <MuiImageCustom
-                      width={72}
-                      height={72}
+                      width={68}
+                      height={68}
                       src={value?.iconUrl}
+                      fit="cover"
                       className="career-icon"
-                      sx={{
-                        borderRadius: "12px",
-                        p: 1,
-                        backgroundColor: (theme) => theme.palette.primary.background,
-                      }}
                     />
                   </Stack>
-                  <Typography
-                    className="career-name"
-                    variant="h6"
-                    component="h6"
-                    gutterBottom={true}
-                    sx={{
-                      textAlign: "center",
-                      fontWeight: "bold",
-                      fontSize: "1rem",
-                      whiteSpace: "nowrap",
-                      overflow: "hidden",
-                      textOverflow: "ellipsis",
-                     transition: "color 0.3s ease",
-                      px: 1,
-                    }}
-                  >
-                    {value?.name}
-                  </Typography>
-                  <Typography
-                    variant="caption"
-                    display="block"
-                    gutterBottom
-                    sx={{
-                      textAlign: "center",
-                      color: (theme) => theme.palette.text.secondary,
-                      backgroundColor: (theme) => theme.palette.primary.background,
-                      px: 2,
-                      py: 0.5,
-                      borderRadius: "20px",
-                      fontSize: "0.75rem",
-                    }}
-                  >
-                    {value.jobPostTotal} Jobs
-                  </Typography>
+                  <Box sx={{ width: "100%", mt: 1.5, textAlign: "center" }}>
+                    <Typography
+                      className="career-name"
+                      variant="subtitle1"
+                      component="h3"
+                      sx={{
+                        fontWeight: 700,
+                        fontSize: "0.95rem",
+                        whiteSpace: "nowrap",
+                        overflow: "hidden",
+                        textOverflow: "ellipsis",
+                        transition: "color 0.2s ease",
+                        mb: 0.35,
+                      }}
+                    >
+                      {value?.name}
+                    </Typography>
+                    <Typography
+                      variant="caption"
+                      display="block"
+                      className="tabular-nums"
+                      sx={{
+                        color: "text.secondary",
+                        fontWeight: 600,
+                        fontSize: "0.78rem",
+                      }}
+                    >
+                      {value.jobPostTotal} Jobs
+                    </Typography>
+                  </Box>
                 </Card>
               </SwiperSlide>
             ))}

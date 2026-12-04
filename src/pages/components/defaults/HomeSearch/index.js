@@ -2,7 +2,7 @@ import React from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useForm } from 'react-hook-form';
 import { useNavigate } from 'react-router-dom';
-import { Card, Grid } from '@mui/material';
+import { Box, Grid } from '@mui/material';
 
 import InputBaseSearchHomeCustom from '../../../../components/controls/InputBaseSearchHomeCustom';
 import SingleSelectSearchCustom from '../../../../components/controls/SingleSelectSearchCustom';
@@ -31,7 +31,7 @@ const HomeSearch = () => {
   }, [dispatch]);
 
   const handleSaveKeyworLocalStorage = (kw) => {
-   try {
+    try {
       if (kw) {
         const keywordListStr = localStorage.getItem('myjob_search_history');
 
@@ -75,30 +75,28 @@ const HomeSearch = () => {
   };
 
   return (
-    <Card
+    <Box
       sx={{
-        backgroundColor: 'rgba(20, 8, 50, 0.55)',
-        backdropFilter: 'blur(12px) saturate(140%)',
-        WebkitBackdropFilter: 'blur(12px) saturate(140%)',
-        border: '1px solid rgba(255, 255, 255, 0.18)',
-        borderRadius: 3.5,
-        boxShadow: '0 18px 50px -12px rgba(0, 0, 0, 0.55)',
-        p: 4,
-        pt: 5,
+        backgroundColor: (theme) =>
+          theme.palette.mode === 'dark' ? '#0f172a' : '#f8fafc',
+        border: '1px solid',
+        borderColor: 'divider',
+        borderRadius: 2.5,
+        p: { xs: 1.5, sm: 2 },
       }}
     >
       <form onSubmit={handleSubmit(handleFilter)}>
-        <Grid container spacing={2}>
-          <Grid item xs={12} sm={12} md={12} lg={12} xl={12}>
+        <Grid container spacing={1.5}>
+          <Grid item xs={12}>
             <InputBaseSearchHomeCustom
               name="kw"
               control={control}
               placeholder="Search jobs in Rwanda by title, company, or keyword"
               showSubmitButton={true}
-              location='HOME'
+              location="HOME"
             />
           </Grid>
-          <Grid item xs={12} sm={12} md={6} lg={6} xl={6}>
+          <Grid item xs={12} sm={6}>
             <SingleSelectSearchCustom
               name="careerId"
               placeholder="All job categories"
@@ -106,7 +104,7 @@ const HomeSearch = () => {
               options={allConfig?.careerOptions || []}
             />
           </Grid>
-          <Grid item xs={12} sm={12} md={6} lg={6} xl={6}>
+          <Grid item xs={12} sm={6}>
             <SingleSelectSearchCustom
               name="cityId"
               placeholder="All locations in Rwanda"
@@ -116,7 +114,7 @@ const HomeSearch = () => {
           </Grid>
         </Grid>
       </form>
-    </Card>
+    </Box>
   );
 };
 

@@ -1,5 +1,6 @@
 import React from "react";
 import {
+  Alert,
   Box,
   Button,
   Card,
@@ -103,9 +104,22 @@ const ContactPage = () => {
                       Join our WhatsApp group
                     </Link>
                   </Box>
+                  <Alert
+                    severity="warning"
+                    data-testid="contact-no-unpaid-inbox-alert"
+                    sx={{ borderRadius: 2 }}
+                  >
+                    <Typography variant="caption" sx={{ lineHeight: 1.6, display: "block" }}>
+                      <strong>Do NOT Enter Our Inbox About Help Applying Without Payment:</strong>{" "}
+                      This email/WhatsApp inbox is for account access, privacy, reports, or{" "}
+                      <strong>already-paid</strong> orders only. Entering our inbox to ask for help applying, CVs, or submissions without paying{" "}
+                      <strong>MoMo Pay 156833 (0789 690 247)</strong> first is not allowed —{" "}
+                      <strong>unpaid help requests receive zero reply.</strong>
+                    </Typography>
+                  </Alert>
+
                   <Typography color="text.secondary" sx={{ lineHeight: 1.75 }}>
-                    Include your account email, the job or company name, and a
-                    short description of the issue so we can route the request.
+                    For account or privacy requests, include your account email, the job or company name, and a short description of the issue.
                   </Typography>
                   <Box>
                     <Typography fontWeight={700}>
@@ -117,12 +131,9 @@ const ContactPage = () => {
                       Pay first via MoMo Pay Merchant ID <strong>156833</strong> (
                       <strong>imyanya (Didier iradukunda)</strong>), scan QR, dial{" "}
                       <strong>*182*8*1*156833*1000#</strong>, or remit via{" "}
-                      <strong>0789 690 247</strong> (Abroad / Global), and attach
-                      your receipt inside the form (
-                      <Link href="mailto:nowdidier@gmail.com" underline="hover">
-                        nowdidier@gmail.com
-                      </Link>
-                      ) — we only reply to who paid.
+                      <strong>0789 690 247</strong> (Abroad / Global), then attach
+                      your receipt inside the paid form below — do not email our
+                      inbox unpaid, as we only reply to who paid.
                     </Typography>
                     <Button
                       variant="outlined"

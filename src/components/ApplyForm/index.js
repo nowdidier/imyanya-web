@@ -113,7 +113,7 @@ const ApplyForm = ({
                 sx={{ flexWrap: 'wrap', rowGap: 0.5 }}
               >
                 <Typography color="GrayText" variant="caption" sx={{ flex: 1, minWidth: 200 }}>
-                  No CV, letter or time to apply yourself?
+                  Paid application help (from 1,000 RWF via MoMo 156833 — do not inbox without payment):
                 </Typography>
                 <Button
                   type="button"

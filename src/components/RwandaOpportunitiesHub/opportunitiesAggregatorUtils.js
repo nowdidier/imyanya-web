@@ -18,6 +18,24 @@ export const OPPORTUNITY_SCOPES = [
   { id: "global", label: "Abroad / Global" },
 ];
 
+export const OPPORTUNITY_JOB_TYPES = [
+  { id: "all", label: "All Job Types" },
+  { id: "full-time", label: "Full-time" },
+  { id: "part-time", label: "Part-time" },
+  { id: "contract", label: "Contract" },
+  { id: "internship", label: "Internship" },
+];
+
+export const OPPORTUNITY_INDUSTRIES = [
+  { id: "all", label: "All Industries" },
+  { id: "technology", label: "Technology & Engineering" },
+  { id: "ngo", label: "NGO & Development" },
+  { id: "finance", label: "Finance & Accounting" },
+  { id: "health", label: "Health & Life Sciences" },
+  { id: "education", label: "Education & Research" },
+  { id: "operations", label: "Operations & Management" },
+];
+
 export const KIND_LABEL_MAP = OPPORTUNITY_KINDS.reduce((acc, item) => {
   acc[item.id] = item.label;
   return acc;
@@ -1737,15 +1755,110 @@ export const countOpportunitiesByKind = (items = []) => {
   return counts;
 };
 
+export const classifyOpportunityJobType = (item = {}) => {
+  if (!item || typeof item !== "object") return "full-time";
+  const text = [
+    item.employmentType,
+    item.jobTypeLabel,
+    item.title,
+    item.summary,
+    item.kind,
+  ]
+    .filter(Boolean)
+    .join(" ")
+    .toLowerCase();
+
+  if (/\b(part[-\s]?time)\b/.test(text)) return "part-time";
+  if (
+    item.kind === "internships" ||
+    /\b(intern|internship|trainee|graduate\s+program|apprentice)\b/.test(text)
+  ) {
+    return "internship";
+  }
+  if (
+    item.kind === "tenders" ||
+    /\b(contract|consultant|consultancy|fixed[-\s]?term|tender|rfp|freelance)\b/.test(
+      text
+    )
+  ) {
+    return "contract";
+  }
+  return "full-time";
+};
+
+export const classifyOpportunityIndustry = (item = {}) => {
+  if (!item || typeof item !== "object") return "operations";
+  const text = [
+    item.organizationSector,
+    item.category,
+    item.title,
+    item.organization,
+    item.summary,
+    item.sourceName,
+  ]
+    .filter(Boolean)
+    .join(" ")
+    .toLowerCase();
+
+  if (
+    /\b(software|engineer|developer|devops|data|cloud|ai|cyber|it|tech|product|frontend|backend|fullstack)\b/.test(
+      text
+    )
+  ) {
+    return "technology";
+  }
+  if (
+    /\b(health|medical|clinical|doctor|nurse|hospital|pharma|epidemiology|public health|who|chai|zipline)\b/.test(
+      text
+    )
+  ) {
+    return "health";
+  }
+  if (
+    /\b(finance|accounting|accountant|audit|tax|bank|fintech|investment|grant|budget|economist)\b/.test(
+      text
+    )
+  ) {
+    return "finance";
+  }
+  if (
+    /\b(education|teacher|lecturer|university|academic|scholarship|fellowship|research|school|stem)\b/.test(
+      text
+    )
+  ) {
+    return "education";
+  }
+  if (
+    /\b(ngo|humanitarian|unhcr|unicef|undp|reliefweb|development|advocacy|givedirectly|one acre fund|climate|community)\b/.test(
+      text
+    )
+  ) {
+    return "ngo";
+  }
+  return "operations";
+};
+
 export const filterOpportunities = (
   items = [],
-  { query = "", kind = "all", scope = "all" } = {}
+  {
+    query = "",
+    kind = "all",
+    scope = "all",
+    jobType = "all",
+    industry = "all",
+  } = {}
 ) => {
   const q = String(query || "").trim().toLowerCase();
 
   return items.filter((item) => {
     if (kind !== "all" && item.kind !== kind) return false;
     if (scope !== "all" && item.scope !== scope) return false;
+    if (jobType !== "all" && classifyOpportunityJobType(item) !== jobType) {
+      return false;
+    }
+    if (industry !== "all" && classifyOpportunityIndustry(item) !== industry) {
+      return false;
+    }
     if (!q) return true;
 
     const haystack = [

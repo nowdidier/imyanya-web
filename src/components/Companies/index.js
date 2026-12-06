@@ -82,38 +82,46 @@ const Companies = ({ setNoindex = true }) => {
 
   return (
     <>
-      <Stack
+      <Box
         ref={listTopRef}
-        direction={{ xs: "column", sm: "row" }}
-        sx={{ pb: 1, scrollMarginTop: 80 }}
-        justifyContent="space-between"
-        alignItems={{ xs: "flex-start", sm: "center" }}
+        sx={{
+          pb: 2,
+          mb: 2.5,
+          borderBottom: "1px solid",
+          borderColor: "divider",
+          scrollMarginTop: 80,
+        }}
       >
-        <Box sx={{ mb: 1 }}>
+        <Stack
+          direction={{ xs: "column", sm: "row" }}
+          justifyContent="space-between"
+          alignItems={{ xs: "flex-start", sm: "baseline" }}
+          spacing={1}
+        >
           <Typography
             variant="h5"
             sx={{
+              fontFamily: "'Bricolage Grotesque', sans-serif",
               color: "text.primary",
               fontWeight: 700,
               fontVariantNumeric: "tabular-nums",
             }}
           >
-            Hiring &amp; Signed-Up Companies ({totalCount})
+            Registered &amp; Operating Businesses ({totalCount})
           </Typography>
-        </Box>
-      </Stack>
 
-      {!isLoading && hasResults && (
-        <Typography
-          variant="body2"
-          color="text.secondary"
-          sx={{ pb: 2, fontVariantNumeric: "tabular-nums" }}
-        >
-          Showing {rangeStart}–{rangeEnd} of {totalCount} verified companies
-          (signed-up employers &amp; open-source hiring organisations) · Page{" "}
-          {safePage} of {totalPages}
-        </Typography>
-      )}
+          {!isLoading && hasResults && (
+            <Typography
+              variant="body2"
+              color="text.secondary"
+              sx={{ fontVariantNumeric: "tabular-nums" }}
+            >
+              Showing {rangeStart}–{rangeEnd} of {totalCount} · Page {safePage}{" "}
+              of {totalPages}
+            </Typography>
+          )}
+        </Stack>
+      </Box>
 
       <Stack spacing={2}>
         {isLoading && verifiedCompanies.length === 0 ? (
@@ -126,7 +134,7 @@ const Companies = ({ setNoindex = true }) => {
           </Grid>
         ) : !hasResults ? (
           <NoDataCard
-            title="No verified hiring companies match your current search criteria"
+            title="No registered or operating businesses match your current search criteria"
             imgComponentSgv={<ImageSvg4 />}
           />
         ) : (

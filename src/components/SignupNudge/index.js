@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Link as RouterLink } from "react-router-dom";
+import { Link as RouterLink, useLocation } from "react-router-dom";
 import { useSelector } from "react-redux";
 import {
   Box,
@@ -26,9 +26,14 @@ const BENEFITS = [
 
 const SignupNudge = ({ variant = "banner" }) => {
   const { t } = useLanguage();
+  const location = useLocation();
   const { isAuthenticated } = useSelector((state) => state.user || {});
   const [visible, setVisible] = React.useState(false);
   const [referredBy, setReferredBy] = React.useState(null);
+
+  const isAuthPage = /^\/(dang-nhap|dang-ky|quen-mat-khau|cap-nhat-mat-khau|email-verification-required|employer\/(login|register))/i.test(
+    location.pathname || ""
+  );
 
   React.useEffect(() => {
     if (isAuthenticated) {
@@ -39,7 +44,9 @@ const SignupNudge = ({ variant = "banner" }) => {
     setVisible(shouldShowSignupNudge());
   }, [isAuthenticated]);
 
-  if (isAuthenticated || !visible) return null;
+  if (isAuthenticated || !visible || (variant === "sticky" && isAuthPage)) {
+    return null;
+  }
 
   const handleDismiss = () => {
     dismissSignupNudge();

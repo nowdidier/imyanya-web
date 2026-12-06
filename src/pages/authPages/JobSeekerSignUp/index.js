@@ -1,18 +1,7 @@
 import * as React from 'react';
 import { useDispatch } from 'react-redux';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import {
-  Alert,
-  AlertTitle,
-  Avatar,
-  Box,
-  Card,
-  Container,
-  Grid,
-  Typography,
-  styled,
-} from '@mui/material';
-import LockOutlinedIcon from '@mui/icons-material/LockOutlined';
+import { Alert, AlertTitle, Typography } from '@mui/material';
 import {
   AUTH_PROVIDER,
   PLATFORM,
@@ -26,6 +15,7 @@ import getAuthErrorMessage, {
   getSocialLoginErrorMessage,
 } from '../../../utils/authErrorMessage';
 import BackdropLoading from '../../../components/loading/BackdropLoading';
+import AuthShell from '../../../components/AuthShell';
 import errorHandling from '../../../utils/errorHandling';
 import JobSeekerSignUpForm from '../../components/auths/JobSeekerSignUpForm';
 
@@ -36,38 +26,8 @@ import { getUserInfo } from '../../../redux/userSlice';
 import { updateVerifyEmail } from '../../../redux/authSlice';
 import { syncSignedUpUserProfile } from '../../../services/publicProfilesService';
 
-const StyledCard = styled(Card)(({ theme }) => ({
-  background:
-    theme.palette.mode === 'dark'
-      ? 'rgba(17, 24, 39, 0.92)'
-      : 'rgba(255, 255, 255, 0.9)',
-  backdropFilter: 'blur(10px)',
-  borderRadius: '16px',
-  boxShadow: '0 8px 32px rgba(0, 0, 0, 0.1)',
-  transition: 'all 0.3s ease',
-}));
-
-const StyledAvatar = styled(Avatar)(({ theme }) => ({
-  margin: '16px',
-  width: '56px',
-  height: '56px',
-  backgroundColor: theme.palette.secondary.main,
-  boxShadow: '0 4px 12px rgba(0, 0, 0, 0.15)',
-}));
-
-const StyledLink = styled(Link)(({ theme }) => ({
-  textDecoration: 'none',
-  color: theme.palette.primary.main,
-  fontWeight: 500,
- transition: 'all 0.2s ease',
-  '&:hover': {
-    color: theme.palette.primary.dark,
-    textDecoration: 'underline',
-  },
-}));
-
 const JobSeekerSignUp = () => {
-  TabTitle("Register account Job Seeker")
+  TabTitle('Create Account — Job Seeker | Imyanya');
 
   const dispatch = useDispatch();
   const nav = useNavigate();
@@ -87,13 +47,13 @@ const JobSeekerSignUp = () => {
   const handleRegister = (data) => {
     const register = async (data, roleName) => {
       setIsFullScreenLoading(true);
-     try {
+      try {
         const resData = await authService.jobSeekerRegister(data);
         const registeredUser = resData.data || {};
 
         dispatch(
           updateVerifyEmail({
-            isAllowVerifyEmail:true,
+            isAllowVerifyEmail: true,
             email: registeredUser.email || data?.email,
             roleName: registeredUser.roleName || roleName,
           })
@@ -107,7 +67,9 @@ const JobSeekerSignUp = () => {
           },
         });
         if (registeredUser.emailSent === false) {
-          toastMessages.warn('Account created, but the verification email was not sent. Please use Resend email.');
+          toastMessages.warn(
+            'Account created, but the verification email was not sent. Please use Resend email.'
+          );
         }
         nav(`/${ROUTES.AUTH.EMAIL_VERIFICATION}${redirectParam}`);
       } catch (error) {
@@ -123,15 +85,11 @@ const JobSeekerSignUp = () => {
   const handleSocialRegister = async (provider, token) => {
     setIsFullScreenLoading(true);
 
-   try {
-      const resData = await authService.convertToken(
-        provider,
-        token
-      );
+    try {
+      const resData = await authService.convertToken(provider, token);
       const { access_token: accessToken, refresh_token: refreshToken, backend } =
         resData.data;
 
-      // save cookie
       const isSaveTokenToCookie =
         tokenService.saveAccessTokenAndRefreshTokenToCookie(
           accessToken,
@@ -170,10 +128,7 @@ const JobSeekerSignUp = () => {
   const handleFacebookRegister = (result) => {
     const accessToken = result.data?.accessToken;
     if (accessToken) {
-      handleSocialRegister(
-        AUTH_PROVIDER.FACEBOOK,
-        accessToken
-      );
+      handleSocialRegister(AUTH_PROVIDER.FACEBOOK, accessToken);
     } else {
       setErrorMessage(
         'Facebook did not return an access token. Please try again.'
@@ -184,10 +139,7 @@ const JobSeekerSignUp = () => {
   const handleGoogleRegister = (result) => {
     const accessToken = result.data?.access_token;
     if (accessToken) {
-      handleSocialRegister(
-        AUTH_PROVIDER.GOOGLE,
-        accessToken
-      );
+      handleSocialRegister(AUTH_PROVIDER.GOOGLE, accessToken);
     } else {
       setErrorMessage(
         'Google did not return an access token. Please try again.'
@@ -201,97 +153,46 @@ const JobSeekerSignUp = () => {
 
   return (
     <>
-      <Container
-        maxWidth="sm"
-        sx={{
-          marginTop: { xs: 0, sm: 2, md: 3 },
-          p: { xs: 0, sm: 3 },
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
-          justifyContent: 'center',
-        }}
-      >
-        <StyledCard sx={{ 
-          p: { xs: 2, sm: 4, md: 5 }, 
-          width: '100%',
-          borderRadius: { xs: 0, sm: '16px' },
-          boxShadow: { xs: 'none', sm: '0 8px 32px rgba(0, 0, 0, 0.1)' },
-        }}>
-          <Box
-            sx={{
-              display: 'flex',
-              flexDirection: 'column',
-              alignItems: 'center',
-              mb: 4,
-            }}
-          >
-            <StyledAvatar>
-              <LockOutlinedIcon sx={{ fontSize: 28 }} />
-            </StyledAvatar>
-            <Typography 
-              component="h1" 
-              variant="h4" 
-              align="center"
-              sx={{ 
-                fontWeight: 600,
+      <AuthShell
+        role="jobSeeker"
+        mode="signup"
+        title="Create your account"
+        subtitle="Build your candidate profile once and apply faster across Rwanda."
+        querySuffix={redirectParam}
+        footer={
+          <Typography variant="body2" color="text.secondary" align="center">
+            Already have an account?{' '}
+            <Typography
+              component={Link}
+              to={`/${ROUTES.AUTH.LOGIN}${redirectParam}`}
+              variant="body2"
+              sx={{
                 color: 'primary.main',
-                mb: 1
+                fontWeight: 700,
+                textDecoration: 'none',
+                '&:hover': { textDecoration: 'underline' },
               }}
             >
-              Register account
+              Sign in
             </Typography>
-            <Typography 
-              variant="subtitle1" 
-              align="center"
-              sx={{ 
-                color: 'text.secondary',
-                mb: 2 
-              }}
-            >
-              Create a new job seeker account
-            </Typography>
-          </Box>
+          </Typography>
+        }
+      >
+        {errorMessage && (
+          <Alert severity="error" sx={{ mb: 2.5, borderRadius: 2 }}>
+            <AlertTitle>Registration issue</AlertTitle>
+            {errorMessage}
+          </Alert>
+        )}
 
-          {errorMessage && (
-            <Alert 
-              severity="error"
-              sx={{ 
-                mb: 3,
-                borderRadius: '8px',
-              }}
-            >
-              <AlertTitle>Failed</AlertTitle>
-              {errorMessage}
-            </Alert>
-          )}
-
-          <Box sx={{ mt: 2 }}>
-            <JobSeekerSignUpForm
-              onRegister={handleRegister}
-              onFacebookRegister={handleFacebookRegister}
-              onGoogleRegister={handleGoogleRegister}
-              onSocialReject={handleSocialReject}
-              serverErrors={serverErrors}
-            />
-          </Box>
-
-          <Grid 
-            container 
-            sx={{ 
-              mt: 4,
-              justifyContent: 'center',
-              alignItems: 'center'
-            }}
-          >
-            <Grid item>
-              <StyledLink to={`/${ROUTES.AUTH.LOGIN}${redirectParam}`}>
-                Already have an account? Log in
-              </StyledLink>
-            </Grid>
-          </Grid>
-        </StyledCard>
-      </Container>
+        <JobSeekerSignUpForm
+          onRegister={handleRegister}
+          onFacebookRegister={handleFacebookRegister}
+          onGoogleRegister={handleGoogleRegister}
+          onSocialReject={handleSocialReject}
+          serverErrors={serverErrors}
+        />
+      </AuthShell>
       {isFullScreenLoading && <BackdropLoading />}
     </>
   );

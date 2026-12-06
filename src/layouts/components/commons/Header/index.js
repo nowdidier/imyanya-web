@@ -28,7 +28,6 @@ import TranslateIcon from "@mui/icons-material/Translate";
 import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
 import CheckIcon from "@mui/icons-material/Check";
 import BuildOutlinedIcon from "@mui/icons-material/BuildOutlined";
-import MenuBookOutlinedIcon from "@mui/icons-material/MenuBookOutlined";
 import ArticleOutlinedIcon from "@mui/icons-material/ArticleOutlined";
 import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
 import ConfirmationNumberOutlinedIcon from "@mui/icons-material/ConfirmationNumberOutlined";
@@ -104,13 +103,6 @@ const getResourceItems = (t) => [
     icon: <BuildOutlinedIcon fontSize="small" color="primary" />,
   },
   {
-    id: "career-guide",
-    label: t("nav.careerGuide"),
-    description: "Rwanda job search & salary guide",
-    path: `/${ROUTES.JOB_SEEKER.CAREER_GUIDE}`,
-    icon: <MenuBookOutlinedIcon fontSize="small" color="primary" />,
-  },
-  {
     id: "career-advice",
     label: t("footer.careerAdvice"),
     description: "Interviews, CVs & skills articles",
@@ -143,11 +135,9 @@ const isPageActive = (page, pathname = "") => {
 
 const RESOURCE_PREFIXES = [
   `/${ROUTES.JOB_SEEKER.CAREER_TOOLS}`,
-  `/${ROUTES.JOB_SEEKER.CAREER_GUIDE}`,
   `/${ROUTES.JOB_SEEKER.CAREER_ADVICE}`,
   `/${ROUTES.JOB_SEEKER.ABOUT_US_EN}`,
   `/${ROUTES.JOB_SEEKER.ABOUT_US}`,
-  "/career-guide",
   "/career-advice",
   "/about",
 ];
@@ -170,11 +160,6 @@ const Header = () => {
       hostName === HOST_NAME.MYJOB
         ? [
             ...primaryPages,
-            {
-              id: "career-guide",
-              label: t("nav.careerGuide"),
-              path: `/${ROUTES.JOB_SEEKER.CAREER_GUIDE}`,
-            },
             {
               id: "career-tools",
               label: t("nav.makeCvCl"),

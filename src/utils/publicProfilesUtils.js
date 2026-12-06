@@ -2,13 +2,28 @@ import { getRwandaCoords } from "../data/rwandaDistricts";
 
 export const AVAILABILITY_OPTIONS = [
   "Immediate",
+  "Daily Casual / Manpower",
+  "Part-Time / Shift Work",
   "2 weeks notice",
   "Open to remote / full-time",
   "Open to contract / full-time",
   "Internship / Entry-Level",
 ];
 
+export const NO_DEGREE_CATEGORIES = [
+  "Manpower & General Labor",
+  "Construction & Masonry",
+  "Driving & Delivery",
+  "Domestic, Cleaning & Care",
+  "Security & Guard Services",
+  "Hospitality, Kitchen & Waitstaff",
+  "Mechanics, Electrical & Plumbing",
+  "Agriculture & Farming",
+  "Retail, Warehouse & Errands",
+];
+
 export const TALENT_CATEGORY_OPTIONS = [
+  ...NO_DEGREE_CATEGORIES,
   "Technology",
   "Finance & Banking",
   "Healthcare",
@@ -17,6 +32,74 @@ export const TALENT_CATEGORY_OPTIONS = [
   "Engineering & Mining",
   "Government",
   "Internship",
+];
+
+export const NO_DEGREE_EDUCATION_OPTIONS = [
+  "No Degree Required (Hands-On / Manpower)",
+  "Primary / Basic School",
+  "Secondary / O-Level",
+  "TVET / Vocational Trade",
+  "Driving Permit (Cat. A / B / C / D / E)",
+  "Experience-Based (On-the-Job)",
+];
+
+export const MANPOWER_ROLE_PRESETS = [
+  {
+    id: "manpower",
+    label: "Manpower / General Helper",
+    headline: "Manpower & General Laborer",
+    category: "Manpower & General Labor",
+    skills: ["Loading & Offloading", "Site Helper", "Cleaning", "Heavy Lifting"],
+  },
+  {
+    id: "mason",
+    label: "Mason / Builder",
+    headline: "Mason & Construction Worker",
+    category: "Construction & Masonry",
+    skills: ["Bricklaying", "Plastering", "Concrete Mixing", "Tiling"],
+  },
+  {
+    id: "driver",
+    label: "Driver / Delivery Rider",
+    headline: "Driver & Delivery Rider",
+    category: "Driving & Delivery",
+    skills: ["Safe Driving", "Parcel Delivery", "City Navigation", "Vehicle Care"],
+  },
+  {
+    id: "cleaner",
+    label: "Cleaner / Housekeeping",
+    headline: "Cleaner & Domestic Worker",
+    category: "Domestic, Cleaning & Care",
+    skills: ["Office Cleaning", "Laundry & Ironing", "Housekeeping", "Sanitation"],
+  },
+  {
+    id: "guard",
+    label: "Security Guard",
+    headline: "Night & Day Security Guard",
+    category: "Security & Guard Services",
+    skills: ["Gate Control", "Patrols", "Visitor Screening", "Incident Reporting"],
+  },
+  {
+    id: "hospitality",
+    label: "Waiter / Cook / Kitchen",
+    headline: "Waitstaff & Kitchen Helper",
+    category: "Hospitality, Kitchen & Waitstaff",
+    skills: ["Customer Service", "Food Prep", "Dishwashing", "Housekeeping"],
+  },
+  {
+    id: "trades",
+    label: "Plumber / Electrician / Mechanic",
+    headline: "Hands-On Technician / Tradesperson",
+    category: "Mechanics, Electrical & Plumbing",
+    skills: ["Repairs", "Pipe & Wiring Maintenance", "Welding", "Troubleshooting"],
+  },
+  {
+    id: "farm-warehouse",
+    label: "Farm / Warehouse / Shop",
+    headline: "Warehouse, Shop & Farm Worker",
+    category: "Retail, Warehouse & Errands",
+    skills: ["Stock Counting", "Packing", "Customer Assistance", "Field Work"],
+  },
 ];
 
 export const TALENT_AVATAR_GRADIENTS = [
@@ -232,6 +315,86 @@ export const validatePublicProfileDraft = (draft = {}) => {
     valid: Object.keys(errors).length === 0,
     errors,
   };
+};
+
+const NO_DEGREE_TEXT_RE =
+  /no degree|manpower|casual|helper|mason|bricklayer|builder|driver|moto|rider|delivery|cleaner|housekeep|housemaid|nanny|guard|watchman|security|waiter|waitress|cook|kitchen|plumber|electrician|mechanic|welder|carpenter|tailor|farmer|farming|loader|porter|warehouse|shop attendant|errand|tvet|vocational|primary|on-the-job|hands-on|permit/i;
+
+export const isNoDegreeProfile = (profile = {}) => {
+  if (!profile || typeof profile !== "object") return false;
+  if (NO_DEGREE_CATEGORIES.includes(profile.category)) return true;
+  if (NO_DEGREE_TEXT_RE.test(String(profile.education || ""))) return true;
+  if (NO_DEGREE_TEXT_RE.test(String(profile.headline || ""))) return true;
+  if (
+    Array.isArray(profile.skills) &&
+    profile.skills.some((s) => NO_DEGREE_TEXT_RE.test(String(s || "")))
+  ) {
+    return true;
+  }
+  return false;
+};
+
+export const buildManpowerQuickProfileDraft = (
+  input = {},
+  { currentUser = null, existingSlugs = [], spreadIndex = 0 } = {}
+) => {
+  const fullName = String(input.fullName || currentUser?.fullName || "").trim();
+  const headline = String(input.headline || "").trim();
+  const district = String(input.district || "").trim() || "Kigali";
+  const sectorAddress = String(input.sectorAddress || "").trim();
+  const category = NO_DEGREE_CATEGORIES.includes(input.category)
+    ? input.category
+    : TALENT_CATEGORY_OPTIONS.includes(input.category)
+      ? input.category
+      : "Manpower & General Labor";
+  const education =
+    String(input.education || "").trim() ||
+    "No Degree Required (Hands-On / Manpower)";
+  const availability =
+    String(input.availability || "").trim() || "Daily Casual / Manpower";
+  const skills = parseSkillsList(input.skills);
+  const whatsappPhone = String(input.whatsappPhone || "").trim();
+  const email = String(input.email || currentUser?.email || "").trim().toLowerCase();
+  const userId = currentUser?.id ? String(currentUser.id) : `manpower-${Date.now()}`;
+  const slug = slugifyProfileName(fullName || "worker", existingSlugs);
+
+  return normalizePublicProfile(
+    {
+      id: `manpower-${slug}`,
+      userId,
+      slug,
+      fullName,
+      headline: headline || category,
+      category,
+      experienceLabel:
+        String(input.experienceLabel || "").trim() ||
+        "Hands-on & ready to work (No degree needed)",
+      experienceYears: Number(input.experienceYears || 0),
+      availability,
+      district,
+      sectorAddress: sectorAddress || `${district}, Rwanda`,
+      skills: skills.length > 0 ? skills : ["Manpower", "Hands-On Work"],
+      languages: parseLanguagesList(input.languages || "Kinyarwanda, English"),
+      education,
+      salaryExpectation: String(input.salaryExpectation || "").trim(),
+      bio:
+        String(input.bio || "").trim() ||
+        `${fullName || "Worker"} is available in ${district} for ${
+          headline || category
+        } work. No formal degree required — ready for hands-on tasks.`,
+      whatsappPhone,
+      email,
+      telegramHandle: String(input.telegramHandle || "").trim(),
+      avatarUrl: sanitizeProfileMediaUrl(currentUser?.avatarUrl || ""),
+      logoUrl: sanitizeProfileMediaUrl(currentUser?.logoUrl || ""),
+      verified: Boolean(currentUser?.id),
+      isSignedUpUser: true,
+      isDeleted: false,
+      isActive: true,
+      source: "signed-up",
+    },
+    spreadIndex
+  );
 };
 
 export const normalizePublicProfile = (raw = {}, spreadIndex = 0) => {
@@ -582,11 +745,15 @@ export const filterPublicProfiles = (
     category = "All",
     district = "All",
     availability = "All",
+    noDegreeOnly = false,
   } = {}
 ) => {
   const q = String(query || "").trim().toLowerCase();
 
   return (profiles || []).filter((p) => {
+    if (noDegreeOnly && !isNoDegreeProfile(p)) {
+      return false;
+    }
     if (category && category !== "All" && p.category !== category) {
       return false;
     }

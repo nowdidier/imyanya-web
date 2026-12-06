@@ -35,6 +35,7 @@ import {
   buildCandidateWhatsAppUrl,
   formatRwandaWhatsappDigits,
   getInitials,
+  isNoDegreeProfile,
   pickGradientForName,
   sanitizeProfileMediaUrl,
 } from "../../../utils/publicProfilesUtils";
@@ -339,7 +340,10 @@ const TalentDetailPage = () => {
                           Education &amp; Credentials
                         </Typography>
                         <Typography variant="body2" color="text.secondary">
-                          {profile.education || "Available upon request"}
+                          {profile.education ||
+                            (isNoDegreeProfile(profile)
+                              ? "No Degree Required — Hands-On / Manpower"
+                              : "Available upon request")}
                         </Typography>
                       </Box>
                     </Stack>

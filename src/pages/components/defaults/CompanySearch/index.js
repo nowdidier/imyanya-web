@@ -3,23 +3,29 @@ import { useDispatch, useSelector } from 'react-redux';
 import { useSearchParams } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 
-import { Card, Grid, Button, Stack, IconButton, Box } from '@mui/material';
-import DeleteForeverIcon from '@mui/icons-material/DeleteForever';
+import { Card, Grid, Button, Stack, Box } from '@mui/material';
+import RestartAltOutlinedIcon from '@mui/icons-material/RestartAltOutlined';
 import InputBaseSearchCompanyCustom from '../../../../components/controls/InputBaseSearchCompanyCustom';
 import SingleSelectSearchCustom from '../../../../components/controls/SingleSelectSearchCustom';
 import {
   resetSearchCompany,
   searchCompany,
 } from '../../../../redux/filterSlice';
+import { FALLBACK_CITY_OPTIONS } from '../JobPostSearch/jobFilterUtils';
 
 const CompanySearch = () => {
   const dispatch = useDispatch();
   const { allConfig } = useSelector((state) => state.config);
   const { companyFilter } = useSelector((state) => state.filter);
-  // Shared ?q= with the career-guide map so searches meet across pages.
   const [searchParams, setSearchParams] = useSearchParams();
+  const cityOptions =
+    Array.isArray(allConfig?.cityOptions) && allConfig.cityOptions.length > 0
+      ? allConfig.cityOptions
+      : FALLBACK_CITY_OPTIONS;
 
-  const { control, handleSubmit, reset, setValue } = useForm();
+  const { control, handleSubmit, reset, setValue, getValues } = useForm({
+    defaultValues: companyFilter,
+  });
   const searchParamsString = searchParams.toString();
 
   React.useEffect(() => {
@@ -29,79 +35,106 @@ const CompanySearch = () => {
     }));
   }, [companyFilter, reset]);
 
-  // Two-way meet with the map: the shared URL ?q= is the source of truth.
-  // Adopt it into the redux company filter whenever it changes (landing with
-  // ?q= from the career-guide map, or typing in the map search box), so the
-  // API list and the map pins always show the same query.
+  // Two-way sync with the organisations map: URL ?q= stays aligned.
   React.useEffect(() => {
-    const q = searchParams.get("q") || "";
-    const currentKw = companyFilter.kw || "";
+    const q = searchParams.get('q') || '';
+    const currentKw = companyFilter.kw || '';
     if (q !== currentKw) {
       dispatch(searchCompany({ ...companyFilter, kw: q }));
-      setValue("kw", q, { shouldDirty: false });
+      setValue('kw', q, { shouldDirty: false });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchParamsString]);
 
   const handleFilter = (data) => {
-    dispatch(searchCompany(data));
-    // Meet the map: mirror kw into shared ?q= (preserve sector/district).
+    dispatch(searchCompany({ ...companyFilter, ...data, page: 1 }));
     const next = new URLSearchParams(searchParams);
-    const kw = String(data?.kw || "").trim();
-    if (kw) next.set("q", kw);
-    else next.delete("q");
+    const kw = String(data?.kw || '').trim();
+    if (kw) next.set('q', kw);
+    else next.delete('q');
     setSearchParams(next, { replace: true });
+  };
+
+  const handleCitySelect = (cityId) => {
+    const current = getValues();
+    dispatch(searchCompany({ ...companyFilter, ...current, cityId, page: 1 }));
   };
 
   const handleReset = () => {
     dispatch(resetSearchCompany());
     const next = new URLSearchParams(searchParams);
-    next.delete("q");
+    next.delete('q');
     setSearchParams(next, { replace: true });
   };
 
+  const hasFilters = Boolean(companyFilter?.kw || companyFilter?.cityId);
+
   return (
     <Card
+      variant="outlined"
       sx={{
-        p: 2,
-        backgroundImage:
-          'linear-gradient(120deg, #2f1578 0%, #441da0 45%, #6d28d9 100%)',
-        border: '1px solid rgba(255, 255, 255, 0.14)',
-        boxShadow: '0 12px 32px -12px rgba(68, 29, 160, 0.55)',
-        borderRadius: 3,
-        width: { xs: '100%', sm: '100%', md: '100%', lg: '80%', xl: '80%' },
+        p: { xs: 2, md: 2.25 },
+        borderColor: 'divider',
+        bgcolor: 'background.paper',
+        boxShadow: 'none',
+        borderRadius: 2,
       }}
     >
       <Box component="form" onSubmit={handleSubmit(handleFilter)}>
-        <Grid container spacing={2}>
-          <Grid item xs={12} sm={12} md={7} lg={7} xl={7}>
+        <Grid container spacing={1.5} alignItems="center">
+          <Grid item xs={12} md={6.5}>
             <InputBaseSearchCompanyCustom
               name="kw"
-              placeholder="Enter company name or industry"
+              placeholder="Search organisation name, industry, or sector..."
               control={control}
             />
           </Grid>
-          <Grid item xs={12} sm={12} md={3} lg={3} xl={3}>
+          <Grid item xs={12} sm={6} md={3}>
             <SingleSelectSearchCustom
               name="cityId"
-              placeholder="All provinces/cities"
+              placeholder="Location: All"
               control={control}
-              options={allConfig?.cityOptions || []}
+              options={cityOptions}
+              onSelectChange={handleCitySelect}
             />
           </Grid>
-          <Grid item xs={12} sm={12} md={2} lg={2} xl={2}>
-            <Stack direction="row" justifyContent="space-between">
+          <Grid item xs={12} sm={6} md={2.5}>
+            <Stack direction="row" spacing={1} alignItems="center">
               <Button
+                fullWidth
                 variant="contained"
-                color="info"
-                sx={{ color: 'white' }}
                 type="submit"
+                sx={{
+                  height: 40,
+                  textTransform: 'none',
+                  fontWeight: 700,
+                  borderRadius: 1.5,
+                  boxShadow: 'none',
+                  whiteSpace: 'nowrap',
+                }}
               >
                 Search
               </Button>
-              <IconButton aria-label="delete" onClick={handleReset}>
-                <DeleteForeverIcon color="secondary" />
-              </IconButton>
+              {hasFilters && (
+                <Button
+                  type="button"
+                  size="small"
+                  color="inherit"
+                  aria-label="Reset company search"
+                  onClick={handleReset}
+                  startIcon={<RestartAltOutlinedIcon sx={{ fontSize: 16 }} />}
+                  sx={{
+                    height: 40,
+                    px: 1.5,
+                    textTransform: 'none',
+                    fontWeight: 600,
+                    color: 'text.secondary',
+                    whiteSpace: 'nowrap',
+                  }}
+                >
+                  Reset
+                </Button>
+              )}
             </Stack>
           </Grid>
         </Grid>

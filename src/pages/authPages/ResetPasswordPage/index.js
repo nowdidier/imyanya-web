@@ -1,23 +1,17 @@
 import * as React from 'react';
-import {
-  Alert,
-  AlertTitle,
-  Box,
-  Card,
-  Container,
-  Typography,
-} from '@mui/material';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Alert, AlertTitle, Box, Typography } from '@mui/material';
 
 import { TabTitle } from '../../../utils/generalFunction';
-import { PLATFORM } from '../../../configs/constants';
+import { PLATFORM, ROUTES } from '../../../configs/constants';
 import BackdropLoading from '../../../components/loading/BackdropLoading';
+import AuthShell from '../../../components/AuthShell';
 import authService from '../../../services/authService';
 import ResetPasswordForm from '../../components/auths/ResetPasswordForm';
-import { useNavigate, useParams } from 'react-router-dom';
 import toastMessages from '../../../utils/toastMessages';
 
 const ResetPasswordPage = () => {
-  TabTitle("Reset Password")
+  TabTitle('Set New Password | Imyanya');
 
   const { token } = useParams();
   const nav = useNavigate();
@@ -26,16 +20,14 @@ const ResetPasswordPage = () => {
   const [errorMessage, setErrorMessage] = React.useState(null);
 
   const handleResetPassword = (data) => {
-    const resetPassword = async (data) => {
+    const resetPassword = async (payload) => {
       setIsFullScreenLoading(true);
-     try {
-        const resData = await authService.resetPassword(data);
+      try {
+        const resData = await authService.resetPassword(payload);
 
         const redirectLoginUrl = resData.data?.redirectLoginUrl || '/';
 
-        nav(
-          `${redirectLoginUrl}/?successMessage=Reset Password successfully.`
-        );
+        nav(`${redirectLoginUrl}/?successMessage=Reset Password successfully.`);
       } catch (error) {
         const res = error.response;
 
@@ -69,51 +61,45 @@ const ResetPasswordPage = () => {
 
   return (
     <>
-      <Container
-        maxWidth="sm"
-        sx={{
-          marginTop: 8,
-          flexDirection: 'column',
-          alignItems: 'center',
-        }}
-      >
-        <Card sx={{ p: 6, pt: 2 }}>
-          <Box
-            sx={{
-              display: 'flex',
-              flexDirection: 'column',
-              alignItems: 'center',
-              my: 2,
-            }}
-          >
-            <Typography component="h1" variant="h5">
-              Reset password your
+      <AuthShell
+        role="jobSeeker"
+        mode="login"
+        showModeTabs={false}
+        title="Choose a new password"
+        subtitle="Create a strong password with at least 8 characters to secure your Imyanya account."
+        footer={
+          <Typography variant="body2" color="text.secondary" align="center">
+            <Typography
+              component={Link}
+              to={`/${ROUTES.AUTH.LOGIN}`}
+              variant="body2"
+              sx={{
+                color: 'primary.main',
+                fontWeight: 700,
+                textDecoration: 'none',
+                '&:hover': { textDecoration: 'underline' },
+              }}
+            >
+              Return to sign in
             </Typography>
-          </Box>
+          </Typography>
+        }
+      >
+        {errorMessage && (
+          <Alert severity="error" sx={{ mb: 2.5, borderRadius: 2 }}>
+            <AlertTitle>Reset failed</AlertTitle>
+            {errorMessage}
+          </Alert>
+        )}
 
-          {/* Start: Error alert here */}
-          {errorMessage && (
-            <Box>
-              <Alert severity="error">
-                <AlertTitle>Failed</AlertTitle>
-                {errorMessage}
-              </Alert>
-            </Box>
-          )}
-          {/* End: Error alert here */}
-
-          <Box sx={{ mt: 4 }}>
-            <ResetPasswordForm
-              handleResetPassword={handleResetPassword}
-              serverErrors={serverErrors}
-            />
-          </Box>
-        </Card>
-      </Container>
-
-      {/* Start: full screen loading */}
+        <Box>
+          <ResetPasswordForm
+            handleResetPassword={handleResetPassword}
+            serverErrors={serverErrors}
+          />
+        </Box>
+      </AuthShell>
       {isFullScreenLoading && <BackdropLoading />}
-      {/* End: full screen loading */}
     </>
   );
 };

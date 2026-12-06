@@ -2,7 +2,7 @@ import React from 'react';
 import { useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import dayjs from 'dayjs';
-import { Box, Card, Chip, Divider, Skeleton, Stack, Tooltip, Typography } from '@mui/material';
+import { Box, Card, Divider, Skeleton, Stack, Tooltip, Typography } from '@mui/material';
 import { useTheme } from '@mui/material/styles';
 import Moment from 'react-moment';
 
@@ -11,7 +11,6 @@ import {
   faCalendarDays,
   faCircleDollarToSlot,
   faLocationDot,
-  faFire,
   faBolt,
   faClock,
   faEye,
@@ -63,6 +62,7 @@ const JobPost = ({
   const nav = useNavigate();
   const { allConfig } = useSelector((state) => state.config);
   const theme = useTheme();
+  const isDark = theme.palette.mode === 'dark';
   const jobDetailPath = slug ? `/${formatRoute(ROUTES.JOB_SEEKER.JOB_DETAIL, slug)}` : null;
   const companyProfilePath = companySlug ? `/companies/${companySlug}` : null;
   const hasCustomSelect = typeof onSelect === 'function';
@@ -136,133 +136,127 @@ const JobPost = ({
             onKeyDown: isInteractive ? handleCardKeyDown : undefined,
           })}
       sx={{
-        boxShadow: 0,
+        boxShadow: 'none',
         cursor: isInteractive ? 'pointer' : 'default',
         px: 2,
         pt: 2,
-        pb: 1,
-        transition: 'all 0.3s ease',
+        pb: 1.25,
+        height: '100%',
+        display: 'flex',
+        flexDirection: 'column',
+        justifyContent: 'space-between',
+        transition: 'border-color 0.2s ease, background-color 0.2s ease',
         borderRadius: 2,
-        border: `1px solid ${theme.palette.divider}`,
+        border: '1px solid',
+        borderColor: isUrgent ? 'warning.main' : 'divider',
+        bgcolor: 'background.paper',
         position: 'relative',
-        overflow: 'hidden',
         textDecoration: 'none',
         color: 'inherit',
-        ...(isUrgent && {
-          borderLeft: 'none',
-          backgroundColor: theme.palette.secondary.background,
-          '&::before': {
-            content: '""',
-            position: 'absolute',
-            left: 0,
-            top: 0,
-            bottom: 0,
-            width: '4px',
-            background: theme.palette.secondary.main,
-            borderRadius: '4px',
-            boxShadow: `0 0 8px ${theme.palette.secondary.main}40`,
-          },
-        }),
-        ...(!isUrgent && {
-          '&::before': {
-            content: '""',
-            position: 'absolute',
-            left: 0,
-            top: 0,
-            bottom: 0,
-            width: '4px',
-            background: 'linear-gradient(180deg, #441da0 0%, #8b5cf6 100%)',
-            borderRadius: '4px',
-            opacity: 0.3,
-            transition: 'opacity 0.3s ease',
-          },
-        }),
         ...(isInteractive && {
           '&:hover': {
-            transform: 'translateY(-2px)',
-            boxShadow: theme.customShadows.glow,
-            '&::before': {
-              opacity: 1,
-            },
-            ...(isUrgent
-              ? {
-                  borderColor: theme.palette.secondary.main,
-                  borderLeft: 'none',
-                  backgroundColor: theme.palette.secondary.backgroundHover,
-                }
-              : {
-                  borderColor: theme.palette.primary.main,
-                }),
+            borderColor: isUrgent ? 'warning.main' : 'primary.main',
+            bgcolor: isDark ? 'rgba(148, 163, 184, 0.04)' : '#fafafe',
+          },
+          '&:focus-visible': {
+            outline: `2px solid ${theme.palette.primary.main}`,
+            outlineOffset: 2,
           },
         }),
       }}
     >
-      {isHot && (
-        <Tooltip title="Hot" placement="top">
-          <Box
-            sx={{
-              position: 'absolute',
-              top: 5,
-              right: 6,
-              display: 'flex',
-              alignItems: 'center',
-              gap: '4px',
-              backgroundImage:
-                'linear-gradient(135deg, #ff3b3b 0%, #ff6b6b 60%, #ff9800 100%)',
-              padding: '4px 8px',
-              borderRadius: '999px',
-              boxShadow: '0 4px 12px -4px rgba(255, 59, 59, 0.55)',
-              zIndex: 1,
-            }}
+      <Box>
+        {(isHot || isUrgent || categoryLabel) && (
+          <Stack
+            direction="row"
+            spacing={1}
+            alignItems="center"
+            justifyContent="space-between"
+            sx={{ mb: 1 }}
           >
-            <FontAwesomeIcon
-              icon={faFire}
-              style={{
-                fontSize: '14px',
-                color: '#ffffff',
-              }}
-            />
             <Typography
+              variant="caption"
+              noWrap
               sx={{
-                fontSize: '12px',
-                color: '#ffffff',
-                fontWeight: 700,
-                lineHeight: 1,
+                fontFamily: "'JetBrains Mono', monospace",
+                fontWeight: 600,
+                fontSize: 10.5,
+                letterSpacing: '0.06em',
+                textTransform: 'uppercase',
+                color: hasExternalLink
+                  ? isDark
+                    ? '#2dd4bf'
+                    : '#0f766e'
+                  : 'primary.main',
+                minWidth: 0,
               }}
             >
-              HOT
+              {categoryLabel || 'Open Vacancy'}
             </Typography>
-          </Box>
-        </Tooltip>
-      )}
+            {(isUrgent || isHot) && (
+              <Stack direction="row" spacing={1} alignItems="center" flexShrink={0}>
+                {isUrgent && (
+                  <Typography
+                    variant="caption"
+                    sx={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: 0.4,
+                      fontFamily: "'JetBrains Mono', monospace",
+                      fontWeight: 700,
+                      fontSize: 10.5,
+                      letterSpacing: '0.05em',
+                      textTransform: 'uppercase',
+                      color: isDark ? '#fbbf24' : '#b45309',
+                    }}
+                  >
+                    <FontAwesomeIcon icon={faBolt} />
+                    Urgent
+                  </Typography>
+                )}
+                {isHot && (
+                  <Typography
+                    variant="caption"
+                    sx={{
+                      fontFamily: "'JetBrains Mono', monospace",
+                      fontWeight: 700,
+                      fontSize: 10.5,
+                      letterSpacing: '0.05em',
+                      textTransform: 'uppercase',
+                      color: isDark ? '#fca5a5' : '#b91c1c',
+                    }}
+                  >
+                    Featured
+                  </Typography>
+                )}
+              </Stack>
+            )}
+          </Stack>
+        )}
 
-      <Stack direction="row" spacing={2} alignItems="center">
-        <Stack sx={{ flexShrink: 0 }}>
-          <Box sx={{ position: 'relative' }}>
+        <Stack direction="row" spacing={1.75} alignItems="center">
+          <Stack sx={{ flexShrink: 0 }}>
             {activeLogoSrc ? (
               <Box
                 sx={{
-                  width: 65,
-                  height: 65,
-                  border: 1,
-                  borderRadius: 2,
-                  borderColor: theme.palette.divider,
-                  p: 0.75,
-                  backgroundColor: theme.palette.common.white,
+                  width: 56,
+                  height: 56,
+                  border: '1px solid',
+                  borderRadius: 1.5,
+                  borderColor: 'divider',
+                  p: 0.6,
+                  backgroundColor: '#ffffff',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
                   overflow: 'hidden',
-                  transition: 'transform 0.2s ease',
-                  '&:hover': {
-                    transform: 'scale(1.05)',
-                  },
                 }}
               >
                 <Box
                   component="img"
                   src={activeLogoSrc}
                   alt={companyName || jobName || 'Employer logo'}
+                  referrerPolicy="no-referrer"
                   loading="lazy"
                   onError={() => setLogoAttempt((prev) => prev + 1)}
                   sx={{
@@ -275,287 +269,235 @@ const JobPost = ({
             ) : (
               <Box
                 sx={{
-                  width: 65,
-                  height: 65,
-                  border: 1,
-                  borderRadius: 2,
-                  borderColor: theme.palette.divider,
-                  p: 1,
-                  background: `linear-gradient(135deg, ${theme.palette.primary.main} 0%, ${theme.palette.secondary.main} 100%)`,
+                  width: 56,
+                  height: 56,
+                  border: '1px solid',
+                  borderRadius: 1.5,
+                  borderColor: 'divider',
+                  bgcolor: isDark ? '#2e1065' : '#441da0',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  color: theme.palette.common.white,
+                  color: '#ffffff',
+                  fontFamily: "'Bricolage Grotesque', sans-serif",
                   fontWeight: 800,
-                  letterSpacing: 0.5,
-                  transition: 'transform 0.2s ease',
-                  '&:hover': {
-                    transform: 'scale(1.05)',
-                  },
+                  fontSize: 17,
+                  letterSpacing: 0.4,
                 }}
               >
                 {getCompanyInitials(companyName)}
               </Box>
             )}
-            {isUrgent && (
-              <Tooltip title="Urgent Hiring" placement="top">
-                <Box
-                  sx={{
-                    position: 'absolute',
-                    top: -6,
-                    left: -6,
-                    backgroundColor: theme.palette.background.paper,
-                    borderRadius: '50%',
-                    width: 20,
-                    height: 20,
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    boxShadow: theme.customShadows.small,
-                    zIndex: 1,
-                  }}
-                >
-                  <FontAwesomeIcon
-                    icon={faBolt}
-                    style={{
-                      fontSize: '12px',
-                      color: theme.palette.warning.main,
-                    }}
-                  />
-                </Box>
-              </Tooltip>
-            )}
-          </Box>
-        </Stack>
-        <Stack
-          spacing={0.5}
-          sx={{ flex: 1, minWidth: 0 }}
-        >
-          <Stack
-            direction="row"
-            alignItems="center"
-            style={{ overflow: 'hidden' }}
-            spacing={1.25}
-          >
+          </Stack>
+          <Stack spacing={0.35} sx={{ flex: 1, minWidth: 0 }}>
             <Tooltip followCursor title={jobName}>
               <Typography
-                variant="subtitle2"
+                variant="subtitle1"
                 sx={{
-                  fontSize: 14,
-                  fontWeight: 600,
-                  fontFamily: 'Open Sans',
-                  color: theme.palette.text.primary,
+                  fontFamily: "'Bricolage Grotesque', sans-serif",
+                  fontSize: 15.5,
+                  fontWeight: 700,
+                  lineHeight: 1.28,
+                  color: 'text.primary',
                 }}
                 noWrap
-                style={{
-                  textOverflow: 'ellipsis',
-                }}
-                flex={1}
               >
                 {jobName}
               </Typography>
             </Tooltip>
-          </Stack>
-          <Tooltip followCursor title={companyProfilePath ? `${companyName} — View organisation profile` : companyName}>
-            <Typography
-              variant="subtitle2"
-              role={companyProfilePath ? 'button' : undefined}
-              tabIndex={companyProfilePath ? 0 : undefined}
-              onClick={companyProfilePath ? handleOpenCompany : undefined}
-              onKeyDown={
+            <Tooltip
+              followCursor
+              title={
                 companyProfilePath
-                  ? (e) => {
-                      if (e.key === 'Enter' || e.key === ' ') {
-                        handleOpenCompany(e);
-                      }
-                    }
-                  : undefined
+                  ? `${companyName} — View organisation profile`
+                  : companyName
               }
-              sx={{
-                whiteSpace: 'nowrap',
-                overflow: 'hidden',
-                textOverflow: 'ellipsis',
-                fontSize: 13,
-                color: companyProfilePath ? theme.palette.primary.main : theme.palette.text.secondary,
-                fontWeight: companyProfilePath ? 600 : 500,
-                cursor: companyProfilePath ? 'pointer' : 'inherit',
-                '&:hover': companyProfilePath ? { textDecoration: 'underline' } : undefined,
-              }}
             >
-              {companyName}
-            </Typography>
-          </Tooltip>
-          {categoryLabel && (
-            <Chip
-              label={categoryLabel}
-              size="small"
-              variant="outlined"
-              color="primary"
-              sx={{
-                alignSelf: 'flex-start',
-                height: 22,
-                mt: 0.25,
-                '& .MuiChip-label': {
-                  px: 1,
-                  fontSize: 11,
-                  fontWeight: 600,
-                },
-              }}
-            />
-          )}
+              <Typography
+                variant="body2"
+                role={companyProfilePath ? 'button' : undefined}
+                tabIndex={companyProfilePath ? 0 : undefined}
+                onClick={companyProfilePath ? handleOpenCompany : undefined}
+                onKeyDown={
+                  companyProfilePath
+                    ? (e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          handleOpenCompany(e);
+                        }
+                      }
+                    : undefined
+                }
+                sx={{
+                  whiteSpace: 'nowrap',
+                  overflow: 'hidden',
+                  textOverflow: 'ellipsis',
+                  fontSize: 13,
+                  color: companyProfilePath ? 'primary.main' : 'text.secondary',
+                  fontWeight: companyProfilePath ? 600 : 500,
+                  cursor: companyProfilePath ? 'pointer' : 'inherit',
+                  '&:hover': companyProfilePath
+                    ? { textDecoration: 'underline' }
+                    : undefined,
+                }}
+              >
+                {companyName}
+              </Typography>
+            </Tooltip>
+          </Stack>
         </Stack>
-      </Stack>
 
-      <Stack
-        direction="row"
-        spacing={1.5}
-        useFlexGap
-        flexWrap="wrap"
-        sx={{ mt: 2, rowGap: 0.75 }}
-        justifyContent="flex-start"
-      >
-        <Box
-          sx={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: 0.8,
-            color: theme.palette.text.secondary,
-          }}
+        <Stack
+          direction="row"
+          spacing={1.5}
+          useFlexGap
+          flexWrap="wrap"
+          sx={{ mt: 1.75, rowGap: 0.75, fontVariantNumeric: 'tabular-nums' }}
+          justifyContent="flex-start"
         >
-          <FontAwesomeIcon icon={faCircleDollarToSlot} color={theme.palette.primary.main} />
-          <Typography sx={{ fontWeight: 500, fontSize: 13 }} variant="body2">
-            {salaryLabel || salaryString(salaryMin, salaryMax)}
-          </Typography>
-        </Box>
-        <Box
-          sx={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: 0.8,
-            color: theme.palette.text.secondary,
-          }}
-        >
-          <FontAwesomeIcon icon={faLocationDot} color={theme.palette.primary.main} />
-          <Typography sx={{ fontWeight: 500, fontSize: 13 }} variant="body2">
-            {locationLabel || allConfig?.cityDict?.[cityId] || (
-              <span style={{ fontStyle: 'italic', color: theme.palette.text.disabled }}>
-                Not updated
-              </span>
-            )}
-          </Typography>
-        </Box>
-        <Box
-          sx={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: 0.8,
-            color: theme.palette.text.secondary,
-          }}
-        >
-          <FontAwesomeIcon icon={faCalendarDays} color={theme.palette.primary.main} />
-          <Typography sx={{ fontWeight: 500, fontSize: 13 }} variant="body2">
-            {deadlineText}
-          </Typography>
-        </Box>
-      </Stack>
-
-      <Divider sx={{ mt: 1, mb: 0.75, borderColor: theme.palette.divider }} />
-
-      <Box sx={{ display: 'flex', justifyContent: typeof viewsCount === 'number' ? 'space-between' : 'flex-end', alignItems: 'center', gap: 1 }}>
-        {typeof viewsCount === 'number' && (
           <Box
             sx={{
               display: 'flex',
               alignItems: 'center',
-              gap: 0.6,
-              color: theme.palette.text.secondary,
+              gap: 0.65,
+              color: 'text.primary',
             }}
           >
             <FontAwesomeIcon
-              icon={faEye}
+              icon={faCircleDollarToSlot}
+              style={{ opacity: 0.75 }}
+              color={theme.palette.primary.main}
+            />
+            <Typography sx={{ fontWeight: 600, fontSize: 12.5 }} variant="body2">
+              {salaryLabel || salaryString(salaryMin, salaryMax)}
+            </Typography>
+          </Box>
+          <Box
+            sx={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: 0.65,
+              color: 'text.secondary',
+            }}
+          >
+            <FontAwesomeIcon
+              icon={faLocationDot}
+              style={{ opacity: 0.7 }}
+              color={theme.palette.text.secondary}
+            />
+            <Typography sx={{ fontWeight: 500, fontSize: 12.5 }} variant="body2">
+              {locationLabel || allConfig?.cityDict?.[cityId] || 'Rwanda'}
+            </Typography>
+          </Box>
+          <Box
+            sx={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: 0.65,
+              color: 'text.secondary',
+            }}
+          >
+            <FontAwesomeIcon
+              icon={faCalendarDays}
+              style={{ opacity: 0.7 }}
+              color={theme.palette.text.secondary}
+            />
+            <Typography sx={{ fontWeight: 500, fontSize: 12.5 }} variant="body2">
+              {deadlineText}
+            </Typography>
+          </Box>
+        </Stack>
+      </Box>
+
+      <Box>
+        <Divider sx={{ mt: 1.5, mb: 0.9, borderColor: 'divider' }} />
+
+        <Box
+          sx={{
+            display: 'flex',
+            justifyContent: typeof viewsCount === 'number' ? 'space-between' : 'flex-end',
+            alignItems: 'center',
+            gap: 1,
+          }}
+        >
+          {typeof viewsCount === 'number' && (
+            <Box
+              sx={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: 0.6,
+                color: 'text.secondary',
+              }}
+            >
+              <FontAwesomeIcon
+                icon={faEye}
+                style={{ fontSize: '12px' }}
+                color={theme.palette.text.disabled}
+              />
+              <Typography
+                variant="caption"
+                sx={{
+                  fontWeight: 600,
+                  fontSize: 12,
+                  color: 'text.secondary',
+                  fontVariantNumeric: 'tabular-nums',
+                }}
+              >
+                {viewsCount} {viewsCount === 1 ? 'view' : 'views'}
+              </Typography>
+            </Box>
+          )}
+          <Box
+            sx={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: 0.65,
+              color: 'text.secondary',
+            }}
+          >
+            <FontAwesomeIcon
+              icon={faClock}
               style={{ fontSize: '12px' }}
               color={theme.palette.text.disabled}
             />
             <Typography
-              variant="caption"
               sx={{
-                fontWeight: 600,
+                fontWeight: 500,
                 fontSize: 12,
-                color: theme.palette.text.secondary,
-                fontVariantNumeric: 'tabular-nums',
+                color: 'text.secondary',
               }}
+              variant="body2"
             >
-              {viewsCount} {viewsCount === 1 ? 'view' : 'views'}
+              {metaLabel ||
+                (deadline ? (
+                  <>
+                    Expires in <Moment fromNow ago>{deadline}</Moment>
+                  </>
+                ) : (
+                  'Open now'
+                ))}
             </Typography>
           </Box>
-        )}
-        <Box
-          sx={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: 0.8,
-            color: theme.palette.text.secondary,
-          }}
-        >
-          <FontAwesomeIcon
-            icon={faClock}
-            style={{ fontSize: '14px' }}
-            color={theme.palette.text.disabled}
-          />
-          <Typography
-            sx={{
-              fontWeight: 500,
-              fontSize: 13,
-              color: theme.palette.text.secondary,
-            }}
-            variant="body2"
-          >
-            {metaLabel || (deadline ? (
-              <>
-                Expires in <Moment fromNow ago>{deadline}</Moment>
-              </>
-            ) : 'Open now')}
-          </Typography>
         </Box>
       </Box>
-
     </Card>
   );
 };
 
 const Loading = () => (
-  <>
-    <Card sx={{ p: 1, boxShadow: 0 }}>
-      <Stack direction="row" spacing={1}>
-        <Box>
-          <Skeleton variant="rounded" width={60} height={60} />
-        </Box>
-        <Box flex={1}>
-          <Typography variant="subtitle2" sx={{ fontSize: 15 }} gutterBottom>
-            <Skeleton height={30} />
-          </Typography>
-          <Typography variant="subtitle2" color="gray">
-            <Skeleton />
-          </Typography>
-        </Box>
-        <Box>
-          <Skeleton height={30} width={60} />
-        </Box>
-      </Stack>
-      <Stack
-        direction="row"
-        spacing={1}
-        sx={{ mt: 0.75 }}
-        justifyContent="space-between"
-      >
-        <Stack direction="row" spacing={1} justifyContent="space-between">
-          <Skeleton width={80} />
-          <Skeleton width={80} />
-          <Skeleton width={80} />
-        </Stack>
-      </Stack>
-    </Card>
-  </>
+  <Card variant="outlined" sx={{ p: 2, boxShadow: 'none', borderRadius: 2 }}>
+    <Stack direction="row" spacing={1.75} alignItems="center">
+      <Skeleton variant="rounded" width={56} height={56} />
+      <Box flex={1}>
+        <Skeleton height={24} width="80%" />
+        <Skeleton height={18} width="55%" />
+      </Box>
+    </Stack>
+    <Stack direction="row" spacing={1.5} sx={{ mt: 2 }}>
+      <Skeleton width={90} height={18} />
+      <Skeleton width={80} height={18} />
+      <Skeleton width={80} height={18} />
+    </Stack>
+  </Card>
 );
 
 JobPost.Loading = Loading;

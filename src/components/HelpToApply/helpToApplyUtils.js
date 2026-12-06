@@ -142,6 +142,24 @@ export const validateProofFile = (file) => {
   return { valid: true };
 };
 
+export const PAY_FIRST_HIGHLIGHTS = [
+  {
+    id: 'priority',
+    title: 'Priority Queue & Same-Day Action',
+    detail: 'Confirmed MoMo Pay 156833 orders move straight to our active desk for same-day CV, letter, or submission handling.',
+  },
+  {
+    id: 'tailored',
+    title: 'Tailored to Rwanda Employers',
+    detail: 'We match job criteria, format clean Word/PDF attachments, and include 1 free revision round.',
+  },
+  {
+    id: 'guaranteed-reply',
+    title: 'Do Not Inbox Without Payment',
+    detail: 'Entering our inbox (email or WhatsApp) for help applying without paying first is not allowed — unpaid messages receive zero reply.',
+  },
+];
+
 export const validatePaymentProofSubmission = ({
   isQuoteOnly = false,
   paymentMethod = "mtn-momo",
@@ -150,6 +168,7 @@ export const validatePaymentProofSubmission = ({
   payerEmail = "",
   txId = "",
   proofFile = null,
+  confirmedPaid = true,
 } = {}) => {
   if (isQuoteOnly) {
     return { valid: true, errors: {} };
@@ -180,8 +199,13 @@ export const validatePaymentProofSubmission = ({
     const hasProof = Boolean(proofFile) || cleanTxId.length >= 4;
     if (!hasProof) {
       errors.proof =
-        "Attach your payment screenshot OR enter your MoMo Pay 156833 / transfer Transaction ID. We only reply to who paid.";
+        "Do NOT enter our inbox without paying first. Attach your payment screenshot OR MoMo Pay 156833 Transaction ID — unpaid requests receive zero reply.";
     }
+  }
+
+  if (confirmedPaid === false) {
+    errors.confirmedPaid =
+      "Payment is required BEFORE entering our inbox. Pay via MoMo Pay 156833 / 0789 690 247 first and tick the box.";
   }
 
   return {

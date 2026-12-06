@@ -7,7 +7,12 @@ import {
   TextRun,
 } from 'docx';
 
-const ACCENT = '1A73E8';
+const DEFAULT_ACCENT = '1A73E8';
+
+const normalizeHex = (value) => {
+  const clean = String(value || '').replace(/^#/, '').trim();
+  return /^[0-9a-fA-F]{6}$/.test(clean) ? clean.toUpperCase() : DEFAULT_ACCENT;
+};
 
 const trimLines = (text) =>
   String(text || '')
@@ -15,11 +20,11 @@ const trimLines = (text) =>
     .map((line) => line.trim())
     .filter(Boolean);
 
-const sectionHeading = (text) =>
+const sectionHeading = (text, accent = DEFAULT_ACCENT) =>
   new Paragraph({
     heading: HeadingLevel.HEADING_2,
     spacing: { before: 240, after: 120 },
-    children: [new TextRun({ text, bold: true, color: ACCENT, size: 28 })],
+    children: [new TextRun({ text, bold: true, color: accent, size: 28 })],
   });
 
 const bodyPara = (text, { bold = false, italic = false } = {}) =>
@@ -37,6 +42,7 @@ const bullet = (text) =>
 
 // Builds a clean, ATS-friendly one-column CV. Pure data in, Document out.
 export const buildCvDocument = (data = {}) => {
+  const accent = normalizeHex(data.accentHex);
   const fullName = String(data.fullName || 'My CV').trim();
   const contactBits = [data.email, data.phone, data.address]
     .map((part) => String(part || '').trim())
@@ -59,7 +65,7 @@ export const buildCvDocument = (data = {}) => {
           new TextRun({
             text: String(data.title).trim(),
             bold: true,
-            color: ACCENT,
+            color: accent,
             size: 26,
           }),
         ],
@@ -95,7 +101,7 @@ export const buildCvDocument = (data = {}) => {
   }
 
   if (String(data.summary || '').trim()) {
-    children.push(sectionHeading('Professional Summary'));
+    children.push(sectionHeading('Professional Summary', accent));
     children.push(bodyPara(String(data.summary).trim()));
   }
 
@@ -103,7 +109,7 @@ export const buildCvDocument = (data = {}) => {
     (item) => item && (item.jobTitle || item.employer || item.details)
   );
   if (experience.length > 0) {
-    children.push(sectionHeading('Work Experience'));
+    children.push(sectionHeading('Work Experience', accent));
     for (const item of experience) {
       const headBits = [item.jobTitle, item.employer].map((part) => String(part || '').trim()).filter(Boolean);
       const dateBits = [item.start, item.current ? 'Present' : item.end]
@@ -119,7 +125,7 @@ export const buildCvDocument = (data = {}) => {
     (item) => item && (item.degree || item.school || item.year)
   );
   if (education.length > 0) {
-    children.push(sectionHeading('Education'));
+    children.push(sectionHeading('Education', accent));
     for (const item of education) {
       const line = [item.degree, item.school, item.year]
         .map((part) => String(part || '').trim())
@@ -136,7 +142,7 @@ export const buildCvDocument = (data = {}) => {
         .map((skill) => skill.trim())
         .filter(Boolean);
   if (skills.length > 0) {
-    children.push(sectionHeading('Skills'));
+    children.push(sectionHeading('Skills', accent));
     children.push(bodyPara(skills.join('  •  ')));
   }
 
@@ -144,7 +150,7 @@ export const buildCvDocument = (data = {}) => {
     (item) => item && (item.name || item.level)
   );
   if (languages.length > 0) {
-    children.push(sectionHeading('Languages'));
+    children.push(sectionHeading('Languages', accent));
     for (const item of languages) {
       const line = [item.name, item.level].filter(Boolean).join(' — ');
       if (line) children.push(bullet(line));
@@ -155,7 +161,7 @@ export const buildCvDocument = (data = {}) => {
     (item) => item && (item.name || item.issuer || item.year)
   );
   if (certificates.length > 0) {
-    children.push(sectionHeading('Certificates & Training'));
+    children.push(sectionHeading('Certificates & Training', accent));
     for (const item of certificates) {
       const line = [item.name, item.issuer, item.year].filter(Boolean).join(', ');
       if (line) children.push(bullet(line));
@@ -166,7 +172,7 @@ export const buildCvDocument = (data = {}) => {
     (item) => item && (item.name || item.phone || item.email)
   );
   if (referees.length > 0) {
-    children.push(sectionHeading('Referees'));
+    children.push(sectionHeading('Referees', accent));
     for (const item of referees) {
       const head = [item.name, item.position, item.organisation].filter(Boolean).join(', ');
       const contact = [item.phone, item.email].filter(Boolean).join('  |  ');

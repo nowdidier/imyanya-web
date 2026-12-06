@@ -77,11 +77,21 @@ const MomoPayQrCard = ({
           flexWrap="wrap"
         >
           <Stack direction="row" spacing={0.75} alignItems="center">
-            <QrCode2Icon sx={{ color: "#b45309", fontSize: 20 }} />
+            <QrCode2Icon
+              sx={{
+                color: (theme) =>
+                  theme.palette.mode === "dark" ? "#fbbf24" : "#b45309",
+                fontSize: 20,
+              }}
+            />
             <Typography
               variant={compact ? "subtitle2" : "subtitle1"}
               fontWeight={800}
-              sx={{ color: "#78350f" }}
+              sx={{
+                color: (theme) =>
+                  theme.palette.mode === "dark" ? "#fde68a" : "#78350f",
+                fontVariantNumeric: "tabular-nums",
+              }}
             >
               MoMo Pay {merchantId} &amp; QR ({helpPriceLabel(effectiveAmount)})
             </Typography>
@@ -102,14 +112,28 @@ const MomoPayQrCard = ({
                 fontSize: 12,
                 borderRadius: 1.5,
                 boxShadow: "none",
+                whiteSpace: "nowrap",
               }}
             >
               Abroad / Global
             </Button>
           ) : (
             <Stack direction="row" spacing={0.5} alignItems="center">
-              <PublicIcon sx={{ fontSize: 15, color: "#92400e" }} />
-              <Typography variant="caption" fontWeight={700} sx={{ color: "#92400e" }}>
+              <PublicIcon
+                sx={{
+                  fontSize: 15,
+                  color: (theme) =>
+                    theme.palette.mode === "dark" ? "#fcd34d" : "#92400e",
+                }}
+              />
+              <Typography
+                variant="caption"
+                fontWeight={700}
+                sx={{
+                  color: (theme) =>
+                    theme.palette.mode === "dark" ? "#fcd34d" : "#92400e",
+                }}
+              >
                 Abroad / Global supported
               </Typography>
             </Stack>
@@ -310,6 +334,25 @@ const MomoPayQrCard = ({
             </Alert>
           </>
         )}
+
+        <Typography
+          variant="caption"
+          sx={{
+            display: "block",
+            pt: 0.5,
+            borderTop: "1px dashed",
+            borderColor: (theme) =>
+              theme.palette.mode === "dark"
+                ? "rgba(251, 191, 36, 0.25)"
+                : "rgba(180, 83, 9, 0.22)",
+            color: (theme) =>
+              theme.palette.mode === "dark" ? "#fcd34d" : "#92400e",
+            fontWeight: 600,
+            lineHeight: 1.5,
+          }}
+        >
+          Priority &amp; Inbox Rule: Do NOT enter our inbox (email or WhatsApp) for help applying without paying Merchant {merchantId} first — unpaid requests receive zero reply.
+        </Typography>
       </Stack>
     </Paper>
   );

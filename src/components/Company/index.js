@@ -13,6 +13,7 @@ import {
   Skeleton,
   Stack,
   Typography,
+  useTheme,
 } from '@mui/material';
 import { LoadingButton } from '@mui/lab';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -20,8 +21,6 @@ import {
   faBriefcase,
   faFontAwesome,
   faMapLocation,
-  faUser,
-  faUsers,
 } from '@fortawesome/free-solid-svg-icons';
 import BookmarkIcon from '@mui/icons-material/Bookmark';
 import BookmarkBorderIcon from '@mui/icons-material/BookmarkBorder';
@@ -47,16 +46,16 @@ const FollowComponent = ({ slug, isFollowed }) => {
   const [isLoadingFollow, setIsLoadingFollow] = React.useState(false);
   const [followed, setFollowed] = React.useState(isFollowed);
 
-  const handleFollow = (slug) => {
-    const follow = async (slugCompany) => {
+  const handleFollow = (companySlug) => {
+    const follow = async () => {
       setIsLoadingFollow(true);
-     try {
-        const resData = await companyService.followCompany(slugCompany);
-        const isFollowed = resData.data.isFollowed;
+      try {
+        const resData = await companyService.followCompany(companySlug);
+        const nextFollowed = resData.data.isFollowed;
 
-        setFollowed(isFollowed);
+        setFollowed(nextFollowed);
         toastMessages.success(
-          isFollowed ? 'Follow successfully.' : 'Cancel follow successfully.'
+          nextFollowed ? 'Follow successfully.' : 'Cancel follow successfully.'
         );
       } catch (error) {
         errorHandling(error);
@@ -65,40 +64,38 @@ const FollowComponent = ({ slug, isFollowed }) => {
       }
     };
 
-    follow(slug);
+    follow();
   };
 
+  if (!isAuthenticated || currentUser?.roleName !== ROLES_NAME.JOB_SEEKER) {
+    return null;
+  }
+
   return (
-    <>
-      {isAuthenticated && currentUser?.roleName === ROLES_NAME.JOB_SEEKER && (
-        <Stack justifyContent="flex-end" sx={{ py: 1, px: 2, height: '100%' }}>
-          <LoadingButton
-            fullWidth
-            onClick={() => handleFollow(slug)}
-            startIcon={
-              followed ? (
-                <BookmarkIcon sx={{ color: 'common.white' }} />
-              ) : (
-                <BookmarkBorderIcon />
-              )
-            }
-            loading={isLoadingFollow}
-            loadingPosition="start"
-            variant={followed ? 'contained' : 'outlined'}
-            color="warning"
-            sx={{ textTransform: 'inherit' }}
-          >
-            <span>
-              {followed ? (
-                <span style={{ color: 'white' }}>Following</span>
-              ) : (
-                'Follow'
-              )}
-            </span>
-          </LoadingButton>
-        </Stack>
-      )}
-    </>
+    <LoadingButton
+      fullWidth
+      size="small"
+      onClick={() => handleFollow(slug)}
+      startIcon={
+        followed ? (
+          <BookmarkIcon sx={{ color: 'common.white' }} />
+        ) : (
+          <BookmarkBorderIcon />
+        )
+      }
+      loading={isLoadingFollow}
+      loadingPosition="start"
+      variant={followed ? 'contained' : 'outlined'}
+      color="primary"
+      sx={{
+        textTransform: 'none',
+        fontWeight: 700,
+        borderRadius: 1.5,
+        boxShadow: 'none',
+      }}
+    >
+      <span>{followed ? 'Following' : 'Follow'}</span>
+    </LoadingButton>
   );
 };
 
@@ -124,11 +121,13 @@ const Company = ({
   sourceName = '',
   isDirectory = false,
 }) => {
+  const theme = useTheme();
+  const isDark = theme.palette.mode === 'dark';
   const { allConfig } = useSelector((state) => state.config);
-  const { isAuthenticated, currentUser } = useSelector((state) => state.user);
   const [openGoogleProfile, setOpenGoogleProfile] = React.useState(false);
   const resolvedCity = allConfig?.cityDict?.[city] || cityName || '';
-  const resolvedSize = allConfig?.employeeSizeDict?.[employeeSize] || sizeName || '';
+  const resolvedSize =
+    allConfig?.employeeSizeDict?.[employeeSize] || sizeName || '';
 
   const logoCandidates = React.useMemo(() => {
     const primary = sanitizeEmployerLogoUrl(companyImageUrl);
@@ -137,6 +136,7 @@ const Company = ({
       (src, idx, arr) => Boolean(src) && arr.indexOf(src) === idx
     );
   }, [companyImageUrl, fallbackLogoUrl]);
+
   const [logoAttempt, setLogoAttempt] = React.useState(0);
   React.useEffect(() => {
     setLogoAttempt(0);
@@ -196,6 +196,7 @@ const Company = ({
       resolvedSize,
     ]
   );
+
   const initials = String(companyName || '')
     .split(' ')
     .filter(Boolean)
@@ -206,72 +207,52 @@ const Company = ({
 
   return (
     <Card
+      variant="outlined"
       sx={{
         p: 2,
         height: '100%',
-        position: 'relative',
-        overflow: 'hidden',
-        transition: 'all 0.3s ease-in-out',
-        '&:before': {
-          content: '""',
-          position: 'absolute',
-          top: 0,
-          left: 0,
-          right: 0,
-          height: 4,
-          background: 'linear-gradient(90deg, #441da0 0%, #6d28d9 50%, #ff9800 100%)',
-          opacity: 0,
-          transition: 'opacity 0.3s ease',
-        },
+        borderRadius: 2,
+        borderColor: 'divider',
+        bgcolor: 'background.paper',
+        boxShadow: 'none',
+        transition: 'border-color 0.2s ease, background-color 0.2s ease',
         '&:hover': {
-          borderColor: (theme) => theme.palette.primary.main,
-          transform: 'translateY(-4px)',
-          boxShadow: (theme) => theme.customShadows.glow,
-          '&:before': {
-            opacity: 1,
-          },
+          borderColor: 'primary.main',
+          bgcolor: isDark ? 'rgba(148, 163, 184, 0.04)' : '#fafafe',
         },
       }}
-      variant="outlined"
     >
       <Stack
-        sx={{
-          minHeight:
-            isAuthenticated && currentUser?.roleName === ROLES_NAME.JOB_SEEKER
-              ? 480
-              : 420,
-          height: '100%',
-        }}
+        sx={{ height: '100%' }}
         direction="column"
-        justifyContent={'space-between'}
+        justifyContent="space-between"
+        spacing={2}
       >
         <Box>
           <Box sx={{ position: 'relative' }}>
             <MuiImageCustom
               width="100%"
-              height={180}
+              height={148}
               fit="cover"
-              src={sanitizeCoverImageUrl(companyCoverImageUrl) || IMAGES.coverImageDefault}
+              src={
+                sanitizeCoverImageUrl(companyCoverImageUrl) ||
+                IMAGES.coverImageDefault
+              }
               sx={{
-                borderRadius: 2,
-                filter: 'brightness(0.9)',
+                borderRadius: 1.5,
+                filter: isDark ? 'brightness(0.85)' : 'brightness(0.95)',
               }}
-              duration={1500}
+              duration={1200}
             />
             <Box
-              sx={{
-                position: 'absolute',
-                bottom: -40,
-                left: 16,
-                width: 85,
-                height: 85,
-                transition: 'transform 0.3s ease',
-                '&:hover': {
-                  transform: 'scale(1.05)',
-                },
-              }}
               component={Link}
               to={`/companies/${slug}`}
+              sx={{
+                position: 'absolute',
+                bottom: -32,
+                left: 14,
+                display: 'inline-flex',
+              }}
             >
               {activeLogoSrc ? (
                 <Box
@@ -282,26 +263,28 @@ const Company = ({
                   loading="lazy"
                   onError={() => setLogoAttempt((prev) => prev + 1)}
                   sx={{
-                    width: 80,
-                    height: 80,
+                    width: 68,
+                    height: 68,
                     objectFit: 'contain',
-                    bgcolor: 'white',
-                    boxShadow: '0 4px 12px rgba(0,0,0,0.15)',
+                    bgcolor: '#ffffff',
+                    border: '1px solid',
+                    borderColor: 'divider',
                     p: 0.75,
-                    borderRadius: 3,
+                    borderRadius: 1.5,
                   }}
                 />
               ) : (
                 <Avatar
                   sx={{
-                    width: 80,
-                    height: 80,
+                    width: 68,
+                    height: 68,
                     bgcolor: 'primary.main',
-                    color: 'white',
+                    color: '#ffffff',
                     fontWeight: 700,
-                    fontSize: 28,
-                    boxShadow: '0 4px 12px rgba(0,0,0,0.15)',
-                    borderRadius: 3,
+                    fontSize: 22,
+                    border: '2px solid',
+                    borderColor: 'background.paper',
+                    borderRadius: 1.5,
                   }}
                   variant="rounded"
                 >
@@ -309,120 +292,88 @@ const Company = ({
                 </Avatar>
               )}
             </Box>
-            {effectiveSignedUp ? (
-              <Box
-                sx={{
-                  position: 'absolute',
-                  top: 12,
-                  right: 12,
-                  bgcolor: 'rgba(255,255,255,0.92)',
-                  borderRadius: 2,
-                  px: 1.5,
-                  py: 0.5,
-                }}
-              >
-                <Typography variant="caption" sx={{ fontWeight: 600, color: 'text.primary' }}>
-                  <FontAwesomeIcon
-                    icon={faUsers}
-                    style={{ marginRight: 4 }}
-                  />
-                  {followNumber || 0} followers
-                </Typography>
-              </Box>
-            ) : (
-              <Box
-                sx={{
-                  position: 'absolute',
-                  top: 12,
-                  right: 12,
-                  bgcolor: 'rgba(19,115,51,0.92)',
-                  color: 'white',
-                  borderRadius: 2,
-                  px: 1.5,
-                  py: 0.5,
-                }}
-              >
-                <Typography variant="caption" sx={{ fontWeight: 700 }}>
-                  {isOpenSourceSynced ? sourceName || 'Verified Open Source' : 'Hiring Employer'}
-                </Typography>
-              </Box>
-            )}
           </Box>
 
-          <Box sx={{ p: 2, pt: 5, width: '100%' }}>
-            <Box mb={2}>
-              <Typography
-                variant="h6"
-                component={Link}
-                to={`/companies/${slug}`}
-                sx={{
-                  textDecoration: 'none',
-                  color: 'inherit',
-                  fontWeight: 600,
-                  transition: 'color 0.2s ease',
-                  '&:hover': {
-                    color: (theme) => theme.palette.primary.main,
-                  },
-                }}
-              >
-                {companyName.substr(0, 55)}
-                {companyName.length > 55 && '...'}
-                {(effectiveSignedUp || isOpenSourceSynced) && (
-                  <VerifiedIcon
-                    sx={{
-                      fontSize: 20,
-                      color: 'success.main',
-                      ml: 0.75,
-                      verticalAlign: 'text-bottom',
-                    }}
-                    titleAccess={
-                      effectiveSignedUp
-                        ? 'Signed-up employer on Imyanya'
-                        : 'Verified organisation posting open-source jobs'
-                    }
-                  />
-                )}
-              </Typography>
-            </Box>
+          <Box sx={{ pt: 5.25, px: 0.5 }}>
+            <Typography
+              variant="h6"
+              component={Link}
+              to={`/companies/${slug}`}
+              sx={{
+                display: 'block',
+                textDecoration: 'none',
+                color: 'text.primary',
+                fontFamily: "'Bricolage Grotesque', sans-serif",
+                fontWeight: 700,
+                fontSize: 17.5,
+                lineHeight: 1.3,
+                mb: 0.5,
+                '&:hover': {
+                  color: 'primary.main',
+                },
+              }}
+            >
+              {companyName?.slice(0, 58)}
+              {companyName?.length > 58 ? '…' : ''}
+              {(effectiveSignedUp || isOpenSourceSynced) && (
+                <VerifiedIcon
+                  sx={{
+                    fontSize: 18,
+                    color: 'success.main',
+                    ml: 0.65,
+                    verticalAlign: 'text-bottom',
+                  }}
+                  titleAccess={
+                    effectiveSignedUp
+                      ? 'Signed-up employer on Imyanya'
+                      : 'Verified organisation posting open-source jobs'
+                  }
+                />
+              )}
+            </Typography>
 
-            <Stack spacing={1.5}>
-              <Typography variant="body2" sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+            <Typography
+              variant="caption"
+              color="text.secondary"
+              sx={{
+                display: 'block',
+                fontFamily: "'JetBrains Mono', monospace",
+                fontSize: 11,
+                letterSpacing: '0.02em',
+                mb: 1.5,
+              }}
+            >
+              {effectiveSignedUp
+                ? `${followNumber || 0} followers`
+                : isOpenSourceSynced
+                  ? sourceName || 'Open-Source Feed'
+                  : 'Rwanda Employer'}
+              {resolvedSize ? ` · ${resolvedSize}` : ''}
+            </Typography>
+
+            <Stack spacing={0.9}>
+              <Typography
+                variant="body2"
+                color="text.secondary"
+                sx={{ display: 'flex', alignItems: 'center', gap: 1 }}
+              >
                 <FontAwesomeIcon
                   icon={faFontAwesome}
-                  style={{ width: 16 }}
-                  sx={{ color: 'grey.600' }}
+                  style={{ width: 14, opacity: 0.7 }}
                 />
-                {fieldOperation || (
-                  <span style={{ color: '#9e9e9e', fontStyle: 'italic', fontSize: 13 }}>
-                    Verified employer
-                  </span>
-                )}
+                <span>{fieldOperation || 'Operating Business in Rwanda'}</span>
               </Typography>
 
-              <Typography variant="body2" sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+              <Typography
+                variant="body2"
+                color="text.secondary"
+                sx={{ display: 'flex', alignItems: 'center', gap: 1 }}
+              >
                 <FontAwesomeIcon
                   icon={faMapLocation}
-                  style={{ width: 16 }}
-                  sx={{ color: 'grey.600' }}
+                  style={{ width: 14, opacity: 0.7 }}
                 />
-                {resolvedCity || (
-                  <span style={{ color: '#9e9e9e', fontStyle: 'italic', fontSize: 13 }}>
-                    Rwanda / Remote
-                  </span>
-                )}
-              </Typography>
-
-              <Typography variant="body2" sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                <FontAwesomeIcon
-                  icon={faUser}
-                  style={{ width: 16 }}
-                  sx={{ color: 'grey.600' }}
-                />
-                {resolvedSize || (
-                  <span style={{ color: '#9e9e9e', fontStyle: 'italic', fontSize: 13 }}>
-                    Hiring team
-                  </span>
-                )}
+                <span>{resolvedCity || 'Rwanda / Remote'}</span>
               </Typography>
 
               <Typography
@@ -432,42 +383,40 @@ const Company = ({
                   alignItems: 'center',
                   gap: 1,
                   color: 'primary.main',
-                  fontWeight: 600,
+                  fontWeight: 700,
+                  fontVariantNumeric: 'tabular-nums',
                 }}
               >
-                <FontAwesomeIcon
-                  icon={faBriefcase}
-                  style={{ width: 16 }}
-                  sx={{ color: 'primary.main' }}
-                />
-                {Number(jobPostNumber || 0) > 0
-                  ? `${jobPostNumber} open role${Number(jobPostNumber) === 1 ? '' : 's'}`
-                  : 'Signed up on Imyanya'}
+                <FontAwesomeIcon icon={faBriefcase} style={{ width: 14 }} />
+                <span>
+                  {Number(jobPostNumber || 0) > 0
+                    ? `${jobPostNumber} open role${Number(jobPostNumber) === 1 ? '' : 's'}`
+                    : 'Registered & operating in Rwanda'}
+                </span>
               </Typography>
             </Stack>
           </Box>
         </Box>
 
-        <Stack justifyContent="flex-end" spacing={1} sx={{ py: 1, px: 2 }}>
+        <Stack spacing={1} sx={{ pt: 1, borderTop: '1px solid', borderColor: 'divider' }}>
           <Button
             type="button"
             fullWidth
             variant="outlined"
             size="small"
-            startIcon={<TravelExploreIcon sx={{ fontSize: 17 }} />}
+            startIcon={<TravelExploreIcon sx={{ fontSize: 16 }} />}
             onClick={() => setOpenGoogleProfile(true)}
             sx={{
               textTransform: 'none',
               fontWeight: 700,
-              borderRadius: 2,
-              borderColor: '#dadce0',
-              color: '#1a73e8',
-              background: '#ffffff',
-              backgroundImage: 'none',
+              borderRadius: 1.5,
+              borderColor: 'divider',
+              color: 'text.primary',
               '&:hover': {
-                borderColor: '#1a73e8',
-                background: '#f4f8fe',
-                backgroundImage: 'none',
+                borderColor: 'primary.main',
+                bgcolor: isDark
+                  ? 'rgba(96, 165, 250, 0.08)'
+                  : 'rgba(68, 29, 160, 0.04)',
               },
             }}
           >
@@ -485,11 +434,11 @@ const Company = ({
               sx={{
                 textTransform: 'none',
                 fontWeight: 700,
-                borderRadius: 2,
+                borderRadius: 1.5,
                 boxShadow: 'none',
               }}
             >
-              View Profile & Open Jobs
+              View Profile &amp; Open Jobs
             </Button>
           )}
         </Stack>
@@ -536,60 +485,26 @@ const Company = ({
 };
 
 const Loading = () => (
-  <>
-    <Card
-      sx={{
-        p: 2,
-        boxShadow: 0,
-      }}
-    >
-      <Stack>
-        <Box>
-          <Skeleton variant="rounded" height={150} />
-        </Box>
-        <Box sx={{ px: 2 }}>
-          <Stack direction="row" justifyContent="space-between" spacing={2}>
-            <Avatar
-              sx={{
-                width: 85,
-                height: 85,
-                marginTop: -5,
-                backgroundColor: 'white',
-              }}
-              variant="rounded"
-            >
-              <Skeleton variant="rounded" sx={{ width: 85, height: 85 }} />
-            </Avatar>
-            <Box flex={1} sx={{ py: 1 }}>
-              <Typography variant="caption" display="block">
-                <Skeleton />
-              </Typography>
-            </Box>
-          </Stack>
-        </Box>
-        <Box sx={{ p: 2 }}>
-          <Typography variant="h6" gutterBottom>
-            <Skeleton />
-          </Typography>
-          <Typography variant="body2" gutterBottom>
-            <Skeleton />
-          </Typography>
-          <Typography variant="body2" gutterBottom>
-            <Skeleton />
-          </Typography>
-          <Typography variant="body2" gutterBottom>
-            <Skeleton />
-          </Typography>
-          <Typography variant="body2" gutterBottom>
-            <Skeleton />
-          </Typography>
-        </Box>
-        <Box sx={{ px: 2 }}>
-          <Skeleton variant="rounded" height={30} />
-        </Box>
+  <Card variant="outlined" sx={{ p: 2, boxShadow: 0, borderRadius: 2 }}>
+    <Stack>
+      <Skeleton variant="rounded" height={148} />
+      <Box sx={{ px: 1, mt: -4, mb: 1.5 }}>
+        <Skeleton
+          variant="rounded"
+          sx={{ width: 68, height: 68, border: '2px solid', borderColor: 'background.paper' }}
+        />
+      </Box>
+      <Stack spacing={1} sx={{ px: 0.5 }}>
+        <Skeleton height={24} width="75%" />
+        <Skeleton height={16} width="50%" />
+        <Skeleton height={18} width="65%" />
+        <Skeleton height={18} width="45%" />
       </Stack>
-    </Card>
-  </>
+      <Box sx={{ mt: 2 }}>
+        <Skeleton variant="rounded" height={34} />
+      </Box>
+    </Stack>
+  </Card>
 );
 
 Company.Loading = Loading;

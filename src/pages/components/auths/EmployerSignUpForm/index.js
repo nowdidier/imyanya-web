@@ -35,20 +35,6 @@ import goongService from '../../../../services/goongService';
 
 const steps = ['Account Information', 'Company Information'];
 
-const StyledButton = styled(Button)(() => ({
-  padding: '8px 16px',
-  borderRadius: '8px',
-  fontSize: '14px',
-  fontWeight: 500,
-  textTransform: 'none',
-  boxShadow: '0 2px 8px rgba(0,0,0,0.1)',
- transition: 'all 0.2s ease',
-  '&:hover': {
-   transform: 'translateY(-1px)',
-    boxShadow: '0 4px 12px rgba(0,0,0,0.15)',
-  },
-}));
-
 const StyledStepper = styled(Stepper)(({ theme }) => ({
   '& .MuiStepLabel-root .Mui-completed': {
     color: theme.palette.primary.main,
@@ -698,35 +684,58 @@ const EmployerSignUpForm = ({ onSignUp, serverErrors = {}, checkCreds }) => {
         {formContent(activeStep)}
         <Stack
           sx={{ mt: 4 }}
-          spacing={2}
+          spacing={1.5}
           direction={{ xs: 'column', sm: 'row' }}
           justifyContent="flex-end"
         >
           {activeStep !== 0 && (
-            <StyledButton 
-              variant="outlined" 
+            <Button
+              variant="outlined"
               onClick={handleBack}
               startIcon={<NavigateBeforeIcon />}
+              sx={{
+                textTransform: 'none',
+                fontWeight: 700,
+                borderRadius: 2,
+                px: 2.5,
+                whiteSpace: 'nowrap',
+              }}
             >
               Back
-            </StyledButton>
+            </Button>
           )}
           {activeStep === steps.length - 1 ? (
-            <StyledButton 
-              variant="contained" 
+            <Button
+              disableElevation
+              variant="contained"
               type="submit"
               startIcon={<HowToRegIcon />}
+              sx={{
+                textTransform: 'none',
+                fontWeight: 700,
+                borderRadius: 2,
+                px: 3,
+                whiteSpace: 'nowrap',
+              }}
             >
-              Register
-            </StyledButton>
+              Complete registration
+            </Button>
           ) : (
-            <StyledButton 
-              variant="contained" 
+            <Button
+              disableElevation
+              variant="contained"
               type="submit"
               endIcon={<NavigateNextIcon />}
+              sx={{
+                textTransform: 'none',
+                fontWeight: 700,
+                borderRadius: 2,
+                px: 3,
+                whiteSpace: 'nowrap',
+              }}
             >
-              Continue
-            </StyledButton>
+              Continue to company details
+            </Button>
           )}
         </Stack>
       </>

@@ -12,7 +12,6 @@ See the LICENSE file in the project root for full license information.
 export {default as AboutUsPage} from './AboutUsPage'
 export {default as CareerAdvicePage} from './CareerAdvicePage'
 export {default as CareerArticlePage} from './CareerArticlePage'
-export {default as CareerGuidePage} from './CareerGuidePage'
 export {default as CompanyDetailPage} from './CompanyDetailPage'
 export {default as CompanyPage} from './CompanyPage'
 export {default as ContactPage} from './ContactPage'

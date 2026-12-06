@@ -5,7 +5,9 @@ import {
   Button,
   Card,
   CardContent,
+  Checkbox,
   CircularProgress,
+  FormControlLabel,
   Grid,
   IconButton,
   MenuItem,
@@ -13,6 +15,7 @@ import {
   TextField,
   Typography,
 } from "@mui/material";
+import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutline";
 import CloudUploadIcon from "@mui/icons-material/CloudUpload";
 import DeleteOutlineIcon from "@mui/icons-material/DeleteOutline";
 import EmailOutlinedIcon from "@mui/icons-material/EmailOutlined";
@@ -29,6 +32,7 @@ import {
 import MomoPayQrCard from "../HelpToApply/MomoPayQrCard";
 import { useOptionalHelpToApply } from "../HelpToApply";
 import {
+  PAY_FIRST_HIGHLIGHTS,
   buildApplicantMessage,
   buildInboxEmailMailtoUrl,
   buildPaymentProofPayload,
@@ -65,6 +69,7 @@ const NeedHelpSubscribe = ({
     need: "",
   });
   const [proofFile, setProofFile] = React.useState(null);
+  const [confirmedPaid, setConfirmedPaid] = React.useState(false);
   const [errors, setErrors] = React.useState({});
   const [isSubmitting, setIsSubmitting] = React.useState(false);
   const [resultInfo, setResultInfo] = React.useState(null);
@@ -106,6 +111,7 @@ const NeedHelpSubscribe = ({
       payerEmail: isEmail ? contactStr : "",
       txId: form.txId,
       proofFile,
+      confirmedPaid,
     });
 
     const mergedErrors = { ...validation.errors };
@@ -116,7 +122,7 @@ const NeedHelpSubscribe = ({
     if (!validation.valid || mergedErrors.need) {
       setErrors(mergedErrors);
       toastMessages.error(
-        "Payment first required: attach your MoMo Pay 156833 Transaction ID or screenshot. We only reply to who paid."
+        "Pay first via MoMo Pay 156833, attach Transaction ID or screenshot, and tick confirmation. We only reply to who paid."
       );
       return;
     }
@@ -273,11 +279,42 @@ const NeedHelpSubscribe = ({
             </Box>
           </Stack>
 
-          <Alert severity="warning" sx={{ borderRadius: 2, py: 0.5 }}>
-            <Typography variant="caption" fontWeight={700} sx={{ display: "block", lineHeight: 1.5 }}>
-              NOT FREE — Pay First Policy: Anything that needs our hands-on work must be paid FIRST via MoMo Pay 156833 or QR. We ONLY reply to who paid.
+          <Alert
+            severity="warning"
+            data-testid="need-help-inbox-warning"
+            sx={{ borderRadius: 2, py: 0.75 }}
+          >
+            <Typography variant="caption" fontWeight={700} sx={{ display: "block", lineHeight: 1.55 }}>
+              WARNING — Do Not Enter Our Inbox Without Payment: Never email ({HELP_TO_APPLY_CONFIG.SUPPORT_INBOX_EMAIL}) or message our WhatsApp inbox asking for help applying unless you have paid FIRST via MoMo Pay 156833 ({HELP_TO_APPLY_CONFIG.MOMO_NUMBER_DISPLAY}). Unpaid inbox messages are ignored automatically — we only reply to who paid.
             </Typography>
           </Alert>
+
+          <Grid container spacing={1}>
+            {PAY_FIRST_HIGHLIGHTS.map((highlight) => (
+              <Grid item xs={12} sm={compact ? 12 : 4} key={highlight.id}>
+                <Box
+                  sx={{
+                    p: 1.25,
+                    height: "100%",
+                    borderRadius: 1.75,
+                    border: "1px solid",
+                    borderColor: "divider",
+                    bgcolor: "background.paper",
+                  }}
+                >
+                  <Stack direction="row" spacing={0.75} alignItems="center" sx={{ mb: 0.35 }}>
+                    <CheckCircleOutlineIcon sx={{ fontSize: 15, color: "success.main", flexShrink: 0 }} />
+                    <Typography variant="caption" fontWeight={800}>
+                      {highlight.title}
+                    </Typography>
+                  </Stack>
+                  <Typography variant="caption" color="text.secondary" sx={{ display: "block", lineHeight: 1.45 }}>
+                    {highlight.detail}
+                  </Typography>
+                </Box>
+              </Grid>
+            ))}
+          </Grid>
 
           {resultInfo ? (
             <Stack spacing={1.5} data-testid="need-help-submitted-box">
@@ -362,9 +399,9 @@ const NeedHelpSubscribe = ({
                   onToggleAbroad={setAbroadMode}
                 />
 
-                {(errors.contact || errors.proof) && (
+                {(errors.contact || errors.proof || errors.confirmedPaid) && (
                   <Alert severity="error" sx={{ borderRadius: 2 }}>
-                    {errors.contact || errors.proof}
+                    {errors.contact || errors.proof || errors.confirmedPaid}
                   </Alert>
                 )}
 
@@ -475,6 +512,39 @@ const NeedHelpSubscribe = ({
                   minRows={compact ? 2 : 3}
                   required
                 />
+
+                <Box
+                  sx={{
+                    p: 1.25,
+                    borderRadius: 1.5,
+                    border: "1px solid",
+                    borderColor: errors.confirmedPaid ? "error.main" : "divider",
+                    bgcolor: "background.paper",
+                  }}
+                >
+                  <FormControlLabel
+                    sx={{ alignItems: "flex-start", m: 0 }}
+                    control={
+                      <Checkbox
+                        size="small"
+                        checked={confirmedPaid}
+                        inputProps={{ "data-testid": "need-help-confirmed-paid" }}
+                        onChange={(e) => {
+                          setConfirmedPaid(e.target.checked);
+                          if (errors.confirmedPaid) {
+                            setErrors((prev) => ({ ...prev, confirmedPaid: undefined }));
+                          }
+                        }}
+                        sx={{ p: 0.5, mr: 1 }}
+                      />
+                    }
+                    label={
+                      <Typography variant="caption" sx={{ lineHeight: 1.5, fontWeight: 600 }}>
+                        I have paid via MoMo Pay 156833 / 0789 690 247 first and attached proof — I understand sending unpaid help requests to the inbox receives zero reply.
+                      </Typography>
+                    }
+                  />
+                </Box>
 
                 <Stack direction={{ xs: "column", sm: compact ? "column" : "row" }} spacing={1}>
                   <Button

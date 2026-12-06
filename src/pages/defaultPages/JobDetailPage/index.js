@@ -8,7 +8,6 @@ import {
   Box,
   Button,
   Card,
-  Chip,
   Dialog,
   DialogContent,
   Divider,
@@ -75,6 +74,7 @@ import SignupNudge from "../../../components/SignupNudge";
 import { useHelpToApply } from "../../../components/HelpToApply";
 import { setContentNoindex } from "../../../components/SeoManager/contentFlag";
 import { setJobSeo } from "../../../components/SeoManager/jobSeoFlag";
+import { buildJobDetailSeo } from "../../../components/SeoManager/jobSeoUtils";
 import { rwandaCareerCategoryGuides } from "../../../data/rwandaCareerContent";
 import PersonIcon from "@mui/icons-material/Person";
 import EmailIcon from "@mui/icons-material/Email";
@@ -270,7 +270,7 @@ const DeadlineBadge = ({ deadline }) => {
   const days = daysUntil(deadline);
   if (days === null || days < 0) return null;
 
-  const bgcolor =
+  const color =
     days === 0 ? 'error.main' : days <= 3 ? 'warning.main' : 'success.main';
   const label =
     days === 0
@@ -283,14 +283,10 @@ const DeadlineBadge = ({ deadline }) => {
     <Box
       component="span"
       sx={{
-        ml: 1,
-        px: 1.25,
-        py: 0.4,
-        borderRadius: '12px',
+        fontFamily: '"JetBrains Mono", monospace',
         fontSize: 12,
         fontWeight: 700,
-        color: '#fff',
-        bgcolor: bgcolor,
+        color,
       }}
     >
       {label}
@@ -394,15 +390,17 @@ const SectionTitle = ({ children, sx = {} }) => (
   <Typography
     variant="h2"
     sx={{
-      fontSize: "1.15rem",
+      fontFamily: '"Bricolage Grotesque", sans-serif',
+      fontSize: "1.2rem",
       fontWeight: 700,
+      letterSpacing: "-0.02em",
       color: "text.primary",
       mb: 2,
       "&::after": {
         content: '""',
         display: "block",
-        width: "44px",
-        height: "3px",
+        width: "40px",
+        height: "2px",
         background: "#1a73e8",
         borderRadius: "2px",
         mt: 1,
@@ -466,7 +464,7 @@ const ActionComponent = ({
                 endIcon={<OpenInNewIcon sx={{ fontSize: 16 }} />}
                 sx={{
                   textTransform: "none",
-                  borderRadius: "20px",
+                  borderRadius: 1.5,
                   px: 3.5,
                   fontWeight: 700,
                   backgroundColor: "#1a73e8",
@@ -488,7 +486,7 @@ const ActionComponent = ({
               size="large"
               sx={{
                 textTransform: "none",
-                borderRadius: "20px",
+                borderRadius: 1.5,
                 px: 3,
                 fontWeight: 600,
                 borderColor: "divider",
@@ -508,7 +506,7 @@ const ActionComponent = ({
               size="large"
               sx={{
                 textTransform: "none",
-                borderRadius: "20px",
+                borderRadius: 1.5,
                 px: 3,
                 fontWeight: 600,
                 borderColor: actionBlue,
@@ -528,7 +526,7 @@ const ActionComponent = ({
                 size="large"
                 sx={{
                   textTransform: "none",
-                  borderRadius: "20px",
+                  borderRadius: 1.5,
                   px: 4,
                   fontWeight: 600,
                   backgroundColor: "#1a73e8",
@@ -559,7 +557,7 @@ const ActionComponent = ({
                   startIcon={<LoginIcon />}
                   sx={{
                     textTransform: "none",
-                    borderRadius: "20px",
+                    borderRadius: 1.5,
                     px: 3,
                     fontWeight: 600,
                     backgroundColor: "#1a73e8",
@@ -577,7 +575,7 @@ const ActionComponent = ({
                   size="large"
                   sx={{
                     textTransform: "none",
-                    borderRadius: "20px",
+                    borderRadius: 1.5,
                     px: 3,
                     fontWeight: 600,
                     borderColor: actionBlue,
@@ -601,7 +599,7 @@ const ActionComponent = ({
                 size="large"
                 sx={{
                   textTransform: "none",
-                  borderRadius: "20px",
+                  borderRadius: 1.5,
                   px: 3,
                   fontWeight: 600,
                   borderColor: "divider",
@@ -629,7 +627,7 @@ const ActionComponent = ({
                 endIcon={<OpenInNewIcon sx={{ fontSize: 16 }} />}
                 sx={{
                   textTransform: "none",
-                  borderRadius: "20px",
+                  borderRadius: 1.5,
                   px: 3,
                   fontWeight: 600,
                   borderColor: "divider",
@@ -649,7 +647,7 @@ const ActionComponent = ({
           startIcon={<ShareIcon />}
           sx={{
             textTransform: "none",
-            borderRadius: "20px",
+            borderRadius: 1.5,
             px: 2,
             fontWeight: 600,
             color: actionBlue,
@@ -867,10 +865,11 @@ const JobDetailPage = () => {
         if (!active) return;
 
         setJobPostDetail(data);
-        TabTitle(data?.jobName || "Opportunity details");
 
         if (!data) {
           setContentNoindex("not-found");
+          setJobSeo(null);
+          TabTitle("Opportunity not found | Imyanya");
         } else if (data?.deadline && dayjs(data.deadline).endOf("day").isBefore(dayjs())) {
           setContentNoindex("expired");
         } else {
@@ -881,43 +880,52 @@ const JobDetailPage = () => {
           if (active && websiteUrl) setCompanyWebsiteUrl(websiteUrl);
         });
 
-        const cityName =
-          allConfig?.cityDict?.[data?.location?.city] ||
-          data?.location?.address ||
-          "Rwanda";
+        if (data) {
+          const cityName =
+            allConfig?.cityDict?.[data?.location?.city] ||
+            data?.location?.address ||
+            "Rwanda";
 
-        setJobSeo({
-          jobName: data?.jobName || "",
-          companyName: data?.companyDict?.companyName || "",
-          description:
-            (data?.jobDescription
-              ?.replace(/<[^>]*>/g, " ")
-              .replace(/\s+/g, " ")
-              .trim() || "") +
-            " " +
-            (data?.jobRequirement
-              ?.replace(/<[^>]*>/g, " ")
-              .replace(/\s+/g, " ")
-              .trim() || ""),
-          location: cityName,
-          salaryLabel:
-            data?.salaryLabel || salaryString(data?.salaryMin, data?.salaryMax),
-          imageUrl: data?.imageUrl || data?.companyDict?.companyImageUrl || "",
-          deadline: data?.deadline || "",
-          jobType:
-            data?.opportunityMeta?.kindLabel ||
-            allConfig?.jobTypeDict?.[data?.jobType] ||
-            "",
-          experience:
-            data?.opportunityMeta?.sourceName ||
-            allConfig?.experienceDict?.[data?.experience] ||
-            "",
-          academicLevel: allConfig?.academicLevelDict?.[data?.academicLevel] || "",
-          career:
-            data?.opportunityMeta?.scopeLabel ||
-            allConfig?.careerDict?.[data?.career] ||
-            "",
-        });
+          const seoPayload = {
+            slug: data?.slug || jobPostSlug,
+            jobName: data?.jobName || "",
+            companyName: data?.companyDict?.companyName || "",
+            description:
+              (data?.jobDescription
+                ?.replace(/<[^>]*>/g, " ")
+                .replace(/\s+/g, " ")
+                .trim() || "") +
+              " " +
+              (data?.jobRequirement
+                ?.replace(/<[^>]*>/g, " ")
+                .replace(/\s+/g, " ")
+                .trim() || ""),
+            location: cityName,
+            salaryLabel:
+              data?.salaryLabel || salaryString(data?.salaryMin, data?.salaryMax),
+            imageUrl: data?.imageUrl || data?.companyDict?.companyImageUrl || "",
+            deadline: data?.deadline || "",
+            jobType:
+              data?.opportunityMeta?.kindLabel ||
+              allConfig?.jobTypeDict?.[data?.jobType] ||
+              "",
+            experience:
+              data?.opportunityMeta?.sourceName ||
+              allConfig?.experienceDict?.[data?.experience] ||
+              "",
+            academicLevel: allConfig?.academicLevelDict?.[data?.academicLevel] || "",
+            career:
+              data?.opportunityMeta?.scopeLabel ||
+              allConfig?.careerDict?.[data?.career] ||
+              "",
+          };
+
+          setJobSeo(seoPayload);
+          const builtSeo = buildJobDetailSeo(seoPayload, {
+            pathname: location.pathname,
+          });
+          TabTitle(builtSeo.title);
+        }
       } catch (error) {
         console.error(error);
         if (!active) return;
@@ -933,7 +941,7 @@ const JobDetailPage = () => {
     return () => {
       active = false;
     };
-  }, [slug, allConfig]);
+  }, [slug, allConfig, location.pathname]);
 
   React.useEffect(() => {
     if (isApplySucces) {
@@ -1236,22 +1244,12 @@ const JobDetailPage = () => {
     window.location.href = url;
   };
 
-  // Searches the job title on Google (google.com), without restricting the
-  // results to the company's own website.
-  const handleSearchPositionOnline = () => {
+  const googlePositionSearchUrl = React.useMemo(() => {
     const query = (jobPostDetail?.jobName || "").trim();
-
-    if (!query) {
-      toastMessages.warn("This job has no title to search for.");
-      return;
-    }
-
-    window.open(
-      `https://www.google.com/search?q=${encodeURIComponent(query)}`,
-      "_blank",
-      "noopener,noreferrer"
-    );
-  };
+    return query
+      ? `https://www.google.com/search?q=${encodeURIComponent(query)}`
+      : "";
+  }, [jobPostDetail?.jobName]);
 
   const handleCopyText = async (text, label = "Copied") => {
     if (!text) {
@@ -1266,26 +1264,18 @@ const JobDetailPage = () => {
     }
   };
 
-  const handleOpenLocationInGoogleMaps = () => {
+  const googleMapsDirectionsUrl = React.useMemo(() => {
     const jobLocation = jobPostDetail?.location;
     const query =
       jobLocation?.lat && jobLocation?.lng
         ? `${jobLocation.lat},${jobLocation.lng}`
         : jobLocation?.address || "";
-
-    if (!query) {
-      toastMessages.warn("This job has no location to open in Google Maps.");
-      return;
-    }
-
-    window.open(
-      `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-        query
-      )}`,
-      "_blank",
-      "noopener,noreferrer"
-    );
-  };
+    return query
+      ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+          query
+        )}`
+      : "";
+  }, [jobPostDetail?.location]);
 
   return (
     <>
@@ -1330,22 +1320,28 @@ const JobDetailPage = () => {
                   px: { xs: 2, sm: 2.5, md: 3, lg: 3.5, xl: 3.5 },
                   border: "1px solid",
                   borderColor: "divider",
-                  borderRadius: 3,
+                  borderRadius: 2,
                   boxShadow: "none",
                 }}
               >
                 <Stack>
                   <Box>
-                    <Stack direction="row" alignItems="flex-start" spacing={2}>
-                      <Box sx={{ flex: 1, minWidth: 0 }}>
+                    <Stack
+                      direction={{ xs: "column", sm: "row" }}
+                      alignItems="flex-start"
+                      spacing={{ xs: 2, sm: 2.5 }}
+                    >
+                      <Box sx={{ flex: 1, minWidth: 0, width: "100%" }}>
                         <Typography
                           variant="h1"
                           sx={{
-                            fontSize: { xs: 22, sm: 24, md: 26 },
+                            fontFamily: '"Bricolage Grotesque", sans-serif',
+                            fontSize: { xs: 24, sm: 26, md: 28 },
                             fontWeight: 700,
+                            letterSpacing: "-0.02em",
                             color: "text.primary",
-                            lineHeight: 1.3,
-                            mb: 0.5,
+                            lineHeight: 1.25,
+                            mb: 0.75,
                           }}
                         >
                           {jobPostDetail?.jobName}
@@ -1404,7 +1400,18 @@ const JobDetailPage = () => {
                             : ""}
                         </Typography>
                       </Box>
-                      <Box sx={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 1 }}>
+                      <Box
+                        sx={{
+                          display: "flex",
+                          flexDirection: { xs: "row", sm: "column" },
+                          alignItems: "center",
+                          justifyContent: { xs: "flex-start", sm: "center" },
+                          flexWrap: "wrap",
+                          gap: 1.5,
+                          width: { xs: "100%", sm: "auto" },
+                          flexShrink: 0,
+                        }}
+                      >
                         <Box
                           {...(jobPostDetail?.companyDict?.slug
                             ? {
@@ -1421,8 +1428,8 @@ const JobDetailPage = () => {
                           {activeHeaderLogoSrc ? (
                             <Box
                               sx={{
-                                width: 104,
-                                height: 104,
+                                width: { xs: 72, sm: 104 },
+                                height: { xs: 72, sm: 104 },
                                 borderRadius: 2,
                                 border: "1px solid",
                                 borderColor: "divider",
@@ -1438,6 +1445,7 @@ const JobDetailPage = () => {
                                 component="img"
                                 src={activeHeaderLogoSrc}
                                 alt={jobPostDetail?.companyDict?.companyName || "Employer"}
+                                referrerPolicy="no-referrer"
                                 onError={() => setHeaderLogoAttempt((prev) => prev + 1)}
                                 sx={{
                                   width: "100%",
@@ -1449,8 +1457,8 @@ const JobDetailPage = () => {
                           ) : (
                             <Box
                               sx={{
-                                width: 104,
-                                height: 104,
+                                width: { xs: 72, sm: 104 },
+                                height: { xs: 72, sm: 104 },
                                 borderRadius: 2,
                                 border: "1px solid",
                                 borderColor: "divider",
@@ -1460,7 +1468,7 @@ const JobDetailPage = () => {
                                 justifyContent: "center",
                                 color: "#fff",
                                 fontWeight: 800,
-                                fontSize: 28,
+                                fontSize: { xs: 22, sm: 28 },
                                 letterSpacing: 0.5,
                               }}
                             >
@@ -1468,41 +1476,50 @@ const JobDetailPage = () => {
                             </Box>
                           )}
                         </Box>
-                        <Box sx={{ textAlign: "center" }}>
-                          <Space direction="vertical" align="center">
-                            <Box
+                        <Box sx={{ textAlign: { xs: "left", sm: "center" } }}>
+                          <Box sx={{ display: { xs: "none", sm: "block" } }}>
+                            <Space direction="vertical" align="center">
+                              <Box
+                                sx={{
+                                  p: 0.75,
+                                  borderRadius: 2,
+                                  border: "1px solid",
+                                  borderColor: "divider",
+                                  bgcolor: "#ffffff",
+                                  display: "inline-flex",
+                                }}
+                              >
+                                <QRCode value={shareUrl || "-"} size={120} bordered={false} />
+                              </Box>
+                            </Space>
+                            <Typography
+                              variant="caption"
+                              color="text.secondary"
+                              sx={{ display: "block", mt: 0.5, fontSize: 11 }}
+                            >
+                              Scan to open this job
+                            </Typography>
+                          </Box>
+                          {googlePositionSearchUrl && (
+                            <Button
+                              size="small"
+                              variant="outlined"
+                              component="a"
+                              href={googlePositionSearchUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              startIcon={<SearchIcon sx={{ fontSize: 14 }} />}
                               sx={{
-                                p: 0.75,
-                                borderRadius: 2,
-                                bgcolor: "#ffffff",
-                                display: "inline-flex",
+                                mt: { xs: 0, sm: 1 },
+                                textTransform: "none",
+                                fontWeight: 600,
+                                borderRadius: 1.5,
+                                borderColor: "divider",
                               }}
                             >
-                              <QRCode value={shareUrl || "-"} size={120} bordered={false} />
-                            </Box>
-                          </Space>
-                          <Typography
-                            variant="caption"
-                            color="text.secondary"
-                            sx={{ display: "block", mt: 0.5, fontSize: 11 }}
-                          >
-                            Scan to open this job
-                          </Typography>
-                          <Button
-                            size="small"
-                            variant="outlined"
-                            startIcon={<SearchIcon sx={{ fontSize: 14 }} />}
-                            onClick={handleSearchPositionOnline}
-                            sx={{
-                              mt: 1,
-                              textTransform: "none",
-                              fontWeight: 600,
-                              borderRadius: 999,
-                              borderColor: "divider",
-                            }}
-                          >
-                            Search this position online
-                          </Button>
+                              Search this position online
+                            </Button>
+                          )}
                         </Box>
                       </Box>
                     </Stack>
@@ -1516,7 +1533,7 @@ const JobDetailPage = () => {
                         mt: 2,
                         border: "1px solid",
                         borderColor: "divider",
-                        borderRadius: 3,
+                        borderRadius: 2,
                         boxShadow: "none",
                         "& img": {
                           width: "100%",
@@ -1533,6 +1550,7 @@ const JobDetailPage = () => {
                         component="img"
                         src={coverSrc}
                         alt={jobPostDetail?.jobName}
+                        referrerPolicy="no-referrer"
                       />
                     </Box>
                   )}
@@ -1567,6 +1585,7 @@ const JobDetailPage = () => {
                         component="img"
                         src={coverSrc}
                         alt={jobPostDetail?.jobName}
+                        referrerPolicy="no-referrer"
                         sx={{
                           width: "100%",
                           maxHeight: "85vh",
@@ -1578,82 +1597,84 @@ const JobDetailPage = () => {
                   </Dialog>
                   <Divider sx={{ my: 2 }} />
                   <Box>
-                    {/* Google Jobs style attribute chips */}
-                    <Stack direction="row" spacing={1} sx={{ flexWrap: "wrap", rowGap: 1, mb: 1.5 }}>
+                    {/* Unboxed JetBrains Mono attribute line */}
+                    <Box
+                      sx={{
+                        display: "flex",
+                        flexWrap: "wrap",
+                        alignItems: "center",
+                        columnGap: 2,
+                        rowGap: 0.75,
+                        mb: 1.5,
+                        fontFamily: '"JetBrains Mono", monospace',
+                        fontSize: 12.5,
+                      }}
+                    >
                       {(allConfig?.jobTypeDict?.[jobPostDetail?.jobType] ||
                         jobPostDetail?.opportunityMeta?.kindLabel) && (
-                        <Chip
-                          label={
-                            allConfig?.jobTypeDict?.[jobPostDetail?.jobType] ||
-                            jobPostDetail?.opportunityMeta?.kindLabel
-                          }
-                          size="small"
-                          sx={{
-                            bgcolor: isDark ? "rgba(96, 165, 250, 0.16)" : "#e8f0fe",
-                            color: linkBlue,
-                            fontWeight: 600,
-                          }}
-                        />
+                        <Box
+                          component="span"
+                          sx={{ color: linkBlue, fontWeight: 700 }}
+                        >
+                          {allConfig?.jobTypeDict?.[jobPostDetail?.jobType] ||
+                            jobPostDetail?.opportunityMeta?.kindLabel}
+                        </Box>
                       )}
                       {(allConfig?.typeOfWorkplaceDict?.[jobPostDetail?.typeOfWorkplace] ||
                         jobPostDetail?.opportunityMeta?.scopeLabel) && (
-                        <Chip
-                          label={
-                            allConfig?.typeOfWorkplaceDict?.[jobPostDetail?.typeOfWorkplace] ||
-                            jobPostDetail?.opportunityMeta?.scopeLabel
-                          }
-                          size="small"
+                        <Box
+                          component="span"
                           sx={{
-                            bgcolor: isDark ? "rgba(74, 222, 128, 0.16)" : "#e6f4ea",
                             color: isDark ? "#4ade80" : "#137333",
-                            fontWeight: 600,
+                            fontWeight: 700,
                           }}
-                        />
+                        >
+                          {allConfig?.typeOfWorkplaceDict?.[jobPostDetail?.typeOfWorkplace] ||
+                            jobPostDetail?.opportunityMeta?.scopeLabel}
+                        </Box>
                       )}
                       {allConfig?.careerDict?.[jobPostDetail?.career] && (
-                        <Chip
+                        <Box
                           component={Link}
                           to={`/${ROUTES.JOB_SEEKER.JOBS_BY_CAREER_EN}`}
-                          clickable
-                          label={allConfig.careerDict[jobPostDetail.career]}
-                          size="small"
-                          variant="outlined"
                           sx={{
-                            borderColor: "divider",
                             color: "text.primary",
-                            "&:hover": { borderColor: linkBlue, color: linkBlue },
+                            fontWeight: 600,
+                            textDecoration: "none",
+                            "&:hover": { color: linkBlue, textDecoration: "underline" },
                           }}
-                        />
+                        >
+                          {allConfig.careerDict[jobPostDetail.career]}
+                        </Box>
                       )}
                       {jobPostDetail?.opportunityMeta?.sourceName && (
-                        <Chip
-                          label={jobPostDetail.opportunityMeta.sourceName}
-                          size="small"
-                          variant="outlined"
-                          sx={{ borderColor: "divider", color: "text.primary", fontWeight: 600 }}
-                        />
+                        <Box
+                          component="span"
+                          sx={{ color: "text.secondary", fontWeight: 600 }}
+                        >
+                          {jobPostDetail.opportunityMeta.sourceName}
+                        </Box>
                       )}
-                      {(jobPostDetail?.deadline && dayjs(jobPostDetail.deadline).isValid()) ||
-                      jobPostDetail?.deadlineLabel ? (
-                        <Chip
-                          icon={
-                            <FontAwesomeIcon
-                              icon={faCalendarDay}
-                              style={{ fontSize: 12 }}
-                            />
-                          }
-                          label={
-                            jobPostDetail?.deadline && dayjs(jobPostDetail.deadline).isValid()
-                              ? `Apply by ${dayjs(jobPostDetail.deadline).format("DD MMM YYYY")}`
-                              : jobPostDetail.deadlineLabel
-                          }
-                          size="small"
-                          variant="outlined"
-                          sx={{ borderColor: "divider", color: "text.primary" }}
-                        />
-                      ) : null}
+                      {((jobPostDetail?.deadline && dayjs(jobPostDetail.deadline).isValid()) ||
+                        jobPostDetail?.deadlineLabel) && (
+                        <Box
+                          component="span"
+                          sx={{
+                            display: "inline-flex",
+                            alignItems: "center",
+                            gap: 0.75,
+                            color: "text.secondary",
+                            fontWeight: 600,
+                          }}
+                        >
+                          <FontAwesomeIcon icon={faCalendarDay} style={{ fontSize: 12 }} />
+                          {jobPostDetail?.deadline && dayjs(jobPostDetail.deadline).isValid()
+                            ? `Apply by ${dayjs(jobPostDetail.deadline).format("DD MMM YYYY")}`
+                            : jobPostDetail.deadlineLabel}
+                        </Box>
+                      )}
                       <DeadlineBadge deadline={jobPostDetail?.deadline} />
-                    </Stack>
+                    </Box>
 
                     <Stack direction="row" spacing={2.5} sx={{ mb: 2, flexWrap: "wrap", rowGap: 0.5 }}>
                       {typeof jobPostDetail?.views === "number" && (
@@ -1766,7 +1787,7 @@ const JobDetailPage = () => {
                   px: { xs: 1, sm: 1.5, md: 2, lg: 2, xl: 2 },
                   border: "1px solid",
                   borderColor: "divider",
-                  borderRadius: 3,
+                  borderRadius: 2,
                   boxShadow: "none",
                   position: "sticky",
                   top: 8,
@@ -1807,7 +1828,7 @@ const JobDetailPage = () => {
                   mt: 2,
                   border: "1px solid",
                   borderColor: "divider",
-                  borderRadius: 3,
+                  borderRadius: 2,
                   boxShadow: "none",
                 }}
               >
@@ -1921,7 +1942,7 @@ const JobDetailPage = () => {
                     mt: 2,
                     border: "1px solid",
                     borderColor: "divider",
-                    borderRadius: 3,
+                    borderRadius: 2,
                     boxShadow: "none",
                   }}
                 >
@@ -1953,6 +1974,7 @@ const JobDetailPage = () => {
                             component="img"
                             src={activeHeaderLogoSrc}
                             alt={jobPostDetail.companyDict.companyName}
+                            referrerPolicy="no-referrer"
                             onError={() => setHeaderLogoAttempt((prev) => prev + 1)}
                             sx={{ width: "100%", height: "100%", objectFit: "contain" }}
                           />
@@ -1977,34 +1999,53 @@ const JobDetailPage = () => {
                         </Box>
                       )}
                       <Box sx={{ minWidth: 0 }}>
-                        <Typography variant="h6" fontWeight={700} sx={{ lineHeight: 1.3 }}>
+                        <Typography
+                          variant="h6"
+                          sx={{
+                            fontFamily: '"Bricolage Grotesque", sans-serif',
+                            fontWeight: 700,
+                            lineHeight: 1.3,
+                          }}
+                        >
                           {jobPostDetail.companyDict.companyName}
                         </Typography>
-                        <Stack direction="row" spacing={1} useFlexGap flexWrap="wrap" sx={{ mt: 0.5 }}>
-                          {(jobPostDetail.companyDict.sector ||
-                            jobPostDetail?.opportunityMeta?.organizationSector) && (
-                            <Chip
-                              size="small"
-                              label={
-                                jobPostDetail.companyDict.sector ||
-                                jobPostDetail.opportunityMeta.organizationSector
-                              }
-                              variant="outlined"
-                              color="primary"
-                            />
-                          )}
-                          {(jobPostDetail.companyDict.domain ||
-                            jobPostDetail?.opportunityMeta?.organizationDomain) && (
-                            <Chip
-                              size="small"
-                              label={
-                                jobPostDetail.companyDict.domain ||
-                                jobPostDetail.opportunityMeta.organizationDomain
-                              }
-                              variant="outlined"
-                            />
-                          )}
-                        </Stack>
+                        {(jobPostDetail.companyDict.sector ||
+                          jobPostDetail?.opportunityMeta?.organizationSector ||
+                          jobPostDetail.companyDict.domain ||
+                          jobPostDetail?.opportunityMeta?.organizationDomain) && (
+                          <Stack
+                            direction="row"
+                            spacing={1}
+                            useFlexGap
+                            flexWrap="wrap"
+                            alignItems="center"
+                            divider={
+                              <Box component="span" sx={{ color: "text.disabled", fontSize: 12 }}>
+                                ·
+                              </Box>
+                            }
+                            sx={{
+                              mt: 0.4,
+                              fontFamily: '"JetBrains Mono", monospace',
+                              fontSize: 12,
+                            }}
+                          >
+                            {(jobPostDetail.companyDict.sector ||
+                              jobPostDetail?.opportunityMeta?.organizationSector) && (
+                              <Box component="span" sx={{ color: linkBlue, fontWeight: 700 }}>
+                                {jobPostDetail.companyDict.sector ||
+                                  jobPostDetail.opportunityMeta.organizationSector}
+                              </Box>
+                            )}
+                            {(jobPostDetail.companyDict.domain ||
+                              jobPostDetail?.opportunityMeta?.organizationDomain) && (
+                              <Box component="span" sx={{ color: "text.secondary" }}>
+                                {jobPostDetail.companyDict.domain ||
+                                  jobPostDetail.opportunityMeta.organizationDomain}
+                              </Box>
+                            )}
+                          </Stack>
+                        )}
                         {(jobPostDetail.companyDict.description ||
                           jobPostDetail?.opportunityMeta?.organizationAbout) && (
                           <Typography
@@ -2029,7 +2070,7 @@ const JobDetailPage = () => {
                           sx={{
                             textTransform: "none",
                             fontWeight: 700,
-                            borderRadius: "20px",
+                            borderRadius: 1.5,
                             boxShadow: "none",
                           }}
                         >
@@ -2047,7 +2088,7 @@ const JobDetailPage = () => {
                           sx={{
                             textTransform: "none",
                             fontWeight: 600,
-                            borderRadius: "20px",
+                            borderRadius: 1.5,
                           }}
                         >
                           Official link
@@ -2065,7 +2106,7 @@ const JobDetailPage = () => {
                   mt: 2,
                   border: "1px solid",
                   borderColor: "divider",
-                  borderRadius: 3,
+                  borderRadius: 2,
                   boxShadow: "none",
                 }}
               >
@@ -2095,7 +2136,7 @@ const JobDetailPage = () => {
                                 sx={{
                                   textTransform: "none",
                                   fontWeight: 700,
-                                  borderRadius: 999,
+                                  borderRadius: 1.5,
                                   boxShadow: "none",
                                   backgroundColor: "#1a73e8",
                                   backgroundImage: "none",
@@ -2141,7 +2182,7 @@ const JobDetailPage = () => {
                                 size="small"
                                 variant="outlined"
                                 onClick={handleSendApplicationToEmail}
-                                sx={{ textTransform: "none", fontWeight: 600, borderRadius: 999 }}
+                                sx={{ textTransform: "none", fontWeight: 600, borderRadius: 1.5 }}
                               >
                                 Email application
                               </Button>
@@ -2183,7 +2224,7 @@ const JobDetailPage = () => {
                                   variant="outlined"
                                   component="a"
                                   href={`tel:${String(jobPostDetail.contactPersonPhone).replace(/\s+/g, "")}`}
-                                  sx={{ textTransform: "none", fontWeight: 600, borderRadius: 999 }}
+                                  sx={{ textTransform: "none", fontWeight: 600, borderRadius: 1.5 }}
                                 >
                                   Call
                                 </Button>
@@ -2222,7 +2263,7 @@ const JobDetailPage = () => {
                             rel="noopener noreferrer"
                             sx={{
                               textTransform: "none",
-                              borderRadius: "20px",
+                              borderRadius: 1.5,
                               fontWeight: 700,
                               borderColor: linkBlue,
                               color: linkBlue,
@@ -2237,7 +2278,7 @@ const JobDetailPage = () => {
                           onClick={handleOpenHelpToApply}
                           sx={{
                             textTransform: "none",
-                            borderRadius: "20px",
+                            borderRadius: 1.5,
                             fontWeight: 600,
                             borderColor: "primary.main",
                             color: "primary.main",
@@ -2330,15 +2371,20 @@ const JobDetailPage = () => {
                                 <ContentCopyIcon sx={{ fontSize: 16 }} />
                               </IconButton>
                             )}
-                            <Button
-                              size="small"
-                              variant="outlined"
-                              startIcon={<MapIcon sx={{ fontSize: 16 }} />}
-                              onClick={handleOpenLocationInGoogleMaps}
-                              sx={{ textTransform: "none", fontWeight: 600, borderRadius: 999 }}
-                            >
-                              Get directions
-                            </Button>
+                            {googleMapsDirectionsUrl && (
+                              <Button
+                                size="small"
+                                variant="outlined"
+                                component="a"
+                                href={googleMapsDirectionsUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                startIcon={<MapIcon sx={{ fontSize: 16 }} />}
+                                sx={{ textTransform: "none", fontWeight: 600, borderRadius: 1.5 }}
+                              >
+                                Get directions
+                              </Button>
+                            )}
                           </Stack>
                         </Stack>
                       </Box>
@@ -2365,7 +2411,7 @@ const JobDetailPage = () => {
                       p: { xs: 2, md: 3 },
                       border: "1px solid",
                       borderColor: "divider",
-                      borderRadius: 3,
+                      borderRadius: 2,
                       boxShadow: "none",
                       bgcolor: isDark ? "rgba(56, 189, 248, 0.08)" : "#f6fafe",
                     }}
@@ -2410,7 +2456,7 @@ const JobDetailPage = () => {
                   mt: 2,
                   border: "1px solid",
                   borderColor: "divider",
-                  borderRadius: 3,
+                  borderRadius: 2,
                   boxShadow: "none",
                 }}
               >
@@ -2446,7 +2492,7 @@ const JobDetailPage = () => {
                   mt: 2,
                   border: "1px solid",
                   borderColor: "divider",
-                  borderRadius: 3,
+                  borderRadius: 2,
                   boxShadow: "none",
                 }}
               >
@@ -2488,7 +2534,7 @@ const JobDetailPage = () => {
                   p: { xs: 2, md: 3 },
                   border: "1px solid",
                   borderColor: "divider",
-                  borderRadius: 3,
+                  borderRadius: 2,
                   boxShadow: "none",
                 }}
               >
@@ -2501,7 +2547,7 @@ const JobDetailPage = () => {
                     sx={{ flexWrap: "wrap", rowGap: 1 }}
                   >
                     <Box>
-                      <Typography variant="h5" sx={{ fontSize: "1.3rem", fontWeight: 700 }}>
+                      <Typography variant="h5" sx={{ fontFamily: '"Bricolage Grotesque", sans-serif', fontSize: "1.3rem", fontWeight: 700 }}>
                         Logos related to {logoQuery ? `"${logoQuery}"` : "this job"}
                         {secondaryLogoQuery ? ` & "${secondaryLogoQuery}"` : ""}
                       </Typography>
@@ -2565,6 +2611,7 @@ const JobDetailPage = () => {
                                 component="img"
                                 src={logo.thumbUrl}
                                 alt={logo.label || logoQuery}
+                                referrerPolicy="no-referrer"
                                 loading="lazy"
                                 sx={{ width: "100%", height: 120, objectFit: "contain" }}
                               />
@@ -2591,13 +2638,14 @@ const JobDetailPage = () => {
                                 bgcolor: isDark ? "#182235" : "#ffffff",
                                 p: 1,
                                 textAlign: "center",
-                                "&:hover": { boxShadow: 1 },
+                                "&:hover": { borderColor: linkBlue },
                               }}
                             >
                               <Box
                                 component="img"
                                 src={image.thumbUrl}
                                 alt={logoQuery}
+                                referrerPolicy="no-referrer"
                                 loading="lazy"
                                 onError={() =>
                                   setLogoImages((current) =>
@@ -2632,7 +2680,7 @@ const JobDetailPage = () => {
                   p: { xs: 2, md: 3 },
                   border: "1px solid",
                   borderColor: "divider",
-                  borderRadius: 3,
+                  borderRadius: 2,
                   boxShadow: "none",
                 }}
               >
@@ -2685,7 +2733,7 @@ const JobDetailPage = () => {
                       sx={{
                         textTransform: "none",
                         fontWeight: 700,
-                        borderRadius: "20px",
+                        borderRadius: 1.5,
                         backgroundColor: "#1a73e8",
                         boxShadow: "none",
                         mb: 1.5,
@@ -2699,7 +2747,7 @@ const JobDetailPage = () => {
                       to={`/${ROUTES.JOB_SEEKER.CAREER_ADVICE}`}
                       variant="outlined"
                       fullWidth
-                      sx={{ textTransform: "none", borderRadius: "20px" }}
+                      sx={{ textTransform: "none", borderRadius: 1.5 }}
                     >
                       Browse Career Advice Articles
                     </Button>
@@ -2771,7 +2819,7 @@ const JobDetailPage = () => {
               endIcon={<OpenInNewIcon sx={{ fontSize: 16 }} />}
               sx={{
                 textTransform: "none",
-                borderRadius: "20px",
+                borderRadius: 1.5,
                 fontWeight: 700,
                 backgroundColor: "#1a73e8",
                 backgroundImage: "none",
@@ -2791,7 +2839,7 @@ const JobDetailPage = () => {
               onClick={isJobSeekerUser ? handleShowApplyForm : handleSignIn}
               sx={{
                 textTransform: "none",
-                borderRadius: "20px",
+                borderRadius: 1.5,
                 fontWeight: 700,
                 backgroundColor: "#1a73e8",
                 backgroundImage: "none",
@@ -2815,7 +2863,7 @@ const JobDetailPage = () => {
               size="large"
               sx={{
                 textTransform: "none",
-                borderRadius: "20px",
+                borderRadius: 1.5,
                 minWidth: 110,
                 fontWeight: 600,
                 borderColor: "divider",

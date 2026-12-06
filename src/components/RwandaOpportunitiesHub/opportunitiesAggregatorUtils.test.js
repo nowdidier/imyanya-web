@@ -492,4 +492,32 @@ test("XML/Atom parser, multi-ATS normalizers, URL auto-detection, non-blank synt
   );
   assert.equal(preserved.publishedItems.some((i) => i.id === "cached-from-failed-source"), true);
   assert.equal(preserved.stats.preservedCount, 1);
+
+  const filterPool = [
+    {
+      id: "ft-tech",
+      title: "Senior Fullstack Engineer",
+      organization: "Zipline",
+      kind: "jobs",
+      scope: "rwanda",
+      summary: "Full-time software engineering role in Kigali.",
+    },
+    {
+      id: "pt-fin",
+      title: "Part-time Financial Accountant",
+      organization: "Kigali Microfinance",
+      kind: "jobs",
+      scope: "rwanda",
+      summary: "Part-time accounting and tax compliance role.",
+    },
+  ];
+  assert.deepEqual(
+    filterOpportunities(filterPool, { jobType: "part-time", industry: "finance" }).map((i) => i.id),
+    ["pt-fin"]
+  );
+  assert.deepEqual(
+    filterOpportunities(filterPool, { jobType: "full-time", industry: "technology" }).map((i) => i.id),
+    ["ft-tech"]
+  );
 });
+

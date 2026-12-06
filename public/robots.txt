@@ -5,7 +5,8 @@ User-agent: *
 Allow: /
 Allow: /jobs-in-rwanda
 Allow: /companies
-Allow: /rwanda-career-guide
+Allow: /opportunities
+Allow: /talent
 Allow: /rwanda-career-advice
 Allow: /career-tools
 Disallow: /dang-nhap
@@ -33,4 +34,5 @@ Sitemap: https://imyanya.rw/sitemap-index.xml
 Sitemap: https://imyanya.rw/sitemap.xml
 Sitemap: https://imyanya.rw/sitemap-jobs.xml
 Sitemap: https://imyanya.rw/sitemap-companies.xml
+Sitemap: https://imyanya.rw/sitemap-registered-businesses.xml
 Sitemap: https://employers.imyanya.rw/sitemap-employers.xml

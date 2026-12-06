@@ -16,17 +16,19 @@ import {
 } from "./companySeoFlag";
 import careerArticles from "../../data/rwandaCareerArticles";
 import { getToolBySlug } from "../../data/content/tools";
+import { buildJobDetailSeo } from "./jobSeoUtils";
+import { buildCompanyDetailSeo } from "./companySeoUtils";
 
 const MAIN_ORIGIN = "https://imyanya.rw";
 const EMPLOYER_ORIGIN = "https://employers.imyanya.rw";
 const SHARE_IMAGE = `${MAIN_ORIGIN}/logo512.png`;
 
 const MAIN_DEFAULT_SEO = {
-  title: "Jobs in Rwanda | Kigali Vacancies, NGOs, Internships | Imyanya",
+  title: "Imyanya | Jobs in Rwanda & Registered Businesses",
   description:
-    "Imyanya (Imyanya y'akazi) — Jobs & opportunities in Rwanda. Daily jobs in Rwanda by career, city & type: Kigali vacancies, NGO jobs, internships, remote & government roles. Free CV builder.",
+    "Jobs in Rwanda, Kigali vacancies, NGO roles, no-degree manpower & 4,839 RPPA registered Rwanda businesses. Free CV builder & instant apply on Imyanya.",
   keywords:
-    "jobs in Rwanda, Rwanda opportunities, Kigali jobs, imyanya, imyanya y'akazi, job vacancies Rwanda, NGO jobs Rwanda, internships Rwanda, remote jobs Rwanda, government jobs Rwanda, recruitment Rwanda",
+    "jobs in Rwanda, registered businesses in Rwanda, RPPA companies Rwanda, RRA TIN lookup Rwanda, Rwanda opportunities, Kigali jobs, no degree jobs Rwanda, manpower Rwanda, imyanya, imyanya y'akazi, free CV builder",
 };
 
 const EMPLOYER_DEFAULT_SEO = {
@@ -88,27 +90,40 @@ const SEO_BY_PATH = {
       "Find Kigali jobs and vacancies across Rwanda from companies, NGOs & government hiring now. Daily updates, free CV builder, 1-click apply.",
     canonicalPath: "/jobs-in-rwanda",
   },
-  "/cong-ty": {
-    title: "Companies Hiring in Rwanda | Imyanya",
+  "/opportunities": {
+    title: "Rwanda Jobs, Fellowships, Grants & Tenders | Imyanya",
     description:
-      "Discover companies hiring in Rwanda and explore employer profiles, open vacancies, and recruitment opportunities.",
+      "Browse open-source Rwanda jobs, MIFOTRA public service portals, fellowships, scholarships, grants, and remote opportunities synced live on Imyanya.",
+  },
+  "/opportunities-rwanda": {
+    title: "Rwanda Jobs, Fellowships, Grants & Tenders | Imyanya",
+    description:
+      "Browse open-source Rwanda jobs, MIFOTRA public service portals, fellowships, scholarships, grants, and remote opportunities synced live on Imyanya.",
+    canonicalPath: "/opportunities",
+  },
+  "/cong-ty": {
+    title: "Registered Businesses & Companies Hiring in Rwanda | Imyanya",
+    description:
+      "Find verified, operating & RPPA-registered businesses in Rwanda (4,839 TINs), explore employer maps, active vacancies, and RDB verification links on Imyanya.",
     canonicalPath: "/companies",
   },
   "/companies": {
-    title: "Companies Hiring in Rwanda | Imyanya",
+    title: "Registered Businesses & Companies Hiring in Rwanda | Imyanya",
     description:
-      "Discover companies hiring in Rwanda and explore employer profiles, open vacancies, and recruitment opportunities.",
+      "Find verified, operating & RPPA-registered businesses in Rwanda (4,839 TINs), explore employer maps, active vacancies, and RDB verification links on Imyanya.",
+    keywords:
+      "registered businesses in Rwanda, companies in Rwanda, RPPA Category F contractors, RRA TIN lookup Rwanda, RDB company search, employers hiring Rwanda",
   },
   "/employers": {
-    title: "Employers and Companies in Rwanda | Imyanya",
+    title: "Registered Businesses & Employers in Rwanda | Imyanya",
     description:
-      "Find employers in Rwanda, view company profiles, and explore active job openings on Imyanya.",
+      "Find registered businesses and employers operating in Rwanda, search 4,839 RPPA TINs, view company profiles, and explore active job openings on Imyanya.",
     canonicalPath: "/companies",
   },
   "/talent": {
-    title: "Public Candidate Profiles & Talent Map in Rwanda | Imyanya",
+    title: "Rwanda Talent, Manpower & No-Degree Job Seekers | Imyanya",
     description:
-      "Browse public job-seeker profiles across Rwanda, click candidate pins on the map, and contact available talent directly via WhatsApp, Telegram, or email.",
+      "Browse Rwanda candidate profiles, manpower, hospitality, drivers & no-degree workers on the live district map and contact talent directly on Imyanya.",
   },
   "/public-profiles": {
     title: "Public Candidate Profiles & Talent Map in Rwanda | Imyanya",
@@ -154,17 +169,6 @@ const SEO_BY_PATH = {
     title: "Full-time, Part-time and Remote Jobs in Rwanda | Imyanya",
     description:
       "Browse Rwanda jobs by work type, including full-time jobs, part-time roles, internships, and remote work.",
-  },
-  "/rwanda-career-guide": {
-    title: "Rwanda Career Guide | CV, Job Search and Employer Advice | Imyanya",
-    description:
-      "Read practical Rwanda job-search guidance for CVs, applications, employer evaluation, location choices, internships, remote work, and career categories.",
-  },
-  "/career-guide": {
-    title: "Rwanda Career Guide | CV, Job Search and Employer Advice | Imyanya",
-    description:
-      "Read practical Rwanda job-search guidance for CVs, applications, employer evaluation, location choices, internships, remote work, and career categories.",
-    canonicalPath: "/rwanda-career-guide",
   },
   "/rwanda-career-advice": {
     title: "Career Advice Rwanda | Articles on CVs, Interviews, Salary & More | Imyanya",
@@ -311,23 +315,25 @@ const getSeoForPath = (pathname) => {
 
   if (path.startsWith("/viec-lam/") || path.startsWith("/jobs/")) {
     const jobSeoData = getJobSeo();
+    const builtJobSeo = buildJobDetailSeo(jobSeoData, { pathname: path });
 
     if (jobSeoData) {
       return {
-        title: `${jobSeoData.jobName} at ${jobSeoData.companyName} | Imyanya`,
-        description: jobSeoData.description
-          ? jobSeoData.description.slice(0, 160)
-          : `Apply for ${jobSeoData.jobName} at ${jobSeoData.companyName} in ${jobSeoData.location || "Rwanda"}. ${jobSeoData.salaryLabel || ""}`,
-        canonicalPath: path,
+        title: builtJobSeo.title,
+        description: builtJobSeo.description,
+        ogDescription: builtJobSeo.ogDescription,
+        keywords: builtJobSeo.keywords,
+        canonicalPath: builtJobSeo.canonicalPath,
         noindex: false,
         jobSeo: jobSeoData,
       };
     }
 
     return {
-      title: "Job Details in Rwanda | Imyanya",
-      description:
-        "View job details, requirements, deadline, company information, and apply for this Rwanda job on Imyanya.",
+      title: builtJobSeo.title,
+      description: builtJobSeo.description,
+      keywords: builtJobSeo.keywords,
+      canonicalPath: builtJobSeo.canonicalPath,
     };
   }
 
@@ -371,23 +377,26 @@ const getSeoForPath = (pathname) => {
     }
 
     const companySeoData = getCompanySeo();
+    const builtCompanySeo = buildCompanyDetailSeo(companySeoData, { pathname: path });
 
     if (companySeoData) {
       return {
-        title: `${companySeoData.companyName} Jobs & Company Profile in Rwanda | Imyanya`,
-        description: companySeoData.description
-          ? companySeoData.description.slice(0, 160)
-          : `Explore ${companySeoData.companyName} jobs, vacancies, company profile and hiring information in Rwanda on Imyanya.`,
-        canonicalPath: `/companies/${companySeoData.slug}`,
+        title: builtCompanySeo.title,
+        description: builtCompanySeo.description,
+        keywords: builtCompanySeo.keywords,
+        canonicalPath: builtCompanySeo.canonicalPath,
         noindex: false,
         companySeo: companySeoData,
       };
     }
 
     return {
-      title: "Company Profile in Rwanda | Imyanya",
-      description:
-        "View company details, open vacancies, and hiring information from this Rwanda employer on Imyanya.",
+      title: builtCompanySeo.title,
+      description: builtCompanySeo.description,
+      keywords: builtCompanySeo.keywords,
+      canonicalPath: path.startsWith("/cong-ty/")
+        ? path.replace(/^\/cong-ty\//, "/companies/")
+        : path,
     };
   }
 
@@ -508,31 +517,33 @@ const SeoManager = () => {
           ? companySeoData.imageUrl
           : SHARE_IMAGE;
 
-    const ogTitle =
-      isJobDetail && jobSeoData?.jobName
-        ? `${jobSeoData.jobName} at ${jobSeoData.companyName} | Imyanya`
-        : seo.title;
+    const builtJobSeo =
+      isJobDetail && jobSeoData
+        ? buildJobDetailSeo(jobSeoData, { pathname: location.pathname })
+        : null;
 
-    const ogDescription =
-      isJobDetail && jobSeoData?.description
-        ? jobSeoData.description.slice(0, 200)
-        : seo.description;
+    const ogTitle = builtJobSeo ? builtJobSeo.title : seo.title;
+
+    const metaDescription = builtJobSeo
+      ? builtJobSeo.description
+      : seo.description;
+
+    const ogDescription = builtJobSeo
+      ? builtJobSeo.ogDescription
+      : seo.description;
 
     document.documentElement.lang = "en-RW";
     document.title = ogTitle;
 
     upsertMeta('meta[name="description"]', {
       name: "description",
-      content: ogDescription,
+      content: metaDescription,
     });
     upsertMeta('meta[name="keywords"]', {
       name: "keywords",
-      content:
-        isJobDetail && jobSeoData?.jobName
-          ? `${jobSeoData.jobName}, ${jobSeoData.companyName}, jobs in Rwanda, ${jobSeoData.location || "Rwanda"}`
-          : isCompanyDetail && companySeoData?.companyName
-            ? `${companySeoData.companyName}, ${companySeoData.companyName} jobs, ${companySeoData.companyName} vacancies Rwanda, ${companySeoData.location || "Rwanda"} jobs, hiring in Rwanda`
-            : seo.keywords || MAIN_DEFAULT_SEO.keywords,
+      content: builtJobSeo
+        ? builtJobSeo.keywords
+        : seo.keywords || MAIN_DEFAULT_SEO.keywords,
     });
     upsertMeta('meta[name="robots"]', { name: "robots", content: robots });
     upsertMeta('meta[name="googlebot"]', {
@@ -683,6 +694,40 @@ const SeoManager = () => {
       });
     } else {
       document.getElementById("imyanya-home-faq-schema")?.remove();
+    }
+
+    if (
+      normalizePath(location.pathname) === "/companies" ||
+      normalizePath(location.pathname) === "/cong-ty" ||
+      normalizePath(location.pathname) === "/employers"
+    ) {
+      upsertJsonLd("imyanya-companies-directory-schema", {
+        "@context": "https://schema.org",
+        "@type": "CollectionPage",
+        name: "Registered Businesses & Operating Companies in Rwanda",
+        url: `${MAIN_ORIGIN}/companies`,
+        description:
+          "Directory of verified employers hiring in Rwanda and 4,839 official RPPA Category F & E registered businesses with RRA TIN lookup and RDB verification.",
+        isPartOf: {
+          "@type": "WebSite",
+          name: "Imyanya",
+          url: MAIN_ORIGIN,
+        },
+        about: {
+          "@type": "Dataset",
+          name: "Rwanda RPPA Category F & E Registered Businesses & TIN Directory (4,839)",
+          description:
+            "Official Rwanda Public Procurement Authority (RPPA Ref N°010/2025/2026-0380/RPPA) list of 4,839 categorized businesses with Taxpayer Identification Numbers (TIN) and work classifications.",
+          creator: {
+            "@type": "Organization",
+            name: "Rwanda Public Procurement Authority (RPPA)",
+          },
+          spatialCoverage: "Rwanda",
+          url: `${MAIN_ORIGIN}/companies?view=rppa`,
+        },
+      });
+    } else {
+      document.getElementById("imyanya-companies-directory-schema")?.remove();
     }
   }, [location.pathname, contentNoindex, jobSeoData, companySeoData]);
 

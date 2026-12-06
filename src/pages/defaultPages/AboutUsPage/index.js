@@ -174,13 +174,13 @@ const AboutUsPage = () => {
           Browse current opportunities, explore companies hiring in Rwanda, and use our career tools to prepare strong applications.
         </Typography>
         <Stack direction={{ xs: "column", sm: "row" }} spacing={1.5}>
-          <Button component={RouterLink} to={`/${ROUTES.JOB_SEEKER.JOBS_EN}`} variant="contained" sx={{ textTransform: "none", fontWeight: 700, borderRadius: "20px", boxShadow: "none" }}>
+          <Button component={RouterLink} to={`/${ROUTES.JOB_SEEKER.JOBS_EN}`} variant="contained" sx={{ textTransform: "none", fontWeight: 700, borderRadius: 1.5, boxShadow: "none" }}>
             Find jobs
           </Button>
-          <Button component={RouterLink} to={`/${ROUTES.JOB_SEEKER.CAREER_GUIDE}`} variant="outlined" sx={{ textTransform: "none", fontWeight: 700, borderRadius: "20px" }}>
-            Career guide
+          <Button component={RouterLink} to={`/${ROUTES.JOB_SEEKER.COMPANY_EN}`} variant="outlined" sx={{ textTransform: "none", fontWeight: 700, borderRadius: 1.5 }}>
+            Explore companies
           </Button>
-          <Button component={RouterLink} to={`/${ROUTES.JOB_SEEKER.CAREER_TOOLS}`} variant="outlined" sx={{ textTransform: "none", fontWeight: 700, borderRadius: "20px" }}>
+          <Button component={RouterLink} to={`/${ROUTES.JOB_SEEKER.CAREER_TOOLS}`} variant="outlined" sx={{ textTransform: "none", fontWeight: 700, borderRadius: 1.5 }}>
             Career tools
           </Button>
         </Stack>

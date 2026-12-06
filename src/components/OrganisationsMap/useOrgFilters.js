@@ -6,7 +6,7 @@ import {
   serializeCategoriesParam,
 } from "./categoryFilterUtils";
 
-// Shared filter state for /companies <-> career-guide ("meets data").
+// Shared filter state across /companies and /jobs-in-rwanda.
 // Both pages read/write the same URL params (?q=, ?sector=, ?district=,
 // ?hiring=, ?view=, ?categories=) so a search on one page is preserved when
 // the user navigates to the other, and both sections on the same page stay in sync.
@@ -44,9 +44,8 @@ export const buildOrgSearchParams = ({
 };
 
 // Single hook used by OrganisationsMap, Companies (directory extras) and
-// CompanySearch so /companies and /rwanda-career-guide always meet on the
-// same dataset + same filters. defaultShow lets a page (e.g. /jobs-in-rwanda)
-// open the map on the jobs view until the user picks another.
+// CompanySearch so /companies widgets always meet on the same dataset + filters.
+// defaultShow lets a page (e.g. /jobs-in-rwanda) open the map on jobs view.
 const useOrgFilters = ({ defaultShow = "all" } = {}) => {
   const [searchParams, setSearchParams] = useSearchParams();
 

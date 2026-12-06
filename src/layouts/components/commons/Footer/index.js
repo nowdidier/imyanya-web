@@ -59,13 +59,6 @@ const Footer = () => {
               <ListItem>
                 <ListItemText
                   sx={{ cursor: 'pointer' }}
-                  onClick={() => nav(`/${ROUTES.JOB_SEEKER.CAREER_GUIDE}`)}
-                  primary={t('footer.careerGuide')}
-                />
-              </ListItem>
-              <ListItem>
-                <ListItemText
-                  sx={{ cursor: 'pointer' }}
                   onClick={() => nav(`/${ROUTES.JOB_SEEKER.CAREER_ADVICE}`)}
                   primary={t('footer.careerAdvice')}
                 />

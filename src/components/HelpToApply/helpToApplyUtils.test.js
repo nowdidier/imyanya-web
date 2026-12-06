@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
+  PAY_FIRST_HIGHLIGHTS,
   buildApplicantMessage,
   buildEmployerMessage,
   buildInboxEmailMailtoUrl,
@@ -120,6 +121,22 @@ test("validatePaymentProofSubmission & validateProofFile enforce payment proof b
 
   const quoteBypass = validatePaymentProofSubmission({ isQuoteOnly: true });
   assert.equal(quoteBypass.valid, true);
+
+  const unconfirmedPay = validatePaymentProofSubmission({
+    isQuoteOnly: false,
+    paymentMethod: "mtn-momo",
+    fullName: "Aline",
+    payerPhone: "0788123456",
+    txId: "MP261202.1234",
+    confirmedPaid: false,
+  });
+  assert.equal(unconfirmedPay.valid, false);
+  assert.ok(unconfirmedPay.errors.confirmedPaid);
+  assert.ok(/inbox/i.test(unconfirmedPay.errors.confirmedPaid));
+  assert.ok(/inbox/i.test(missingProof.errors.proof));
+  assert.ok(
+    PAY_FIRST_HIGHLIGHTS.some((h) => /not inbox without payment/i.test(h.title))
+  );
 });
 
 test("buildPaymentProofPayload, buildInboxEmailMailtoUrl & submitPaymentProofToInbox target support inbox", async () => {

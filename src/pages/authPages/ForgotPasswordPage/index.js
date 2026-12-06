@@ -1,31 +1,31 @@
 import * as React from 'react';
-import { Alert, Box, Card, Container, Stack, Typography } from '@mui/material';
+import { Link } from 'react-router-dom';
+import { Alert, Box, Stack, Typography } from '@mui/material';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faEnvelopeCircleCheck } from '@fortawesome/free-solid-svg-icons';
 
 import { TabTitle } from '../../../utils/generalFunction';
-import { PLATFORM } from '../../../configs/constants';
+import { PLATFORM, ROUTES } from '../../../configs/constants';
 import errorHandling from '../../../utils/errorHandling';
 import BackdropLoading from '../../../components/loading/BackdropLoading';
+import AuthShell from '../../../components/AuthShell';
 import ForgotPasswordForm from '../../components/auths/ForgotPasswordForm';
 import authService from '../../../services/authService';
 
 const ForgotPasswordPage = () => {
-  TabTitle("Forgot Password")
+  TabTitle('Forgot Password | Imyanya');
 
   const [isFullScreenLoading, setIsFullScreenLoading] = React.useState(false);
   const [messageSuccess, setMessageSuccess] = React.useState(null);
 
   const handleRequestResetPassword = (data) => {
-    const requestResetPassword = async (data) => {
+    const requestResetPassword = async (payload) => {
       setIsFullScreenLoading(true);
 
-     try {
-        await authService.forgotPassword(data);
+      try {
+        await authService.forgotPassword(payload);
 
-        setMessageSuccess(
-          `We have sent instructions to ${data?.email}`
-        );
+        setMessageSuccess(`We have sent instructions to ${payload?.email}`);
       } catch (error) {
         errorHandling(error);
       } finally {
@@ -41,72 +41,60 @@ const ForgotPasswordPage = () => {
 
   return (
     <>
-      <Container
-        maxWidth="sm"
-        sx={{
-          marginTop: 8,
-          flexDirection: 'column',
-          alignItems: 'center',
-        }}
-      >
-        <Card sx={{ p: 6, pt: 2 }}>
-          <Box
-            sx={{
-              display: 'flex',
-              flexDirection: 'column',
-              alignItems: 'center',
-              my: 2,
-            }}
-          >
-            <Typography component="h1" variant="h5">
-              {!messageSuccess ? 'Forgot Password' : 'Sent'}
+      <AuthShell
+        role="jobSeeker"
+        mode="login"
+        showModeTabs={false}
+        title={!messageSuccess ? 'Reset your password' : 'Check your inbox'}
+        subtitle={
+          !messageSuccess
+            ? 'Enter your registered email address and we will send password reset instructions.'
+            : 'Follow the link in your email to choose a new password.'
+        }
+        footer={
+          <Typography variant="body2" color="text.secondary" align="center">
+            Remembered your password?{' '}
+            <Typography
+              component={Link}
+              to={`/${ROUTES.AUTH.LOGIN}`}
+              variant="body2"
+              sx={{
+                color: 'primary.main',
+                fontWeight: 700,
+                textDecoration: 'none',
+                '&:hover': { textDecoration: 'underline' },
+              }}
+            >
+              Back to sign in
             </Typography>
+          </Typography>
+        }
+      >
+        {!messageSuccess ? (
+          <ForgotPasswordForm
+            handleRequestResetPassword={handleRequestResetPassword}
+          />
+        ) : (
+          <Box>
+            <Stack direction="row" justifyContent="center" sx={{ my: 3 }}>
+              <FontAwesomeIcon
+                icon={faEnvelopeCircleCheck}
+                size="5x"
+                color="#1a73e8"
+              />
+            </Stack>
+            <Stack spacing={1}>
+              <Alert severity="success" sx={{ borderRadius: 2 }}>
+                {messageSuccess}
+              </Alert>
+              <Typography variant="caption" color="text.secondary">
+                If the email does not appear soon, please check your spam folder.
+              </Typography>
+            </Stack>
           </Box>
-
-          {!messageSuccess ? (
-            <Box>
-              <Box sx={{ py: 2 }}>
-                <Typography>
-                  If an account exists, we will send password reset instructions
-                  to your email.
-                </Typography>
-              </Box>
-              <Box sx={{ mt: 4 }}>
-                <ForgotPasswordForm
-                  handleRequestResetPassword={handleRequestResetPassword}
-                />
-              </Box>
-            </Box>
-          ) : (
-            <Box>
-              <Stack direction="row" justifyContent="center" sx={{ mb: 8 }}>
-                <FontAwesomeIcon
-                  icon={faEnvelopeCircleCheck}
-                  size="7x"
-                  color="#fca34d"
-                />
-              </Stack>
-              <Stack>
-                <Alert severity="success" sx={{ mb: 1 }}>
-                  {messageSuccess}
-                </Alert>
-                <Typography variant="caption">
-                  If the email doesn&apos;t appear soon, please check your
-                  spam folder.
-                  
-                </Typography>
-                <Typography variant="caption">
-                  We sent it from myjob.contact00000@gmail.com.
-                </Typography>
-              </Stack>
-            </Box>
-          )}
-        </Card>
-      </Container>
-
-      {/* Start: full screen loading */}
+        )}
+      </AuthShell>
       {isFullScreenLoading && <BackdropLoading />}
-      {/* End: full screen loading */}
     </>
   );
 };

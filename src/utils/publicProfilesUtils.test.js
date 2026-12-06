@@ -1,14 +1,18 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
+  MANPOWER_ROLE_PRESETS,
+  NO_DEGREE_CATEGORIES,
   buildCandidateMailtoUrl,
   buildCandidateTelegramUrl,
   buildCandidateWhatsAppUrl,
   buildFirestorePublicProfilePayload,
+  buildManpowerQuickProfileDraft,
   buildPublicProfileFromSignedUpUser,
   filterPublicProfiles,
   filterSignedUpPublicProfiles,
   formatRwandaWhatsappDigits,
+  isNoDegreeProfile,
   isSignedUpPublicProfile,
   normalizeDistrictLocation,
   normalizePublicProfile,
@@ -302,5 +306,73 @@ test("sanitizeProfileMediaUrl, signed-up sync, avatar deletion, Firestore payloa
   const pin = toTalentMapPin(synced);
   assert.equal(pin.avatarUrl, "https://cdn.example.com/avatars/nadine.jpg");
   assert.equal(pin.logoUrl, "https://cdn.example.com/logos/studio-rw.png");
+});
+
+test("no-degree & manpower helpers support workers without degrees on Give Directly", () => {
+  assert.ok(NO_DEGREE_CATEGORIES.includes("Manpower & General Labor"));
+  assert.ok(MANPOWER_ROLE_PRESETS.length >= 6);
+
+  const manpowerDraft = buildManpowerQuickProfileDraft(
+    {
+      fullName: "Jean Bosco Habimana",
+      headline: "Manpower & General Laborer",
+      category: "Manpower & General Labor",
+      district: "Gasabo",
+      sectorAddress: "Kimironko, Gasabo",
+      whatsappPhone: "0788112233",
+      skills: "Loading & Offloading, Site Helper, Cleaning",
+      availability: "Daily Casual / Manpower",
+      education: "No Degree Required (Hands-On / Manpower)",
+    },
+    { existingSlugs: [] }
+  );
+
+  assert.equal(manpowerDraft.fullName, "Jean Bosco Habimana");
+  assert.equal(manpowerDraft.email, "");
+  assert.equal(manpowerDraft.isSignedUpUser, true);
+  assert.equal(isNoDegreeProfile(manpowerDraft), true);
+  assert.equal(isSignedUpPublicProfile(manpowerDraft), true);
+  assert.equal(validatePublicProfileDraft(manpowerDraft).valid, true);
+
+  const firestorePayload = buildFirestorePublicProfilePayload(manpowerDraft);
+  assert.ok(firestorePayload);
+  assert.equal(firestorePayload.createFields.isSignedUpUser, true);
+  assert.equal(firestorePayload.createFields.source, "signed-up");
+  assert.equal(firestorePayload.createFields.isDeleted, false);
+  assert.equal(firestorePayload.createFields.isActive, true);
+
+  const engineer = normalizePublicProfile({
+    fullName: "Grace Uwera",
+    headline: "Senior Software Engineer",
+    category: "Technology",
+    education: "BSc Computer Science",
+    district: "Kicukiro",
+    skills: ["React", "TypeScript"],
+    whatsappPhone: "0788223344",
+    isSignedUpUser: true,
+    source: "signed-up",
+  });
+  assert.equal(isNoDegreeProfile(engineer), false);
+
+  const driver = normalizePublicProfile({
+    fullName: "Patrick Nshuti",
+    headline: "Truck & Delivery Driver",
+    category: "Technology",
+    education: "Driving Permit Cat. C",
+    district: "Huye",
+    skills: ["Safe Driving", "Delivery"],
+    whatsappPhone: "0788334455",
+    isSignedUpUser: true,
+    source: "signed-up",
+  });
+  assert.equal(isNoDegreeProfile(driver), true);
+
+  const onlyNoDegree = filterPublicProfiles([engineer, manpowerDraft, driver], {
+    noDegreeOnly: true,
+  });
+  assert.equal(onlyNoDegree.length, 2);
+  assert.ok(onlyNoDegree.some((p) => p.fullName === "Jean Bosco Habimana"));
+  assert.ok(onlyNoDegree.some((p) => p.fullName === "Patrick Nshuti"));
+  assert.ok(!onlyNoDegree.some((p) => p.fullName === "Grace Uwera"));
 });
 

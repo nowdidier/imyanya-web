@@ -1,60 +1,22 @@
 import * as React from 'react';
 import { useDispatch } from 'react-redux';
 import { Link, useNavigate } from 'react-router-dom';
-import { 
-  Avatar, 
-  Box, 
-  Card, 
-  Container, 
-  Grid, 
-  Typography,
-  styled 
-} from '@mui/material';
-import LockOutlinedIcon from '@mui/icons-material/LockOutlined';
+import { Typography } from '@mui/material';
 
 import { TabTitle } from '../../../utils/generalFunction';
 import { PLATFORM, ROLES_NAME, ROUTES } from '../../../configs/constants';
 import errorHandling from '../../../utils/errorHandling';
 import toastMessages from '../../../utils/toastMessages';
 import BackdropLoading from '../../../components/loading/BackdropLoading';
+import AuthShell from '../../../components/AuthShell';
 
 import { updateVerifyEmail } from '../../../redux/authSlice';
 import authService from '../../../services/authService';
 
 import EmployerSignUpForm from '../../components/auths/EmployerSignUpForm';
 
-const StyledCard = styled(Card)(({ theme }) => ({
-  background:
-    theme.palette.mode === 'dark'
-      ? 'rgba(17, 24, 39, 0.92)'
-      : 'rgba(255, 255, 255, 0.9)',
-  backdropFilter: 'blur(10px)',
-  borderRadius: '16px',
-  boxShadow: '0 8px 32px rgba(0, 0, 0, 0.1)',
-  transition: 'all 0.3s ease',
-}));
-
-const StyledAvatar = styled(Avatar)(({ theme }) => ({
-  margin: '16px',
-  width: '56px',
-  height: '56px',
-  backgroundColor: theme.palette.primary.main,
-  boxShadow: '0 4px 12px rgba(0, 0, 0, 0.15)',
-}));
-
-const StyledLink = styled(Link)(({ theme }) => ({
-  textDecoration: 'none',
-  color: theme.palette.primary.main,
-  fontWeight: 500,
- transition: 'all 0.2s ease',
-  '&:hover': {
-    color: theme.palette.primary.dark,
-    textDecoration: 'underline',
-  },
-}));
-
 const EmployerSignUp = () => {
-  TabTitle("Register account Employer")
+  TabTitle('Create Employer Account | Imyanya');
 
   const dispatch = useDispatch();
   const nav = useNavigate();
@@ -65,19 +27,21 @@ const EmployerSignUp = () => {
     const register = async (data, roleName) => {
       setIsFullScreenLoading(true);
 
-     try {
+      try {
         const resData = await authService.employerRegister(data);
         const registeredUser = resData.data || {};
 
         dispatch(
           updateVerifyEmail({
-            isAllowVerifyEmail:true,
+            isAllowVerifyEmail: true,
             email: registeredUser.email || data?.email,
             roleName: registeredUser.roleName || roleName,
           })
         );
         if (registeredUser.emailSent === false) {
-          toastMessages.warn('Account created, but the verification email was not sent. Please use Resend email.');
+          toastMessages.warn(
+            'Account created, but the verification email was not sent. Please use Resend email.'
+          );
         }
         nav(`/${ROUTES.AUTH.EMAIL_VERIFICATION}`);
       } catch (error) {
@@ -97,12 +61,11 @@ const EmployerSignUp = () => {
   };
 
   const checkCreds = async (email, roleName) => {
-   try {
+    try {
       const resData = await authService.checkCreds(email, roleName);
 
       const { exists } = resData.data;
-      if (exists ===true) {
-        // set server errors here
+      if (exists === true) {
         setServerErrors({
           email: ['Email already exists'],
         });
@@ -119,82 +82,37 @@ const EmployerSignUp = () => {
 
   return (
     <>
-      <Container
-        maxWidth="md"
-        sx={{
-          marginTop: { xs: 0, sm: 2, md: 3 },
-          p: { xs: 0, sm: 3 },
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
-          justifyContent: 'center',
-        }}
-      >
-        <StyledCard sx={{ 
-          p: { xs: 2, sm: 4, md: 5 }, 
-          width: '100%',
-          borderRadius: { xs: 0, sm: '16px' },
-          boxShadow: { xs: 'none', sm: '0 8px 32px rgba(0, 0, 0, 0.1)' },
-        }}>
-          <Box
-            sx={{
-              display: 'flex',
-              flexDirection: 'column',
-              alignItems: 'center',
-              mb: 4,
-            }}
-          >
-            <StyledAvatar>
-              <LockOutlinedIcon sx={{ fontSize: 28 }} />
-            </StyledAvatar>
-            <Typography 
-              component="h1" 
-              variant="h4" 
-              align="center"
-              sx={{ 
-                fontWeight: 600,
+      <AuthShell
+        role="employer"
+        mode="signup"
+        title="Register employer account"
+        subtitle="Set up your account credentials first, then verify your company details and map location."
+        maxWidth="lg"
+        footer={
+          <Typography variant="body2" color="text.secondary" align="center">
+            Already registered?{' '}
+            <Typography
+              component={Link}
+              to={`/${ROUTES.AUTH.LOGIN}`}
+              variant="body2"
+              sx={{
                 color: 'primary.main',
-                mb: 1
+                fontWeight: 700,
+                textDecoration: 'none',
+                '&:hover': { textDecoration: 'underline' },
               }}
             >
-              Register account
+              Sign in
             </Typography>
-            <Typography 
-              variant="subtitle1" 
-              align="center"
-              sx={{ 
-                color: 'text.secondary',
-                mb: 2 
-              }}
-            >
-              Create a new employer account
-            </Typography>
-          </Box>
-
-          <Box sx={{ mt: 2 }}>
-            <EmployerSignUpForm
-              onSignUp={handleRegister}
-              serverErrors={serverErrors}
-              checkCreds={checkCreds}
-            />
-          </Box>
-
-          <Grid 
-            container 
-            sx={{ 
-              mt: 4,
-              justifyContent: 'center',
-              alignItems: 'center'
-            }}
-          >
-            <Grid item>
-              <StyledLink to={`/${ROUTES.AUTH.LOGIN}`}>
-                Already have an account? Log in
-              </StyledLink>
-            </Grid>
-          </Grid>
-        </StyledCard>
-      </Container>
+          </Typography>
+        }
+      >
+        <EmployerSignUpForm
+          onSignUp={handleRegister}
+          serverErrors={serverErrors}
+          checkCreds={checkCreds}
+        />
+      </AuthShell>
       {isFullScreenLoading && <BackdropLoading />}
     </>
   );

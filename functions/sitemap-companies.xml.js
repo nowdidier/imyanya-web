@@ -59,6 +59,22 @@ const DIRECTORY_COMPANY_SLUGS = [
   "norrsken-house-kigali",
   "igf-rwanda",
   "alu-school-business",
+  // Verified open-source & Rwanda opportunity portal organisations
+  "org-zipline",
+  "org-one-acre-fund",
+  "org-givedirectly",
+  "org-canonical",
+  "org-wikimedia-foundation",
+  "org-gitlab",
+  "org-mozilla",
+  "org-rppa-republic-of-rwanda",
+  "org-mifotra-public-service-commission",
+  "org-higher-education-council-hec-rwanda",
+  "org-business-development-fund-bdf-rwanda",
+  "org-mastercard-foundation-ur-alu-cmu-africa-partners",
+  "org-united-nations-development-programme-rwanda",
+  "org-rwanda-tvet-board-rtb-rdb-skills",
+  "org-african-union-commission-east-african-community",
 ];
 
 const escapeXml = (value = "") =>

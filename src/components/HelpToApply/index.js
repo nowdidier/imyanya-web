@@ -3,6 +3,7 @@ import {
   Alert,
   Box,
   Button,
+  Checkbox,
   Chip,
   CircularProgress,
   Dialog,
@@ -47,6 +48,7 @@ import {
 } from "../../configs/constants";
 import MomoPayQrCard from "./MomoPayQrCard";
 import {
+  PAY_FIRST_HIGHLIGHTS,
   PAYMENT_METHODS,
   buildApplicantMessage,
   buildEmployerMessage,
@@ -116,8 +118,8 @@ const getHelpMode = (mode, isDark = false) => {
       ? "Dukeneye gufashwa gushaka umukozi"
       : "Nkeneye ubufasha bwo gusaba",
     subtitle: isEmployer
-      ? "NOT FREE — Pay first via MoMo Pay 156833 & QR and attach proof. We only reply to confirmed payments."
-      : "NOT FREE — Pay first via MoMo Pay 156833 & QR and attach proof. We only reply to who paid.",
+      ? "NOT FREE — Do NOT enter our inbox without paying first via MoMo Pay 156833 & QR. Unpaid messages receive zero reply."
+      : "NOT FREE — Do NOT enter our inbox without paying first via MoMo Pay 156833 & QR. Unpaid requests receive zero reply.",
     accentColor: isEmployer
       ? isDark
         ? "#a78bfa"
@@ -152,6 +154,7 @@ const HelpToApplyModal = () => {
   const [notes, setNotes] = React.useState("");
   const [proofFile, setProofFile] = React.useState(null);
   const [proofPreviewUrl, setProofPreviewUrl] = React.useState("");
+  const [confirmedPaid, setConfirmedPaid] = React.useState(false);
   const [errors, setErrors] = React.useState({});
   const [isSubmitting, setIsSubmitting] = React.useState(false);
   const [submissionResult, setSubmissionResult] = React.useState(null);
@@ -189,6 +192,7 @@ const HelpToApplyModal = () => {
     setTxId(request.initialTxId || "");
     setNotes(request.initialNotes || "");
     setProofFile(null);
+    setConfirmedPaid(false);
     setErrors({});
     setIsSubmitting(false);
     setSubmissionResult(null);
@@ -342,12 +346,13 @@ const HelpToApplyModal = () => {
       payerEmail,
       txId,
       proofFile,
+      confirmedPaid,
     });
 
     if (!validation.valid) {
       setErrors(validation.errors);
       toastMessages.error(
-        "Please complete your name, contact, and Proof of Payment first. We only reply to paid requests."
+        "Complete payment via MoMo Pay 156833 first, enter Proof of Payment, and tick confirmation. We only reply to who paid."
       );
       return;
     }
@@ -541,6 +546,49 @@ const HelpToApplyModal = () => {
                   helperText="We use this to verify your business before posting on your behalf."
                 />
               )}
+
+              <Alert
+                severity="warning"
+                data-testid="no-unpaid-inbox-warning"
+                sx={{ borderRadius: 2 }}
+              >
+                <Typography variant="caption" sx={{ lineHeight: 1.55, display: "block" }}>
+                  <strong>Strict Inbox Policy — Do Not Message Without Paying First:</strong>{" "}
+                  Entering our inbox ({config.SUPPORT_INBOX_EMAIL} or WhatsApp) asking for help applying without paying via{" "}
+                  <strong>MoMo Pay {config.MOMO_MERCHANT_ID} ({config.MOMO_NUMBER_DISPLAY})</strong> first is not allowed.{" "}
+                  <strong>Unpaid inbox messages are ignored with zero reply.</strong>
+                </Typography>
+              </Alert>
+
+              <Paper
+                variant="outlined"
+                data-testid="pay-first-benefits-box"
+                sx={{
+                  p: 1.5,
+                  borderRadius: 2,
+                  borderColor: "divider",
+                  bgcolor: (t) =>
+                    t.palette.mode === "dark"
+                      ? "rgba(255, 255, 255, 0.03)"
+                      : "rgba(15, 23, 42, 0.02)",
+                }}
+              >
+                <Typography variant="subtitle2" fontWeight={800} sx={{ mb: 1 }}>
+                  Why pay first via MoMo Pay {config.MOMO_MERCHANT_ID}?
+                </Typography>
+                <Stack spacing={0.75}>
+                  {PAY_FIRST_HIGHLIGHTS.map((highlight) => (
+                    <Stack key={highlight.id} direction="row" spacing={1} alignItems="flex-start">
+                      <CheckCircleOutlineIcon
+                        sx={{ fontSize: 16, color: "success.main", mt: 0.25, flexShrink: 0 }}
+                      />
+                      <Typography variant="caption" color="text.secondary" sx={{ lineHeight: 1.45 }}>
+                        <strong style={{ color: "inherit" }}>{highlight.title}:</strong> {highlight.detail}
+                      </Typography>
+                    </Stack>
+                  ))}
+                </Stack>
+              </Paper>
 
               <RadioGroup
                 name="help-service"
@@ -778,15 +826,15 @@ const HelpToApplyModal = () => {
                     data-testid="payment-proof-section"
                   >
                     <Typography fontWeight={800} gutterBottom>
-                      Step 2 — Customer Details &amp; Proof of Payment (Required Before Reply)
+                      Step 2 — Customer Details &amp; Proof of Payment (Required Before Inbox Delivery)
                     </Typography>
                     <Typography variant="caption" color="text.secondary" sx={{ display: "block", mb: 1.5, lineHeight: 1.5 }}>
-                      Submitted straight to our support inbox ({config.SUPPORT_INBOX_EMAIL}). We only reply to requests with valid payment proof.
+                      Do not send or email our inbox ({config.SUPPORT_INBOX_EMAIL}) without valid payment proof. Unpaid requests receive zero reply.
                     </Typography>
 
-                    {(errors.contact || errors.proof) && (
+                    {(errors.contact || errors.proof || errors.confirmedPaid) && (
                       <Alert severity="error" sx={{ mb: 1.5, borderRadius: 2 }}>
-                        {errors.contact || errors.proof}
+                        {errors.contact || errors.proof || errors.confirmedPaid}
                       </Alert>
                     )}
 
@@ -954,6 +1002,44 @@ const HelpToApplyModal = () => {
                         )}
                       </Box>
                     )}
+
+                    <Box
+                      sx={{
+                        mt: 1.5,
+                        p: 1.25,
+                        borderRadius: 1.5,
+                        border: "1px solid",
+                        borderColor: errors.confirmedPaid ? "error.main" : "divider",
+                        bgcolor: isDark
+                          ? "rgba(255,255,255,0.03)"
+                          : "rgba(15,23,42,0.02)",
+                      }}
+                    >
+                      <FormControlLabel
+                        sx={{ alignItems: "flex-start", m: 0 }}
+                        control={
+                          <Checkbox
+                            size="small"
+                            checked={confirmedPaid}
+                            inputProps={{ "data-testid": "help-confirmed-paid-checkbox" }}
+                            onChange={(e) => {
+                              setConfirmedPaid(e.target.checked);
+                              if (errors.confirmedPaid) {
+                                setErrors((prev) => ({ ...prev, confirmedPaid: undefined }));
+                              }
+                            }}
+                            sx={{ p: 0.5, mr: 1 }}
+                          />
+                        }
+                        label={
+                          <Typography variant="caption" sx={{ lineHeight: 1.5, fontWeight: 600 }}>
+                            {paymentMethod === "payment-link"
+                              ? "I understand Imyanya only starts hands-on work and replies after my payment link clears."
+                              : `I have paid via MoMo Pay ${config.MOMO_MERCHANT_ID} / ${config.MOMO_NUMBER_DISPLAY} first — I understand Imyanya only starts and replies once payment proof is verified.`}
+                          </Typography>
+                        }
+                      />
+                    </Box>
                   </Paper>
                 </>
               )}
@@ -1052,10 +1138,10 @@ const HelpToApplyModal = () => {
                 }}
               >
                 {isSubmitting
-                  ? "Sending to Inbox..."
+                  ? "Sending Proof..."
                   : paymentMethod === "payment-link"
-                    ? "Send Payment Link Request to Inbox"
-                    : "Send Proof to Support Inbox"}
+                    ? "Request Payment Link (Pay Before Start)"
+                    : `Pay MoMo ${config.MOMO_MERCHANT_ID} First, Then Submit Proof`}
               </Button>
             )}
           </DialogActions>

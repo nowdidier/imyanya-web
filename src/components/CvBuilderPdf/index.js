@@ -3,7 +3,12 @@ import { Document, Page, StyleSheet, Text, View } from '@react-pdf/renderer';
 
 // Lightweight CV PDF for the "CV yo mu Rwanda" builder.
 // Built-in Helvetica only (no remote fonts/images) so download always works.
-const ACCENT = '#1a73e8';
+const DEFAULT_ACCENT = '#1a73e8';
+
+const resolveAccent = (value) =>
+  /^#[0-9a-fA-F]{6}$/.test(String(value || '').trim())
+    ? String(value).trim()
+    : DEFAULT_ACCENT;
 
 const styles = StyleSheet.create({
   page: { padding: 40, fontFamily: 'Helvetica', backgroundColor: '#ffffff' },
@@ -11,7 +16,7 @@ const styles = StyleSheet.create({
   headline: {
     fontSize: 13,
     fontWeight: 'bold',
-    color: ACCENT,
+    color: DEFAULT_ACCENT,
     textAlign: 'center',
     marginTop: 4,
   },
@@ -25,12 +30,12 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontSize: 13,
     fontWeight: 'bold',
-    color: ACCENT,
+    color: DEFAULT_ACCENT,
     marginTop: 12,
     marginBottom: 6,
     paddingBottom: 3,
     borderBottomWidth: 1,
-    borderBottomColor: ACCENT,
+    borderBottomColor: DEFAULT_ACCENT,
   },
   para: { fontSize: 11, lineHeight: 1.5, marginBottom: 6 },
   jobHead: { fontSize: 11, fontWeight: 'bold', marginTop: 6 },
@@ -45,6 +50,8 @@ const lines = (text) =>
     .filter(Boolean);
 
 const CvBuilderPdf = ({ data = {} }) => {
+  const accent = resolveAccent(data.accentHex);
+  const headingStyle = { ...styles.sectionTitle, color: accent, borderBottomColor: accent };
   const fullName = String(data.fullName || 'My CV').trim();
   const contact = [data.email, data.phone, data.address]
     .map((part) => String(part || '').trim())
@@ -84,7 +91,7 @@ const CvBuilderPdf = ({ data = {} }) => {
       <Page size="A4" style={styles.page}>
         <Text style={styles.name}>{fullName}</Text>
         {String(data.title || '').trim() ? (
-          <Text style={styles.headline}>{String(data.title).trim()}</Text>
+          <Text style={{ ...styles.headline, color: accent }}>{String(data.title).trim()}</Text>
         ) : null}
         {contact ? <Text style={styles.contact}>{contact}</Text> : null}
         {contactExtra ? (
@@ -95,14 +102,14 @@ const CvBuilderPdf = ({ data = {} }) => {
 
         {String(data.summary || '').trim() ? (
           <View>
-            <Text style={styles.sectionTitle}>Professional Summary</Text>
+            <Text style={headingStyle}>Professional Summary</Text>
             <Text style={styles.para}>{String(data.summary).trim()}</Text>
           </View>
         ) : null}
 
         {experience.length > 0 ? (
           <View>
-            <Text style={styles.sectionTitle}>Work Experience</Text>
+            <Text style={headingStyle}>Work Experience</Text>
             {experience.map((item, index) => (
               <View key={index}>
                 <Text style={styles.jobHead}>
@@ -129,7 +136,7 @@ const CvBuilderPdf = ({ data = {} }) => {
 
         {education.length > 0 ? (
           <View>
-            <Text style={styles.sectionTitle}>Education</Text>
+            <Text style={headingStyle}>Education</Text>
             {education.map((item, index) => (
               <Text key={index} style={styles.bullet}>
                 • {[item.degree, item.school, item.year].filter(Boolean).join(', ')}
@@ -140,14 +147,14 @@ const CvBuilderPdf = ({ data = {} }) => {
 
         {skills.length > 0 ? (
           <View>
-            <Text style={styles.sectionTitle}>Skills</Text>
+            <Text style={headingStyle}>Skills</Text>
             <Text style={styles.para}>{skills.join('  •  ')}</Text>
           </View>
         ) : null}
 
         {languages.length > 0 ? (
           <View>
-            <Text style={styles.sectionTitle}>Languages</Text>
+            <Text style={headingStyle}>Languages</Text>
             {languages.map((item, index) => (
               <Text key={index} style={styles.bullet}>
                 • {[item.name, item.level].filter(Boolean).join(' — ')}
@@ -158,7 +165,7 @@ const CvBuilderPdf = ({ data = {} }) => {
 
         {certificates.length > 0 ? (
           <View>
-            <Text style={styles.sectionTitle}>Certificates & Training</Text>
+            <Text style={headingStyle}>Certificates & Training</Text>
             {certificates.map((item, index) => (
               <Text key={index} style={styles.bullet}>
                 • {[item.name, item.issuer, item.year].filter(Boolean).join(', ')}
@@ -169,7 +176,7 @@ const CvBuilderPdf = ({ data = {} }) => {
 
         {referees.length > 0 ? (
           <View>
-            <Text style={styles.sectionTitle}>Referees</Text>
+            <Text style={headingStyle}>Referees</Text>
             {referees.map((item, index) => (
               <View key={index} style={{ marginBottom: 4 }}>
                 <Text style={styles.jobHead}>

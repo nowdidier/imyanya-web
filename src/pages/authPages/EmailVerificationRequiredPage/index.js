@@ -4,9 +4,7 @@ import {
   Alert,
   Box,
   Button,
-  Card,
   CircularProgress,
-  Container,
   Stack,
   Typography,
 } from '@mui/material';
@@ -25,10 +23,11 @@ import {
   ROUTES,
 } from '../../../configs/constants';
 import authService from '../../../services/authService';
+import AuthShell from '../../../components/AuthShell';
 import { EmployerHelpCard } from '../../../components/EmployerHelp';
 
 const EmailVerificationRequiredPage = () => {
-  TabTitle("Email Verification")
+  TabTitle(`Verify Your Email | ${APP_NAME}`);
 
   const nav = useNavigate();
   const [searchParams] = useSearchParams();
@@ -73,62 +72,50 @@ const EmailVerificationRequiredPage = () => {
   };
 
   return (
-    <Container
-      maxWidth="sm"
-      sx={{
-        marginTop: 8,
-        flexDirection: 'column',
-        alignItems: 'center',
-      }}
+    <AuthShell
+      role={roleName === ROLES_NAME.EMPLOYER ? 'employer' : 'jobSeeker'}
+      mode="signup"
+      showModeTabs={false}
+      title="Confirm your email address"
+      subtitle={`Thank you for registering with ${APP_NAME}. Activate your account via the link in your inbox.`}
     >
-      <Stack sx={{ pb: 2 }} alignItems="center">
-        <Typography variant="h5" gutterBottom>
-          Confirm email
+      <Stack alignItems="center" spacing={2} sx={{ textAlign: 'center', py: 1 }}>
+        <Box sx={{ my: 1 }}>
+          <FontAwesomeIcon
+            icon={faEnvelopeCircleCheck}
+            size="4x"
+            color="#1a73e8"
+          />
+        </Box>
+
+        <Box>
+          <Typography variant="body2" color="text.secondary">
+            A verification email was sent to
+          </Typography>
+          <Typography variant="subtitle1" fontWeight={700} sx={{ mt: 0.5 }}>
+            {email || 'your registered email address'}
+          </Typography>
+        </Box>
+
+        <Typography variant="caption" color="text.secondary">
+          Click the verification link inside that email (and check your spam folder if needed).
         </Typography>
-        <Typography variant="subtitle2 ">
-          Thank you for registering with {APP_NAME}
-        </Typography>
-      </Stack>
-      <Card sx={{ p: 6, pt: 2, boxShadow: 0 }}>
-        <Stack alignItems="center" spacing={2}>
-          <Box sx={{ mb: 1 }}>
-            <FontAwesomeIcon
-              icon={faEnvelopeCircleCheck}
-              size="7x"
-              color="#fca34d"
-            />
-          </Box>
-          <Box>
-            <Typography variant="h5" gutterBottom>
-              Confirm email address your
-            </Typography>
-          </Box>
-          <Box>
-            <Typography variant="body1" gutterBottom>
-              A confirmation email has been sent to:
-            </Typography>
-            <Typography variant="subtitle2" sx={{ textAlign: 'center' }}>
-              {email}
-            </Typography>
-          </Box>
-          <Box>
-            <Typography variant="caption" sx={{ color: 'gray' }}>
-              Click the link in the email to activate your account
-            </Typography>
-          </Box>
-          {successMessage && (
-            <Alert severity="success" sx={{ width: '100%' }}>
-              {successMessage}
-            </Alert>
-          )}
-          {errorMessage && (
-            <Alert severity="error" sx={{ width: '100%' }}>
-              {errorMessage}
-            </Alert>
-          )}
-        </Stack>
-        <Stack sx={{ mt: 8 }} spacing={2} alignItems="center">
+
+        {successMessage && (
+          <Alert severity="success" sx={{ width: '100%', textAlign: 'left', borderRadius: 2 }}>
+            {successMessage}
+          </Alert>
+        )}
+        {errorMessage && (
+          <Alert severity="error" sx={{ width: '100%', textAlign: 'left', borderRadius: 2 }}>
+            {errorMessage}
+          </Alert>
+        )}
+
+        <Stack spacing={1.25} sx={{ width: '100%', pt: 1 }}>
           <Button
+            fullWidth
+            disableElevation
             variant="contained"
             onClick={handleResend}
             disabled={isSending || !canResend}
@@ -139,29 +126,30 @@ const EmailVerificationRequiredPage = () => {
                 <MarkEmailUnreadOutlinedIcon />
               )
             }
+            sx={{ textTransform: 'none', fontWeight: 700, borderRadius: 2, py: 1.1 }}
           >
-            Resend email
+            Resend verification email
           </Button>
-          {!canResend && (
-            <Button
-              variant="text"
-              onClick={() => nav(`/${ROUTES.AUTH.LOGIN}${redirectParam}`)}
-            >
-              Back to login
-            </Button>
-          )}
+          <Button
+            variant="text"
+            onClick={() => nav(`/${ROUTES.AUTH.LOGIN}${redirectParam}`)}
+            sx={{ textTransform: 'none', fontWeight: 700 }}
+          >
+            Back to sign in
+          </Button>
         </Stack>
-      </Card>
+      </Stack>
+
       {roleName === ROLES_NAME.EMPLOYER && (
         <Box sx={{ mt: 3 }}>
           <EmployerHelpCard
             source="employer-onboarding"
             title="Need help posting your first job?"
-            description="Once your email is confirmed, we can post the vacancy for you, write the description, or send you a shortlist. Fixed prices start at 5,000 RWF."
+            description="Once your email is confirmed, we can post the vacancy for you, write the description, or send you a shortlist. Fixed prices start at 5,000 RWF via MoMo Pay 156833."
           />
         </Box>
       )}
-    </Container>
+    </AuthShell>
   );
 };
 

@@ -1,12 +1,11 @@
 import React from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { Link as RouterLink, useNavigate, useParams } from "react-router-dom";
 import { useSelector } from "react-redux";
 import dayjs from "dayjs";
 import {
   Avatar,
   Box,
   Card,
-  Chip,
   Grid,
   IconButton,
   Link,
@@ -67,6 +66,7 @@ import {
 } from "../../../components/CompanyGoogleProfileCard/googleProfileUtils";
 import { sanitizeEmployerLogoUrl } from "../../../components/JobsInRwandaExplorer/jobsExplorerUtils";
 import { sanitizeCompanyMediaUrl } from "../../../utils/companyDirectoryUtils";
+import { toWwwUrl } from "../../../utils/funcUtils";
 import {
   COMPANY_PROFILES_UPDATED_EVENT,
   fetchPublicCompanyBySlug,
@@ -75,6 +75,12 @@ import {
 
 import FilterJobPostCard from "../../components/defaults/FilterJobPostCard";
 import HiringCTA from "../../../components/HiringCTA";
+import RppaCertificationCard from "../../../components/RppaCertificationCard";
+import RppaCompanyView from "../../../components/RppaCompanyView";
+import {
+  findRppaCompanyBySlug,
+  loadRppaDirectory,
+} from "../../../utils/rppaDirectoryUtils";
 
 const LoadingComponent = () => {
   return (
@@ -223,7 +229,7 @@ const findDirectoryCompany = (companySlug) => {
 // Profile for organisations found on the map that haven't created an
 // Imyanya profile yet: shows the curated culture snapshot, but the jobs
 // section tells the visitor to come back soon. Related places link back to
-// /companies and the career-guide map so every page meets.
+// /companies.
 const DirectoryCompanyView = ({ company }) => {
   const nav = useNavigate();
   const hq = company.headquarters || {};
@@ -259,50 +265,78 @@ const DirectoryCompanyView = ({ company }) => {
           { label: company.companyName },
         ]}
       />
-      <Stack spacing={2}>
-        <Card sx={{ overflow: "visible", boxShadow: (theme) => theme.customShadows.medium }}>
-          <Box>
+      <Stack spacing={2.5}>
+        <Card variant="outlined" sx={{ overflow: "visible", boxShadow: "none", borderRadius: 2 }}>
+          <Box sx={{ overflow: "hidden", borderTopLeftRadius: 8, borderTopRightRadius: 8 }}>
             <MuiImageCustom
               src={IMAGES.coverImageDefault}
-              sx={{ maxHeight: 250, minHeight: 200 }}
+              sx={{ maxHeight: 240, minHeight: 180 }}
               duration={1500}
               width="100%"
               fit="cover"
             />
           </Box>
-          <Box sx={{ p: 3, pt: 1 }}>
+          <Box sx={{ p: 3, pt: 1.5 }}>
             <Stack direction={{ xs: "column", md: "row" }} spacing={3} alignItems="center">
               <Avatar
                 sx={{
-                  width: 120,
-                  height: 120,
+                  width: 112,
+                  height: 112,
                   mt: -7,
                   bgcolor: "primary.main",
                   color: "white",
                   fontWeight: 800,
-                  fontSize: 40,
-                  border: "4px solid #fff",
-                  boxShadow: (theme) => theme.customShadows.small,
+                  fontSize: 38,
+                  border: "3px solid",
+                  borderColor: "background.paper",
+                  borderRadius: 2,
                 }}
                 variant="rounded"
               >
                 {initials || "?"}
               </Avatar>
-              <Stack flex={1} spacing={1}>
-                <Typography variant="h4" fontWeight={800}>
+              <Stack flex={1} spacing={0.75} alignItems={{ xs: "center", md: "flex-start" }}>
+                <Typography
+                  variant="h3"
+                  component="h1"
+                  sx={{
+                    fontFamily: '"Bricolage Grotesque", sans-serif',
+                    fontWeight: 700,
+                    fontSize: { xs: 24, sm: 28, md: 32 },
+                    letterSpacing: "-0.02em",
+                    lineHeight: 1.2,
+                  }}
+                >
                   {company.companyName}
                 </Typography>
                 {company.tagline && (
                   <Typography color="text.secondary">{company.tagline}</Typography>
                 )}
-                <Stack direction="row" spacing={1} sx={{ flexWrap: "wrap" }}>
-                  {company.industry && <Chip label={company.industry} color="primary" size="small" />}
-                  <Chip label="No Imyanya profile yet" size="small" sx={{ bgcolor: "#441da0", color: "white", fontWeight: 700 }} />
+                <Stack
+                  direction="row"
+                  spacing={1}
+                  useFlexGap
+                  flexWrap="wrap"
+                  alignItems="center"
+                  divider={<Box component="span" sx={{ color: "text.disabled" }}>·</Box>}
+                  sx={{
+                    fontFamily: '"JetBrains Mono", monospace',
+                    fontSize: 12,
+                  }}
+                >
+                  {company.industry && (
+                    <Box component="span" sx={{ color: "primary.main", fontWeight: 700 }}>
+                      {company.industry}
+                    </Box>
+                  )}
+                  <Box component="span" sx={{ color: "text.secondary", fontWeight: 600 }}>
+                    Directory Profile
+                  </Box>
                 </Stack>
                 <Typography variant="body2" color="text.secondary">
                   {[hq.address, hq.city, "Rwanda"].filter(Boolean).join(", ")}
-                  {company.companySize ? ` • ${company.companySize} employees` : ""}
-                  {company.foundedYear ? ` • Founded ${company.foundedYear}` : ""}
+                  {company.companySize ? ` · ${company.companySize} employees` : ""}
+                  {company.foundedYear ? ` · Founded ${company.foundedYear}` : ""}
                 </Typography>
               </Stack>
             </Stack>
@@ -315,33 +349,45 @@ const DirectoryCompanyView = ({ company }) => {
           })}
         />
 
-        <Grid container spacing={2}>
+        <Grid container spacing={2.5}>
           <Grid item xs={12} md={8}>
-            <Card sx={{ p: { xs: 2, md: 3 } }}>
+            <Card variant="outlined" sx={{ p: { xs: 2, md: 3 }, boxShadow: "none", borderRadius: 2 }}>
               <Stack spacing={3}>
                 {company.description && (
                   <Box>
-                    <Typography variant="h5" gutterBottom sx={{ color: "primary.main", fontWeight: 600 }}>
+                    <Typography
+                      variant="h5"
+                      gutterBottom
+                      sx={{ fontFamily: '"Bricolage Grotesque", sans-serif', fontWeight: 700 }}
+                    >
                       About
                     </Typography>
-                    <Typography sx={{ textAlign: "justify", color: "text.secondary", lineHeight: 1.8 }}>
+                    <Box sx={{ color: "text.secondary", lineHeight: 1.8 }}>
                       <RichHtmlContent html={company.description} />
-                    </Typography>
+                    </Box>
                   </Box>
                 )}
                 {company.cultureDescription && (
                   <Box>
-                    <Typography variant="h5" gutterBottom sx={{ color: "primary.main", fontWeight: 600 }}>
+                    <Typography
+                      variant="h5"
+                      gutterBottom
+                      sx={{ fontFamily: '"Bricolage Grotesque", sans-serif', fontWeight: 700 }}
+                    >
                       Company culture
                     </Typography>
-                    <Typography sx={{ textAlign: "justify", color: "text.secondary", lineHeight: 1.8 }}>
+                    <Box sx={{ color: "text.secondary", lineHeight: 1.8 }}>
                       <RichHtmlContent html={company.cultureDescription} />
-                    </Typography>
+                    </Box>
                   </Box>
                 )}
                 {reviews.overallRating && (
                   <Box>
-                    <Typography variant="h5" gutterBottom sx={{ color: "primary.main", fontWeight: 600 }}>
+                    <Typography
+                      variant="h5"
+                      gutterBottom
+                      sx={{ fontFamily: '"Bricolage Grotesque", sans-serif', fontWeight: 700 }}
+                    >
                       Employee snapshot
                     </Typography>
                     <Typography color="text.secondary" sx={{ mb: 1 }}>
@@ -351,7 +397,7 @@ const DirectoryCompanyView = ({ company }) => {
                       <Stack spacing={0.5}>
                         {(reviews.pros || []).slice(0, 4).map((pro) => (
                           <Typography key={pro} variant="body2" color="text.secondary">
-                            • {pro}
+                            · {pro}
                           </Typography>
                         ))}
                       </Stack>
@@ -362,19 +408,17 @@ const DirectoryCompanyView = ({ company }) => {
                   sx={{
                     p: 3,
                     borderRadius: 2,
-                    bgcolor: (theme) =>
-                      theme.palette.mode === "dark"
-                        ? "rgba(167, 139, 250, 0.1)"
-                        : "#faf9ff",
+                    bgcolor: "background.default",
                     border: "1px solid",
-                    borderColor: (theme) =>
-                      theme.palette.mode === "dark"
-                        ? "rgba(167, 139, 250, 0.28)"
-                        : "#e6defc",
+                    borderColor: "divider",
                     textAlign: "center",
                   }}
                 >
-                  <Typography variant="h5" fontWeight={800} gutterBottom>
+                  <Typography
+                    variant="h5"
+                    sx={{ fontFamily: '"Bricolage Grotesque", sans-serif', fontWeight: 700 }}
+                    gutterBottom
+                  >
                     Come back soon
                   </Typography>
                   <Typography color="text.secondary" sx={{ lineHeight: 1.75, mb: 2 }}>
@@ -385,12 +429,14 @@ const DirectoryCompanyView = ({ company }) => {
                   <Stack direction={{ xs: "column", sm: "row" }} spacing={1.5} justifyContent="center">
                     <Button
                       variant="contained"
+                      sx={{ borderRadius: 1.5, boxShadow: "none", textTransform: "none", fontWeight: 700 }}
                       onClick={() => nav(`/${ROUTES.JOB_SEEKER.JOBS_EN}`)}
                     >
                       Browse open jobs
                     </Button>
                     <Button
                       variant="outlined"
+                      sx={{ borderRadius: 1.5, textTransform: "none", fontWeight: 600 }}
                       onClick={() => nav(`/${ROUTES.JOB_SEEKER.COMPANY_EN}`)}
                     >
                       View all companies
@@ -410,8 +456,14 @@ const DirectoryCompanyView = ({ company }) => {
             </Card>
           </Grid>
           <Grid item xs={12} md={4}>
-            <Card sx={{ p: 3, boxShadow: (theme) => theme.customShadows.small, mb: 2 }}>
-              <Typography variant="h6" sx={{ color: "primary.main", mb: 2 }}>
+            <Box sx={{ mb: 2 }}>
+              <RppaCertificationCard companyName={company.companyName} />
+            </Box>
+            <Card variant="outlined" sx={{ p: 2.5, boxShadow: "none", borderRadius: 2, mb: 2 }}>
+              <Typography
+                variant="h6"
+                sx={{ fontFamily: '"Bricolage Grotesque", sans-serif', fontWeight: 700, mb: 2 }}
+              >
                 Location
               </Typography>
               <Map
@@ -426,17 +478,28 @@ const DirectoryCompanyView = ({ company }) => {
               />
             </Card>
             {company.website && (
-              <Card sx={{ p: 3, boxShadow: (theme) => theme.customShadows.small, mb: 2 }}>
-                <Typography variant="h6" sx={{ color: "primary.main", mb: 1 }}>
+              <Card variant="outlined" sx={{ p: 2.5, boxShadow: "none", borderRadius: 2, mb: 2 }}>
+                <Typography
+                  variant="h6"
+                  sx={{ fontFamily: '"Bricolage Grotesque", sans-serif', fontWeight: 700, mb: 1 }}
+                >
                   Website
                 </Typography>
-                <Link href={company.website} target="_blank" rel="noopener noreferrer">
+                <Link
+                  href={toWwwUrl(company.website) || company.website}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  sx={{ wordBreak: "break-word" }}
+                >
                   {company.website}
                 </Link>
               </Card>
             )}
-            <Card sx={{ p: 3, boxShadow: (theme) => theme.customShadows.small }}>
-              <Typography variant="h6" sx={{ color: "primary.main", mb: 1 }}>
+            <Card variant="outlined" sx={{ p: 2.5, boxShadow: "none", borderRadius: 2 }}>
+              <Typography
+                variant="h6"
+                sx={{ fontFamily: '"Bricolage Grotesque", sans-serif', fontWeight: 700, mb: 1 }}
+              >
                 Explore more
               </Typography>
               <Stack spacing={1}>
@@ -451,23 +514,23 @@ const DirectoryCompanyView = ({ company }) => {
                   variant="text"
                   onClick={() =>
                     nav(
-                      `/${ROUTES.JOB_SEEKER.CAREER_GUIDE}?q=${encodeURIComponent(company.companyName || "")}`
+                      `/${ROUTES.JOB_SEEKER.COMPANY_EN}?q=${encodeURIComponent(company.companyName || "")}`
                     )
                   }
                   sx={{ textTransform: "none", fontWeight: 700, justifyContent: "flex-start", p: 0 }}
                 >
-                  Find {company.companyName} on the career map →
+                  Find {company.companyName} on the companies map →
                 </Button>
                 {related.map((rel) => (
-                  <Typography
+                  <Link
                     key={rel.slug}
-                    component={Link}
-                    onClick={() => nav(`/companies/${rel.slug}`)}
+                    component={RouterLink}
+                    to={`/companies/${rel.slug}`}
                     variant="body2"
-                    sx={{ color: "primary.main", cursor: "pointer", textDecoration: "none" }}
+                    sx={{ color: "primary.main", fontWeight: 600, textDecoration: "none", "&:hover": { textDecoration: "underline" } }}
                   >
-                    • {rel.companyName}
-                  </Typography>
+                    · {rel.companyName}
+                  </Link>
                 ))}
               </Stack>
             </Card>
@@ -517,10 +580,11 @@ const AggregatedOrganizationView = ({ org, onShare }) => {
       />
       <Stack spacing={2.5}>
         <Card
+          variant="outlined"
           sx={{
             overflow: "hidden",
-            boxShadow: (theme) => theme.customShadows.medium,
-            border: "1px solid",
+            boxShadow: "none",
+            borderRadius: 2,
             borderColor: "divider",
           }}
         >
@@ -537,7 +601,7 @@ const AggregatedOrganizationView = ({ org, onShare }) => {
                 position: "absolute",
                 inset: 0,
                 background:
-                  "linear-gradient(180deg, rgba(47,21,120,0) 35%, rgba(47,21,120,0.5) 100%)",
+                  "linear-gradient(180deg, rgba(15,23,42,0) 35%, rgba(15,23,42,0.42) 100%)",
                 pointerEvents: "none",
               }}
             />
@@ -555,7 +619,7 @@ const AggregatedOrganizationView = ({ org, onShare }) => {
                       width: 112,
                       height: 112,
                       mt: -7,
-                      borderRadius: 3,
+                      borderRadius: 2,
                       border: "3px solid",
                       borderColor: "background.paper",
                       bgcolor: "#ffffff",
@@ -564,13 +628,13 @@ const AggregatedOrganizationView = ({ org, onShare }) => {
                       alignItems: "center",
                       justifyContent: "center",
                       overflow: "hidden",
-                      boxShadow: (theme) => theme.customShadows.medium,
                     }}
                   >
                     <Box
                       component="img"
                       src={activeLogoSrc}
                       alt={org.companyName}
+                      referrerPolicy="no-referrer"
                       onError={() => setLogoAttempt((prev) => prev + 1)}
                       sx={{ width: "100%", height: "100%", objectFit: "contain" }}
                     />
@@ -588,7 +652,7 @@ const AggregatedOrganizationView = ({ org, onShare }) => {
                       fontSize: 36,
                       border: "3px solid",
                       borderColor: "background.paper",
-                      boxShadow: (theme) => theme.customShadows.medium,
+                      borderRadius: 2,
                     }}
                   >
                     {initials}
@@ -596,8 +660,19 @@ const AggregatedOrganizationView = ({ org, onShare }) => {
                 )}
               </Box>
 
-              <Stack flex={1} spacing={1} alignItems={{ xs: "center", md: "flex-start" }}>
-                <Typography variant="h4" fontWeight={800} color="text.primary">
+              <Stack flex={1} spacing={0.75} alignItems={{ xs: "center", md: "flex-start" }}>
+                <Typography
+                  variant="h3"
+                  component="h1"
+                  sx={{
+                    fontFamily: '"Bricolage Grotesque", sans-serif',
+                    fontWeight: 700,
+                    fontSize: { xs: 24, sm: 28, md: 32 },
+                    letterSpacing: "-0.02em",
+                    color: "text.primary",
+                    lineHeight: 1.2,
+                  }}
+                >
                   {org.companyName}
                 </Typography>
                 <Stack
@@ -605,20 +680,36 @@ const AggregatedOrganizationView = ({ org, onShare }) => {
                   spacing={1}
                   useFlexGap
                   flexWrap="wrap"
+                  alignItems="center"
                   justifyContent={{ xs: "center", md: "flex-start" }}
+                  divider={<Box component="span" sx={{ color: "text.disabled" }}>·</Box>}
+                  sx={{
+                    fontFamily: '"JetBrains Mono", monospace',
+                    fontSize: 12,
+                  }}
                 >
                   {org.sector && (
-                    <Chip label={org.sector} color="primary" size="small" />
+                    <Box component="span" sx={{ color: "primary.main", fontWeight: 700 }}>
+                      {org.sector}
+                    </Box>
                   )}
-                  <Chip
-                    icon={<VerifiedOutlinedIcon />}
-                    label={org.sourceName}
-                    size="small"
-                    color="success"
-                    variant="outlined"
-                  />
+                  <Box
+                    component="span"
+                    sx={{
+                      display: "inline-flex",
+                      alignItems: "center",
+                      gap: 0.5,
+                      color: "success.main",
+                      fontWeight: 700,
+                    }}
+                  >
+                    <VerifiedOutlinedIcon sx={{ fontSize: 14 }} />
+                    {org.sourceName}
+                  </Box>
                   {org.domain && (
-                    <Chip label={org.domain} size="small" variant="outlined" />
+                    <Box component="span" sx={{ color: "text.secondary" }}>
+                      {org.domain}
+                    </Box>
                   )}
                 </Stack>
                 <Typography
@@ -648,7 +739,7 @@ const AggregatedOrganizationView = ({ org, onShare }) => {
                     sx={{
                       textTransform: "none",
                       fontWeight: 700,
-                      borderRadius: "20px",
+                      borderRadius: 1.5,
                     }}
                   >
                     Official Website
@@ -662,7 +753,7 @@ const AggregatedOrganizationView = ({ org, onShare }) => {
                   sx={{
                     textTransform: "none",
                     fontWeight: 700,
-                    borderRadius: "20px",
+                    borderRadius: 1.5,
                     boxShadow: "none",
                   }}
                 >
@@ -678,9 +769,13 @@ const AggregatedOrganizationView = ({ org, onShare }) => {
             <Stack spacing={2.5}>
               <Card
                 variant="outlined"
-                sx={{ p: { xs: 2, md: 3 }, borderRadius: 2.5 }}
+                sx={{ p: { xs: 2, md: 3 }, borderRadius: 2, boxShadow: "none" }}
               >
-                <Typography variant="h6" fontWeight={700} color="primary.main" gutterBottom>
+                <Typography
+                  variant="h5"
+                  sx={{ fontFamily: '"Bricolage Grotesque", sans-serif', fontWeight: 700 }}
+                  gutterBottom
+                >
                   About {org.companyName}
                 </Typography>
                 <Typography color="text.secondary" sx={{ lineHeight: 1.75 }}>
@@ -690,7 +785,7 @@ const AggregatedOrganizationView = ({ org, onShare }) => {
 
               <Card
                 variant="outlined"
-                sx={{ p: { xs: 2, md: 3 }, borderRadius: 2.5 }}
+                sx={{ p: { xs: 2, md: 3 }, borderRadius: 2, boxShadow: "none" }}
               >
                 <Stack
                   direction="row"
@@ -700,7 +795,10 @@ const AggregatedOrganizationView = ({ org, onShare }) => {
                   gap={1}
                   sx={{ mb: 2 }}
                 >
-                  <Typography variant="h6" fontWeight={700} color="primary.main">
+                  <Typography
+                    variant="h5"
+                    sx={{ fontFamily: '"Bricolage Grotesque", sans-serif', fontWeight: 700 }}
+                  >
                     Open Opportunities from {org.companyName} (
                     {org.opportunities.length})
                   </Typography>
@@ -773,6 +871,7 @@ const AggregatedOrganizationView = ({ org, onShare }) => {
           <Grid item xs={12} md={4}>
             <Stack spacing={2.5}>
               <HiringCTA variant="card" />
+              <RppaCertificationCard companyName={org.companyName} />
 
               <Card variant="outlined" sx={{ p: 2.5, borderRadius: 2.5 }}>
                 <Typography variant="h6" fontWeight={700} color="primary.main" gutterBottom>
@@ -847,6 +946,7 @@ const CompanyDetailPage = () => {
   const [companyDetail, setCompanyDetail] = React.useState(null);
   const [directoryCompany, setDirectoryCompany] = React.useState(null);
   const [aggregatedOrg, setAggregatedOrg] = React.useState(null);
+  const [rppaCompany, setRppaCompany] = React.useState(null);
   const [imageList, setImageList] = React.useState([]);
   const shareUrl = typeof window !== "undefined" ? window.location.href : "";
   const shareData = React.useMemo(
@@ -856,20 +956,22 @@ const CompanyDetailPage = () => {
         companyName:
           companyDetail?.companyName ||
           directoryCompany?.companyName ||
-          aggregatedOrg?.companyName,
+          aggregatedOrg?.companyName ||
+          rppaCompany?.record?.companyName,
         fieldOperation:
           companyDetail?.fieldOperation ||
           directoryCompany?.industry ||
-          aggregatedOrg?.sector,
+          aggregatedOrg?.sector ||
+          rppaCompany?.record?.categoryLabels?.join(", "),
         locationName:
           companyDetail?.location?.address ||
           allConfig?.cityDict?.[companyDetail?.location?.city] ||
           aggregatedOrg?.headquarters ||
-          "",
+          (rppaCompany ? "Rwanda" : ""),
         jobPostNumber:
           companyDetail?.jobPostNumber ?? aggregatedOrg?.openOpportunitiesCount,
       }),
-    [allConfig, companyDetail, directoryCompany, aggregatedOrg, shareUrl]
+    [allConfig, companyDetail, directoryCompany, aggregatedOrg, rppaCompany, shareUrl]
   );
 
   React.useEffect(() => {
@@ -878,6 +980,7 @@ const CompanyDetailPage = () => {
     setCompanyDetail(null);
     setDirectoryCompany(null);
     setAggregatedOrg(null);
+    setRppaCompany(null);
 
     const resolveFallbackOrganisation = async (companySlug) => {
       const directory = findDirectoryCompany(companySlug);
@@ -922,6 +1025,31 @@ const CompanyDetailPage = () => {
           imageUrl: aggProfile.logoUrl || null,
           websiteUrl: aggProfile.homepageUrl || null,
         });
+        return;
+      }
+
+      const rppaDataset = await loadRppaDirectory().catch(() => null);
+      if (!active) return;
+
+      const rppaMatch = rppaDataset
+        ? findRppaCompanyBySlug(rppaDataset, companySlug)
+        : null;
+
+      if (rppaMatch) {
+        setRppaCompany({ record: rppaMatch, dataset: rppaDataset });
+        TabTitle(`${rppaMatch.companyName} (TIN ${rppaMatch.tin})`);
+        setContentNoindex(null);
+        setCompanySeo({
+          companyName: rppaMatch.companyName,
+          slug: rppaMatch.slug,
+          tin: rppaMatch.tin,
+          registryNo: rppaMatch.no,
+          categoryShorts: rppaMatch.categoryShorts,
+          categoryLabels: rppaMatch.categoryLabels,
+          isRppaRegistered: true,
+          location: "Rwanda",
+          description: `${rppaMatch.companyName} (RRA TIN ${rppaMatch.tin}, Registry #${rppaMatch.no}) is an officially registered Rwanda business listed under RPPA Category F/E (${(rppaMatch.categoryLabels || []).join(", ")}).`,
+        });
       } else {
         setContentNoindex("not-found");
         setCompanySeo(null);
@@ -930,10 +1058,13 @@ const CompanyDetailPage = () => {
 
     const getCompanyDetail = async (companySlug) => {
       try {
-        const isPrefixedOrg = String(companySlug || "").startsWith("org-");
+        const slugText = String(companySlug || "");
+        const isPrefixedOrg = slugText.startsWith("org-");
+        const isRppaSlug =
+          /-tin-[a-z0-9]+$/i.test(slugText) || /^rppa-[a-z0-9]+$/i.test(slugText);
         let data = null;
 
-        if (!isPrefixedOrg) {
+        if (!isPrefixedOrg && !isRppaSlug) {
           const resData = await companyService.getCompanyDetailById(companySlug);
           data = resData?.data || null;
         }
@@ -1255,6 +1386,77 @@ const CompanyDetailPage = () => {
     };
   }, [aggregatedOrg]);
 
+  React.useEffect(() => {
+    if (!rppaCompany?.record) return undefined;
+
+    const { record, dataset } = rppaCompany;
+    const canonicalUrl = `https://imyanya.rw/companies/${record.slug}`;
+    const catSummary = (record.categoryLabels || []).join(", ");
+
+    upsertSchema("imyanya-rppa-company-schema", {
+      "@context": "https://schema.org",
+      "@type": "Organization",
+      "@id": canonicalUrl,
+      name: record.companyName,
+      url: canonicalUrl,
+      taxID: record.tin,
+      identifier: {
+        "@type": "PropertyValue",
+        propertyID: "RRA TIN",
+        value: record.tin,
+      },
+      description: `${record.companyName} (RRA TIN ${record.tin}, Registry #${record.no}) is an officially registered Rwanda business listed under RPPA Category F/E (${catSummary}).`,
+      areaServed: {
+        "@type": "Country",
+        name: "Rwanda",
+      },
+      address: {
+        "@type": "PostalAddress",
+        addressCountry: "RW",
+      },
+      ...(record.categoryLabels?.length
+        ? { knowsAbout: record.categoryLabels }
+        : {}),
+      ...(dataset?.pdfUrl ? { isBasedOn: dataset.pdfUrl } : {}),
+    });
+
+    upsertSchema("imyanya-rppa-company-breadcrumb-schema", {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        {
+          "@type": "ListItem",
+          position: 1,
+          name: "Home",
+          item: "https://imyanya.rw/",
+        },
+        {
+          "@type": "ListItem",
+          position: 2,
+          name: "Companies in Rwanda",
+          item: "https://imyanya.rw/companies",
+        },
+        {
+          "@type": "ListItem",
+          position: 3,
+          name: "RPPA Registered Businesses",
+          item: "https://imyanya.rw/companies?view=rppa",
+        },
+        {
+          "@type": "ListItem",
+          position: 4,
+          name: record.companyName,
+          item: canonicalUrl,
+        },
+      ],
+    });
+
+    return () => {
+      removeSchema("imyanya-rppa-company-schema");
+      removeSchema("imyanya-rppa-company-breadcrumb-schema");
+    };
+  }, [rppaCompany]);
+
   const handleFollow = () => {
     const follow = async () => {
       setIsLoadingFollow(true);
@@ -1299,6 +1501,19 @@ const CompanyDetailPage = () => {
           shareData={shareData}
         />
       </>
+    ) : rppaCompany ? (
+      <>
+        <RppaCompanyView
+          record={rppaCompany.record}
+          dataset={rppaCompany.dataset}
+          onShare={() => setOpenSharePopup(true)}
+        />
+        <SocialNetworkSharingPopup
+          open={openSharePopup}
+          onClose={() => setOpenSharePopup(false)}
+          shareData={shareData}
+        />
+      </>
     ) : (
       <NoDataCard />
     )
@@ -1314,10 +1529,12 @@ const CompanyDetailPage = () => {
       <Box>
         <Stack spacing={2}>
           <Card
+            variant="outlined"
             sx={{
               overflow: "hidden",
-              boxShadow: (theme) => theme.customShadows.glow,
-              border: "1px solid rgba(109, 40, 217, 0.16)",
+              boxShadow: "none",
+              borderRadius: 2,
+              borderColor: "divider",
             }}
           >
             <Box sx={{ position: "relative" }}>
@@ -1327,8 +1544,8 @@ const CompanyDetailPage = () => {
                   IMAGES.coverImageDefault
                 }
                 sx={{
-                  maxHeight: 250,
-                  minHeight: 200,
+                  maxHeight: 240,
+                  minHeight: 180,
                 }}
                 duration={1500}
                 width="100%"
@@ -1339,12 +1556,12 @@ const CompanyDetailPage = () => {
                   position: "absolute",
                   inset: 0,
                   background:
-                    "linear-gradient(180deg, rgba(47,21,120,0) 40%, rgba(47,21,120,0.45) 100%)",
+                    "linear-gradient(180deg, rgba(15,23,42,0) 45%, rgba(15,23,42,0.4) 100%)",
                   pointerEvents: "none",
                 }}
               />
             </Box>
-            <Box sx={{ p: 3, pt: 1 }}>
+            <Box sx={{ p: 3, pt: 1.5 }}>
               <Stack
                 direction={{
                   xs: "column",
@@ -1361,32 +1578,31 @@ const CompanyDetailPage = () => {
                     <MuiImageCustom
                       src={sanitizeEmployerLogoUrl(companyDetail.companyImageUrl)}
                       sx={{
-                        borderRadius: 3,
+                        borderRadius: 2,
                         mt: -7,
-                        p: 0.5,
-                        bgcolor: "white",
-                        background:
-                          "linear-gradient(#fff, #fff) padding-box, linear-gradient(135deg, #441da0, #8b5cf6, #ff9800) border-box",
-                        border: "3px solid transparent",
-                        boxShadow: (theme) => theme.customShadows.glow,
+                        p: 1,
+                        bgcolor: "#ffffff",
+                        border: "1px solid",
+                        borderColor: "divider",
                       }}
                       duration={1500}
-                      width={120}
-                      height={120}
+                      width={112}
+                      height={112}
                     />
                   ) : (
                     <Avatar
                       variant="rounded"
                       sx={{
-                        width: 120,
-                        height: 120,
+                        width: 112,
+                        height: 112,
                         mt: -7,
                         bgcolor: "primary.main",
                         color: "white",
                         fontWeight: 800,
-                        fontSize: 40,
-                        border: "4px solid #fff",
-                        boxShadow: (theme) => theme.customShadows.glow,
+                        fontSize: 38,
+                        border: "3px solid",
+                        borderColor: "background.paper",
+                        borderRadius: 2,
                       }}
                     >
                       {String(companyDetail.companyName || "")
@@ -1402,16 +1618,21 @@ const CompanyDetailPage = () => {
                 <Box flex={1}>
                   <Box>
                     <Typography
-                      variant="h4"
+                      variant="h3"
+                      component="h1"
                       gutterBottom
                       sx={{
+                        fontFamily: '"Bricolage Grotesque", sans-serif',
+                        fontSize: { xs: 24, sm: 28, md: 32 },
+                        letterSpacing: "-0.02em",
                         textAlign: {
                           xs: "center",
                           sm: "center",
                           md: "left",
                         },
-                        color: "primary.main",
-                        fontWeight: 600,
+                        color: "text.primary",
+                        fontWeight: 700,
+                        lineHeight: 1.2,
                       }}
                     >
                       {companyDetail.companyName}
@@ -1422,7 +1643,7 @@ const CompanyDetailPage = () => {
                       xs: "column",
                       sm: "row",
                     }}
-                    spacing={3}
+                    spacing={2.5}
                     sx={{
                       "& .MuiTypography-root": {
                         color: "text.secondary",
@@ -1431,16 +1652,16 @@ const CompanyDetailPage = () => {
                         gap: 1,
                         "& svg": {
                           color: "primary.main",
-                          fontSize: "1.2rem",
+                          fontSize: "1rem",
                         },
                       },
                     }}
                   >
-                    <Typography variant="subtitle1">
+                    <Typography variant="body2" fontWeight={600}>
                       <FontAwesomeIcon icon={faBriefcase} />
                       {companyDetail.fieldOperation}
                     </Typography>
-                    <Typography variant="subtitle1">
+                    <Typography variant="body2">
                       <FontAwesomeIcon icon={faUsers} />
                       {allConfig?.employeeSizeDict[
                         companyDetail.employeeSize
@@ -1458,23 +1679,23 @@ const CompanyDetailPage = () => {
                         </Typography>
                       )}
                     </Typography>
-                    <Typography variant="subtitle1">
+                    <Typography variant="body2">
                       <FontAwesomeIcon icon={faCalendarDays} />
                       {dayjs(companyDetail?.since).format("DD/MM/YYYY")}
                     </Typography>
                   </Stack>
                 </Box>
-                <Box sx={{ pt: 1 }}>
-                  <QRCode
-                    value={shareUrl || "-"}
-                    size={75}
-                    style={{
-                      padding: "8px",
-                      background: "#fff",
-                      borderRadius: "8px",
-                      boxShadow: (theme) => theme.customShadows.small,
-                    }}
-                  />
+                <Box
+                  sx={{
+                    p: 0.75,
+                    borderRadius: 2,
+                    border: "1px solid",
+                    borderColor: "divider",
+                    bgcolor: "#ffffff",
+                    display: "inline-flex",
+                  }}
+                >
+                  <QRCode value={shareUrl || "-"} size={72} bordered={false} />
                 </Box>
                 <Stack spacing={1.5} justifyContent="center">
                   {isAuthenticated &&
@@ -1496,7 +1717,7 @@ const CompanyDetailPage = () => {
                         color="primary"
                         sx={{
                           minWidth: 160,
-                          borderRadius: 2,
+                          borderRadius: 1.5,
                           boxShadow: "none",
                         }}
                       >
@@ -1515,16 +1736,10 @@ const CompanyDetailPage = () => {
                     onClick={() => setOpenSharePopup(true)}
                     sx={{
                       minWidth: 160,
-                      borderRadius: 999,
+                      borderRadius: 1.5,
                       px: 2.5,
                       fontWeight: 700,
-                      background: "linear-gradient(45deg, #441da0 30%, #6b45c9 90%)",
-                      boxShadow: "0 12px 24px rgba(68,29,160,0.22)",
-                      "&:hover": {
-                        background: "linear-gradient(45deg, #2f1578 30%, #5a39b1 90%)",
-                        boxShadow: "0 14px 28px rgba(68,29,160,0.28)",
-                        transform: "translateY(-1px)",
-                      },
+                      boxShadow: "none",
                     }}
                   >
                     Share company
@@ -1548,9 +1763,11 @@ const CompanyDetailPage = () => {
             <Grid container spacing={3}>
               <Grid item xs={12} md={8}>
                 <Card
+                  variant="outlined"
                   sx={{
                     p: 3,
-                    boxShadow: (theme) => theme.customShadows.small,
+                    borderRadius: 2,
+                    boxShadow: "none",
                   }}
                 >
                   <Stack spacing={4}>
@@ -1559,43 +1776,35 @@ const CompanyDetailPage = () => {
                         variant="h5"
                         gutterBottom
                         sx={{
-                          color: "primary.main",
-                          fontWeight: 600,
-                          mb: 3,
+                          fontFamily: '"Bricolage Grotesque", sans-serif',
+                          fontWeight: 700,
+                          mb: 2,
                         }}
                       >
                         About the Company
                       </Typography>
                       <Box
                         sx={{
-                          p: 2.5,
-                          borderRadius: 2,
-                          bgcolor: "action.hover",
+                          textAlign: "justify",
+                          color: "text.secondary",
+                          lineHeight: 1.8,
                         }}
                       >
-                        <Typography
-                          sx={{
-                            textAlign: "justify",
-                            color: "text.secondary",
-                            lineHeight: 1.8,
-                          }}
-                        >
-                          {companyDetail?.description ? (
-                            <RichHtmlContent html={companyDetail?.description} />
-                          ) : (
-                            <Typography
-                              component="span"
-                              variant="body2"
-                              color="text.disabled"
-                              sx={{
-                                fontStyle: "italic",
-                                fontSize: 13,
-                              }}
-                            >
-                              Not updated
-                            </Typography>
-                          )}
-                        </Typography>
+                        {companyDetail?.description ? (
+                          <RichHtmlContent html={companyDetail?.description} />
+                        ) : (
+                          <Typography
+                            component="span"
+                            variant="body2"
+                            color="text.disabled"
+                            sx={{
+                              fontStyle: "italic",
+                              fontSize: 13,
+                            }}
+                          >
+                            Not updated
+                          </Typography>
+                        )}
                       </Box>
                     </Box>
 
@@ -1614,9 +1823,9 @@ const CompanyDetailPage = () => {
                         variant="h5"
                         gutterBottom
                         sx={{
-                          color: "primary.main",
-                          fontWeight: 600,
-                          mb: 3,
+                          fontFamily: '"Bricolage Grotesque", sans-serif',
+                          fontWeight: 700,
+                          mb: 2,
                         }}
                       >
                         Jobs hiring
@@ -1635,10 +1844,18 @@ const CompanyDetailPage = () => {
                 <Box sx={{ mb: 2 }}>
                   <HiringCTA variant="card" />
                 </Box>
+                <Box sx={{ mb: 2 }}>
+                  <RppaCertificationCard
+                    companyName={companyDetail.companyName}
+                    taxCode={companyDetail.taxCode}
+                  />
+                </Box>
                 <Card
+                  variant="outlined"
                   sx={{
                     p: 3,
-                    boxShadow: (theme) => theme.customShadows.small,
+                    borderRadius: 2,
+                    boxShadow: "none",
                   }}
                 >
                   <Stack spacing={3}>
@@ -1646,8 +1863,9 @@ const CompanyDetailPage = () => {
                       <Typography
                         variant="h6"
                         sx={{
-                          color: "primary.main",
-                          mb: 2,
+                          fontFamily: '"Bricolage Grotesque", sans-serif',
+                          fontWeight: 700,
+                          mb: 1.5,
                         }}
                       >
                         Website
@@ -1667,10 +1885,12 @@ const CompanyDetailPage = () => {
                         {companyDetail.websiteUrl ? (
                           <Link
                             target="_blank"
-                            href={companyDetail.websiteUrl}
+                            rel="noopener noreferrer"
+                            href={toWwwUrl(companyDetail.websiteUrl) || companyDetail.websiteUrl}
                             sx={{
                               color: "primary.main",
                               textDecoration: "none",
+                              wordBreak: "break-word",
                               "&:hover": {
                                 textDecoration: "underline",
                               },
@@ -1695,60 +1915,87 @@ const CompanyDetailPage = () => {
                     </Box>
 
                     {/* Social Media Links */}
-                    <Box>
-                      <Typography
-                        variant="h6"
-                        sx={{
-                          color: "primary.main",
-                          mb: 2,
-                        }}
-                      >
-                        Follow on
-                      </Typography>
-                      <Stack
-                        direction="row"
-                        spacing={1}
-                        sx={{
-                          "& .MuiIconButton-root": {
-                            bgcolor: "action.hover",
-                            transition: "all 0.2s",
-                            "&:hover": {
-                              transform: "translateY(-2px)",
+                    {(companyDetail?.facebookUrl ||
+                      companyDetail?.youtubeUrl ||
+                      companyDetail?.linkedinUrl) && (
+                      <Box>
+                        <Typography
+                          variant="h6"
+                          sx={{
+                            fontFamily: '"Bricolage Grotesque", sans-serif',
+                            fontWeight: 700,
+                            mb: 1.5,
+                          }}
+                        >
+                          Follow on
+                        </Typography>
+                        <Stack
+                          direction="row"
+                          spacing={1}
+                          sx={{
+                            "& .MuiIconButton-root": {
+                              bgcolor: "action.hover",
+                              transition: "transform 0.2s",
+                              "&:hover": {
+                                transform: "translateY(-2px)",
+                              },
                             },
-                          },
-                        }}
-                      >
-                        {companyDetail?.facebookUrl && (
-                          <IconButton color="primary" aria-label="facebook">
-                            <img width="30" src={ICONS.FACEBOOK} alt="" />
-                          </IconButton>
-                        )}
-                        {companyDetail?.youtubeUrl && (
-                          <IconButton color="primary" aria-label="youtube">
-                            <img width="30" src={ICONS.YOUTUBE} alt="" />
-                          </IconButton>
-                        )}
-                        {companyDetail?.linkedinUrl && (
-                          <IconButton color="primary" aria-label="linked">
-                            <img width="30" src={ICONS.LINKEDIN} alt="" />
-                          </IconButton>
-                        )}
-                      </Stack>
-                    </Box>
+                          }}
+                        >
+                          {companyDetail?.facebookUrl && (
+                            <IconButton
+                              color="primary"
+                              aria-label="facebook"
+                              component="a"
+                              href={toWwwUrl(companyDetail.facebookUrl) || companyDetail.facebookUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                            >
+                              <img width="30" src={ICONS.FACEBOOK} alt="Facebook" />
+                            </IconButton>
+                          )}
+                          {companyDetail?.youtubeUrl && (
+                            <IconButton
+                              color="primary"
+                              aria-label="youtube"
+                              component="a"
+                              href={toWwwUrl(companyDetail.youtubeUrl) || companyDetail.youtubeUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                            >
+                              <img width="30" src={ICONS.YOUTUBE} alt="YouTube" />
+                            </IconButton>
+                          )}
+                          {companyDetail?.linkedinUrl && (
+                            <IconButton
+                              color="primary"
+                              aria-label="linkedin"
+                              component="a"
+                              href={toWwwUrl(companyDetail.linkedinUrl) || companyDetail.linkedinUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                            >
+                              <img width="30" src={ICONS.LINKEDIN} alt="LinkedIn" />
+                            </IconButton>
+                          )}
+                        </Stack>
+                      </Box>
+                    )}
 
                     {/* Company Info */}
                     <Box>
                       <Typography
                         variant="h6"
                         sx={{
-                          color: "primary.main",
-                          mb: 2,
+                          fontFamily: '"Bricolage Grotesque", sans-serif',
+                          fontWeight: 700,
+                          mb: 1.5,
                         }}
                       >
                         General Information
                       </Typography>
                       <Stack
-                        spacing={2}
+                        spacing={1.5}
                         sx={{
                           "& .MuiTypography-root": {
                             display: "flex",
@@ -1761,44 +2008,48 @@ const CompanyDetailPage = () => {
                           },
                         }}
                       >
-                        <Typography>
+                        <Typography variant="body2">
                           <FontAwesomeIcon
                             icon={faEnvelope}
                             style={{ marginRight: 6 }}
                           />{" "}
-                          {companyDetail.companyEmail}
+                          {companyDetail.companyEmail || (
+                            <Box component="span" sx={{ color: "text.disabled", fontStyle: "italic", fontSize: 13 }}>
+                              Not updated
+                            </Box>
+                          )}
                         </Typography>
-                        <Typography sx={{ mt: 1 }}>
+                        <Typography variant="body2">
                           <FontAwesomeIcon
                             icon={faPhoneVolume}
                             style={{ marginRight: 6 }}
                           />{" "}
-                          {companyDetail.companyPhone}
+                          {companyDetail.companyPhone || (
+                            <Box component="span" sx={{ color: "text.disabled", fontStyle: "italic", fontSize: 13 }}>
+                              Not updated
+                            </Box>
+                          )}
                         </Typography>
-                        <Typography sx={{ mt: 1 }}>
+                        <Typography variant="body2">
                           <FontAwesomeIcon
                             icon={faHashtag}
                             style={{ marginRight: 6 }}
                           />{" "}
-                          {companyDetail.taxCode}
+                          {companyDetail.taxCode || (
+                            <Box component="span" sx={{ color: "text.disabled", fontStyle: "italic", fontSize: 13 }}>
+                              Not updated
+                            </Box>
+                          )}
                         </Typography>
-                        <Typography sx={{ mt: 1 }}>
+                        <Typography variant="body2">
                           <FontAwesomeIcon
                             icon={faLocationDot}
                             style={{ marginRight: 6 }}
                           />{" "}
                           {companyDetail.location?.address || (
-                            <Typography
-                              component="span"
-                              variant="body2"
-                              color="text.disabled"
-                              sx={{
-                                fontStyle: "italic",
-                                fontSize: 13,
-                              }}
-                            >
+                            <Box component="span" sx={{ color: "text.disabled", fontStyle: "italic", fontSize: 13 }}>
                               Not updated
-                            </Typography>
+                            </Box>
                           )}
                         </Typography>
                       </Stack>
@@ -1809,8 +2060,9 @@ const CompanyDetailPage = () => {
                       <Typography
                         variant="h6"
                         sx={{
-                          color: "primary.main",
-                          mb: 2,
+                          fontFamily: '"Bricolage Grotesque", sans-serif',
+                          fontWeight: 700,
+                          mb: 1.5,
                         }}
                       >
                         Map

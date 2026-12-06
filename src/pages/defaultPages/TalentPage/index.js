@@ -1,5 +1,5 @@
 import React from "react";
-import { Link as RouterLink } from "react-router-dom";
+import { Link as RouterLink, useSearchParams } from "react-router-dom";
 import { useSelector } from "react-redux";
 import {
   Avatar,
@@ -14,6 +14,7 @@ import {
   TextField,
   Typography,
 } from "@mui/material";
+import ConstructionOutlinedIcon from "@mui/icons-material/ConstructionOutlined";
 import ForumOutlinedIcon from "@mui/icons-material/ForumOutlined";
 import HowToRegIcon from "@mui/icons-material/HowToReg";
 import LocationOnIcon from "@mui/icons-material/LocationOn";
@@ -38,6 +39,7 @@ import {
   filterPublicProfiles,
   formatRwandaWhatsappDigits,
   getInitials,
+  isNoDegreeProfile,
   pickGradientForName,
   sanitizeProfileMediaUrl,
   toTalentMapPin,
@@ -52,10 +54,12 @@ import SeoBreadcrumbs from "../../../components/SeoBreadcrumbs";
 import OrganisationsMap from "../../../components/OrganisationsMap";
 import DirectJobsCommunityBanner from "../../../components/DirectJobsCommunityBanner";
 import TalentContactDialog from "../../../components/TalentContactDialog";
+import ManpowerQuickModal from "../../../components/ManpowerQuickModal";
 
 const TalentPage = () => {
   const { t } = useLanguage();
   TabTitle(`${t("talent.title")} | ${APP_NAME}`);
+  const [searchParams, setSearchParams] = useSearchParams();
   const { isAuthenticated = false, currentUser = null } = useSelector(
     (state) => state.user || {}
   );
@@ -68,8 +72,16 @@ const TalentPage = () => {
   const [category, setCategory] = React.useState("All");
   const [district, setDistrict] = React.useState("All");
   const [availability, setAvailability] = React.useState("All");
+  const [noDegreeOnly, setNoDegreeOnly] = React.useState(false);
+  const [manpowerModalOpen, setManpowerModalOpen] = React.useState(false);
   const [contactProfile, setContactProfile] = React.useState(null);
   const [focusPin, setFocusPin] = React.useState(null);
+
+  React.useEffect(() => {
+    if (searchParams.get("register") === "manpower") {
+      setManpowerModalOpen(true);
+    }
+  }, [searchParams]);
 
   const isJobSeeker =
     Boolean(isAuthenticated) && currentUser?.roleName === ROLES_NAME.JOB_SEEKER;
@@ -120,21 +132,33 @@ const TalentPage = () => {
         category,
         district,
         availability,
+        noDegreeOnly,
       }),
-    [profiles, query, category, district, availability]
+    [profiles, query, category, district, availability, noDegreeOnly]
   );
 
   const hasActiveFilter =
     Boolean(query.trim()) ||
     category !== "All" ||
     district !== "All" ||
-    availability !== "All";
+    availability !== "All" ||
+    noDegreeOnly;
 
   const handleResetFilters = () => {
     setQuery("");
     setCategory("All");
     setDistrict("All");
     setAvailability("All");
+    setNoDegreeOnly(false);
+  };
+
+  const handleCloseManpowerModal = () => {
+    setManpowerModalOpen(false);
+    if (searchParams.get("register") === "manpower") {
+      const next = new URLSearchParams(searchParams);
+      next.delete("register");
+      setSearchParams(next, { replace: true });
+    }
   };
 
   const handleLocateOnMap = (person) => {
@@ -155,21 +179,41 @@ const TalentPage = () => {
 
       {/* Editorial Page Intro + Account Action */}
       <Stack
-        direction={{ xs: "column", md: "row" }}
+        direction="column"
         spacing={2}
-        alignItems={{ md: "flex-end" }}
-        justifyContent="space-between"
         sx={{ mb: 2.5 }}
       >
         <Box>
           <Typography variant="h3" component="h1" fontWeight={800} sx={{ mb: 0.5 }}>
             {t("talent.title")}
           </Typography>
-          <Typography color="text.secondary" sx={{ lineHeight: 1.68, maxWidth: 800 }}>
+          <Typography color="text.secondary" sx={{ lineHeight: 1.68, maxWidth: 820 }}>
             {t("talent.subtitle")}
           </Typography>
         </Box>
-        <Stack direction={{ xs: "column", sm: "row" }} spacing={1} sx={{ flexShrink: 0 }}>
+        <Stack
+          direction={{ xs: "column", sm: "row" }}
+          spacing={1.25}
+          sx={{ flexShrink: 0, flexWrap: "wrap", rowGap: 1 }}
+        >
+          <Button
+            type="button"
+            variant="contained"
+            size="medium"
+            startIcon={<ConstructionOutlinedIcon />}
+            onClick={() => setManpowerModalOpen(true)}
+            data-testid="open-manpower-profile-btn"
+            sx={{
+              borderRadius: 2,
+              fontWeight: 800,
+              textTransform: "none",
+              whiteSpace: "nowrap",
+              "&&": { bgcolor: "#0d9488", color: "#ffffff", backgroundImage: "none" },
+              "&&:hover": { bgcolor: "#0f766e", backgroundImage: "none" },
+            }}
+          >
+            {t("talent.addManpowerBtn") || "Add Manpower / No-Degree Profile"}
+          </Button>
           {isJobSeeker ? (
             <Button
               component={RouterLink}
@@ -194,7 +238,7 @@ const TalentPage = () => {
               <Button
                 component={RouterLink}
                 to={`/${ROUTES.AUTH.REGISTER}`}
-                variant="contained"
+                variant="outlined"
                 size="medium"
                 startIcon={<HowToRegIcon />}
                 data-testid="talent-signup-btn"
@@ -203,8 +247,6 @@ const TalentPage = () => {
                   fontWeight: 800,
                   textTransform: "none",
                   whiteSpace: "nowrap",
-                  "&&": { bgcolor: "#0284c7", color: "#ffffff", backgroundImage: "none" },
-                  "&&:hover": { bgcolor: "#0369a1", backgroundImage: "none" },
                 }}
               >
                 {t("talent.signUpBtn")}
@@ -245,7 +287,7 @@ const TalentPage = () => {
       {/* Directory Filters */}
       <Card variant="outlined" sx={{ p: { xs: 1.5, sm: 2 }, borderRadius: 3, mb: 3 }}>
         <Grid container spacing={1.5} alignItems="center">
-          <Grid item xs={12} md={4}>
+          <Grid item xs={12} md={3.5}>
             <TextField
               fullWidth
               size="small"
@@ -316,19 +358,69 @@ const TalentPage = () => {
             </TextField>
           </Grid>
 
-          <Grid item xs={12} md={1.5}>
+          <Grid item xs={12} md={2}>
             <Button
               fullWidth
               variant="outlined"
               disabled={!hasActiveFilter}
               onClick={handleResetFilters}
               startIcon={<RestartAltIcon />}
-              sx={{ textTransform: "none", fontWeight: 700, borderRadius: 2 }}
+              sx={{
+                textTransform: "none",
+                fontWeight: 700,
+                borderRadius: 2,
+                whiteSpace: "nowrap",
+              }}
             >
               {t("opp.resetFilters")}
             </Button>
           </Grid>
         </Grid>
+
+        <Stack
+          direction={{ xs: "column", sm: "row" }}
+          spacing={1.25}
+          alignItems={{ sm: "center" }}
+          justifyContent="space-between"
+          sx={{ mt: 1.5, pt: 1.5, borderTop: "1px solid", borderColor: "divider" }}
+        >
+          <Stack direction="row" spacing={1} alignItems="center" sx={{ flexWrap: "wrap", rowGap: 1 }}>
+            <Button
+              type="button"
+              size="small"
+              variant={noDegreeOnly ? "contained" : "outlined"}
+              startIcon={<ConstructionOutlinedIcon fontSize="small" />}
+              onClick={() => setNoDegreeOnly((prev) => !prev)}
+              data-testid="filter-no-degree-btn"
+              sx={{
+                borderRadius: 1.5,
+                textTransform: "none",
+                fontWeight: 800,
+                whiteSpace: "nowrap",
+                ...(noDegreeOnly
+                  ? {
+                      "&&": { bgcolor: "#0d9488", color: "#ffffff", backgroundImage: "none" },
+                      "&&:hover": { bgcolor: "#0f766e", backgroundImage: "none" },
+                    }
+                  : {}),
+              }}
+            >
+              {t("talent.noDegreeOnlyLabel") || "No Degree / Manpower Only"}
+            </Button>
+            <Typography variant="caption" color="text.secondary">
+              Covers manpower helpers, builders, drivers, cleaners, security guards, cooks &amp; vocational trades.
+            </Typography>
+          </Stack>
+          <Button
+            type="button"
+            size="small"
+            variant="text"
+            onClick={() => setManpowerModalOpen(true)}
+            sx={{ textTransform: "none", fontWeight: 800, whiteSpace: "nowrap", color: "#0d9488" }}
+          >
+            + Post Manpower Profile Without Degree →
+          </Button>
+        </Stack>
       </Card>
 
       {/* Signed-Up Public Profiles Directory Grid */}
@@ -370,38 +462,57 @@ const TalentPage = () => {
               >
                 {t("talent.emptySignedUpSubtitle")}
               </Typography>
-              {!isAuthenticated && (
-                <Stack
-                  direction={{ xs: "column", sm: "row" }}
-                  spacing={1.25}
-                  justifyContent="center"
-                  sx={{ mt: 2.5 }}
+              <Stack
+                direction={{ xs: "column", sm: "row" }}
+                spacing={1.25}
+                justifyContent="center"
+                sx={{ mt: 2.5 }}
+              >
+                <Button
+                  type="button"
+                  variant="contained"
+                  startIcon={<ConstructionOutlinedIcon />}
+                  onClick={() => setManpowerModalOpen(true)}
+                  sx={{
+                    borderRadius: 2,
+                    textTransform: "none",
+                    fontWeight: 800,
+                    whiteSpace: "nowrap",
+                    "&&": { bgcolor: "#0d9488", color: "#ffffff", backgroundImage: "none" },
+                    "&&:hover": { bgcolor: "#0f766e", backgroundImage: "none" },
+                  }}
                 >
-                  <Button
-                    component={RouterLink}
-                    to={`/${ROUTES.AUTH.REGISTER}`}
-                    variant="contained"
-                    startIcon={<HowToRegIcon />}
-                    sx={{
-                      borderRadius: 2,
-                      textTransform: "none",
-                      fontWeight: 800,
-                      "&&": { bgcolor: "#0284c7", color: "#ffffff", backgroundImage: "none" },
-                    }}
-                  >
-                    {t("talent.signUpBtn")}
-                  </Button>
-                  <Button
-                    component={RouterLink}
-                    to={`/${ROUTES.AUTH.LOGIN}`}
-                    variant="outlined"
-                    startIcon={<LoginIcon />}
-                    sx={{ borderRadius: 2, textTransform: "none", fontWeight: 700 }}
-                  >
-                    {t("nav.login")}
-                  </Button>
-                </Stack>
-              )}
+                  {t("talent.addManpowerBtn") || "Add Manpower / No-Degree Profile"}
+                </Button>
+                {!isAuthenticated && (
+                  <>
+                    <Button
+                      component={RouterLink}
+                      to={`/${ROUTES.AUTH.REGISTER}`}
+                      variant="contained"
+                      startIcon={<HowToRegIcon />}
+                      sx={{
+                        borderRadius: 2,
+                        textTransform: "none",
+                        fontWeight: 800,
+                        whiteSpace: "nowrap",
+                        "&&": { bgcolor: "#0284c7", color: "#ffffff", backgroundImage: "none" },
+                      }}
+                    >
+                      {t("talent.signUpBtn")}
+                    </Button>
+                    <Button
+                      component={RouterLink}
+                      to={`/${ROUTES.AUTH.LOGIN}`}
+                      variant="outlined"
+                      startIcon={<LoginIcon />}
+                      sx={{ borderRadius: 2, textTransform: "none", fontWeight: 700, whiteSpace: "nowrap" }}
+                    >
+                      {t("nav.login")}
+                    </Button>
+                  </>
+                )}
+              </Stack>
             </>
           ) : (
             <>
@@ -515,17 +626,37 @@ const TalentPage = () => {
                       </Box>
                     </Stack>
 
-                    <Typography
-                      variant="caption"
-                      sx={{
-                        mt: 1.35,
-                        fontWeight: 700,
-                        color: "info.main",
-                        display: "block",
-                      }}
-                    >
-                      {person.category} · {person.availability} · Signed up
-                    </Typography>
+                    <Stack direction="row" spacing={1} alignItems="center" sx={{ mt: 1.35, flexWrap: "wrap", rowGap: 0.5 }}>
+                      <Typography
+                        variant="caption"
+                        sx={{
+                          fontWeight: 700,
+                          color: "info.main",
+                        }}
+                      >
+                        {person.category} · {person.availability} · Signed up
+                      </Typography>
+                      {isNoDegreeProfile(person) && (
+                        <Box
+                          component="span"
+                          sx={{
+                            px: 0.85,
+                            py: 0.2,
+                            borderRadius: 1,
+                            border: "1px solid rgba(13, 148, 136, 0.35)",
+                            bgcolor: "rgba(13, 148, 136, 0.1)",
+                            color: (theme) =>
+                              theme.palette.mode === "dark" ? "#5eead4" : "#0f766e",
+                            fontSize: 11,
+                            fontWeight: 700,
+                            fontFamily: "'JetBrains Mono', monospace",
+                            whiteSpace: "nowrap",
+                          }}
+                        >
+                          No Degree · Manpower / Trade
+                        </Box>
+                      )}
+                    </Stack>
 
                     <Stack
                       direction="row"
@@ -722,6 +853,12 @@ const TalentPage = () => {
         open={Boolean(contactProfile)}
         onClose={() => setContactProfile(null)}
         profile={contactProfile}
+      />
+
+      <ManpowerQuickModal
+        open={manpowerModalOpen}
+        onClose={handleCloseManpowerModal}
+        currentUser={currentUser}
       />
     </Box>
   );

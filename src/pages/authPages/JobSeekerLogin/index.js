@@ -1,18 +1,7 @@
 import * as React from 'react';
 import { useDispatch } from 'react-redux';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import {
-  Alert,
-  AlertTitle,
-  Avatar,
-  Box,
-  Card,
-  Container,
-  Grid,
-  Typography,
-  styled,
-} from '@mui/material';
-import LockOutlinedIcon from '@mui/icons-material/LockOutlined';
+import { Alert, AlertTitle, Grid, Typography } from '@mui/material';
 
 import { TabTitle } from '../../../utils/generalFunction';
 import getAuthErrorMessage, {
@@ -24,6 +13,7 @@ import {
   ROUTES,
 } from '../../../configs/constants';
 import BackdropLoading from '../../../components/loading/BackdropLoading';
+import AuthShell from '../../../components/AuthShell';
 import { getRedirectParam, getSafeRedirectPath } from '../../../utils/funcUtils';
 
 import { updateVerifyEmail } from '../../../redux/authSlice';
@@ -34,38 +24,8 @@ import authService from '../../../services/authService';
 import tokenService from '../../../services/tokenService';
 import { syncSignedUpUserProfile } from '../../../services/publicProfilesService';
 
-const StyledCard = styled(Card)(({ theme }) => ({
-  background:
-    theme.palette.mode === 'dark'
-      ? 'rgba(17, 24, 39, 0.92)'
-      : 'rgba(255, 255, 255, 0.9)',
-  backdropFilter: 'blur(10px)',
-  borderRadius: '16px',
-  boxShadow: '0 8px 32px rgba(0, 0, 0, 0.1)',
-  transition: 'all 0.3s ease',
-}));
-
-const StyledAvatar = styled(Avatar)(({ theme }) => ({
-  margin: '16px',
-  width: '56px',
-  height: '56px',
-  backgroundColor: theme.palette.secondary.main,
-  boxShadow: '0 4px 12px rgba(0, 0, 0, 0.15)',
-}));
-
-const StyledLink = styled(Link)(({ theme }) => ({
-  textDecoration: 'none',
-  color: theme.palette.primary.main,
-  fontWeight: 500,
- transition: 'all 0.2s ease',
-  '&:hover': {
-    color: theme.palette.primary.dark,
-    textDecoration: 'underline',
-  },
-}));
-
 const JobSeekerLogin = () => {
-  TabTitle('Login account Job Seeker');
+  TabTitle('Sign in — Job Seeker | Imyanya');
 
   const dispatch = useDispatch();
   const nav = useNavigate();
@@ -98,7 +58,7 @@ const JobSeekerLogin = () => {
       setIsFullScreenLoading(true);
       setErrorMessage(null);
 
-     try {
+      try {
         const resData = await authService.getToken(email, password, roleName);
         const {
           access_token: accessToken,
@@ -106,13 +66,12 @@ const JobSeekerLogin = () => {
           backend,
         } = resData.data;
 
-        // save cookie
         const isSaveTokenToCookie =
           tokenService.saveAccessTokenAndRefreshTokenToCookie(
             accessToken,
             refreshToken,
             backend
-        );
+          );
         if (isSaveTokenToCookie) {
           try {
             const user = await dispatch(getUserInfo()).unwrap();
@@ -122,7 +81,9 @@ const JobSeekerLogin = () => {
             setErrorMessage(getAuthErrorMessage(error));
           }
         } else {
-          setErrorMessage('Unable to save the login session in this browser. Please allow cookies and try again.');
+          setErrorMessage(
+            'Unable to save the login session in this browser. Please allow cookies and try again.'
+          );
         }
       } catch (error) {
         setErrorMessage(getAuthErrorMessage(error));
@@ -135,14 +96,14 @@ const JobSeekerLogin = () => {
       setIsFullScreenLoading(true);
       setErrorMessage(null);
 
-     try {
+      try {
         const resData = await authService.checkCreds(email, roleName);
 
         const { exists, email: resEmail, email_verified } = resData.data;
-        if (exists ===true && email_verified === false) {
+        if (exists === true && email_verified === false) {
           dispatch(
             updateVerifyEmail({
-              isAllowVerifyEmail:true,
+              isAllowVerifyEmail: true,
               email: email,
               roleName: roleName,
             })
@@ -151,10 +112,7 @@ const JobSeekerLogin = () => {
 
           return;
         } else if (exists === false) {
-          setErrorMessage(
-            'No job seeker account found with this email!'
-          );
-
+          setErrorMessage('No job seeker account found with this email!');
           return;
         }
 
@@ -173,24 +131,20 @@ const JobSeekerLogin = () => {
     setIsFullScreenLoading(true);
     setErrorMessage(null);
 
-   try {
-      const resData = await authService.convertToken(
-        provider,
-        token
-      );
+    try {
+      const resData = await authService.convertToken(provider, token);
       const {
         access_token: accessToken,
         refresh_token: refreshToken,
         backend,
       } = resData.data;
 
-      // save cookie
       const isSaveTokenToCookie =
         tokenService.saveAccessTokenAndRefreshTokenToCookie(
           accessToken,
           refreshToken,
           backend
-      );
+        );
       if (isSaveTokenToCookie) {
         try {
           const user = await dispatch(getUserInfo()).unwrap();
@@ -200,7 +154,9 @@ const JobSeekerLogin = () => {
           setErrorMessage(getAuthErrorMessage(error));
         }
       } else {
-        setErrorMessage('Unable to save the login session in this browser. Please allow cookies and try again.');
+        setErrorMessage(
+          'Unable to save the login session in this browser. Please allow cookies and try again.'
+        );
       }
     } catch (error) {
       setErrorMessage(getAuthErrorMessage(error));
@@ -216,10 +172,7 @@ const JobSeekerLogin = () => {
   const handleFacebookLogin = (result) => {
     const accessToken = result.data?.accessToken;
     if (accessToken) {
-      handleSocialLogin(
-        AUTH_PROVIDER.FACEBOOK,
-        accessToken
-      );
+      handleSocialLogin(AUTH_PROVIDER.FACEBOOK, accessToken);
     } else {
       setErrorMessage(
         'Facebook did not return an access token. Please try again.'
@@ -230,10 +183,7 @@ const JobSeekerLogin = () => {
   const handleGoogleLogin = (result) => {
     const accessToken = result.data?.access_token;
     if (accessToken) {
-      handleSocialLogin(
-        AUTH_PROVIDER.GOOGLE,
-        accessToken
-      );
+      handleSocialLogin(AUTH_PROVIDER.GOOGLE, accessToken);
     } else {
       setErrorMessage(
         'Google did not return an access token. Please try again.'
@@ -247,123 +197,82 @@ const JobSeekerLogin = () => {
 
   return (
     <>
-      <Container
-        maxWidth="sm"
-        sx={{
-          marginTop: { xs: 0, sm: 2, md: 3 },
-          p: { xs: 0, sm: 3 },
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
-          justifyContent: 'center',
-        }}
-      >
-        <StyledCard sx={{ 
-          p: { xs: 2, sm: 4, md: 5 }, 
-          width: '100%',
-          borderRadius: { xs: 0, sm: '16px' },
-          boxShadow: { xs: 'none', sm: '0 8px 32px rgba(0, 0, 0, 0.1)' },
-        }}>
-          <Box
-            sx={{
-              display: 'flex',
-              flexDirection: 'column',
-              alignItems: 'center',
-              mb: 4,
-            }}
-          >
-            <StyledAvatar>
-              <LockOutlinedIcon sx={{ fontSize: 28 }} />
-            </StyledAvatar>
-            <Typography 
-              component="h1" 
-              variant="h4" 
-              align="center"
-              sx={{ 
-                fontWeight: 600,
-                color: 'primary.main',
-                mb: 1
-              }}
-            >
-              Login
-            </Typography>
-            <Typography 
-              variant="subtitle1" 
-              align="center"
-              sx={{ 
-                color: 'text.secondary',
-                mb: 2 
-              }}
-            >
-              Welcome back
-            </Typography>
-          </Box>
-
-          {errorMessage && (
-            <Alert 
-              severity="error" 
-              sx={{ 
-                mb: 3,
-                borderRadius: '8px',
-              }}
-            >
-              <AlertTitle>Failed</AlertTitle>
-              {errorMessage}
-            </Alert>
-          )}
-
-          {successMessage && (
-            <Alert 
-              severity="success"
-              sx={{ 
-                mb: 3,
-                borderRadius: '8px',
-              }}
-            >
-              <AlertTitle>Success</AlertTitle>
-              {successMessage}
-            </Alert>
-          )}
-
-          <Box sx={{ mt: 2 }}>
-            <JobSeekerLoginForm
-              onLogin={handleLogin}
-              onInvalid={handleInvalidLogin}
-              onFacebookLogin={handleFacebookLogin}
-              onGoogleLogin={handleGoogleLogin}
-              onSocialReject={handleSocialReject}
-            />
-          </Box>
-
-          <Grid 
-            container 
-            spacing={2} 
-            sx={{ 
-              mt: 4,
-              justifyContent: 'space-between',
-              alignItems: 'center'
-            }}
+      <AuthShell
+        role="jobSeeker"
+        mode="login"
+        title="Welcome back"
+        subtitle="Sign in to manage your saved jobs, alerts, and CV profile."
+        querySuffix={redirectParam}
+        footer={
+          <Grid
+            container
+            spacing={1.5}
+            justifyContent="space-between"
+            alignItems="center"
           >
             <Grid item xs={12} sm={6}>
-              <StyledLink to={`/${ROUTES.AUTH.FORGOT_PASSWORD}`}>
-                Forgot Password?
-              </StyledLink>
+              <Typography
+                component={Link}
+                to={`/${ROUTES.AUTH.FORGOT_PASSWORD}`}
+                variant="body2"
+                sx={{
+                  color: 'primary.main',
+                  fontWeight: 600,
+                  textDecoration: 'none',
+                  '&:hover': { textDecoration: 'underline' },
+                }}
+              >
+                Forgot password?
+              </Typography>
             </Grid>
-            <Grid 
-              item 
-              xs={12} 
+            <Grid
+              item
+              xs={12}
               sm={6}
-              sx={{
-                textAlign: { xs: 'left', sm: 'right' }
-              }}
+              sx={{ textAlign: { xs: 'left', sm: 'right' } }}
             >
-              <StyledLink to={`/${ROUTES.AUTH.REGISTER}${redirectParam}`}>
-                Don&apos;t have an account? Register
-              </StyledLink>
+              <Typography variant="body2" color="text.secondary">
+                New here?{' '}
+                <Typography
+                  component={Link}
+                  to={`/${ROUTES.AUTH.REGISTER}${redirectParam}`}
+                  variant="body2"
+                  sx={{
+                    color: 'primary.main',
+                    fontWeight: 700,
+                    textDecoration: 'none',
+                    '&:hover': { textDecoration: 'underline' },
+                  }}
+                >
+                  Create account
+                </Typography>
+              </Typography>
             </Grid>
           </Grid>
-        </StyledCard>
-      </Container>
+        }
+      >
+        {errorMessage && (
+          <Alert severity="error" sx={{ mb: 2.5, borderRadius: 2 }}>
+            <AlertTitle>Sign-in issue</AlertTitle>
+            {errorMessage}
+          </Alert>
+        )}
+
+        {successMessage && (
+          <Alert severity="success" sx={{ mb: 2.5, borderRadius: 2 }}>
+            <AlertTitle>Success</AlertTitle>
+            {successMessage}
+          </Alert>
+        )}
+
+        <JobSeekerLoginForm
+          onLogin={handleLogin}
+          onInvalid={handleInvalidLogin}
+          onFacebookLogin={handleFacebookLogin}
+          onGoogleLogin={handleGoogleLogin}
+          onSocialReject={handleSocialReject}
+        />
+      </AuthShell>
       {isFullScreenLoading && <BackdropLoading />}
     </>
   );

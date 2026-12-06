@@ -9,6 +9,10 @@ import NoDataCard from '../../../../components/NoDataCard';
 import jobService from '../../../../services/jobService';
 import { setContentNoindex } from '../../../../components/SeoManager/contentFlag';
 import { searchJobPost } from '../../../../redux/filterSlice';
+import {
+  refineJobPostsList,
+  sanitizeJobFilterApiParams,
+} from '../JobPostSearch/jobFilterUtils';
 
 const MainJobPostCard = () => {
   const dispatch = useDispatch();
@@ -16,7 +20,7 @@ const MainJobPostCard = () => {
   const { allConfig } = useSelector((state) => state.config);
   const pageSize = jobPostFilter?.pageSize || 10;
   const [isLoading, setIsLoading] = React.useState(true);
-  const [jobPosts, setJobPosts] = React.useState([]);
+  const [rawJobPosts, setRawJobPosts] = React.useState([]);
   const [page, setPage] = React.useState(1);
   const [count, setCount] = React.useState(0);
 
@@ -50,19 +54,20 @@ const MainJobPostCard = () => {
     const getJobPosts = async () => {
       setIsLoading(true);
       try {
+        const apiParams = sanitizeJobFilterApiParams(jobPostFilter);
         const resData = await jobService.getJobPosts({
-          ...jobPostFilter,
+          ...apiParams,
           page,
         });
         if (!isActive) return;
         const data = resData.data || {};
         const results = data?.results || [];
         setCount(data.count || 0);
-        setJobPosts(results);
+        setRawJobPosts(results);
         setContentNoindex(results.length === 0 ? 'empty-jobs' : null);
       } catch (error) {
         if (isActive) {
-          setJobPosts([]);
+          setRawJobPosts([]);
           setCount(0);
           console.error(error);
         }
@@ -78,6 +83,21 @@ const MainJobPostCard = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [filterKey, page]);
 
+  const jobPosts = React.useMemo(
+    () =>
+      refineJobPostsList(rawJobPosts, jobPostFilter, {
+        cityDict: allConfig?.cityDict || {},
+        careerDict: allConfig?.careerDict || {},
+        jobTypeDict: allConfig?.jobTypeDict || {},
+      }),
+    [rawJobPosts, jobPostFilter, allConfig]
+  );
+
+  const displayCount =
+    jobPosts.length !== rawJobPosts.length && rawJobPosts.length === count
+      ? jobPosts.length
+      : count;
+
   const handleChangePage = (event, newPage) => {
     setPage(newPage);
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -87,7 +107,7 @@ const MainJobPostCard = () => {
     <>
       <Box
         sx={{
-          pt: 3,
+          pt: 1,
           pb: 2,
           display: 'flex',
           alignItems: 'center',
@@ -107,6 +127,7 @@ const MainJobPostCard = () => {
           <Typography
             variant="h5"
             sx={{
+              fontFamily: "'Bricolage Grotesque', sans-serif",
               color: 'text.primary',
               fontWeight: 700,
             }}
@@ -116,10 +137,14 @@ const MainJobPostCard = () => {
           <Typography
             variant="body2"
             color="primary.main"
-            fontWeight={700}
-            sx={{ fontVariantNumeric: 'tabular-nums' }}
+            sx={{
+              fontFamily: "'JetBrains Mono', monospace",
+              fontWeight: 600,
+              fontVariantNumeric: 'tabular-nums',
+            }}
           >
-            {count.toLocaleString()} {count === 1 ? 'role' : 'roles'}
+            {displayCount.toLocaleString()}{' '}
+            {displayCount === 1 ? 'role' : 'roles'}
           </Typography>
         </Stack>
       </Box>
@@ -161,7 +186,7 @@ const MainJobPostCard = () => {
                       sx={{
                         textTransform: 'none',
                         fontWeight: 600,
-                        borderRadius: 1.5,
+                        borderRadius: 1,
                       }}
                     >
                       {career.name}
@@ -182,6 +207,12 @@ const MainJobPostCard = () => {
                   companyName={value?.companyDict?.companyName}
                   jobName={value?.jobName}
                   cityId={value?.locationDict?.city}
+                  categoryLabel={
+                    allConfig?.careerDict?.[value?.career] || undefined
+                  }
+                  sourceLabel={
+                    allConfig?.jobTypeDict?.[value?.jobType] || undefined
+                  }
                   deadline={value?.deadline}
                   isUrgent={value?.isUrgent}
                   isHot={value?.isHot}

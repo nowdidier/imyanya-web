@@ -777,8 +777,8 @@ const OrganisationsMap = ({
     includeTalent,
     includeOrgs: !hideOrganisations,
   });
-  // Shared URL-synced filters so /companies and /rwanda-career-guide
-  // always meet on the same query/sector/district/hiring state.
+  // Shared URL-synced filters so /companies directory and map
+  // always share the same query/sector/district/hiring state.
   const {
     query,
     draftQuery,

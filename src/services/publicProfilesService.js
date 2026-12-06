@@ -18,12 +18,14 @@ import tokenService from "./tokenService";
 import { OperationType, handleFirestoreError } from "../utils/firestoreErrors";
 import {
   buildFirestorePublicProfilePayload,
+  buildManpowerQuickProfileDraft,
   buildPublicProfileFromSignedUpUser,
   filterSignedUpPublicProfiles,
   isSignedUpPublicProfile,
   mapResumeApiRecordToPublicProfile,
   normalizePublicProfile,
   toFirestoreSlug,
+  validatePublicProfileDraft,
 } from "../utils/publicProfilesUtils";
 
 const PUBLIC_PROFILES_COLLECTION = "publicProfiles";
@@ -391,6 +393,45 @@ export const syncSignedUpUserProfile = ({
 
   dispatchTalentUpdate({ action: "sync-signed-up", slug: nextProfile.slug });
   return nextProfile;
+};
+
+export const saveWorkerPublicProfile = async (
+  rawDraft = {},
+  { currentUser = null } = {}
+) => {
+  const validation = validatePublicProfileDraft(rawDraft);
+  if (!validation.valid) {
+    return { ok: false, errors: validation.errors };
+  }
+
+  const existingList = readSignedUpPublicProfiles();
+  const nextProfile = buildManpowerQuickProfileDraft(rawDraft, {
+    currentUser,
+    existingSlugs: existingList.map((item) => item.slug),
+    spreadIndex: existingList.length,
+  });
+
+  if (!nextProfile) {
+    return {
+      ok: false,
+      errors: { submit: "Unable to create worker profile. Please check your details." },
+    };
+  }
+
+  const filtered = existingList.filter((item) => item.slug !== nextProfile.slug);
+  const updated = [nextProfile, ...filtered].slice(0, 200);
+  writeJsonValue(SIGNED_UP_PROFILES_LS_KEY, updated);
+  dispatchTalentUpdate({ action: "save-worker-profile", slug: nextProfile.slug });
+
+  persistPublicProfileToFirestore(nextProfile)
+    .then((syncedSlug) => {
+      if (syncedSlug) {
+        dispatchTalentUpdate({ action: "sync-firestore", slug: syncedSlug });
+      }
+    })
+    .catch(() => {});
+
+  return { ok: true, profile: nextProfile };
 };
 
 export const fetchFirestorePublicProfiles = async () => {

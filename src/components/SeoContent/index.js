@@ -77,7 +77,7 @@ const SeoContent = () => (
           { label: "Internships Rwanda", href: "/jobs-by-type" },
           { label: "Remote jobs Rwanda", href: "/jobs-by-type" },
           { label: "Companies hiring", href: "/companies" },
-          { label: "Career guide", href: "/rwanda-career-guide" },
+          { label: "Free CV Builder", href: "/career-tools" },
         ].map((chip) => (
           <Chip
             key={chip.label}

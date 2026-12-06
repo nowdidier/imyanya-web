@@ -145,7 +145,7 @@ const HELP_TO_APPLY_CONFIG = {
     contact: "Contact page",
   },
   RULES: [
-    "NOT FREE: Any hands-on help (submitting applications, writing CVs/letters, posting jobs, or follow-up) must be paid FIRST.",
+    "STRICT INBOX POLICY: Do NOT email or message our inbox asking for help applying without paying FIRST. Unpaid inbox messages are ignored with zero reply.",
     "We ONLY reply to who paid: pay via MTN MoMo Pay Merchant ID 156833 (imyanya (Didier iradukunda)) or scan QR / dial *182*8*1*156833*1000# and attach your Transaction ID or payment screenshot.",
     "Abroad / Global applicants: remit to MoMo Line 0789 690 247 (imyanya (Didier iradukunda)), pay Merchant ID 156833, or request a Visa/Mastercard link first.",
     "The fee covers our hands-on service only — it is not a guarantee that you will get the job.",
@@ -221,7 +221,7 @@ const EMPLOYER_HELP_CONFIG = {
     footer: "Footer",
   },
   RULES: [
-    "NOT FREE: Any hands-on recruitment assistance requires payment FIRST — we only reply to confirmed payments.",
+    "STRICT INBOX POLICY: Do NOT email or message our inbox for hands-on recruitment help without paying FIRST — unpaid requests receive zero reply.",
     "Pay via MTN MoMo Pay Merchant ID 156833 (imyanya (Didier iradukunda)), MoMo Line 0789 690 247, or attach your payment screenshot/Transaction ID below.",
     "We verify each employer (business name, RDB certificate or a phone call) before posting or searching on your behalf.",
     "For full recruitment we take a 50% deposit before we start; the balance is agreed on WhatsApp.",
@@ -436,7 +436,6 @@ const ROUTES = {
     TALENT_DETAIL: "talent/:slug",
     ABOUT_US: "ve-chung-toi",
     ABOUT_US_EN: "about-us",
-    CAREER_GUIDE: "rwanda-career-guide",
     CAREER_ADVICE: "rwanda-career-advice",
     CAREER_ARTICLE: "rwanda-career-advice/:slug",
     CAREER_TOOLS: "career-tools",

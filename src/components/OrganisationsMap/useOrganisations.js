@@ -240,9 +240,8 @@ export const toOrgsFromSamples = () =>
       };
     });
 
-// Module-level shared cache so /companies and /rwanda-career-guide
-// (which both mount useOrganisations, sometimes twice on the same page)
-// always meet on the same dataset instead of diverging between fetches.
+// Module-level shared cache so /companies and map components
+// (which mount useOrganisations multiple times) share the same dataset.
 let sharedOrgsCache = null;
 let sharedJobSpotsCache = null;
 

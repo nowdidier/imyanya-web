@@ -7,7 +7,6 @@ import {
   Box,
   Button,
   Card,
-  Chip,
   Skeleton,
   Stack,
   Typography,
@@ -19,7 +18,6 @@ import {
   faCalendarDays,
   faCircleDollarToSlot,
   faEye,
-  faFire,
   faLocationDot,
 } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
@@ -70,6 +68,7 @@ const JobPostLarge = ({
   onExternalAction,
 }) => {
   const theme = useTheme();
+  const isDark = theme.palette.mode === "dark";
   const nav = useNavigate();
   const { allConfig } = useSelector((state) => state.config);
 
@@ -90,7 +89,8 @@ const JobPostLarge = ({
   const companyProfilePath = companySlug ? `/companies/${companySlug}` : null;
   const location = locationLabel || allConfig?.cityDict?.[cityId];
   const officialApplyUrl = normalizeExternalUrl(applyUrl);
-  const deadlineDate = deadline && dayjs(deadline).isValid() ? dayjs(deadline) : null;
+  const deadlineDate =
+    deadline && dayjs(deadline).isValid() ? dayjs(deadline) : null;
   const daysLeft = deadlineDate ? deadlineDate.diff(dayjs(), "day") : null;
   const deadlineLabel = dateLabel
     ? dateLabel
@@ -126,6 +126,9 @@ const JobPostLarge = ({
     }
   };
 
+  const salaryText = salaryLabel || salaryString(salaryMin, salaryMax);
+  const isExpired = daysLeft !== null && daysLeft < 0;
+
   return (
     <Card
       variant="outlined"
@@ -134,18 +137,19 @@ const JobPostLarge = ({
       onClick={handleOpen}
       onKeyDown={handleKeyDown}
       sx={{
-        boxShadow: 0,
+        boxShadow: "none",
         cursor: slug || hasCustomSelect ? "pointer" : "default",
-        p: 2,
-        borderRadius: 2.5,
+        p: { xs: 2, sm: 2.25 },
+        borderRadius: 2,
         border: `1px solid ${theme.palette.divider}`,
+        bgcolor: "background.paper",
         position: "relative",
-        overflow: "hidden",
-        transition: "all 0.2s ease",
+        transition: "border-color 0.2s ease, background-color 0.2s ease",
         "&:hover": {
-          transform: "translateY(-2px)",
-          boxShadow: theme.customShadows?.medium || "0 8px 24px rgba(0,0,0,0.08)",
-          borderColor: isUrgent ? theme.palette.secondary.main : theme.palette.primary.main,
+          borderColor: isUrgent
+            ? theme.palette.warning.main
+            : theme.palette.primary.main,
+          bgcolor: isDark ? "rgba(148, 163, 184, 0.04)" : "#fafafe",
         },
         "&:focus-visible": {
           outline: `2px solid ${theme.palette.primary.main}`,
@@ -153,18 +157,22 @@ const JobPostLarge = ({
         },
       }}
     >
-      <Stack direction={{ xs: "column", sm: "row" }} spacing={2} alignItems="flex-start">
+      <Stack
+        direction={{ xs: "column", sm: "row" }}
+        spacing={2}
+        alignItems="flex-start"
+      >
         <Box sx={{ position: "relative", flexShrink: 0 }}>
           {activeLogoSrc ? (
             <Box
               sx={{
-                width: 88,
-                height: 88,
-                border: 1,
-                borderRadius: 2,
-                borderColor: theme.palette.divider,
-                p: 1,
-                backgroundColor: theme.palette.common.white,
+                width: 72,
+                height: 72,
+                border: "1px solid",
+                borderRadius: 1.5,
+                borderColor: "divider",
+                p: 0.75,
+                backgroundColor: "#ffffff",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
@@ -187,57 +195,42 @@ const JobPostLarge = ({
           ) : (
             <Box
               sx={{
-                width: 88,
-                height: 88,
-                borderRadius: 2,
-                border: 1,
-                borderColor: theme.palette.divider,
-                background: `linear-gradient(135deg, ${theme.palette.primary.main} 0%, ${theme.palette.secondary.main} 100%)`,
+                width: 72,
+                height: 72,
+                borderRadius: 1.5,
+                border: "1px solid",
+                borderColor: "divider",
+                bgcolor: isDark ? "#2e1065" : "#441da0",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
-                color: theme.palette.common.white,
+                color: "#ffffff",
                 fontWeight: 800,
-                fontSize: 22,
+                fontSize: 20,
                 letterSpacing: 0.5,
               }}
             >
               {getCompanyInitials(companyName)}
             </Box>
           )}
-          {isUrgent && (
-            <Box
-              title="Urgent hiring"
-              sx={{
-                position: "absolute",
-                top: -6,
-                right: -6,
-                width: 24,
-                height: 24,
-                borderRadius: "50%",
-                bgcolor: "warning.main",
-                color: "#fff",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                boxShadow: 1,
-              }}
-            >
-              <FontAwesomeIcon icon={faBolt} style={{ fontSize: 12 }} />
-            </Box>
-          )}
         </Box>
 
-        <Stack flex={1} spacing={0.75} minWidth={0}>
-          <Stack direction="row" justifyContent="space-between" alignItems="flex-start" spacing={1}>
-            <Box minWidth={0}>
+        <Stack flex={1} spacing={0.75} minWidth={0} sx={{ width: "100%" }}>
+          <Stack
+            direction={{ xs: "column", sm: "row" }}
+            justifyContent="space-between"
+            alignItems="flex-start"
+            spacing={1}
+          >
+            <Box minWidth={0} flex={1}>
               <Typography
                 component="h3"
                 sx={{
-                  fontSize: { xs: 16, sm: 18 },
+                  fontFamily: "'Bricolage Grotesque', sans-serif",
+                  fontSize: { xs: 16.5, sm: 18 },
                   fontWeight: 700,
-                  color: theme.palette.text.primary,
-                  lineHeight: 1.35,
+                  color: "text.primary",
+                  lineHeight: 1.3,
                   mb: 0.25,
                   display: "-webkit-box",
                   WebkitLineClamp: 2,
@@ -247,7 +240,13 @@ const JobPostLarge = ({
               >
                 {jobName || "Untitled job"}
               </Typography>
-              <Stack direction="row" spacing={0.75} alignItems="center" flexWrap="wrap">
+              <Stack
+                direction="row"
+                spacing={0.75}
+                alignItems="center"
+                flexWrap="wrap"
+                useFlexGap
+              >
                 {companyProfilePath ? (
                   <Button
                     type="button"
@@ -259,8 +258,8 @@ const JobPostLarge = ({
                       p: 0,
                       minWidth: 0,
                       textTransform: "none",
-                      color: theme.palette.primary.main,
-                      fontSize: 14,
+                      color: "primary.main",
+                      fontSize: 13.5,
                       fontWeight: 700,
                       lineHeight: 1.4,
                       "&:hover": {
@@ -274,57 +273,78 @@ const JobPostLarge = ({
                 ) : (
                   <Typography
                     sx={{
-                      color: theme.palette.primary.main,
-                      fontSize: 14,
+                      color: "primary.main",
+                      fontSize: 13.5,
                       fontWeight: 600,
                     }}
                     noWrap
                   >
-                    {companyName || "Company"}
+                    {companyName || "Employer"}
                   </Typography>
                 )}
                 {sourceLabel && (
-                  <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 600 }}>
+                  <Typography
+                    variant="caption"
+                    color="text.secondary"
+                    sx={{
+                      fontFamily: "'JetBrains Mono', monospace",
+                      fontWeight: 500,
+                      fontSize: 11.5,
+                    }}
+                  >
                     · {sourceLabel}
+                  </Typography>
+                )}
+                {categoryLabel && (
+                  <Typography
+                    variant="caption"
+                    color="text.secondary"
+                    sx={{ fontWeight: 600, fontSize: 12 }}
+                  >
+                    · {categoryLabel}
                   </Typography>
                 )}
               </Stack>
             </Box>
-            <Stack direction="row" spacing={0.75} flexShrink={0} flexWrap="wrap" useFlexGap>
-              {categoryLabel && (
-                <Chip
-                  label={categoryLabel}
-                  size="small"
-                  color="primary"
-                  variant="outlined"
-                  sx={{ height: 24, fontWeight: 700 }}
-                />
-              )}
-              {isHot && (
-                <Chip
-                  icon={<FontAwesomeIcon icon={faFire} />}
-                  label="Hot"
-                  size="small"
-                  sx={{
-                    height: 24,
-                    fontWeight: 700,
-                    color: theme.palette.mode === "dark" ? "#fde68a" : "#b54708",
-                    bgcolor: theme.palette.mode === "dark" ? "rgba(245, 158, 11, 0.2)" : "#fffaeb",
-                    border: theme.palette.mode === "dark" ? "1px solid rgba(251, 191, 36, 0.45)" : "1px solid #fedf89",
-                    "& .MuiChip-icon": { color: "#f79009", fontSize: 12, ml: 0.75 },
-                  }}
-                />
-              )}
-              {isUrgent && (
-                <Chip
-                  label="Urgent"
-                  size="small"
-                  color="warning"
-                  variant="outlined"
-                  sx={{ height: 24, fontWeight: 700 }}
-                />
-              )}
-            </Stack>
+
+            {(isUrgent || isHot) && (
+              <Stack direction="row" spacing={1} flexShrink={0} alignItems="center">
+                {isUrgent && (
+                  <Typography
+                    variant="caption"
+                    sx={{
+                      display: "inline-flex",
+                      alignItems: "center",
+                      gap: 0.5,
+                      fontFamily: "'JetBrains Mono', monospace",
+                      fontWeight: 700,
+                      fontSize: 11,
+                      letterSpacing: "0.04em",
+                      textTransform: "uppercase",
+                      color: isDark ? "#fbbf24" : "#b45309",
+                    }}
+                  >
+                    <FontAwesomeIcon icon={faBolt} />
+                    Urgent
+                  </Typography>
+                )}
+                {isHot && (
+                  <Typography
+                    variant="caption"
+                    sx={{
+                      fontFamily: "'JetBrains Mono', monospace",
+                      fontWeight: 700,
+                      fontSize: 11,
+                      letterSpacing: "0.04em",
+                      textTransform: "uppercase",
+                      color: isDark ? "#fca5a5" : "#b91c1c",
+                    }}
+                  >
+                    Featured
+                  </Typography>
+                )}
+              </Stack>
+            )}
           </Stack>
 
           {summary && (
@@ -343,87 +363,91 @@ const JobPostLarge = ({
             </Typography>
           )}
 
+          {/* Unboxed Architectural Metadata Row */}
           <Stack
             direction="row"
-            spacing={1}
+            spacing={2}
             useFlexGap
             flexWrap="wrap"
             alignItems="center"
-            sx={{ mt: 0.5 }}
+            justifyContent="space-between"
+            sx={{ pt: 0.5 }}
           >
-            <Box
+            <Stack
+              direction="row"
+              spacing={1.5}
+              useFlexGap
+              flexWrap="wrap"
+              alignItems="center"
               sx={{
-                display: "flex",
-                alignItems: "center",
-                gap: 0.75,
-                px: 1.25,
-                py: 0.5,
-                borderRadius: 1.5,
-                bgcolor: "primary.background",
-                color: "primary.main",
+                color: "text.secondary",
                 fontSize: 13,
-                fontWeight: 600,
+                fontVariantNumeric: "tabular-nums",
               }}
             >
-              <FontAwesomeIcon icon={faCircleDollarToSlot} />
-              <span>{salaryLabel || salaryString(salaryMin, salaryMax)}</span>
-            </Box>
-            <Box
-              sx={{
-                display: "flex",
-                alignItems: "center",
-                gap: 0.75,
-                px: 1.25,
-                py: 0.5,
-                borderRadius: 1.5,
-                bgcolor: "info.background",
-                color: "info.main",
-                fontSize: 13,
-                fontWeight: 600,
-              }}
-            >
-              <FontAwesomeIcon icon={faLocationDot} />
-              <span>{location || "Location not specified"}</span>
-            </Box>
-            <Box
-              sx={{
-                display: "flex",
-                alignItems: "center",
-                gap: 0.75,
-                px: 1.25,
-                py: 0.5,
-                borderRadius: 1.5,
-                bgcolor: daysLeft !== null && daysLeft < 0 ? "error.background" : "success.background",
-                color: daysLeft !== null && daysLeft < 0 ? "error.main" : "success.main",
-                fontSize: 13,
-                fontWeight: 600,
-              }}
-            >
-              <FontAwesomeIcon icon={faCalendarDays} />
-              <span>{deadlineLabel}</span>
-            </Box>
-            {typeof viewsCount === "number" && (
+              {salaryText && (
+                <Box
+                  component="span"
+                  sx={{
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: 0.65,
+                    color: "text.primary",
+                    fontWeight: 600,
+                  }}
+                >
+                  <FontAwesomeIcon
+                    icon={faCircleDollarToSlot}
+                    style={{ opacity: 0.7 }}
+                  />
+                  <span>{salaryText}</span>
+                </Box>
+              )}
               <Box
+                component="span"
                 sx={{
-                  display: "flex",
+                  display: "inline-flex",
                   alignItems: "center",
                   gap: 0.65,
-                  px: 1.1,
-                  py: 0.5,
-                  borderRadius: 1.5,
-                  bgcolor: "action.hover",
-                  color: "text.secondary",
-                  fontSize: 12.5,
-                  fontWeight: 600,
-                  fontVariantNumeric: "tabular-nums",
                 }}
               >
-                <FontAwesomeIcon icon={faEye} />
-                <span>
-                  {viewsCount} {viewsCount === 1 ? "view" : "views"}
-                </span>
+                <FontAwesomeIcon icon={faLocationDot} style={{ opacity: 0.7 }} />
+                <span>{location || "Rwanda"}</span>
               </Box>
-            )}
+              <Box
+                component="span"
+                sx={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: 0.65,
+                  color: isExpired
+                    ? "error.main"
+                    : isDark
+                      ? "#4ade80"
+                      : "#15803d",
+                  fontWeight: 600,
+                }}
+              >
+                <FontAwesomeIcon icon={faCalendarDays} style={{ opacity: 0.8 }} />
+                <span>{deadlineLabel}</span>
+              </Box>
+              {typeof viewsCount === "number" && (
+                <Box
+                  component="span"
+                  sx={{
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: 0.6,
+                  }}
+                >
+                  <FontAwesomeIcon icon={faEye} style={{ opacity: 0.7 }} />
+                  <span>
+                    {viewsCount} {viewsCount === 1 ? "view" : "views"}
+                  </span>
+                </Box>
+              )}
+            </Stack>
+
             {officialApplyUrl && (
               <Button
                 component="a"
@@ -431,7 +455,7 @@ const JobPostLarge = ({
                 target="_blank"
                 rel="noopener noreferrer"
                 size="small"
-                variant="contained"
+                variant="outlined"
                 endIcon={<OpenInNewIcon sx={{ fontSize: 14 }} />}
                 onClick={(e) => {
                   e.stopPropagation();
@@ -442,11 +466,12 @@ const JobPostLarge = ({
                 sx={{
                   textTransform: "none",
                   fontWeight: 700,
-                  borderRadius: "16px",
+                  borderRadius: 1.5,
                   px: 1.5,
-                  py: 0.25,
+                  py: 0.35,
                   minHeight: 30,
-                  boxShadow: "none",
+                  whiteSpace: "nowrap",
+                  borderColor: "divider",
                 }}
               >
                 {applyButtonLabel}
@@ -460,16 +485,16 @@ const JobPostLarge = ({
 };
 
 const Loading = () => (
-  <Card variant="outlined" sx={{ p: 2, boxShadow: 0, borderRadius: 2.5 }}>
+  <Card variant="outlined" sx={{ p: 2, boxShadow: 0, borderRadius: 2 }}>
     <Stack direction="row" spacing={2}>
-      <Skeleton variant="rounded" width={88} height={88} />
+      <Skeleton variant="rounded" width={72} height={72} />
       <Box flex={1}>
-        <Skeleton height={28} width="70%" />
-        <Skeleton height={22} width="40%" />
-        <Stack direction="row" spacing={1} sx={{ mt: 1 }}>
-          <Skeleton height={28} width={110} />
-          <Skeleton height={28} width={110} />
-          <Skeleton height={28} width={120} />
+        <Skeleton height={26} width="70%" />
+        <Skeleton height={20} width="40%" />
+        <Stack direction="row" spacing={1.5} sx={{ mt: 1 }}>
+          <Skeleton height={22} width={110} />
+          <Skeleton height={22} width={110} />
+          <Skeleton height={22} width={120} />
         </Stack>
       </Box>
     </Stack>

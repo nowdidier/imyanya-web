@@ -53,6 +53,8 @@ import NeedHelpSubscribe from "../NeedHelpSubscribe";
 import MainJobRightBanner from "../MainJobRightBanner";
 import {
   KIND_LABEL_MAP,
+  OPPORTUNITY_INDUSTRIES,
+  OPPORTUNITY_JOB_TYPES,
   OPPORTUNITY_KINDS,
   OPPORTUNITY_SCOPES,
   SCOPE_LABEL_MAP,
@@ -132,6 +134,8 @@ const RwandaOpportunitiesHub = ({
   const [query, setQuery] = React.useState("");
   const [activeKind, setActiveKind] = React.useState("all");
   const [activeScope, setActiveScope] = React.useState("all");
+  const [activeJobType, setActiveJobType] = React.useState("all");
+  const [activeIndustry, setActiveIndustry] = React.useState("all");
   const [page, setPage] = React.useState(1);
 
   const pageSize = compact ? 9 : 12;
@@ -323,13 +327,15 @@ const RwandaOpportunitiesHub = ({
         query,
         kind: activeKind,
         scope: activeScope,
+        jobType: activeJobType,
+        industry: activeIndustry,
       }),
-    [items, query, activeKind, activeScope]
+    [items, query, activeKind, activeScope, activeJobType, activeIndustry]
   );
 
   React.useEffect(() => {
     setPage(1);
-  }, [query, activeKind, activeScope]);
+  }, [query, activeKind, activeScope, activeJobType, activeIndustry]);
 
   const totalPages = Math.max(1, Math.ceil(filteredItems.length / pageSize));
   const safePage = Math.min(page, totalPages);
@@ -342,6 +348,8 @@ const RwandaOpportunitiesHub = ({
     setQuery("");
     setActiveKind("all");
     setActiveScope("all");
+    setActiveJobType("all");
+    setActiveIndustry("all");
     setPage(1);
   };
 
@@ -761,7 +769,7 @@ const RwandaOpportunitiesHub = ({
 
         <Box sx={{ p: { xs: 2, md: 3 } }}>
           <Grid container spacing={1.5} alignItems="center">
-            <Grid item xs={12} md={6}>
+            <Grid item xs={12} md={4}>
               <Box
                 sx={{
                   border: "1px solid",
@@ -787,7 +795,7 @@ const RwandaOpportunitiesHub = ({
               </Box>
             </Grid>
 
-            <Grid item xs={12} sm={6} md={3}>
+            <Grid item xs={12} sm={6} md={2.5}>
               <FormControl fullWidth size="small">
                 <Select
                   value={activeScope}
@@ -804,17 +812,36 @@ const RwandaOpportunitiesHub = ({
               </FormControl>
             </Grid>
 
+            <Grid item xs={12} sm={6} md={2.5}>
+              <FormControl fullWidth size="small">
+                <Select
+                  value={activeJobType}
+                  onChange={(e) => setActiveJobType(e.target.value)}
+                  inputProps={{ "aria-label": "Filter by job type" }}
+                  data-testid="opp-job-type-select"
+                  sx={{ borderRadius: 1.5 }}
+                >
+                  {OPPORTUNITY_JOB_TYPES.map((jobType) => (
+                    <MenuItem key={jobType.id} value={jobType.id}>
+                      {jobType.label}
+                    </MenuItem>
+                  ))}
+                </Select>
+              </FormControl>
+            </Grid>
+
             <Grid item xs={12} sm={6} md={3}>
               <FormControl fullWidth size="small">
                 <Select
-                  value={activeKind}
-                  onChange={(e) => setActiveKind(e.target.value)}
-                  inputProps={{ "aria-label": t("opp.categoriesTitle") }}
+                  value={activeIndustry}
+                  onChange={(e) => setActiveIndustry(e.target.value)}
+                  inputProps={{ "aria-label": "Filter by industry category" }}
+                  data-testid="opp-industry-select"
                   sx={{ borderRadius: 1.5 }}
                 >
-                  {OPPORTUNITY_KINDS.map((kind) => (
-                    <MenuItem key={kind.id} value={kind.id}>
-                      {getKindLabel(kind.id)} ({kindCounts[kind.id] ?? 0})
+                  {OPPORTUNITY_INDUSTRIES.map((ind) => (
+                    <MenuItem key={ind.id} value={ind.id}>
+                      {ind.label}
                     </MenuItem>
                   ))}
                 </Select>
@@ -828,45 +855,77 @@ const RwandaOpportunitiesHub = ({
             useFlexGap
             flexWrap="wrap"
             alignItems="center"
-            role="group"
-            aria-label={t("opp.categoriesTitle")}
+            justifyContent="space-between"
             sx={{ mt: 2 }}
           >
-            {OPPORTUNITY_KINDS.map((kind) => {
-              const active = activeKind === kind.id;
-              const count = kindCounts[kind.id] ?? 0;
-              return (
-                <Button
-                  key={kind.id}
-                  type="button"
-                  size="small"
-                  variant={active ? "contained" : "outlined"}
-                  aria-pressed={active}
-                  onClick={() => setActiveKind(kind.id)}
-                  sx={{
-                    textTransform: "none",
-                    fontWeight: active ? 700 : 600,
-                    fontVariantNumeric: "tabular-nums",
-                    whiteSpace: "nowrap",
-                    boxShadow: "none",
-                    "&&": { borderRadius: "8px" },
-                    ...(active
-                      ? {
-                          bgcolor: "#0f766e",
-                          color: "#fff",
-                          borderColor: "#0f766e",
-                          "&:hover": { bgcolor: "#0d5f59" },
-                        }
-                      : {
-                          color: "text.primary",
-                          borderColor: "divider",
-                        }),
-                  }}
-                >
-                  {getKindLabel(kind.id)} · {count}
-                </Button>
-              );
-            })}
+            <Stack
+              direction="row"
+              spacing={0.75}
+              useFlexGap
+              flexWrap="wrap"
+              alignItems="center"
+              role="group"
+              aria-label={t("opp.categoriesTitle")}
+            >
+              {OPPORTUNITY_KINDS.map((kind) => {
+                const active = activeKind === kind.id;
+                const count = kindCounts[kind.id] ?? 0;
+                return (
+                  <Button
+                    key={kind.id}
+                    type="button"
+                    size="small"
+                    variant={active ? "contained" : "outlined"}
+                    aria-pressed={active}
+                    onClick={() => setActiveKind(kind.id)}
+                    sx={{
+                      textTransform: "none",
+                      fontWeight: active ? 700 : 600,
+                      fontVariantNumeric: "tabular-nums",
+                      whiteSpace: "nowrap",
+                      boxShadow: "none",
+                      "&&": { borderRadius: "8px" },
+                      ...(active
+                        ? {
+                            bgcolor: "#0f766e",
+                            color: "#fff",
+                            borderColor: "#0f766e",
+                            "&:hover": { bgcolor: "#0d5f59" },
+                          }
+                        : {
+                            color: "text.primary",
+                            borderColor: "divider",
+                          }),
+                    }}
+                  >
+                    {getKindLabel(kind.id)} · {count}
+                  </Button>
+                );
+              })}
+            </Stack>
+
+            {(query.trim() ||
+              activeKind !== "all" ||
+              activeScope !== "all" ||
+              activeJobType !== "all" ||
+              activeIndustry !== "all") && (
+              <Button
+                type="button"
+                size="small"
+                color="inherit"
+                data-testid="opp-reset-filters-btn"
+                onClick={handleResetFilters}
+                sx={{
+                  textTransform: "none",
+                  fontWeight: 700,
+                  fontSize: 12.5,
+                  color: "text.secondary",
+                  whiteSpace: "nowrap",
+                }}
+              >
+                {t("opp.resetFilters")}
+              </Button>
+            )}
           </Stack>
 
           <Box
@@ -930,8 +989,10 @@ const RwandaOpportunitiesHub = ({
                   borderRadius: 1.5,
                   height: 36,
                   whiteSpace: "nowrap",
-                  borderColor: "#0f766e",
-                  color: "#0f766e",
+                  borderColor: (theme) =>
+                    theme.palette.mode === "dark" ? "#2dd4bf" : "#0f766e",
+                  color: (theme) =>
+                    theme.palette.mode === "dark" ? "#2dd4bf" : "#0f766e",
                 }}
               >
                 Sync open source
@@ -988,13 +1049,21 @@ const RwandaOpportunitiesHub = ({
               }}
             >
               <Stack direction="row" spacing={1.5} alignItems="baseline" flexWrap="wrap">
-                <Typography variant="h5" color="text.primary" fontWeight={700}>
+                <Typography
+                  variant="h5"
+                  color="text.primary"
+                  sx={{
+                    fontFamily: "'Bricolage Grotesque', sans-serif",
+                    fontWeight: 700,
+                  }}
+                >
                   {t("opp.searchResults")}
                 </Typography>
                 <Typography
                   variant="body2"
-                  fontWeight={700}
                   sx={{
+                    fontFamily: "'JetBrains Mono', monospace",
+                    fontWeight: 600,
                     color: (theme) =>
                       theme.palette.mode === "dark" ? "#2dd4bf" : "#0f766e",
                     fontVariantNumeric: "tabular-nums",

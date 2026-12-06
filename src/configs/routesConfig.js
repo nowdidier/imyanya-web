@@ -52,9 +52,6 @@ const CoverLetterBuilderPage = lazy(() =>
 const ToolRunnerPage = lazy(() =>
   import("../pages/defaultPages/ToolRunnerPage")
 );
-const CareerGuidePage = lazy(() =>
-  import("../pages/defaultPages/CareerGuidePage")
-);
 const CompanyDetailPage = lazy(() =>
   import("../pages/defaultPages/CompanyDetailPage")
 );
@@ -262,14 +259,6 @@ const routesConfig = {
             {
               path: "about",
               element: AboutUsPage,
-            },
-            {
-              path: ROUTES.JOB_SEEKER.CAREER_GUIDE,
-              element: CareerGuidePage,
-            },
-            {
-              path: "career-guide",
-              element: CareerGuidePage,
             },
             {
               path: ROUTES.JOB_SEEKER.CAREER_ADVICE,

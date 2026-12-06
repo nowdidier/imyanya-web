@@ -148,20 +148,37 @@ export default function HomePage() {
           title={t("home.titleEmployers")}
           subtitle={
             <>
-              Top employers first, then every verified organisation on {APP_NAME} — click
-              any logo to inspect its profile and open roles.
+              Browse verified businesses registered and actively operating across Rwanda — inspect maps, sectors, open roles, and{" "}
+              <Typography
+                component={RouterLink}
+                to={`/${ROUTES.JOB_SEEKER.COMPANY_EN}?view=rppa`}
+                sx={{ color: "primary.main", fontWeight: 700, textDecoration: "none" }}
+              >
+                4,839 official RPPA contractors with RRA TIN lookup
+              </Typography>
+              .
             </>
           }
           action={
-            <Button
-              component={RouterLink}
-              to={`/${ROUTES.JOB_SEEKER.COMPANY_EN}`}
-              variant="outlined"
-              endIcon={<ArrowForwardIcon />}
-              sx={{ fontWeight: 700 }}
-            >
-              {t("home.exploreCompanies")}
-            </Button>
+            <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
+              <Button
+                component={RouterLink}
+                to={`/${ROUTES.JOB_SEEKER.COMPANY_EN}?view=rppa`}
+                variant="text"
+                sx={{ fontWeight: 700, textTransform: "none", whiteSpace: "nowrap" }}
+              >
+                4,839 TIN Directory
+              </Button>
+              <Button
+                component={RouterLink}
+                to={`/${ROUTES.JOB_SEEKER.COMPANY_EN}`}
+                variant="outlined"
+                endIcon={<ArrowForwardIcon />}
+                sx={{ fontWeight: 700, textTransform: "none", whiteSpace: "nowrap" }}
+              >
+                {t("home.exploreCompanies")}
+              </Button>
+            </Stack>
           }
         />
         <AllCompaniesCarousel />
@@ -261,12 +278,12 @@ export default function HomePage() {
               From search to signed contract in four practical steps — plus our{" "}
               <Typography
                 component={RouterLink}
-                to={`/${ROUTES.JOB_SEEKER.CAREER_GUIDE}`}
+                to={`/${ROUTES.JOB_SEEKER.CAREER_TOOLS}`}
                 sx={{ color: "primary.main", fontWeight: 600, textDecoration: "none" }}
               >
-                Rwanda Career Guide
+                free CV &amp; Cover Letter Builders
               </Typography>{" "}
-              with CV templates and salary benchmarks.
+              to help your applications stand out.
             </>
           }
         />
@@ -491,6 +508,8 @@ export default function HomePage() {
               sx={{
                 color: "#ffffff",
                 borderColor: "rgba(255,255,255,0.55)",
+                textTransform: "none",
+                whiteSpace: "nowrap",
                 "&:hover": {
                   borderColor: "#ffffff",
                   bgcolor: "rgba(255,255,255,0.08)",

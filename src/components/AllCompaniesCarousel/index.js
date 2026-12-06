@@ -39,17 +39,17 @@ const NAV_BUTTON_STYLES = {
   position: 'absolute',
   top: '38%',
   zIndex: 10,
-  width: { xs: 34, md: 42 },
-  height: { xs: 34, md: 42 },
-  color: '#441da0',
+  width: { xs: 34, md: 40 },
+  height: { xs: 34, md: 40 },
+  color: 'text.primary',
   bgcolor: 'background.paper',
-  boxShadow: (theme) => theme.customShadows.small,
   border: '1px solid',
   borderColor: 'divider',
   transition: 'all 0.2s ease',
   '&:hover': {
-    bgcolor: '#441da0',
-    color: 'white',
+    bgcolor: 'primary.main',
+    borderColor: 'primary.main',
+    color: '#ffffff',
   },
 };
 
@@ -64,13 +64,14 @@ const initialsOf = (name = '') =>
 
 const Loading = () => (
   <Card
+    variant="outlined"
     sx={{
       alignItems: 'center',
       boxShadow: 0,
       p: 2,
       mb: 0.5,
       minHeight: 205,
-      borderRadius: 3,
+      borderRadius: 2,
       bgcolor: 'background.paper',
     }}
   >
@@ -228,7 +229,7 @@ const AllCompaniesCarousel = () => {
                       width: '100%',
                       textAlign: 'center',
                       position: 'relative',
-                      boxShadow: 0,
+                      boxShadow: 'none',
                       display: 'flex',
                       flexDirection: 'column',
                       alignItems: 'center',
@@ -238,14 +239,24 @@ const AllCompaniesCarousel = () => {
                       mt: 1,
                       cursor: 'pointer',
                       minHeight: 220,
-                      borderRadius: 3,
-                      transition: 'transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease',
+                      borderRadius: 2,
+                      transition: 'transform 0.2s ease, border-color 0.2s ease',
                       border: '1px solid',
-                      borderColor: isTop ? '#e6c200' : 'divider',
-                      bgcolor: isTop ? '#fffdf2' : 'background.paper',
+                      borderColor: isTop
+                        ? (t) =>
+                            t.palette.mode === 'dark'
+                              ? 'rgba(250, 204, 21, 0.45)'
+                              : '#e6c200'
+                        : 'divider',
+                      bgcolor: isTop
+                        ? (t) =>
+                            t.palette.mode === 'dark'
+                              ? 'rgba(234, 179, 8, 0.08)'
+                              : '#fffdf2'
+                        : 'background.paper',
                       '&:hover': {
-                        transform: 'translateY(-4px)',
-                        boxShadow: (theme) => theme.customShadows.glow,
+                        transform: 'translateY(-2px)',
+                        boxShadow: 'none',
                         borderColor: 'primary.main',
                         '& .company-name': {
                           color: 'primary.main',
@@ -256,8 +267,9 @@ const AllCompaniesCarousel = () => {
                     <Typography
                       variant="caption"
                       sx={{
+                        fontFamily: '"JetBrains Mono", monospace',
                         fontWeight: 700,
-                        fontSize: 11,
+                        fontSize: 10.5,
                         color: org.isSignedUp ? 'success.main' : 'primary.main',
                         display: 'inline-flex',
                         alignItems: 'center',
@@ -269,7 +281,7 @@ const AllCompaniesCarousel = () => {
                         textOverflow: 'ellipsis',
                       }}
                     >
-                      <VerifiedOutlinedIcon sx={{ fontSize: 14, flexShrink: 0 }} />
+                      <VerifiedOutlinedIcon sx={{ fontSize: 13, flexShrink: 0 }} />
                       {statusText}
                     </Typography>
 
@@ -287,6 +299,7 @@ const AllCompaniesCarousel = () => {
                         sx={{
                           display: 'block',
                           textAlign: 'center',
+                          fontFamily: '"Bricolage Grotesque", sans-serif',
                           fontWeight: 700,
                           fontSize: 15,
                           color: 'text.primary',
@@ -305,6 +318,8 @@ const AllCompaniesCarousel = () => {
                         sx={{
                           display: 'block',
                           mt: 0.5,
+                          fontFamily: '"JetBrains Mono", monospace',
+                          fontSize: 11,
                           fontVariantNumeric: 'tabular-nums',
                           whiteSpace: 'nowrap',
                           overflow: 'hidden',

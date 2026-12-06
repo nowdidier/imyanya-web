@@ -2,7 +2,7 @@ import React from "react";
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import * as yup from "yup";
-import { Box, Button, Stack, styled, Divider } from "@mui/material";
+import { Box, Button, Divider, Stack, Typography } from "@mui/material";
 import LoginIcon from "@mui/icons-material/Login";
 import FacebookIcon from "@mui/icons-material/Facebook";
 import GoogleIcon from "@mui/icons-material/Google";
@@ -15,46 +15,6 @@ import { getSocialAuthConfigIssue } from "../../../../utils/authErrorMessage";
 import toastMessages from "../../../../utils/toastMessages";
 import { getSocialLoginRedirectUri } from "../../../../utils/socialLogin";
 
-const StyledButton = styled(Button)(() => ({
-  padding: "8px 16px",
-  borderRadius: "8px",
-  fontSize: "14px",
-  fontWeight: 500,
-  textTransform: "none",
-  boxShadow: "0 2px 8px rgba(0,0,0,0.1)",
- transition: "all 0.2s ease",
-  "&:hover": {
-   transform: "translateY(-1px)",
-    boxShadow: "0 4px 12px rgba(0,0,0,0.15)",
-  },
-}));
-
-const StyledSocialButton = styled(Button)(() => ({
-  padding: "8px 16px",
-  borderRadius: "8px",
-  fontSize: "14px",
-  fontWeight: 500,
-  textTransform: "none",
-  boxShadow: "0 2px 8px rgba(0,0,0,0.1)",
- transition: "all 0.2s ease",
-  "&:hover": {
-   transform: "translateY(-1px)",
-    boxShadow: "0 4px 12px rgba(0,0,0,0.15)",
-  },
-}));
-
-const StyledDivider = styled(Divider)({
-  margin: "20px 0",
-  "&::before, &::after": {
-    borderColor: "rgba(0, 0, 0, 0.2)",
-  },
-  "& .MuiDivider-wrapper": {
-    padding: "0 16px",
-    fontSize: "13px",
-    color: "rgba(0, 0, 0, 0.6)",
-  },
-});
-
 const JobSeekerLoginForm = ({
   onLogin,
   onInvalid,
@@ -64,10 +24,10 @@ const JobSeekerLoginForm = ({
 }) => {
   const socialRedirectUri = getSocialLoginRedirectUri();
 
-  const facebookIssue = getSocialAuthConfigIssue('facebook', {
+  const facebookIssue = getSocialAuthConfigIssue("facebook", {
     facebookAppId: AUTH_CONFIG.FACEBOOK_CLIENT_ID,
   });
-  const googleIssue = getSocialAuthConfigIssue('google', {
+  const googleIssue = getSocialAuthConfigIssue("google", {
     googleClientId: AUTH_CONFIG.GOOGLE_CLIENT_ID,
   });
 
@@ -85,11 +45,9 @@ const JobSeekerLoginForm = ({
   const schema = yup.object().shape({
     email: yup
       .string()
-      .required('Email is required!')
-      .email('Invalid email format'),
-    password: yup
-      .string()
-      .required("Password is required!"),
+      .required("Email is required!")
+      .email("Invalid email format"),
+    password: yup.string().required("Password is required!"),
   });
 
   const { control, handleSubmit } = useForm({
@@ -104,26 +62,15 @@ const JobSeekerLoginForm = ({
     <Box
       component="form"
       onSubmit={handleSubmit(onLogin, onInvalid)}
-      sx={{
-        width: "100%",
-        "& .MuiTextField-root": {
-          borderRadius: "10px",
-        },
-      }}
+      sx={{ width: "100%" }}
     >
-      <Stack spacing={2.5} sx={{ mb: 3 }}>
+      <Stack spacing={2.25} sx={{ mb: 2.75 }}>
         <TextFieldCustom
           name="email"
           control={control}
-          title="Email"
-          placeholder="Enter your email"
+          title="Email address"
+          placeholder="you@example.com"
           showRequired={true}
-          sx={{
-            "& .MuiOutlinedInput-root": {
-              borderRadius: "10px",
-              backgroundColor: "rgba(255, 255, 255, 0.8)",
-            },
-          }}
         />
         <PasswordTextFieldCustom
           name="password"
@@ -131,33 +78,39 @@ const JobSeekerLoginForm = ({
           title="Password"
           placeholder="Enter your password"
           showRequired={true}
-          sx={{
-            "& .MuiOutlinedInput-root": {
-              borderRadius: "10px",
-              backgroundColor: "rgba(255, 255, 255, 0.8)",
-            },
-          }}
         />
       </Stack>
-      <StyledButton
+
+      <Button
         fullWidth
+        disableElevation
         variant="contained"
+        size="large"
         type="submit"
         startIcon={<LoginIcon />}
-      >
-        Login
-      </StyledButton>
-
-      <StyledDivider>Fastest: sign in with Google or Facebook — no password needed</StyledDivider>
-
-      <Stack 
-        direction="row" 
-        spacing={2} 
         sx={{
-          width: '100%',
-          '& > *': {
-            flex: 1,
-          }
+          textTransform: "none",
+          fontWeight: 700,
+          borderRadius: 2,
+          py: 1.2,
+          whiteSpace: "nowrap",
+        }}
+      >
+        Sign in to account
+      </Button>
+
+      <Divider sx={{ my: 2.75 }}>
+        <Typography variant="caption" color="text.secondary" fontWeight={600}>
+          Or continue instantly with
+        </Typography>
+      </Divider>
+
+      <Stack
+        direction={{ xs: "column", sm: "row" }}
+        spacing={1.5}
+        sx={{
+          width: "100%",
+          "& > *": { flex: 1 },
         }}
       >
         <LoginSocialFacebook
@@ -170,22 +123,28 @@ const JobSeekerLoginForm = ({
           onResolve={onFacebookLogin}
           onReject={onSocialReject}
         >
-          <StyledSocialButton
+          <Button
             fullWidth
             variant="outlined"
-            startIcon={<FacebookIcon />}
+            startIcon={<FacebookIcon sx={{ color: "#1877F2" }} />}
             onClick={guardClick(facebookIssue)}
             sx={{
-              borderColor: "#4267B2",
-              color: "#4267B2",
+              textTransform: "none",
+              fontWeight: 700,
+              borderRadius: 2,
+              py: 1,
+              borderColor: "divider",
+              color: "text.primary",
+              bgcolor: "background.paper",
+              whiteSpace: "nowrap",
               "&:hover": {
-                borderColor: "#4267B2",
-                backgroundColor: "rgba(66, 103, 178, 0.04)",
+                borderColor: "#1877F2",
+                bgcolor: "action.hover",
               },
             }}
           >
             Facebook
-          </StyledSocialButton>
+          </Button>
         </LoginSocialFacebook>
 
         <LoginSocialGoogle
@@ -197,22 +156,28 @@ const JobSeekerLoginForm = ({
           onReject={onSocialReject}
           ux_mode="popup"
         >
-          <StyledSocialButton
+          <Button
             fullWidth
             variant="outlined"
-            startIcon={<GoogleIcon />}
+            startIcon={<GoogleIcon sx={{ color: "#DB4437" }} />}
             onClick={guardClick(googleIssue)}
             sx={{
-              borderColor: "#DB4437",
-              color: "#DB4437",
+              textTransform: "none",
+              fontWeight: 700,
+              borderRadius: 2,
+              py: 1,
+              borderColor: "divider",
+              color: "text.primary",
+              bgcolor: "background.paper",
+              whiteSpace: "nowrap",
               "&:hover": {
                 borderColor: "#DB4437",
-                backgroundColor: "rgba(219, 68, 55, 0.04)",
+                bgcolor: "action.hover",
               },
             }}
           >
             Google
-          </StyledSocialButton>
+          </Button>
         </LoginSocialGoogle>
       </Stack>
     </Box>

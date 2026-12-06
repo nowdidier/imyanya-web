@@ -1,8 +1,9 @@
 import React from "react";
+import { Link as RouterLink } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import * as yup from "yup";
-import { Box, Button, Stack, styled, Divider } from "@mui/material";
+import { Box, Button, Divider, Link, Stack, Typography } from "@mui/material";
 import HowToRegIcon from "@mui/icons-material/HowToReg";
 import FacebookIcon from "@mui/icons-material/Facebook";
 import GoogleIcon from "@mui/icons-material/Google";
@@ -10,50 +11,10 @@ import { LoginSocialFacebook, LoginSocialGoogle } from "reactjs-social-login";
 
 import TextFieldCustom from "../../../../components/controls/TextFieldCustom";
 import PasswordTextFieldCustom from "../../../../components/controls/PasswordTextFieldCustom";
-import { AUTH_CONFIG } from "../../../../configs/constants";
+import { AUTH_CONFIG, ROUTES } from "../../../../configs/constants";
 import { getSocialAuthConfigIssue } from "../../../../utils/authErrorMessage";
 import toastMessages from "../../../../utils/toastMessages";
 import { getSocialLoginRedirectUri } from "../../../../utils/socialLogin";
-
-const StyledButton = styled(Button)(() => ({
-  padding: "8px 16px",
-  borderRadius: "8px",
-  fontSize: "14px",
-  fontWeight: 500,
-  textTransform: "none",
-  boxShadow: "0 2px 8px rgba(0,0,0,0.1)",
- transition: "all 0.2s ease",
-  "&:hover": {
-   transform: "translateY(-1px)",
-    boxShadow: "0 4px 12px rgba(0,0,0,0.15)",
-  },
-}));
-
-const StyledSocialButton = styled(Button)(() => ({
-  padding: "8px 16px",
-  borderRadius: "8px",
-  fontSize: "14px",
-  fontWeight: 500,
-  textTransform: "none",
-  boxShadow: "0 2px 8px rgba(0,0,0,0.1)",
- transition: "all 0.2s ease",
-  "&:hover": {
-   transform: "translateY(-1px)",
-    boxShadow: "0 4px 12px rgba(0,0,0,0.15)",
-  },
-}));
-
-const StyledDivider = styled(Divider)({
-  margin: "20px 0",
-  "&::before, &::after": {
-    borderColor: "rgba(0, 0, 0, 0.2)",
-  },
-  "& .MuiDivider-wrapper": {
-    padding: "0 16px",
-    fontSize: "13px",
-    color: "rgba(0, 0, 0, 0.6)",
-  },
-});
 
 const JobSeekerSignUpForm = ({
   onRegister,
@@ -64,10 +25,10 @@ const JobSeekerSignUpForm = ({
 }) => {
   const socialRedirectUri = getSocialLoginRedirectUri();
 
-  const facebookIssue = getSocialAuthConfigIssue('facebook', {
+  const facebookIssue = getSocialAuthConfigIssue("facebook", {
     facebookAppId: AUTH_CONFIG.FACEBOOK_CLIENT_ID,
   });
-  const googleIssue = getSocialAuthConfigIssue('google', {
+  const googleIssue = getSocialAuthConfigIssue("google", {
     googleClientId: AUTH_CONFIG.GOOGLE_CLIENT_ID,
   });
 
@@ -81,13 +42,14 @@ const JobSeekerSignUpForm = ({
       }
     }
   };
+
   const schema = yup.object().shape({
     fullName: yup.string().required("Full Name is required."),
     email: yup
       .string()
-      .required('Email is required!')
-      .email('Invalid email format')
-      .max(100, 'Email exceeds the maximum length.'),
+      .required("Email is required!")
+      .email("Invalid email format")
+      .max(100, "Email exceeds the maximum length."),
     password: yup
       .string()
       .required("Password is required!")
@@ -123,86 +85,78 @@ const JobSeekerSignUpForm = ({
     <Box
       component="form"
       onSubmit={handleSubmit(onRegister)}
-      sx={{
-        width: "100%",
-        "& .MuiTextField-root": {
-          borderRadius: "10px",
-        },
-      }}
+      sx={{ width: "100%" }}
     >
-      <Stack spacing={2.5} sx={{ mb: 3 }}>
+      <Stack spacing={2.25} sx={{ mb: 2.5 }}>
         <TextFieldCustom
           name="fullName"
           control={control}
           title="Full Name"
-          placeholder="Enter your full name"
+          placeholder="e.g. Ange Uwase"
           showRequired={true}
-          sx={{
-            "& .MuiOutlinedInput-root": {
-              borderRadius: "10px",
-              backgroundColor: "rgba(255, 255, 255, 0.8)",
-            },
-          }}
         />
         <TextFieldCustom
           name="email"
           control={control}
-          title="Email"
-          placeholder="Enter your email"
+          title="Email address"
+          placeholder="you@example.com"
           showRequired={true}
-          sx={{
-            "& .MuiOutlinedInput-root": {
-              borderRadius: "10px",
-              backgroundColor: "rgba(255, 255, 255, 0.8)",
-            },
-          }}
         />
-        <PasswordTextFieldCustom
-          name="password"
-          control={control}
-          title="Password"
-          placeholder="Enter your password"
-          showRequired={true}
-          sx={{
-            "& .MuiOutlinedInput-root": {
-              borderRadius: "10px",
-              backgroundColor: "rgba(255, 255, 255, 0.8)",
-            },
-          }}
-        />
+        <Box>
+          <PasswordTextFieldCustom
+            name="password"
+            control={control}
+            title="Password"
+            placeholder="Minimum 8 characters"
+            showRequired={true}
+          />
+          <Typography
+            variant="caption"
+            color="text.secondary"
+            sx={{ display: "block", mt: 0.6 }}
+          >
+            Include 8+ characters, uppercase &amp; lowercase letters, a number, and a symbol (!@#$%^&amp;*).
+          </Typography>
+        </Box>
         <PasswordTextFieldCustom
           name="confirmPassword"
           control={control}
           title="Confirm Password"
           placeholder="Re-enter your password"
           showRequired={true}
-          sx={{
-            "& .MuiOutlinedInput-root": {
-              borderRadius: "10px",
-              backgroundColor: "rgba(255, 255, 255, 0.8)",
-            },
-          }}
         />
       </Stack>
-      <StyledButton
+
+      <Button
         fullWidth
+        disableElevation
         variant="contained"
+        size="large"
         type="submit"
         endIcon={<HowToRegIcon />}
-      >
-        Register
-      </StyledButton>
-
-      <StyledDivider>Create your account in one click with Google or Facebook</StyledDivider>
-
-      <Stack 
-        direction="row" 
-        spacing={2}
         sx={{
-          width: '100%',
-          '& > *': {
-            flex: 1,
-          }
+          textTransform: "none",
+          fontWeight: 700,
+          borderRadius: 2,
+          py: 1.2,
+          whiteSpace: "nowrap",
+        }}
+      >
+        Create free account
+      </Button>
+
+      <Divider sx={{ my: 2.75 }}>
+        <Typography variant="caption" color="text.secondary" fontWeight={600}>
+          Or sign up in one click with
+        </Typography>
+      </Divider>
+
+      <Stack
+        direction={{ xs: "column", sm: "row" }}
+        spacing={1.5}
+        sx={{
+          width: "100%",
+          "& > *": { flex: 1 },
         }}
       >
         <LoginSocialFacebook
@@ -218,22 +172,28 @@ const JobSeekerSignUpForm = ({
             else console.error(err);
           }}
         >
-          <StyledSocialButton
+          <Button
             fullWidth
             variant="outlined"
-            startIcon={<FacebookIcon />}
+            startIcon={<FacebookIcon sx={{ color: "#1877F2" }} />}
             onClick={guardClick(facebookIssue)}
             sx={{
-              borderColor: "#4267B2",
-              color: "#4267B2",
+              textTransform: "none",
+              fontWeight: 700,
+              borderRadius: 2,
+              py: 1,
+              borderColor: "divider",
+              color: "text.primary",
+              bgcolor: "background.paper",
+              whiteSpace: "nowrap",
               "&:hover": {
-                borderColor: "#4267B2",
-                backgroundColor: "rgba(66, 103, 178, 0.04)",
+                borderColor: "#1877F2",
+                bgcolor: "action.hover",
               },
             }}
           >
             Facebook
-          </StyledSocialButton>
+          </Button>
         </LoginSocialFacebook>
 
         <LoginSocialGoogle
@@ -248,24 +208,46 @@ const JobSeekerSignUpForm = ({
           }}
           ux_mode="popup"
         >
-          <StyledSocialButton
+          <Button
             fullWidth
             variant="outlined"
-            startIcon={<GoogleIcon />}
+            startIcon={<GoogleIcon sx={{ color: "#DB4437" }} />}
             onClick={guardClick(googleIssue)}
             sx={{
-              borderColor: "#DB4437",
-              color: "#DB4437",
+              textTransform: "none",
+              fontWeight: 700,
+              borderRadius: 2,
+              py: 1,
+              borderColor: "divider",
+              color: "text.primary",
+              bgcolor: "background.paper",
+              whiteSpace: "nowrap",
               "&:hover": {
                 borderColor: "#DB4437",
-                backgroundColor: "rgba(219, 68, 55, 0.04)",
+                bgcolor: "action.hover",
               },
             }}
           >
             Google
-          </StyledSocialButton>
+          </Button>
         </LoginSocialGoogle>
       </Stack>
+
+      <Typography
+        variant="caption"
+        color="text.secondary"
+        sx={{ display: "block", textAlign: "center", mt: 2.25 }}
+      >
+        Manpower worker without a CV or email?{" "}
+        <Link
+          component={RouterLink}
+          to={`/${ROUTES.JOB_SEEKER.TALENT}?register=manpower`}
+          underline="hover"
+          sx={{ fontWeight: 700, color: "primary.main" }}
+        >
+          Post a No-Degree profile directly on Give Directly →
+        </Link>
+      </Typography>
     </Box>
   );
 };

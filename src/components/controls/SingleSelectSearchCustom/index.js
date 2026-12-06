@@ -9,6 +9,7 @@ const SingleSelectSearchCustom = ({
   name,
   control,
   options = [],
+  onSelectChange,
 }) => {
   const theme = useTheme();
 
@@ -22,9 +23,15 @@ const SingleSelectSearchCustom = ({
           id={field.name}
           options={options}
           autoHighlight={false}
-          getOptionLabel={(option) => option.name}
-          value={options.find((o) => o.id === field.value) || null}
-          onChange={(e, value) => field.onChange(value?.id || '')}
+          getOptionLabel={(option) => option.name || ''}
+          value={options.find((o) => String(o.id) === String(field.value)) || null}
+          onChange={(e, value) => {
+            const nextId = value?.id || '';
+            field.onChange(nextId);
+            if (typeof onSelectChange === 'function') {
+              onSelectChange(nextId);
+            }
+          }}
           renderInput={(params) => (
             <TextField
               {...params}

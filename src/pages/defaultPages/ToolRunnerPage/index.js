@@ -9,7 +9,6 @@ import {
   Card,
   CardContent,
   Checkbox,
-  Chip,
   Container,
   Divider,
   FormControl,
@@ -102,7 +101,15 @@ const MetricCard = ({ label, display }) => (
     <Typography variant="caption" color="text.secondary" sx={{ display: "block", mb: 0.5 }}>
       {label}
     </Typography>
-    <Typography variant="h6" fontWeight={800} sx={{ color: "text.primary", wordBreak: "break-word" }}>
+    <Typography
+      variant="h6"
+      fontWeight={800}
+      sx={{
+        color: "text.primary",
+        wordBreak: "break-word",
+        fontVariantNumeric: "tabular-nums",
+      }}
+    >
       {display}
     </Typography>
   </Box>
@@ -148,7 +155,14 @@ const DataTable = ({ label, columns, rows }) => (
         <TableHead>
           <TableRow sx={{ bgcolor: "action.hover" }}>
             {columns.map((column, index) => (
-              <TableCell key={index} sx={{ fontWeight: 700 }}>
+              <TableCell
+                key={index}
+                sx={{
+                  fontWeight: 700,
+                  fontFamily: "'JetBrains Mono', monospace",
+                  fontSize: 12,
+                }}
+              >
                 {column}
               </TableCell>
             ))}
@@ -158,7 +172,13 @@ const DataTable = ({ label, columns, rows }) => (
           {rows.map((row, index) => (
             <TableRow key={index}>
               {row.map((cell, cellIndex) => (
-                <TableCell key={cellIndex} sx={{ whiteSpace: "pre-line" }}>
+                <TableCell
+                  key={cellIndex}
+                  sx={{
+                    whiteSpace: "pre-line",
+                    fontVariantNumeric: "tabular-nums",
+                  }}
+                >
                   {cell}
                 </TableCell>
               ))}
@@ -643,8 +663,27 @@ const ToolRunnerPage = () => {
         </Breadcrumbs>
 
         <Stack spacing={1.5} sx={{ maxWidth: 900, mb: 4 }}>
-          <Chip label={tool.category} color="primary" variant="outlined" sx={{ alignSelf: "flex-start", fontWeight: 700 }} />
-          <Typography variant="h3" component="h1" fontWeight={800}>
+          <Typography
+            variant="overline"
+            sx={{
+              fontFamily: "'JetBrains Mono', monospace",
+              fontWeight: 700,
+              letterSpacing: "0.09em",
+              color: "primary.main",
+              lineHeight: 1.4,
+            }}
+          >
+            {String(tool.category || "").toUpperCase()}
+          </Typography>
+          <Typography
+            variant="h3"
+            component="h1"
+            sx={{
+              fontFamily: "'Bricolage Grotesque', sans-serif",
+              fontWeight: 800,
+              letterSpacing: "-0.025em",
+            }}
+          >
             {tool.name}
           </Typography>
           <Typography color="text.secondary" sx={{ lineHeight: 1.7 }}>
@@ -708,7 +747,23 @@ const ToolRunnerPage = () => {
             <CardContent sx={{ p: { xs: 2, md: 3 } }}>
               <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 1 }}>
                 <Typography variant="h6" fontWeight={700}>Interactive checklist</Typography>
-                <Chip label={`${checklistStats.done}/${checklistStats.total} done`} color={checklistStats.pct === 100 ? "success" : "primary"} variant="outlined" />
+                <Typography
+                  variant="caption"
+                  sx={{
+                    fontFamily: "'JetBrains Mono', monospace",
+                    fontVariantNumeric: "tabular-nums",
+                    fontWeight: 700,
+                    px: 1.25,
+                    py: 0.4,
+                    borderRadius: 1,
+                    border: "1px solid",
+                    borderColor: checklistStats.pct === 100 ? "success.main" : "divider",
+                    color: checklistStats.pct === 100 ? "success.main" : "text.primary",
+                    whiteSpace: "nowrap",
+                  }}
+                >
+                  {checklistStats.done}/{checklistStats.total} done
+                </Typography>
               </Stack>
               <LinearProgress variant="determinate" value={checklistStats.pct} sx={{ height: 8, borderRadius: 4, mb: 2 }} />
               {checklistCats.map((cat) => (
@@ -735,7 +790,25 @@ const ToolRunnerPage = () => {
                           <Typography variant="body2" fontWeight={600}>
                             {item.label}
                             {item.importance && (
-                              <Chip label={item.importance} size="small" variant="outlined" sx={{ ml: 1, height: 20, fontSize: 11 }} />
+                              <Typography
+                                component="span"
+                                variant="caption"
+                                sx={{
+                                  ml: 1,
+                                  px: 0.75,
+                                  py: 0.15,
+                                  borderRadius: 1,
+                                  border: "1px solid",
+                                  borderColor: "divider",
+                                  fontFamily: "'JetBrains Mono', monospace",
+                                  fontSize: 10.5,
+                                  fontWeight: 700,
+                                  color: "text.secondary",
+                                  whiteSpace: "nowrap",
+                                }}
+                              >
+                                {item.importance}
+                              </Typography>
                             )}
                           </Typography>
                           {(item.description || item.source) && (
@@ -790,7 +863,23 @@ const ToolRunnerPage = () => {
             <CardContent sx={{ p: { xs: 2, md: 3 } }}>
               <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 1 }}>
                 <Typography variant="h6" fontWeight={700}>Assessment questions</Typography>
-                <Chip label={`${quiz.answered}/${quiz.total} answered`} color="primary" variant="outlined" />
+                <Typography
+                  variant="caption"
+                  sx={{
+                    fontFamily: "'JetBrains Mono', monospace",
+                    fontVariantNumeric: "tabular-nums",
+                    fontWeight: 700,
+                    px: 1.25,
+                    py: 0.4,
+                    borderRadius: 1,
+                    border: "1px solid",
+                    borderColor: "divider",
+                    color: "text.primary",
+                    whiteSpace: "nowrap",
+                  }}
+                >
+                  {quiz.answered}/{quiz.total} answered
+                </Typography>
               </Stack>
               <LinearProgress variant="determinate" value={quiz.total > 0 ? (quiz.answered / quiz.total) * 100 : 0} sx={{ height: 8, borderRadius: 4, mb: 2 }} />
               <Stack spacing={2}>
@@ -814,11 +903,23 @@ const ToolRunnerPage = () => {
             <CardContent sx={{ p: { xs: 2, md: 3 } }}>
               <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 1 }}>
                 <Typography variant="h6" fontWeight={700}>Day-by-day plan</Typography>
-                <Chip
-                  label={countdown.daysLeft === null ? "Set interview date" : countdown.daysLeft < 0 ? "Interview passed" : `${countdown.daysLeft} days left`}
-                  color="primary"
-                  variant="outlined"
-                />
+                <Typography
+                  variant="caption"
+                  sx={{
+                    fontFamily: "'JetBrains Mono', monospace",
+                    fontVariantNumeric: "tabular-nums",
+                    fontWeight: 700,
+                    px: 1.25,
+                    py: 0.4,
+                    borderRadius: 1,
+                    border: "1px solid",
+                    borderColor: "divider",
+                    color: "primary.main",
+                    whiteSpace: "nowrap",
+                  }}
+                >
+                  {countdown.daysLeft === null ? "Set interview date" : countdown.daysLeft < 0 ? "Interview passed" : `${countdown.daysLeft} days left`}
+                </Typography>
               </Stack>
               {countdown.visible.map((day) => (
                 <Box key={day.day} sx={{ mb: 2 }}>
@@ -923,7 +1024,21 @@ const ToolRunnerPage = () => {
                           <TableCell>{entry["date-applied"] ? dayjs(entry["date-applied"]).format("DD MMM YYYY") : "—"}</TableCell>
                           <TableCell>{entry.channel || "—"}</TableCell>
                           <TableCell>
-                            <Chip label={entry.stage || "Applied"} size="small" variant="outlined" />
+                            <Typography
+                              component="span"
+                              variant="caption"
+                              sx={{
+                                px: 1,
+                                py: 0.25,
+                                borderRadius: 1,
+                                border: "1px solid",
+                                borderColor: "divider",
+                                fontWeight: 600,
+                                whiteSpace: "nowrap",
+                              }}
+                            >
+                              {entry.stage || "Applied"}
+                            </Typography>
                           </TableCell>
                           <TableCell>{entry["next-step"] || "—"}</TableCell>
                           <TableCell>

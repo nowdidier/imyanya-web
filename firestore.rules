@@ -99,6 +99,31 @@ service cloud.firestore {
         data.updatedAt is timestamp;
     }
 
+    function isValidSiteRating(data, ratingId) {
+      return data.keys().hasAll([
+          'id', 'rating', 'reviewerName', 'reviewerRole', 'comment',
+          'highlights', 'channel', 'avatarUrl', 'helpfulCount',
+          'isPublic', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'rating', 'reviewerName', 'reviewerRole', 'comment',
+          'highlights', 'channel', 'avatarUrl', 'helpfulCount',
+          'isPublic', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.id) && data.id == ratingId &&
+        data.rating is number && data.rating >= 1 && data.rating <= 5 &&
+        data.reviewerName is string && data.reviewerName.size() >= 1 && data.reviewerName.size() <= 80 &&
+        data.reviewerRole in ['job_seeker', 'employer', 'contractor', 'visitor'] &&
+        data.comment is string && data.comment.size() >= 3 && data.comment.size() <= 500 &&
+        data.highlights is list && data.highlights.size() <= 6 && (data.highlights.size() == 0 || data.highlights[0] is string) &&
+        data.channel in ['home_inline', 'feedback_modal', 'quick_star', 'contact_page'] &&
+        data.avatarUrl is string && data.avatarUrl.size() <= 500 &&
+        data.helpfulCount is number && data.helpfulCount >= 0 &&
+        data.isPublic == true &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
     match /test/{docId} {
       allow get: if isValidId(docId);
     }
@@ -218,6 +243,329 @@ service cloud.firestore {
       allow list: if resource.data.is_deleted is bool;
       allow update: if isValidId(userId) && isValidId(notificationId) &&
         incoming().diff(existing()).affectedKeys().hasOnly(['is_read', 'is_deleted']);
+    }
+
+    function isValidLandPlot(data, plotId) {
+      return data.keys().hasAll([
+          'id', 'slug', 'title', 'district', 'sectorAddress', 'lat', 'lng',
+          'plotSizeSqm', 'priceRwf', 'pricePerSqmRwf', 'zoningType', 'upiMasked',
+          'upiVerified', 'roadAccess', 'utilities', 'commissionPct', 'listingPackage',
+          'listingStatus', 'summary', 'isFeatured', 'isPublic', 'viewsCount',
+          'inquiriesCount', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'slug', 'title', 'district', 'sectorAddress', 'lat', 'lng',
+          'plotSizeSqm', 'priceRwf', 'pricePerSqmRwf', 'zoningType', 'upiMasked',
+          'upiVerified', 'roadAccess', 'utilities', 'commissionPct', 'listingPackage',
+          'listingStatus', 'summary', 'isFeatured', 'isPublic', 'viewsCount',
+          'inquiriesCount', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.id) && data.id == plotId &&
+        isValidId(data.slug) && data.slug == plotId &&
+        data.title is string && data.title.size() >= 5 && data.title.size() <= 140 &&
+        data.district is string && data.district.size() >= 2 && data.district.size() <= 80 &&
+        data.sectorAddress is string && data.sectorAddress.size() >= 3 && data.sectorAddress.size() <= 200 &&
+        data.lat is number && data.lat >= -3.5 && data.lat <= -0.8 &&
+        data.lng is number && data.lng >= 28.5 && data.lng <= 31.2 &&
+        data.plotSizeSqm is number && data.plotSizeSqm >= 20 && data.plotSizeSqm <= 5000000 &&
+        data.priceRwf is number && data.priceRwf >= 500000 &&
+        data.pricePerSqmRwf is number && data.pricePerSqmRwf >= 0 &&
+        data.zoningType is string && data.zoningType.size() <= 80 &&
+        data.upiMasked is string && data.upiMasked.size() <= 80 &&
+        data.upiVerified is bool &&
+        data.roadAccess is string && data.roadAccess.size() <= 100 &&
+        data.utilities is list && data.utilities.size() <= 8 && (data.utilities.size() == 0 || data.utilities[0] is string) &&
+        data.commissionPct is number && data.commissionPct >= 2 && data.commissionPct <= 10 &&
+        data.listingPackage in ['commission-only', 'map-spotlight', 'video-showcase'] &&
+        data.listingStatus in ['Available', 'Reserved', 'Sold'] &&
+        data.summary is string && data.summary.size() >= 15 && data.summary.size() <= 800 &&
+        data.isFeatured is bool &&
+        data.isPublic == true &&
+        data.viewsCount is number && data.viewsCount >= 0 &&
+        data.inquiriesCount is number && data.inquiriesCount >= 0 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidPlotInquiry(data, inquiryId) {
+      return data.keys().hasAll([
+          'id', 'plotId', 'plotTitle', 'inquiryType', 'contactName',
+          'contactPhone', 'contactEmail', 'preferredPackage', 'paymentTxId',
+          'agreedCommissionPct', 'message', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'plotId', 'plotTitle', 'inquiryType', 'contactName',
+          'contactPhone', 'contactEmail', 'preferredPackage', 'paymentTxId',
+          'agreedCommissionPct', 'message', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.id) && data.id == inquiryId &&
+        data.plotId is string && data.plotId.size() > 0 && data.plotId.size() <= 128 &&
+        data.plotTitle is string && data.plotTitle.size() <= 140 &&
+        data.inquiryType in ['buyer_viewing', 'seller_listing', 'escort_booking', 'buyer_offer', 'buyer_alert'] &&
+        data.contactName is string && data.contactName.size() >= 2 && data.contactName.size() <= 100 &&
+        data.contactPhone is string && data.contactPhone.size() <= 40 &&
+        data.contactEmail is string && data.contactEmail.size() <= 160 &&
+        data.preferredPackage is string && data.preferredPackage.size() <= 60 &&
+        data.paymentTxId is string && data.paymentTxId.size() <= 80 &&
+        data.agreedCommissionPct is number && data.agreedCommissionPct >= 0 && data.agreedCommissionPct <= 15 &&
+        data.message is string && data.message.size() <= 600 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidServiceOrder(data, orderId) {
+      return data.keys().hasAll([
+          'id', 'packageId', 'packageTitle', 'pillar', 'amountRwf',
+          'paymentMethod', 'transactionId', 'customerName', 'customerPhone',
+          'customerEmail', 'briefNotes', 'status', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'packageId', 'packageTitle', 'pillar', 'amountRwf',
+          'paymentMethod', 'transactionId', 'customerName', 'customerPhone',
+          'customerEmail', 'briefNotes', 'status', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.id) && data.id == orderId &&
+        data.packageId is string && data.packageId.size() > 0 && data.packageId.size() <= 64 &&
+        data.packageTitle is string && data.packageTitle.size() <= 160 &&
+        data.pillar in ['job-seekers', 'employers', 'ibibanza', 'spotlight'] &&
+        data.amountRwf is number && data.amountRwf >= 0 &&
+        data.paymentMethod is string && data.paymentMethod.size() <= 40 &&
+        data.transactionId is string && data.transactionId.size() <= 80 &&
+        data.customerName is string && data.customerName.size() >= 2 && data.customerName.size() <= 100 &&
+        data.customerPhone is string && data.customerPhone.size() <= 40 &&
+        data.customerEmail is string && data.customerEmail.size() <= 160 &&
+        data.briefNotes is string && data.briefNotes.size() <= 600 &&
+        data.status in ['proof_submitted', 'mandate_registered'] &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidTicketEvent(data, eventId) {
+      return data.keys().hasAll([
+          'id', 'slug', 'title', 'category', 'city', 'venueName', 'address',
+          'lat', 'lng', 'dateLabel', 'eventDateIso', 'organizerName', 'summary',
+          'commissionPct', 'isFeatured', 'isPublic', 'ticketsSold', 'capacityTotal',
+          'tiers', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'slug', 'title', 'category', 'city', 'venueName', 'address',
+          'lat', 'lng', 'dateLabel', 'eventDateIso', 'organizerName', 'summary',
+          'commissionPct', 'isFeatured', 'isPublic', 'ticketsSold', 'capacityTotal',
+          'tiers', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.id) && data.id == eventId &&
+        isValidId(data.slug) && data.slug == eventId &&
+        data.title is string && data.title.size() >= 5 && data.title.size() <= 140 &&
+        data.category is string && data.category.size() <= 60 &&
+        data.city is string && data.city.size() >= 2 && data.city.size() <= 60 &&
+        data.venueName is string && data.venueName.size() >= 3 && data.venueName.size() <= 120 &&
+        data.address is string && data.address.size() <= 180 &&
+        data.lat is number && data.lat >= -3.5 && data.lat <= -0.8 &&
+        data.lng is number && data.lng >= 28.5 && data.lng <= 31.2 &&
+        data.dateLabel is string && data.dateLabel.size() <= 80 &&
+        data.eventDateIso is string && data.eventDateIso.size() <= 40 &&
+        data.organizerName is string && data.organizerName.size() >= 2 && data.organizerName.size() <= 100 &&
+        data.summary is string && data.summary.size() >= 15 && data.summary.size() <= 800 &&
+        data.commissionPct is number && data.commissionPct >= 2 && data.commissionPct <= 15 &&
+        data.isFeatured is bool &&
+        data.isPublic == true &&
+        data.ticketsSold is number && data.ticketsSold >= 0 &&
+        data.capacityTotal is number && data.capacityTotal >= 20 && data.capacityTotal <= 50000 &&
+        data.tiers is list && data.tiers.size() >= 1 && data.tiers.size() <= 6 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidTicketPass(data, passId) {
+      return data.keys().hasAll([
+          'id', 'ticketCode', 'eventId', 'eventTitle', 'eventDateLabel', 'venueName',
+          'city', 'tierId', 'tierName', 'quantity', 'totalPaidRwf', 'holderInitials',
+          'paymentStatus', 'checkedIn', 'checkedInAtIso', 'isPublic', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'ticketCode', 'eventId', 'eventTitle', 'eventDateLabel', 'venueName',
+          'city', 'tierId', 'tierName', 'quantity', 'totalPaidRwf', 'holderInitials',
+          'paymentStatus', 'checkedIn', 'checkedInAtIso', 'isPublic', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.id) && data.id == passId &&
+        data.ticketCode is string && data.ticketCode.size() >= 6 && data.ticketCode.size() <= 64 &&
+        data.eventId is string && data.eventId.size() <= 128 &&
+        data.eventTitle is string && data.eventTitle.size() <= 140 &&
+        data.eventDateLabel is string && data.eventDateLabel.size() <= 80 &&
+        data.venueName is string && data.venueName.size() <= 120 &&
+        data.city is string && data.city.size() <= 60 &&
+        data.tierId is string && data.tierId.size() <= 64 &&
+        data.tierName is string && data.tierName.size() <= 80 &&
+        data.quantity is number && data.quantity >= 1 && data.quantity <= 20 &&
+        data.totalPaidRwf is number && data.totalPaidRwf >= 0 &&
+        data.holderInitials is string && data.holderInitials.size() <= 16 &&
+        data.paymentStatus in ['momo_verified_pending_gate', 'free_rsvp'] &&
+        data.checkedIn is bool &&
+        data.checkedInAtIso is string && data.checkedInAtIso.size() <= 40 &&
+        data.isPublic == true &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidTicketOrder(data, orderId) {
+      return data.keys().hasAll([
+          'id', 'ticketCode', 'eventId', 'eventTitle', 'tierId', 'tierName', 'quantity',
+          'unitPriceRwf', 'discountRwf', 'serviceFeeRwf', 'grandTotalRwf', 'promoCodeUsed',
+          'paymentTxId', 'attendeeName', 'attendeePhone', 'attendeeEmail', 'status',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'ticketCode', 'eventId', 'eventTitle', 'tierId', 'tierName', 'quantity',
+          'unitPriceRwf', 'discountRwf', 'serviceFeeRwf', 'grandTotalRwf', 'promoCodeUsed',
+          'paymentTxId', 'attendeeName', 'attendeePhone', 'attendeeEmail', 'status',
+          'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.id) && data.id == orderId &&
+        data.ticketCode is string && data.ticketCode.size() >= 6 && data.ticketCode.size() <= 64 &&
+        data.eventId is string && data.eventId.size() <= 128 &&
+        data.eventTitle is string && data.eventTitle.size() <= 140 &&
+        data.tierId is string && data.tierId.size() <= 64 &&
+        data.tierName is string && data.tierName.size() <= 80 &&
+        data.quantity is number && data.quantity >= 1 && data.quantity <= 20 &&
+        data.unitPriceRwf is number && data.unitPriceRwf >= 0 &&
+        data.discountRwf is number && data.discountRwf >= 0 &&
+        data.serviceFeeRwf is number && data.serviceFeeRwf >= 0 &&
+        data.grandTotalRwf is number && data.grandTotalRwf >= 0 &&
+        data.promoCodeUsed is string && data.promoCodeUsed.size() <= 32 &&
+        data.paymentTxId is string && data.paymentTxId.size() <= 80 &&
+        data.attendeeName is string && data.attendeeName.size() >= 2 && data.attendeeName.size() <= 100 &&
+        data.attendeePhone is string && data.attendeePhone.size() <= 40 &&
+        data.attendeeEmail is string && data.attendeeEmail.size() <= 160 &&
+        data.status in ['momo_proof_submitted', 'free_rsvp_confirmed'] &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    match /siteRatings/{ratingId} {
+      allow get: if isValidId(ratingId) && (
+        resource == null || existing().isPublic == true
+      );
+
+      allow list: if resource.data.isPublic == true;
+
+      allow create: if isValidId(ratingId) &&
+        isValidSiteRating(incoming(), ratingId) &&
+        incoming().helpfulCount == 0 &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isValidId(ratingId) &&
+        isValidSiteRating(incoming(), ratingId) &&
+        incoming().id == existing().id &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().rating == existing().rating &&
+        incoming().comment == existing().comment &&
+        incoming().reviewerName == existing().reviewerName &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['helpfulCount', 'updatedAt']) &&
+        incoming().helpfulCount == existing().helpfulCount + 1;
+    }
+
+    match /landPlots/{plotId} {
+      allow get: if isValidId(plotId) && (
+        resource == null || existing().isPublic == true
+      );
+
+      allow list: if resource.data.isPublic == true;
+
+      allow create: if isValidId(plotId) &&
+        isValidLandPlot(incoming(), plotId) &&
+        incoming().viewsCount == 0 &&
+        incoming().inquiriesCount == 0 &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isValidId(plotId) &&
+        isValidLandPlot(incoming(), plotId) &&
+        incoming().id == existing().id &&
+        incoming().slug == existing().slug &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (
+          (
+            incoming().diff(existing()).affectedKeys().hasOnly(['viewsCount', 'updatedAt']) &&
+            incoming().viewsCount >= existing().viewsCount
+          ) ||
+          (
+            incoming().diff(existing()).affectedKeys().hasOnly(['inquiriesCount', 'updatedAt']) &&
+            incoming().inquiriesCount == existing().inquiriesCount + 1
+          )
+        );
+    }
+
+    match /plotInquiries/{inquiryId} {
+      allow create: if isValidId(inquiryId) &&
+        isValidPlotInquiry(incoming(), inquiryId) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+    }
+
+    match /serviceOrders/{orderId} {
+      allow create: if isValidId(orderId) &&
+        isValidServiceOrder(incoming(), orderId) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+    }
+
+    match /ticketEvents/{eventId} {
+      allow get: if isValidId(eventId) && (
+        resource == null || existing().isPublic == true
+      );
+
+      allow list: if resource.data.isPublic == true;
+
+      allow create: if isValidId(eventId) &&
+        isValidTicketEvent(incoming(), eventId) &&
+        incoming().ticketsSold == 0 &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isValidId(eventId) &&
+        isValidTicketEvent(incoming(), eventId) &&
+        incoming().id == existing().id &&
+        incoming().slug == existing().slug &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['ticketsSold', 'updatedAt']) &&
+        incoming().ticketsSold >= existing().ticketsSold;
+    }
+
+    match /ticketPasses/{passId} {
+      allow get: if isValidId(passId) && (
+        resource == null || existing().isPublic == true
+      );
+
+      allow list: if resource.data.isPublic == true;
+
+      allow create: if isValidId(passId) &&
+        isValidTicketPass(incoming(), passId) &&
+        incoming().checkedIn == false &&
+        incoming().checkedInAtIso == '' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isValidId(passId) &&
+        isValidTicketPass(incoming(), passId) &&
+        existing().checkedIn == false &&
+        incoming().checkedIn == true &&
+        incoming().ticketCode == existing().ticketCode &&
+        incoming().eventId == existing().eventId &&
+        incoming().quantity == existing().quantity &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['checkedIn', 'checkedInAtIso', 'updatedAt']);
+    }
+
+    match /ticketOrders/{orderId} {
+      allow create: if isValidId(orderId) &&
+        isValidTicketOrder(incoming(), orderId) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
     }
   }
 }

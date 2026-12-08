@@ -15,18 +15,23 @@ import EmailOutlinedIcon from "@mui/icons-material/EmailOutlined";
 import HelpOutlineOutlinedIcon from "@mui/icons-material/HelpOutlineOutlined";
 import WorkOutlineIcon from "@mui/icons-material/WorkOutline";
 import WhatsAppIcon from "@mui/icons-material/WhatsApp";
+import TelegramIcon from "@mui/icons-material/Telegram";
+import RateReviewOutlinedIcon from "@mui/icons-material/RateReviewOutlined";
 
 import { TabTitle } from "../../../utils/generalFunction";
 import {
   APP_NAME,
   HOST_NAME,
   ROUTES,
+  getTelegramContactUrl,
   getWhatsAppContactUrl,
 } from "../../../configs/constants";
 import {
   useEmployerHelp,
   useHelpToApply,
 } from "../../../components/HelpToApply";
+import { openFeedbackDialog } from "../../../services/siteRatingsService";
+import { buildMailtoFeedbackUrl, buildWhatsAppFeedbackUrl } from "../../../utils/siteRatingsUtils";
 import { useLanguage } from "../../../contexts/LanguageContext";
 
 const supportAreas = [
@@ -205,6 +210,82 @@ const ContactPage = () => {
                   </Card>
                 </Grid>
               ))}
+
+              <Grid item xs={12}>
+                <Card
+                  variant="outlined"
+                  data-testid="contact-website-feedback-card"
+                  sx={{ borderRadius: 1 }}
+                >
+                  <CardContent>
+                    <Stack direction="row" spacing={1.5} alignItems="flex-start">
+                      <RateReviewOutlinedIcon color="primary" />
+                      <Box sx={{ flex: 1 }}>
+                        <Typography variant="h6" component="h2" fontWeight={700} gutterBottom>
+                          Website Ratings &amp; Feedback (All Channels · 100% Free)
+                        </Typography>
+                        <Typography color="text.secondary" sx={{ lineHeight: 1.7, mb: 2 }}>
+                          Enjoyed searching jobs, using our free CV builder, or looking up RPPA registered businesses? Share a quick star rating or tell us what to improve using any channel below:
+                        </Typography>
+                        <Stack direction="row" flexWrap="wrap" gap={1}>
+                          <Button
+                            variant="contained"
+                            size="small"
+                            startIcon={<RateReviewOutlinedIcon />}
+                            onClick={() => openFeedbackDialog({ channel: "contact_page" })}
+                            sx={{ textTransform: "none", fontWeight: 700 }}
+                          >
+                            Rate &amp; Review Online
+                          </Button>
+                          <Button
+                            component="a"
+                            href={buildWhatsAppFeedbackUrl()}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            variant="outlined"
+                            size="small"
+                            startIcon={<WhatsAppIcon />}
+                            sx={{ textTransform: "none", fontWeight: 700 }}
+                          >
+                            WhatsApp Feedback
+                          </Button>
+                          <Button
+                            component="a"
+                            href={getTelegramContactUrl()}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            variant="outlined"
+                            size="small"
+                            startIcon={<TelegramIcon />}
+                            sx={{ textTransform: "none", fontWeight: 700 }}
+                          >
+                            Telegram @imyanya_rw
+                          </Button>
+                          <Button
+                            component="a"
+                            href={buildMailtoFeedbackUrl()}
+                            variant="outlined"
+                            size="small"
+                            startIcon={<EmailOutlinedIcon />}
+                            sx={{ textTransform: "none", fontWeight: 700 }}
+                          >
+                            Email Feedback
+                          </Button>
+                          <Button
+                            component="a"
+                            href="sms:+250789690247?body=Imyanya%20Website%20Feedback%3A%20"
+                            variant="outlined"
+                            size="small"
+                            sx={{ textTransform: "none", fontWeight: 700 }}
+                          >
+                            SMS 0789 690 247
+                          </Button>
+                        </Stack>
+                      </Box>
+                    </Stack>
+                  </CardContent>
+                </Card>
+              </Grid>
             </Grid>
           </Grid>
         </Grid>

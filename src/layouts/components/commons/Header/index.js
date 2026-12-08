@@ -31,6 +31,8 @@ import BuildOutlinedIcon from "@mui/icons-material/BuildOutlined";
 import ArticleOutlinedIcon from "@mui/icons-material/ArticleOutlined";
 import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
 import ConfirmationNumberOutlinedIcon from "@mui/icons-material/ConfirmationNumberOutlined";
+import LandscapeOutlinedIcon from "@mui/icons-material/LandscapeOutlined";
+import PaymentsOutlinedIcon from "@mui/icons-material/PaymentsOutlined";
 
 import {
   HOST_NAME,
@@ -103,6 +105,20 @@ const getResourceItems = (t) => [
     icon: <BuildOutlinedIcon fontSize="small" color="primary" />,
   },
   {
+    id: "ibibanza",
+    label: t("nav.ibibanza"),
+    description: "Imyanya y'ibibanza · Satellite & plots map",
+    path: `/${ROUTES.JOB_SEEKER.IBIBANZA}`,
+    icon: <LandscapeOutlinedIcon fontSize="small" color="success" />,
+  },
+  {
+    id: "paid-services",
+    label: t("nav.paidServices"),
+    description: "MoMo 156833 packages & rates",
+    path: `/${ROUTES.JOB_SEEKER.PAID_SERVICES}`,
+    icon: <PaymentsOutlinedIcon fontSize="small" color="warning" />,
+  },
+  {
     id: "career-advice",
     label: t("footer.careerAdvice"),
     description: "Interviews, CVs & skills articles",
@@ -119,8 +135,8 @@ const getResourceItems = (t) => [
   {
     id: "events",
     label: t("nav.bookEvents"),
-    description: "tickets.imyanya.rw",
-    href: "https://tickets.imyanya.rw/",
+    description: "Events, QR passes & tickets.imyanya.rw",
+    path: `/${ROUTES.JOB_SEEKER.TICKETS}`,
     icon: <ConfirmationNumberOutlinedIcon fontSize="small" color="warning" />,
   },
 ];
@@ -135,10 +151,18 @@ const isPageActive = (page, pathname = "") => {
 
 const RESOURCE_PREFIXES = [
   `/${ROUTES.JOB_SEEKER.CAREER_TOOLS}`,
+  `/${ROUTES.JOB_SEEKER.IBIBANZA}`,
+  `/${ROUTES.JOB_SEEKER.PAID_SERVICES}`,
+  `/${ROUTES.JOB_SEEKER.TICKETS}`,
+  "/events",
+  "/imyanya-tickets",
+  "/tickets-rwanda",
   `/${ROUTES.JOB_SEEKER.CAREER_ADVICE}`,
   `/${ROUTES.JOB_SEEKER.ABOUT_US_EN}`,
   `/${ROUTES.JOB_SEEKER.ABOUT_US}`,
   "/career-advice",
+  "/plots-for-sale",
+  "/packages",
   "/about",
 ];
 
@@ -166,6 +190,16 @@ const Header = () => {
               path: `/${ROUTES.JOB_SEEKER.CAREER_TOOLS}`,
             },
             {
+              id: "ibibanza",
+              label: t("nav.ibibanza"),
+              path: `/${ROUTES.JOB_SEEKER.IBIBANZA}`,
+            },
+            {
+              id: "paid-services",
+              label: t("nav.paidServices"),
+              path: `/${ROUTES.JOB_SEEKER.PAID_SERVICES}`,
+            },
+            {
               id: "about",
               label: t("nav.aboutUs"),
               path: `/${ROUTES.JOB_SEEKER.ABOUT_US_EN}`,
@@ -173,7 +207,7 @@ const Header = () => {
             {
               id: "events",
               label: t("nav.bookEvents"),
-              href: "https://tickets.imyanya.rw/",
+              path: `/${ROUTES.JOB_SEEKER.TICKETS}`,
             },
           ]
         : primaryPages,

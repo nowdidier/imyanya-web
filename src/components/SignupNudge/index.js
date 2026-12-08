@@ -31,7 +31,7 @@ const SignupNudge = ({ variant = "banner" }) => {
   const [visible, setVisible] = React.useState(false);
   const [referredBy, setReferredBy] = React.useState(null);
 
-  const isAuthPage = /^\/(dang-nhap|dang-ky|quen-mat-khau|cap-nhat-mat-khau|email-verification-required|employer\/(login|register))/i.test(
+  const hideStickyOnRoute = /^\/(dang-nhap|dang-ky|quen-mat-khau|cap-nhat-mat-khau|email-verification-required|employer\/(login|register)|ibibanza|plots-for-sale|land-for-sale-rwanda|tickets|events|imyanya-tickets|tickets-rwanda|paid-services)/i.test(
     location.pathname || ""
   );
 
@@ -44,7 +44,7 @@ const SignupNudge = ({ variant = "banner" }) => {
     setVisible(shouldShowSignupNudge());
   }, [isAuthenticated]);
 
-  if (isAuthenticated || !visible || (variant === "sticky" && isAuthPage)) {
+  if (isAuthenticated || !visible || (variant === "sticky" && hideStickyOnRoute)) {
     return null;
   }
 

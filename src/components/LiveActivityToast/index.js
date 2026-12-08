@@ -14,7 +14,7 @@ const FETCH_DELAY_MS = 4000;
 const ToastCard = styled(Card)(() => ({
   position: 'fixed',
   left: 16,
-  bottom: 16,
+  bottom: 76,
   zIndex: 1200,
   maxWidth: 340,
   width: 'calc(100% - 32px)',

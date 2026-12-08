@@ -408,6 +408,274 @@
         }
       },
       "required": ["is_deleted", "is_read"]
+    },
+    "SiteRating": {
+      "title": "SiteRating",
+      "description": "Public website user rating and feedback entry submitted on Imyanya.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Unique rating document identifier"
+        },
+        "rating": {
+          "type": "number",
+          "description": "Star rating from 1 to 5"
+        },
+        "reviewerName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Display name of the reviewer"
+        },
+        "reviewerRole": {
+          "type": "string",
+          "maxLength": 32,
+          "enum": ["job_seeker", "employer", "contractor", "visitor"],
+          "description": "Role of the person leaving website feedback"
+        },
+        "comment": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 500,
+          "description": "Website review and feedback comment"
+        },
+        "highlights": {
+          "type": "array",
+          "description": "Selected helpful feature highlights (bounded to 6 strings)"
+        },
+        "channel": {
+          "type": "string",
+          "maxLength": 32,
+          "enum": ["home_inline", "feedback_modal", "quick_star", "contact_page"],
+          "description": "Submission placement on the website"
+        },
+        "avatarUrl": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Optional reviewer avatar URL"
+        },
+        "helpfulCount": {
+          "type": "number",
+          "description": "Number of helpful votes on this review"
+        },
+        "isPublic": {
+          "type": "boolean",
+          "description": "Public visibility flag for community ratings board"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp"
+        }
+      },
+      "required": [
+        "id",
+        "rating",
+        "reviewerName",
+        "reviewerRole",
+        "comment",
+        "highlights",
+        "channel",
+        "avatarUrl",
+        "helpfulCount",
+        "isPublic",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "LandPlot": {
+      "title": "LandPlot",
+      "description": "Publicly visible Rwanda land plot or commercial spot (Ibibanza) pinned on the Imyanya map with seller PII isolated.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "slug": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 5, "maxLength": 140 },
+        "district": { "type": "string", "maxLength": 80 },
+        "sectorAddress": { "type": "string", "maxLength": 200 },
+        "lat": { "type": "number" },
+        "lng": { "type": "number" },
+        "plotSizeSqm": { "type": "number" },
+        "priceRwf": { "type": "number" },
+        "pricePerSqmRwf": { "type": "number" },
+        "zoningType": { "type": "string", "maxLength": 80 },
+        "upiMasked": { "type": "string", "maxLength": 80 },
+        "upiVerified": { "type": "boolean" },
+        "roadAccess": { "type": "string", "maxLength": 100 },
+        "utilities": { "type": "array" },
+        "commissionPct": { "type": "number" },
+        "listingPackage": { "type": "string", "enum": ["commission-only", "map-spotlight", "video-showcase"] },
+        "listingStatus": { "type": "string", "enum": ["Available", "Reserved", "Sold"] },
+        "summary": { "type": "string", "minLength": 15, "maxLength": 800 },
+        "isFeatured": { "type": "boolean" },
+        "isPublic": { "type": "boolean" },
+        "viewsCount": { "type": "number" },
+        "inquiriesCount": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id", "slug", "title", "district", "sectorAddress", "lat", "lng",
+        "plotSizeSqm", "priceRwf", "pricePerSqmRwf", "zoningType", "upiMasked",
+        "upiVerified", "roadAccess", "utilities", "commissionPct", "listingPackage",
+        "listingStatus", "summary", "isFeatured", "isPublic", "viewsCount",
+        "inquiriesCount", "createdAt", "updatedAt"
+      ]
+    },
+    "PlotInquiry": {
+      "title": "PlotInquiry",
+      "description": "Private write-only commission-protected buyer inquiry or seller plot mandate registration.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "plotId": { "type": "string", "maxLength": 128 },
+        "plotTitle": { "type": "string", "maxLength": 140 },
+        "inquiryType": { "type": "string", "enum": ["buyer_viewing", "seller_listing", "escort_booking", "buyer_offer", "buyer_alert"] },
+        "contactName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "contactPhone": { "type": "string", "maxLength": 40 },
+        "contactEmail": { "type": "string", "maxLength": 160 },
+        "preferredPackage": { "type": "string", "maxLength": 60 },
+        "paymentTxId": { "type": "string", "maxLength": 80 },
+        "agreedCommissionPct": { "type": "number" },
+        "message": { "type": "string", "maxLength": 600 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id", "plotId", "plotTitle", "inquiryType", "contactName",
+        "contactPhone", "contactEmail", "preferredPackage", "paymentTxId",
+        "agreedCommissionPct", "message", "createdAt", "updatedAt"
+      ]
+    },
+    "ServiceOrder": {
+      "title": "ServiceOrder",
+      "description": "Private write-only paid service package order or MoMo 156833 payment proof intake.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "packageId": { "type": "string", "maxLength": 64 },
+        "packageTitle": { "type": "string", "maxLength": 160 },
+        "pillar": { "type": "string", "enum": ["job-seekers", "employers", "ibibanza", "spotlight"] },
+        "amountRwf": { "type": "number" },
+        "paymentMethod": { "type": "string", "maxLength": 40 },
+        "transactionId": { "type": "string", "maxLength": 80 },
+        "customerName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "customerPhone": { "type": "string", "maxLength": 40 },
+        "customerEmail": { "type": "string", "maxLength": 160 },
+        "briefNotes": { "type": "string", "maxLength": 600 },
+        "status": { "type": "string", "enum": ["proof_submitted", "mandate_registered"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id", "packageId", "packageTitle", "pillar", "amountRwf",
+        "paymentMethod", "transactionId", "customerName", "customerPhone",
+        "customerEmail", "briefNotes", "status", "createdAt", "updatedAt"
+      ]
+    },
+    "TicketEvent": {
+      "title": "TicketEvent",
+      "description": "Publicly listed Rwanda event or venue hosted on Imyanya Tickets.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "slug": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 5, "maxLength": 140 },
+        "category": { "type": "string", "maxLength": 60 },
+        "city": { "type": "string", "maxLength": 60 },
+        "venueName": { "type": "string", "maxLength": 120 },
+        "address": { "type": "string", "maxLength": 180 },
+        "lat": { "type": "number" },
+        "lng": { "type": "number" },
+        "dateLabel": { "type": "string", "maxLength": 80 },
+        "eventDateIso": { "type": "string", "maxLength": 40 },
+        "organizerName": { "type": "string", "maxLength": 100 },
+        "summary": { "type": "string", "minLength": 15, "maxLength": 800 },
+        "commissionPct": { "type": "number" },
+        "isFeatured": { "type": "boolean" },
+        "isPublic": { "type": "boolean" },
+        "ticketsSold": { "type": "number" },
+        "capacityTotal": { "type": "number" },
+        "tiers": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id", "slug", "title", "category", "city", "venueName", "address",
+        "lat", "lng", "dateLabel", "eventDateIso", "organizerName", "summary",
+        "commissionPct", "isFeatured", "isPublic", "ticketsSold", "capacityTotal",
+        "tiers", "createdAt", "updatedAt"
+      ]
+    },
+    "TicketPass": {
+      "title": "TicketPass",
+      "description": "Zero-PII scannable QR ticket pass record supporting single-use gate validation.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ticketCode": { "type": "string", "maxLength": 64 },
+        "eventId": { "type": "string", "maxLength": 128 },
+        "eventTitle": { "type": "string", "maxLength": 140 },
+        "eventDateLabel": { "type": "string", "maxLength": 80 },
+        "venueName": { "type": "string", "maxLength": 120 },
+        "city": { "type": "string", "maxLength": 60 },
+        "tierId": { "type": "string", "maxLength": 64 },
+        "tierName": { "type": "string", "maxLength": 80 },
+        "quantity": { "type": "number" },
+        "totalPaidRwf": { "type": "number" },
+        "holderInitials": { "type": "string", "maxLength": 16 },
+        "paymentStatus": { "type": "string", "enum": ["momo_verified_pending_gate", "free_rsvp"] },
+        "checkedIn": { "type": "boolean" },
+        "checkedInAtIso": { "type": "string", "maxLength": 40 },
+        "isPublic": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id", "ticketCode", "eventId", "eventTitle", "eventDateLabel", "venueName",
+        "city", "tierId", "tierName", "quantity", "totalPaidRwf", "holderInitials",
+        "paymentStatus", "checkedIn", "checkedInAtIso", "isPublic", "createdAt", "updatedAt"
+      ]
+    },
+    "TicketOrder": {
+      "title": "TicketOrder",
+      "description": "Write-only ticket purchase receipt containing attendee PII and MoMo Pay 156833 transaction proof.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ticketCode": { "type": "string", "maxLength": 64 },
+        "eventId": { "type": "string", "maxLength": 128 },
+        "eventTitle": { "type": "string", "maxLength": 140 },
+        "tierId": { "type": "string", "maxLength": 64 },
+        "tierName": { "type": "string", "maxLength": 80 },
+        "quantity": { "type": "number" },
+        "unitPriceRwf": { "type": "number" },
+        "discountRwf": { "type": "number" },
+        "serviceFeeRwf": { "type": "number" },
+        "grandTotalRwf": { "type": "number" },
+        "promoCodeUsed": { "type": "string", "maxLength": 32 },
+        "paymentTxId": { "type": "string", "maxLength": 80 },
+        "attendeeName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "attendeePhone": { "type": "string", "maxLength": 40 },
+        "attendeeEmail": { "type": "string", "maxLength": 160 },
+        "status": { "type": "string", "enum": ["momo_proof_submitted", "free_rsvp_confirmed"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id", "ticketCode", "eventId", "eventTitle", "tierId", "tierName", "quantity",
+        "unitPriceRwf", "discountRwf", "serviceFeeRwf", "grandTotalRwf", "promoCodeUsed",
+        "paymentTxId", "attendeeName", "attendeePhone", "attendeeEmail", "status",
+        "createdAt", "updatedAt"
+      ]
     }
   },
   "firestore": {
@@ -452,6 +720,48 @@
         "$ref": "#/entities/UserNotification"
       },
       "description": "Per-user notifications."
+    },
+    "/siteRatings/{ratingId}": {
+      "schema": {
+        "$ref": "#/entities/SiteRating"
+      },
+      "description": "Public user ratings and multi-channel website feedback reviews."
+    },
+    "/landPlots/{plotId}": {
+      "schema": {
+        "$ref": "#/entities/LandPlot"
+      },
+      "description": "Public Rwanda Ibibanza land plots and commercial spots directory with masked UPI and commission rate."
+    },
+    "/plotInquiries/{inquiryId}": {
+      "schema": {
+        "$ref": "#/entities/PlotInquiry"
+      },
+      "description": "Write-only commission-protected buyer inquiries and seller mandate submissions."
+    },
+    "/serviceOrders/{orderId}": {
+      "schema": {
+        "$ref": "#/entities/ServiceOrder"
+      },
+      "description": "Write-only paid service package orders and MoMo Pay 156833 proof submissions."
+    },
+    "/ticketEvents/{eventId}": {
+      "schema": {
+        "$ref": "#/entities/TicketEvent"
+      },
+      "description": "Publicly listed Rwanda events, concerts, summits, and expos on Imyanya Tickets."
+    },
+    "/ticketPasses/{passId}": {
+      "schema": {
+        "$ref": "#/entities/TicketPass"
+      },
+      "description": "Zero-PII scannable QR ticket passes used for single-use gate redemption."
+    },
+    "/ticketOrders/{orderId}": {
+      "schema": {
+        "$ref": "#/entities/TicketOrder"
+      },
+      "description": "Write-only attendee ticket purchase orders and MoMo Pay 156833 transaction proofs."
     }
   }
 }

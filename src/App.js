@@ -230,7 +230,7 @@ function AppShell() {
 
             {!hideChatFeatures && (
               <>
-                {isAuthenticated && <Feedback />}
+                <Feedback />
 
                 {!isEmployerHost() && <LiveActivityToast />}
 

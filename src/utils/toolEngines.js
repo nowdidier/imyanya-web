@@ -1,4 +1,5 @@
 import dayjs from 'dayjs';
+import { computeRwandaLivingCost } from './rwandaCostOfLivingUtils';
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -256,40 +257,45 @@ const engines = {
   },
 
   'cost-of-living-calculator': (tool, values) => {
-    const loc = tool.locationCostData?.[values.location] || { baseTotal: 800000 };
-    const hh = { 1: 1, 2: 1.4, 3: 1.8, 5: 2.3 }[Number(values['household-size'])] || 1;
-    const acc = { studio: 0.85, '2-bed': 1, '3-bed': 1.3, '4-plus-bed': 1.6 }[values['accommodation-type']] || 1;
-    const tr = { motorbike: 1, car: 1.6, bus: 0.7, walk: 0.4, mixed: 0.85 }[values['transport-mode']] || 1;
-    const dine = { rarely: 0.85, occasional: 1, frequent: 1.2, often: 1.45 }[values['dining-habits']] || 1;
-    const total = Math.round((loc.baseTotal * hh * acc * tr * dine) / 1000) * 1000;
+    const scenario = computeRwandaLivingCost({
+      location: values.location,
+      householdSize: values['household-size'],
+      accommodationType: values['accommodation-type'],
+      transportMode: values['transport-mode'],
+      diningHabits: values['dining-habits'],
+      healthcareMode: values['healthcare-mode'] || 'cbhi',
+      educationMode: values['education-mode'] || 'none',
+      internetTier: values['internet-tier'] || 'home-fiber',
+      savingsRatePct: values['savings-rate'] ?? 15,
+    });
     return {
-      'total-monthly': total,
+      'total-monthly': scenario.totalLivingExpenses,
       'breakdown-chart': {
         kind: 'bars',
-        items: (tool.expenseCategories || []).map((cat) => ({
+        items: scenario.lineItems.map((cat) => ({
           label: cat.name,
-          value: (total * Number(cat.percentage)) / 100,
-          display: fmtRwf((total * Number(cat.percentage)) / 100),
+          value: cat.amount,
+          display: fmtRwf(cat.amount),
         })),
       },
       'breakdown-table': {
         kind: 'table',
         columns: ['Category', 'Share', 'Amount (RWF)', 'Notes'],
-        rows: (tool.expenseCategories || []).map((cat) => [
+        rows: scenario.lineItems.map((cat) => [
           cat.name,
-          `${cat.percentage}%`,
-          fmtInt((total * Number(cat.percentage)) / 100),
-          cat.details || '',
+          `${cat.sharePct}%`,
+          fmtInt(cat.amount),
+          cat.notes || '',
         ]),
       },
-      'salary-required': total,
-      'budget-tips': (tool.tips || []).slice(0, 4),
+      'salary-required': scenario.comfortablePayroll.grossMonthly,
+      'budget-tips': (tool.tips || []).slice(0, 5),
       'comparison-chart': {
         kind: 'bars',
-        items: Object.entries(tool.locationCostData || {}).map(([key, item]) => ({
-          label: key.replace(/-/g, ' '),
-          value: item.baseTotal * hh,
-          display: fmtRwf(item.baseTotal * hh),
+        items: scenario.cityComparisons.map((item) => ({
+          label: item.shortName,
+          value: item.totalLivingExpenses,
+          display: fmtRwf(item.totalLivingExpenses),
         })),
       },
     };

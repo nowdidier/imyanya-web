@@ -164,56 +164,247 @@ const salaryBenefits = [
   {
     slug: "cost-of-living-rwanda-salary",
     category: "Salary & Benefits",
-    readingTime: "7 min",
-    title: "Cost of Living in Rwanda: What Salary Do You Actually Need?",
-    excerpt: "Realistic breakdown of monthly expenses in Kigali and other districts to help you evaluate salary offers.",
+    readingTime: "14 min",
+    updatedLabel: "Updated for 2026 RRA PAYE & RSSB Rates",
+    title: "Cost of Living in Rwanda (2026): Complete Kigali & District Salary Guide",
+    excerpt:
+      "Encyclopedic breakdown of monthly housing, REG CashPower tiers, Tap&Go transit, local food markets, RRA PAYE brackets, and the 2025/2026 6% RSSB pension reform — so you know the exact gross salary to accept.",
+    relatedTool: {
+      title: "Interactive Rwanda Cost of Living & Gross-to-Net Calculator",
+      description:
+        "Model your exact district, household size, transport mode, REG kWh usage, and target savings rate with live USD/EUR/KES exchange rates and World Bank CPI inflation data.",
+      path: "/career-tools/cost-of-living-calculator",
+      ctaLabel: "Launch Calculator",
+    },
     body: [
       {
-        heading: "Kigali Monthly Budget (Single Professional)",
+        heading: "1. Why Gross Salary Offers Mislead Job Seekers in Rwanda",
         paragraphs: [
-          "Rent (1-bedroom, city centre): 250,000-400,000 RWF",
-          "Rent (1-bedroom, outside centre): 150,000-250,000 RWF",
-          "Utilities (electricity, water, internet): 40,000-80,000 RWF",
-          "Groceries: 150,000-250,000 RWF",
-          "Transport (public/boda): 30,000-60,000 RWF",
-          "Transport (own car - fuel + maintenance): 150,000-250,000 RWF",
-          "Internet (home fibre): 25,000-50,000 RWF",
-          "Phone/Airtime: 15,000-30,000 RWF",
-          "Entertainment/Social: 50,000-100,000 RWF",
-          "Total (no car): 700,000-1,200,000 RWF/month",
-          "Total (with car): 850,000-1,400,000 RWF/month",
+          "Most job offers in Rwanda quote a monthly gross figure, yet every worker budgets in net take-home cash after Rwanda Revenue Authority (RRA) Pay As You Earn (PAYE) income tax and mandatory Rwanda Social Security Board (RSSB) contributions. Under Presidential Order No. 086/01 effective January 2025, employee pension contributions doubled from 3% to 6% of gross salary (matched by 6% from employers), alongside the 0.3% Maternity Leave Fund and 0.5% CBHI/Mutuelle deduction on net pay (or 7.5% for RAMA civil service medical).",
+          "Because housing in Kigali is frequently quoted either monthly in RWF or per-room in USD at the prime end (~1,480 RWF/USD), an offer of 800,000 RWF gross translates to roughly 545,000 RWF in spendable cash once tax and RSSB leave your payslip. Evaluating a role without converting net living costs back into required gross pay is the single biggest budgeting mistake professionals make when relocating or switching jobs.",
+        ],
+        callout: {
+          title: "The 30-35% Rent Ceiling & Advance Lease Rule in Kigali",
+          body: "In mid-range and prime Kigali suburbs, landlords commonly require 2 to 3 months rent paid upfront plus 1 month refundable security deposit. Before accepting an offer that requires moving to Kigali, verify whether your employer offers a housing advance or onboarding float for those initial 3 to 4 months of cash.",
+        },
+      },
+      {
+        heading: "2. Housing & Monthly Cost Benchmarks Across 8 Rwandan Cities",
+        paragraphs: [
+          "Housing accounts for 30% to 45% of an urban household budget in Rwanda. Stepping 20 minutes outside Kigali prime hubs (Kimihurura, Nyarutarama, Kiyovu, Kacyiru) into mid-range suburbs (Remera, Kimironko, Kicukiro, Kibagabaga) typically lowers monthly rent by 40% to 50% while preserving fast access to Tap&Go corridors and major markets. Outside Kigali, secondary hubs such as Musanze, Rubavu, Huye, Muhanga, and Rwamagana cut total living costs nearly in half.",
+        ],
+        table: {
+          columns: [
+            "City / Kigali Tier",
+            "Shared Room",
+            "1BR / Studio",
+            "2BR Apartment",
+            "Single Budget (Net)",
+            "Req. Gross (15% Save)",
+          ],
+          rows: [
+            ["Kigali Prime (Kimihurura, Kacyiru)", "220,000 RWF", "580,000 RWF", "1,100,000 RWF", "1,020,000 RWF", "~1,790,000 RWF"],
+            ["Kigali Mid (Remera, Kimironko)", "150,000 RWF", "320,000 RWF", "620,000 RWF", "660,000 RWF", "~1,115,000 RWF"],
+            ["Kigali Value (Gisozi, Nyamirambo)", "105,000 RWF", "200,000 RWF", "380,000 RWF", "485,000 RWF", "~785,000 RWF"],
+            ["Rubavu / Gisenyi", "85,000 RWF", "175,000 RWF", "320,000 RWF", "425,000 RWF", "~675,000 RWF"],
+            ["Musanze (Northern Hub)", "80,000 RWF", "160,000 RWF", "290,000 RWF", "395,000 RWF", "~620,000 RWF"],
+            ["Rwamagana (Eastern Hub)", "70,000 RWF", "145,000 RWF", "260,000 RWF", "380,000 RWF", "~590,000 RWF"],
+            ["Huye / Butare", "65,000 RWF", "135,000 RWF", "250,000 RWF", "355,000 RWF", "~545,000 RWF"],
+            ["Muhanga (RN1 Corridor)", "60,000 RWF", "125,000 RWF", "230,000 RWF", "338,000 RWF", "~515,000 RWF"],
+          ],
+          caption:
+            "Benchmarks assume single professional in a 1BR/studio, mixed Tap&Go + moto transit, home-cooked groceries plus occasional dining, and CBHI/private-sector RSSB deductions.",
+        },
+      },
+      {
+        heading: "3. Utilities (REG CashPower Tiers), Tap&Go Transit & Food Markets",
+        paragraphs: [
+          "Understanding Rwanda's regulated utility tariffs prevents sudden surprises in your monthly burn rate:",
+        ],
+        list: [
+          "REG Prepaid Electricity (CashPower via *182#): RURA enforces a three-block residential tariff — 89 RWF/kWh for the lifeline first 20 kWh, 310 RWF/kWh from 21–50 kWh, and 369 RWF/kWh above 50 kWh. Light apartment users (55–80 kWh/month) spend 13,000–22,000 RWF, while electric water geysers and induction stoves can push consumption past 45,000–70,000 RWF.",
+          "Tap&Go Cashless City Buses vs Moto-Taxis: A Tap&Go smart card costs 1,000 RWF and charges distance-based RURA tariffs (~230–600 RWF per trip, topped up via MTN MoMo *532#). Two daily bus rides cost under 25,000 RWF/month; regular taxi-moto commutes run 45,000–85,000 RWF/month; owning a personal car adds 180,000–280,000 RWF/month across fuel, third-party insurance, and servicing.",
+          "Local Markets vs Imported Supermarkets: Shopping fresh produce, dry beans, rice, cassava flour, and cooking oil at Kimironko, Nyabugogo, or Kimisagara markets feeds a single cook well on 100,000–145,000 RWF/month, whereas imported supermarket baskets run 60–110% higher.",
+          "Home Fibre & Airtime: Entry 4G/mobile bundles run 12,000–18,000 RWF/month, while reliable unlimited home fibre from MTN, Airtel, or Liquid ranges from 25,000 to 55,000 RWF/month.",
         ],
       },
       {
-        heading: "Minimum Salary Benchmarks",
+        heading: "4. Exact 2026 RRA PAYE Tax & RSSB Statutory Deduction Schedule",
         paragraphs: [
-          "Living wage in Kigali (single person): ~750,000-900,000 RWF/month (covers basic needs + modest savings)",
-          "Comfortable living (single, with savings): 1,200,000-2,000,000 RWF/month",
-          "Family of 4 (Kigali, middle class): 3,000,000-5,000,000 RWF/month",
-          "These benchmarks help evaluate whether a salary offer is sufficient.",
+          "Under Law No. 027/2022, RRA monthly PAYE taxes progressive bands directly on taxable gross employment income: 0% on the first 60,000 RWF, 10% on 60,001–100,000 RWF, 20% on 100,001–200,000 RWF, and 30% above 200,000 RWF. Simultaneously, your payslip deducts 6% RSSB Pension (2025/2026 reform), 0.3% RSSB Maternity Leave, and 0.5% CBHI/Mutuelle on net cash (or 7.5% RAMA medical if you work for an eligible institution).",
+        ],
+        table: {
+          columns: [
+            "Monthly Gross Salary",
+            "RRA PAYE Tax",
+            "RSSB Pension (6%)",
+            "Maternity + CBHI",
+            "Net Take-Home Pay",
+            "Effective Deduction",
+          ],
+          rows: [
+            ["250,000 RWF", "39,000 RWF", "15,000 RWF", "1,726 RWF", "194,274 RWF", "22.3%"],
+            ["500,000 RWF", "114,000 RWF", "30,000 RWF", "3,273 RWF", "352,728 RWF", "29.5%"],
+            ["850,000 RWF", "219,000 RWF", "51,000 RWF", "5,438 RWF", "574,562 RWF", "32.4%"],
+            ["1,200,000 RWF", "324,000 RWF", "72,000 RWF", "7,602 RWF", "796,398 RWF", "33.6%"],
+            ["2,000,000 RWF", "564,000 RWF", "120,000 RWF", "12,550 RWF", "1,303,450 RWF", "34.8%"],
+            ["3,500,000 RWF", "1,014,000 RWF", "210,000 RWF", "21,828 RWF", "2,254,173 RWF", "35.6%"],
+          ],
+          caption:
+            "Private-sector permanent employee schedule assuming Law No. 027/2022 PAYE + 2025/2026 6% RSSB Pension + 0.3% Maternity + 0.5% CBHI. Secondary employment is taxed at a flat 30% PAYE rate.",
+        },
+      },
+      {
+        heading: "5. Family Benchmarks, USD Remote Offers & Inflation Planning",
+        paragraphs: [
+          "For couples or households with children in Kigali, two cost multipliers dominate the budget: 2BR–3BR housing in safe gated compounds (620,000–1,400,000 RWF) and school fees. Local private schools average 140,000–250,000 RWF/month per child when term fees are amortized monthly, while international curricula start at 500,000+ RWF/month per child.",
+          "If you negotiate a remote international contract paid in USD or EUR, remember that Rwanda's annual Consumer Price Index (CPI) historically runs between 4% and 9% (tracked publicly via the World Bank FP.CPI.TOTL.ZG feed and NISR), and FX swings alter imported goods and USD-indexed leases. Keep an automatic 15–20% transfer into an EjoHeza account, cooperative SACCO, or multi-currency reserve before lifestyle inflation absorbs raises.",
+        ],
+        list: [
+          "Single Early-Career (Shared / Value Kigali, Tap&Go Bus): 350,000–520,000 RWF net (540,000–820,000 RWF gross).",
+          "Single Mid-Career (1BR Remera/Kicukiro, Mixed Transit + 15% Savings): 750,000–950,000 RWF net (1,150,000–1,500,000 RWF gross).",
+          "Couple or Young Family (2BR/3BR Kigali Mid, Private Local School): 1,450,000–2,400,000 RWF net (2,250,000–3,700,000 RWF gross).",
+          "Upper Middle-Class Expat / Executive Family (Prime 3BR, Car, Private Health): 3,000,000–5,200,000+ RWF net.",
         ],
       },
       {
-        heading: "Salary Evaluation Framework",
+        heading: "6. Practical 5-Step Offer Evaluation Checklist",
         paragraphs: [
-          "1. Calculate your minimum needed: Fixed expenses + savings goal + contingency.",
-          "2. Compare to offer: Is the net (after tax + RSSB) enough?",
-          "3. Factor in benefits: Housing allowance, transport, health insurance reduce your expenses.",
-          "4. Consider growth: What's the salary trajectory? A lower starting salary with rapid growth may be better than a higher static salary.",
-          "5. Location matters: Kigali salaries are 30-50% higher than other districts, but cost of living is also higher.",
+          "Before signing any employment contract in Rwanda, run through this quick checklist alongside the interactive calculator:",
+        ],
+        list: [
+          "Confirm whether the stated figure is Gross (before RRA PAYE & 6% RSSB pension) or Net Take-Home.",
+          "Request clarity on Medical Coverage (private policy for spouse/dependents vs RAMA vs statutory 0.5% CBHI).",
+          "Check upfront liquidity: Does the company advance relocation or 3-month landlord deposits if moving to Kigali?",
+          "Include an annual inflation review benchmark tied to NISR / World Bank Rwanda CPI + performance milestones.",
+          "Track every utility, Tap&Go, and MoMo expense for 60 days using an open-source envelope app like Actual Budget or Firefly III.",
         ],
       },
     ],
+    resources: {
+      books: [
+        {
+          title: "The Psychology of Money",
+          author: "Morgan Housel",
+          focus: "Wealth behavior, savings buffer & avoiding status traps",
+          whyRwanda:
+            "Essential defense against lifestyle creep when stepping from entry-level Kigali pay into management salaries.",
+          url: "https://www.goodreads.com/book/show/41881472-the-psychology-of-money",
+        },
+        {
+          title: "I Will Teach You to Be Rich",
+          author: "Ramit Sethi",
+          focus: "Conscious Spending Plan & automated pay-day routing",
+          whyRwanda:
+            "Adapt the 50-60% Fixed / 15-20% Savings split cleanly across Kigali rent, MoMo daily wallet, and EjoHeza/SACCO savings.",
+          url: "https://www.iwillteachyoutoberich.com/book/",
+        },
+        {
+          title: "The Richest Man in Babylon",
+          author: "George S. Clason",
+          focus: "10% Pay-Yourself-First rule",
+          whyRwanda:
+            "Timeless rule for building an emergency fund covering 3–6 months of Kigali rent & upfront lease deposits.",
+          url: "https://en.wikipedia.org/wiki/The_Richest_Man_in_Babylon",
+        },
+        {
+          title: "Rwanda, Inc.",
+          author: "Patricia Crisafulli & Andrea Redmond",
+          focus: "Post-1994 Rwanda economic transformation",
+          whyRwanda:
+            "Explains Rwanda's service, tech, and infrastructure trajectory so you can evaluate long-term sector growth.",
+          url: "https://books.google.com/books/about/Rwanda_Inc.html?id=sA7BAAAAQBAJ",
+        },
+      ],
+      apps: [
+        {
+          name: "MTN MoMo (*182#) & BK App",
+          platform: "Android / iOS / USSD",
+          purpose: "Cashless utilities & landlord transfers",
+          detail: "Pay REG CashPower tokens, WASAC water, and Tap&Go top-ups (*532#) with instant digital receipts.",
+          url: "https://www.mtn.co.rw/momo/",
+        },
+        {
+          name: "Tap&Go Rwanda (AC Group)",
+          platform: "Android / Transit Smart Card",
+          purpose: "Kigali cashless public transit",
+          detail: "Manage city bus balances (~230–600 RWF per trip) and eliminate transit overspend.",
+          url: "https://acgroup.rw/",
+        },
+        {
+          name: "EjoHeza (RSSB LTSS)",
+          platform: "USSD (*506#) / Web",
+          purpose: "Long-term national retirement savings",
+          detail: "Accessible voluntary pension savings alongside mandatory 6% RSSB formal employment contributions.",
+          url: "https://ejoheza.gov.rw/",
+        },
+      ],
+      openSource: [
+        {
+          name: "Actual Budget",
+          license: "MIT Open Source (TypeScript/React)",
+          description:
+            "Privacy-focused envelope budgeting desktop & self-hosted web app for managing monthly RWF categories.",
+          url: "https://github.com/actualbudget/actual",
+        },
+        {
+          name: "Firefly III",
+          license: "AGPL-3.0 Open Source (PHP / REST API)",
+          description:
+            "Full double-entry finance manager supporting native multi-currency (RWF, USD, EUR, KES) ledgers and reports.",
+          url: "https://github.com/firefly-iii/firefly-iii",
+        },
+      ],
+      apis: [
+        {
+          name: "ExchangeRate-API Open Feed",
+          endpoint: "https://open.er-api.com/v6/latest/RWF",
+          auth: "Open CORS · Free No-Key Access",
+          usage: "Live RWF exchange rates for USD, EUR, GBP, KES, and UGX inside our interactive calculator.",
+        },
+        {
+          name: "World Bank Open Data API",
+          endpoint: "https://api.worldbank.org/v2/country/RWA/indicator/FP.CPI.TOTL.ZG?format=json",
+          auth: "Open CORS · Free No-Key Access",
+          usage: "Official Rwanda annual CPI consumer price inflation series used for 3-year cost projections.",
+        },
+        {
+          name: "RRA / RSSB / RURA Schedules",
+          endpoint: "https://www.rra.gov.rw · https://www.rssb.rw · https://rura.rw",
+          auth: "Statutory Government Portals",
+          usage: "Authoritative sources for Law No. 027/2022 PAYE, 6% RSSB pension reform, and REG/Tap&Go tariffs.",
+        },
+      ],
+    },
     takeaways: [
-      "Kigali living cost (single, no car): 700K-1.2M RWF/month",
-      "Minimum living wage: ~750K-900K RWF/month",
-      "Comfortable living: 1.2M-2M RWF/month",
-      "Calculate minimum needed before evaluating offers",
-      "Factor in benefits (housing, transport, insurance) that reduce expenses",
-      "Consider salary trajectory, not just starting salary",
+      "Under 2025/2026 law, formal workers pay progressive RRA PAYE (0–30%) plus 6% RSSB pension + 0.3% maternity + 0.5% CBHI (~32–35% total deduction on middle/senior salaries).",
+      "Mid-range Kigali living for a single professional averages 620,000–750,000 RWF net (requiring ~1.05M–1.25M RWF gross with 15% savings).",
+      "Moving 15–20 minutes from Kimihurura/Kacyiru to Kimironko, Kicukiro, or Gisozi cuts housing cost by 35–50%.",
+      "Secondary cities (Huye, Muhanga, Musanze, Rwamagana) require 40–55% less gross salary for a comparable home and food basket.",
+      "Account for 2–3 months advance rent plus deposit when negotiating Kigali relocation packages.",
+      "Track utilities against REG CashPower blocks (89 / 310 / 369 RWF/kWh) and use Tap&Go (*532#) instead of daily long-distance motos to save 40,000+ RWF/month.",
     ],
     faq: [
-      { q: "Is Kigali much more expensive than other districts?", a: "Yes, 30-50% higher. Rent is the biggest difference. A 1-bedroom in Kigali costs 2-3x what it costs in Huye or Musanze." },
+      {
+        q: "How much did the 2025/2026 RSSB pension reform change my net take-home pay?",
+        a: "Presidential Order No. 086/01 increased employee pension contributions from 3% to 6% of gross salary (and employer matching from 3% to 6%). On a 1,000,000 RWF gross salary, your monthly pension deduction rose by 30,000 RWF (from 30,000 to 60,000 RWF), lowering immediate cash take-home while doubling retirement accrual.",
+      },
+      {
+        q: "Is 800,000 RWF gross salary enough to live in Kigali in 2026?",
+        a: "An 800,000 RWF gross salary yields roughly 542,000 RWF net take-home after RRA PAYE and RSSB. That comfortably supports a single person sharing a 2BR flat or renting a 1BR in Gisozi, Nyamirambo, or Kicukiro using Tap&Go transit and local markets, with ~60,000–80,000 RWF left for monthly savings.",
+      },
+      {
+        q: "How much more expensive is Kigali compared to Huye, Musanze, or Rubavu?",
+        a: "Overall monthly costs in Kigali Mid/Prime run 45% to 110% higher than Huye, Muhanga, or Musanze—driven almost entirely by 2x to 4x higher apartment rents and dining out costs. Utilities and mobile rates remain identical nationwide.",
+      },
+      {
+        q: "Why do Kigali landlords ask for 3 months upfront, and can you negotiate?",
+        a: "Upfront quarterly payment plus a one-month refundable deposit is standard practice across Kigali mid-to-upper residential leases. Many Rwandan landlords will accept monthly payment once you build a 6-month track record or provide an official employment confirmation letter from an established employer.",
+      },
+      {
+        q: "What free open-source tools or APIs can I use to track a multi-currency (USD/RWF) budget?",
+        a: "Self-hosted open-source apps like Actual Budget (MIT) and Firefly III (AGPL) manage RWF and USD accounts cleanly without subscription fees, while open CORS endpoints like ExchangeRate-API (open.er-api.com) and World Bank Open Data supply live FX rates and official Rwanda CPI inflation figures.",
+      },
     ],
   },
   {

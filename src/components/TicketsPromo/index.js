@@ -1,13 +1,12 @@
 import * as React from 'react';
+import { Link as RouterLink } from 'react-router-dom';
 import { Box, Button, Card, CardContent, Stack, Typography } from '@mui/material';
 import ConfirmationNumberOutlinedIcon from '@mui/icons-material/ConfirmationNumberOutlined';
 import EventIcon from '@mui/icons-material/Event';
 import StorefrontIcon from '@mui/icons-material/Storefront';
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 
-import { HOST_NAME, isEmployerHost } from '../../configs/constants';
-
-const TICKETS_URL = `https://tickets.${HOST_NAME.MYJOB}`;
+import { ROUTES, isEmployerHost } from '../../configs/constants';
 
 const Banner = () => (
   <Card
@@ -54,39 +53,36 @@ const Banner = () => (
                 color: 'primary.main',
               }}
             >
-              IMYANYA TICKETS
+              IMYANYA TICKETS · TICKETS.IMYANYA.RW
             </Typography>
             <Typography variant="h5" component="h2" fontWeight={700} color="text.primary" sx={{ mt: 0.25 }}>
               Events, concerts &amp; sports across Rwanda
             </Typography>
             <Typography variant="body2" color="text.secondary" sx={{ maxWidth: 640, mt: 0.5, lineHeight: 1.6 }}>
-              Discover what&apos;s happening in Kigali and beyond, buy your ticket online, and get in
-              with a secure digital QR pass.
+              Discover concerts, tech summits &amp; expos in Kigali, pay via MoMo Pay 156833, get your instant Digital QR Pass, or host events with 0 RWF upfront.
             </Typography>
           </Box>
         </Stack>
 
         <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.25} sx={{ flexShrink: 0 }}>
           <Button
+            component={RouterLink}
+            to={`/${ROUTES.JOB_SEEKER.TICKETS}`}
             variant="contained"
             color="primary"
-            href={TICKETS_URL}
-            target="_blank"
-            rel="noopener noreferrer"
             startIcon={<EventIcon />}
             endIcon={<ArrowForwardIcon />}
-            sx={{ fontWeight: 700 }}
+            sx={{ fontWeight: 700, textTransform: 'none' }}
           >
-            Find Events
+            Find Events &amp; QR Passes
           </Button>
           <Button
+            component={RouterLink}
+            to={`/${ROUTES.JOB_SEEKER.TICKETS}?tab=host`}
             variant="outlined"
             color="primary"
-            href={TICKETS_URL}
-            target="_blank"
-            rel="noopener noreferrer"
             startIcon={<StorefrontIcon />}
-            sx={{ fontWeight: 700 }}
+            sx={{ fontWeight: 700, textTransform: 'none' }}
           >
             Sell Tickets
           </Button>

@@ -30,7 +30,7 @@ import { useLanguage } from "../../../contexts/LanguageContext";
 import AllCompaniesCarousel from "../../../components/AllCompaniesCarousel";
 import SectionHeader from "../../../components/SectionHeader";
 import CareerCarousel from "../../../components/CareerCarousel";
-import FeedbackCarousel from "../../../components/FeedbackCarousel";
+import UserRatingsHub from "../../../components/UserRatingsHub";
 import JobByCategory from "../../components/defaults/JobByCategory";
 import FilterJobPostCard from "../../components/defaults/FilterJobPostCard";
 import SuggestedJobPostCard from "../../components/defaults/SuggestedJobPostCard";
@@ -544,12 +544,7 @@ export default function HomePage() {
       </Box>
 
       <Box sx={{ mt: { xs: 6, md: 9 } }}>
-        <SectionHeader
-          eyebrow={t("home.eyebrowCommunity")}
-          title={t("home.ratingsTitle")}
-          subtitle={t("home.ratingsSubtitle")}
-        />
-        <FeedbackCarousel />
+        <UserRatingsHub />
       </Box>
 
       <Box sx={{ mt: { xs: 6, md: 9 } }}>

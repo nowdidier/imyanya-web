@@ -5,6 +5,10 @@ User-agent: *
 Allow: /
 Allow: /jobs-in-rwanda
 Allow: /companies
+Allow: /ibibanza
+Allow: /tickets
+Allow: /paid-services
+Allow: /places-for-sale
 Allow: /opportunities
 Allow: /talent
 Allow: /rwanda-career-advice

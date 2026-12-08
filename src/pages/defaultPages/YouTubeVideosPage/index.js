@@ -17,10 +17,14 @@ import HomeWorkOutlinedIcon from "@mui/icons-material/HomeWorkOutlined";
 import VerifiedOutlinedIcon from "@mui/icons-material/VerifiedOutlined";
 import WhatsAppIcon from "@mui/icons-material/WhatsApp";
 
+import { Link as RouterLink } from "react-router-dom";
+import MapOutlinedIcon from "@mui/icons-material/MapOutlined";
+import PaymentsOutlinedIcon from "@mui/icons-material/PaymentsOutlined";
 import { TabTitle } from "../../../utils/generalFunction";
 import {
   APP_NAME,
   LINKS,
+  ROUTES,
   getWhatsAppContactUrl,
 } from "../../../configs/constants";
 import YouTubeVideoSection from "../../../components/YouTubeVideoSection";
@@ -172,6 +176,28 @@ const YouTubeVideosPage = () => {
             details, and share listings through social media when a place fits a
             buyer.
           </Typography>
+          <Stack direction="row" spacing={1.25} flexWrap="wrap" useFlexGap>
+            <Button
+              component={RouterLink}
+              to={`/${ROUTES.JOB_SEEKER.IBIBANZA}`}
+              variant="contained"
+              size="small"
+              startIcon={<MapOutlinedIcon />}
+              sx={{ textTransform: "none", fontWeight: 800, borderRadius: "8px !important", bgcolor: "#441da0" }}
+            >
+              Explore Ibibanza Plots Map
+            </Button>
+            <Button
+              component={RouterLink}
+              to={`/${ROUTES.JOB_SEEKER.PAID_SERVICES}`}
+              variant="outlined"
+              size="small"
+              startIcon={<PaymentsOutlinedIcon />}
+              sx={{ textTransform: "none", fontWeight: 700, borderRadius: "8px !important" }}
+            >
+              View Commission &amp; Paid Packages
+            </Button>
+          </Stack>
           <Tabs
             value={activeTab}
             onChange={(_, value) => setActiveTab(value)}

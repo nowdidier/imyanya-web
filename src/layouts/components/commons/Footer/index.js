@@ -25,6 +25,7 @@ import {
 import { FaTelegramPlane, FaWhatsapp } from 'react-icons/fa';
 import MuiImageCustom from '../../../../components/MuiImageCustom';
 import { useEmployerHelp } from '../../../../components/HelpToApply';
+import { openFeedbackDialog } from '../../../../services/siteRatingsService';
 import { useLanguage } from '../../../../contexts/LanguageContext';
 
 const Footer = () => {
@@ -32,7 +33,6 @@ const Footer = () => {
   const { openEmployerHelp } = useEmployerHelp();
   const { t } = useLanguage();
   const employerOrigin = `https://${HOST_NAME.EMPLOYER_MYJOB}`;
-  const ticketsUrl = `https://tickets.${HOST_NAME.MYJOB}`;
   const whatsappGroupUrl = getWhatsAppContactUrl();
   const telegramChannelUrl = getTelegramContactUrl();
 
@@ -75,6 +75,22 @@ const Footer = () => {
                   sx={{ cursor: 'pointer' }}
                   onClick={() => nav(`/${ROUTES.JOB_SEEKER.FAQ}`)}
                   primary={t('footer.faq')}
+                />
+              </ListItem>
+              <ListItem>
+                <ListItemText
+                  primary={
+                    <Link
+                      component="button"
+                      type="button"
+                      color="inherit"
+                      underline="hover"
+                      onClick={() => openFeedbackDialog({ channel: 'feedback_modal' })}
+                      sx={{ textAlign: 'left', fontWeight: 700 }}
+                    >
+                      Rate &amp; Leave Feedback
+                    </Link>
+                  }
                 />
               </ListItem>
               <ListItem>
@@ -276,17 +292,9 @@ const Footer = () => {
               </ListItem>
               <ListItem>
                 <ListItemText
-                  primary={
-                    <Link
-                      href={ticketsUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      color="inherit"
-                      underline="hover"
-                    >
-                      {t('footer.eventsTickets')}
-                    </Link>
-                  }
+                  sx={{ cursor: 'pointer' }}
+                  onClick={() => nav(`/${ROUTES.JOB_SEEKER.TICKETS}`)}
+                  primary={t('footer.eventsTickets')}
                 />
               </ListItem>
               <ListItem>
@@ -371,6 +379,34 @@ const Footer = () => {
                   sx={{ cursor: 'pointer' }}
                   onClick={() => nav(`/${ROUTES.JOB_SEEKER.CAREER_TOOLS}`)}
                   primary="Free CV Builder Rwanda"
+                />
+              </ListItem>
+              <ListItem>
+                <ListItemText
+                  sx={{ cursor: 'pointer' }}
+                  onClick={() => nav(`/${ROUTES.JOB_SEEKER.IBIBANZA}`)}
+                  primary="Imyanya y'Ibibanza — Plots & Satellite Map"
+                />
+              </ListItem>
+              <ListItem>
+                <ListItemText
+                  sx={{ cursor: 'pointer' }}
+                  onClick={() => nav(`/${ROUTES.JOB_SEEKER.TICKETS}`)}
+                  primary="Imyanya Tickets — Events & QR Passes"
+                />
+              </ListItem>
+              <ListItem>
+                <ListItemText
+                  sx={{ cursor: 'pointer' }}
+                  onClick={() => nav(`/${ROUTES.JOB_SEEKER.PAID_SERVICES}`)}
+                  primary="Paid Services & Commission Packages"
+                />
+              </ListItem>
+              <ListItem>
+                <ListItemText
+                  sx={{ cursor: 'pointer' }}
+                  onClick={() => nav(`/${ROUTES.JOB_SEEKER.PLACES_FOR_SALE}`)}
+                  primary="Places for Sale (Videos)"
                 />
               </ListItem>
             </List>

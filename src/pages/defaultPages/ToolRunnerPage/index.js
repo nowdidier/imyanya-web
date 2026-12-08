@@ -40,6 +40,7 @@ import { TabTitle } from "../../../utils/generalFunction";
 import toastMessages from "../../../utils/toastMessages";
 import { APP_NAME, ROUTES } from "../../../configs/constants";
 import NoDataCard from "../../../components/NoDataCard";
+import RwandaCostOfLivingWorkspace from "../../../components/RwandaCostOfLivingWorkspace";
 import { getRelatedTools, getToolBySlug } from "../../../data/content/tools";
 import { computeToolResults, fmtInt, fmtPct, fmtRwf, hasRequiredInputs, num } from "../../../utils/toolEngines";
 
@@ -696,13 +697,17 @@ const ToolRunnerPage = () => {
           )}
         </Stack>
 
-        <Grid container spacing={3} alignItems="flex-start">
-          <Grid item xs={12} md={5}>
-            <Card variant="outlined" sx={{ borderRadius: 3, borderColor: "divider", position: { md: "sticky" }, top: 16 }}>
-              <CardContent sx={{ p: { xs: 2, md: 3 } }}>
-                <Typography variant="h6" fontWeight={700} gutterBottom>
-                  Your details
-                </Typography>
+        {tool.slug === "cost-of-living-calculator" ? (
+          <RwandaCostOfLivingWorkspace tool={tool} related={related} />
+        ) : (
+          <>
+          <Grid container spacing={3} alignItems="flex-start">
+            <Grid item xs={12} md={5}>
+              <Card variant="outlined" sx={{ borderRadius: 3, borderColor: "divider", position: { md: "sticky" }, top: 16 }}>
+                <CardContent sx={{ p: { xs: 2, md: 3 } }}>
+                  <Typography variant="h6" fontWeight={700} gutterBottom>
+                    Your details
+                  </Typography>
                 <Stack spacing={2}>
                   {(tool.inputs || []).map((input) => (
                     <Box key={input.id}>{renderField(input)}</Box>
@@ -1128,6 +1133,8 @@ const ToolRunnerPage = () => {
               ))}
             </Grid>
           </Box>
+        )}
+          </>
         )}
       </Box>
     </Container>

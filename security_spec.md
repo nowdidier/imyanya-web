@@ -23,3 +23,20 @@
 10. **Blanket List Scraping Bypass**: `list` query without `where('isSignedUpUser', '==', true)` / active guards attempting to read soft-deleted records.
 11. **Missing Required Keys on Create**: `create` omitting `fullName`, `headline`, or `source` (or `companyName` on `publicCompanies`).
 12. **Arbitrary Unknown Collection Write**: `create` on `/admins/evil` or `/shadow/doc` blocked by default-deny catch-all.
+
+## 3. Site Ratings (`/siteRatings/{ratingId}`) Invariants & Adversarial Checks
+1. **Strict Blueprint Keys**: `hasAll` + `hasOnly` require `['id', 'rating', 'reviewerName', 'reviewerRole', 'comment', 'highlights', 'channel', 'avatarUrl', 'helpfulCount', 'isPublic', 'createdAt', 'updatedAt']` and forbid ghost fields (`isVerified`, `isAdmin`, etc.).
+2. **Value & Boundary Guards**: `rating` MUST be numeric `>= 1 && <= 5`; `comment` MUST be `3..500` chars; `reviewerName` `1..80` chars; `highlights` `<= 6` strings; `reviewerRole in ['job_seeker', 'employer', 'contractor', 'visitor']`; `channel in ['home_inline', 'feedback_modal', 'quick_star', 'contact_page']`.
+3. **Public Visibility & Server Timestamps**: `isPublic == true`, `createdAt == request.time`, `updatedAt == request.time`, `allow list: if resource.data.isPublic == true`.
+4. **Update Scope**: Only incremental helpful voting (`affectedKeys().hasOnly(['helpfulCount', 'updatedAt'])` and `incoming().helpfulCount == existing().helpfulCount + 1` with immutable `id`/`createdAt`/`rating`/`comment`) is permitted; no overwriting others' reviews or deleting them.
+
+## 4. Ibibanza Land Plots, Plot Inquiries & Paid Service Orders
+1. **`landPlots/{plotId}` PII Separation**: Public plot documents MUST contain only public land attributes (`title`, `district`, `sectorAddress`, `lat`, `lng`, `plotSizeSqm`, `priceRwf`, `zoningType`, `upiMasked`, `commissionPct`, `listingPackage`, `isPublic`) and NEVER store seller phone/email PII or raw full UPI. Only `viewsCount` / `inquiriesCount` incremental updates are allowed on existing plots.
+2. **`plotInquiries/{inquiryId}` Write-Only Lead Vault**: Stores buyer viewing leads, counter-offers (`buyer_offer`), district plot alerts (`buyer_alert`), escort bookings, and seller commission mandate contacts. Public `get` and `list` remain denied (`false`) so buyer/seller contact details and brokerage leads cannot be scraped.
+3. **`serviceOrders/{orderId}` Write-Only Checkout Intake**: Stores MoMo Pay 156833 payment proof / service package orders with strict allowlist keys, server `request.time` timestamps, and public reads denied.
+
+## 5. Imyanya Tickets (`ticketEvents`, `ticketPasses`, `ticketOrders`)
+1. **`ticketEvents/{eventId}` Public Event Catalog**: Publicly readable (`isPublic == true`) event schedule, venue coordinates, organizer display name, and bounded tier pricing (`tiers <= 6`). Updates strictly allow only monotonic `ticketsSold` increments.
+2. **`ticketPasses/{passId}` Zero-PII QR Gate Registry**: Stores ONLY the QR ticket code, event/tier summary, quantity, holder initials (no phone/email PII), and `checkedIn` status. Terminal state locking (`existing().checkedIn == false && incoming().checkedIn == true`) ensures each pass can only be redeemed once at an event gate.
+3. **`ticketOrders/{orderId}` Write-Only Attendee Checkout Ledger**: Stores full attendee name, WhatsApp/phone, email, and MoMo Pay `156833` Transaction ID with public `get` and `list` denied (`false`) to protect buyer PII.
+

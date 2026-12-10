@@ -6,7 +6,6 @@ import {
   Avatar,
   Box,
   Button,
-  Card,
   Container,
   Divider,
   IconButton,
@@ -31,7 +30,6 @@ import BuildOutlinedIcon from "@mui/icons-material/BuildOutlined";
 import ArticleOutlinedIcon from "@mui/icons-material/ArticleOutlined";
 import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
 import ConfirmationNumberOutlinedIcon from "@mui/icons-material/ConfirmationNumberOutlined";
-import LandscapeOutlinedIcon from "@mui/icons-material/LandscapeOutlined";
 import PaymentsOutlinedIcon from "@mui/icons-material/PaymentsOutlined";
 
 import {
@@ -64,6 +62,16 @@ const getPrimaryNavItems = (t) => ({
         `/${ROUTES.JOB_SEEKER.OPPORTUNITIES}`,
         "/opportunities-rwanda",
         "/jobs-by-",
+      ],
+    },
+    {
+      id: "ibibanza",
+      label: t("nav.ibibanzaNav") || "Imyanya y'ibibanza",
+      path: `/${ROUTES.JOB_SEEKER.IBIBANZA}`,
+      matchPrefixes: [
+        `/${ROUTES.JOB_SEEKER.IBIBANZA}`,
+        "/plots-for-sale",
+        "/land-for-sale-rwanda",
       ],
     },
     {
@@ -105,11 +113,11 @@ const getResourceItems = (t) => [
     icon: <BuildOutlinedIcon fontSize="small" color="primary" />,
   },
   {
-    id: "ibibanza",
-    label: t("nav.ibibanza"),
-    description: "Imyanya y'ibibanza · Satellite & plots map",
-    path: `/${ROUTES.JOB_SEEKER.IBIBANZA}`,
-    icon: <LandscapeOutlinedIcon fontSize="small" color="success" />,
+    id: "events",
+    label: t("nav.bookEvents"),
+    description: "Events, QR passes & tickets.imyanya.rw",
+    path: `/${ROUTES.JOB_SEEKER.TICKETS}`,
+    icon: <ConfirmationNumberOutlinedIcon fontSize="small" color="warning" />,
   },
   {
     id: "paid-services",
@@ -132,13 +140,6 @@ const getResourceItems = (t) => [
     path: `/${ROUTES.JOB_SEEKER.ABOUT_US_EN}`,
     icon: <InfoOutlinedIcon fontSize="small" color="action" />,
   },
-  {
-    id: "events",
-    label: t("nav.bookEvents"),
-    description: "Events, QR passes & tickets.imyanya.rw",
-    path: `/${ROUTES.JOB_SEEKER.TICKETS}`,
-    icon: <ConfirmationNumberOutlinedIcon fontSize="small" color="warning" />,
-  },
 ];
 
 const isPageActive = (page, pathname = "") => {
@@ -151,7 +152,6 @@ const isPageActive = (page, pathname = "") => {
 
 const RESOURCE_PREFIXES = [
   `/${ROUTES.JOB_SEEKER.CAREER_TOOLS}`,
-  `/${ROUTES.JOB_SEEKER.IBIBANZA}`,
   `/${ROUTES.JOB_SEEKER.PAID_SERVICES}`,
   `/${ROUTES.JOB_SEEKER.TICKETS}`,
   "/events",
@@ -161,7 +161,6 @@ const RESOURCE_PREFIXES = [
   `/${ROUTES.JOB_SEEKER.ABOUT_US_EN}`,
   `/${ROUTES.JOB_SEEKER.ABOUT_US}`,
   "/career-advice",
-  "/plots-for-sale",
   "/packages",
   "/about",
 ];
@@ -190,9 +189,9 @@ const Header = () => {
               path: `/${ROUTES.JOB_SEEKER.CAREER_TOOLS}`,
             },
             {
-              id: "ibibanza",
-              label: t("nav.ibibanza"),
-              path: `/${ROUTES.JOB_SEEKER.IBIBANZA}`,
+              id: "events",
+              label: t("nav.bookEvents"),
+              path: `/${ROUTES.JOB_SEEKER.TICKETS}`,
             },
             {
               id: "paid-services",
@@ -203,11 +202,6 @@ const Header = () => {
               id: "about",
               label: t("nav.aboutUs"),
               path: `/${ROUTES.JOB_SEEKER.ABOUT_US_EN}`,
-            },
-            {
-              id: "events",
-              label: t("nav.bookEvents"),
-              path: `/${ROUTES.JOB_SEEKER.TICKETS}`,
             },
           ]
         : primaryPages,
@@ -266,38 +260,70 @@ const Header = () => {
     nav(`/${ROUTES.AUTH.REGISTER}`);
   };
 
+  const userInitial = (currentUser?.fullName || currentUser?.email || "M")
+    .trim()
+    .charAt(0)
+    .toUpperCase();
+
   const authArea = isAuthenticated ? (
     <Box sx={{ flexGrow: 0, ml: 1 }}>
-      <Card
-        variant="outlined"
+      <Button
+        type="button"
         onClick={handleOpenUserMenu}
+        data-testid="header-user-menu-btn"
+        aria-label={`Account menu for ${currentUser?.fullName || "Imyanya Member"}`}
+        aria-haspopup="true"
+        aria-expanded={Boolean(anchorElUser)}
         sx={{
           p: 0.5,
+          pr: { xs: 0.5, sm: 1.25 },
+          minWidth: 0,
           borderRadius: 2,
-          backgroundColor: "transparent",
-          borderColor: "rgba(255,255,255,0.28)",
-          cursor: "pointer",
+          border: "1px solid rgba(255,255,255,0.3)",
+          bgcolor: "rgba(255,255,255,0.08)",
+          textTransform: "none",
+          color: "white",
+          "&:hover": {
+            bgcolor: "rgba(255,255,255,0.16)",
+            borderColor: "rgba(255,255,255,0.5)",
+          },
         }}
       >
-        <Stack direction="row" justifyContent="center" alignItems="center">
-          <Avatar alt="User Avatar" src={currentUser?.avatarUrl} sx={{ width: 30, height: 30 }} />
+        <Stack direction="row" justifyContent="center" alignItems="center" spacing={1}>
+          <Avatar
+            alt={currentUser?.fullName || "User Avatar"}
+            src={currentUser?.avatarUrl || undefined}
+            sx={{
+              width: 28,
+              height: 28,
+              fontSize: 13,
+              fontWeight: 800,
+              bgcolor: "#f59e0b",
+              color: "#111827",
+            }}
+          >
+            {userInitial}
+          </Avatar>
 
           <Typography
             variant="subtitle2"
             sx={{
-              px: 1,
               color: "white",
-              fontWeight: 600,
+              fontWeight: 700,
+              maxWidth: 140,
+              overflow: "hidden",
+              textOverflow: "ellipsis",
+              whiteSpace: "nowrap",
               display: {
                 xs: "none",
                 sm: "block",
               },
             }}
           >
-            {currentUser?.fullName}
+            {currentUser?.fullName || "Member"}
           </Typography>
         </Stack>
-      </Card>
+      </Button>
 
       <UserMenu
         anchorElUser={anchorElUser}
@@ -435,7 +461,7 @@ const Header = () => {
               sx={{
                 display: { xs: "none", md: "flex" },
                 alignItems: "center",
-                gap: { md: 1, lg: 2.25 },
+                gap: { md: 0.5, lg: 1.35 },
                 flexGrow: 1,
                 justifyContent: "center",
                 minWidth: 0,
@@ -451,16 +477,17 @@ const Header = () => {
                   >
                     <Button
                       color="inherit"
+                      data-testid={`nav-link-${page.id}`}
                       sx={{
                         position: "relative",
                         py: 1,
-                        px: { md: 1.25, lg: 1.5 },
+                        px: { md: 1, lg: 1.25 },
                         minWidth: 0,
                         whiteSpace: "nowrap",
                         textTransform: "none",
-                        fontSize: { md: "0.875rem", lg: "0.9375rem" },
+                        fontSize: { md: "0.84rem", lg: "0.91rem" },
                         fontWeight: active ? 700 : 500,
-                        color: active ? "#ffffff" : "rgba(255,255,255,0.84)",
+                        color: active ? "#ffffff" : "rgba(255,255,255,0.88)",
                         borderRadius: 1.5,
                         transition: "color 0.16s ease, background-color 0.16s ease",
                         "&:hover": {
@@ -477,7 +504,11 @@ const Header = () => {
                               height: 2.5,
                               borderRadius: 999,
                               bgcolor:
-                                page.id === "talent" ? "#38bdf8" : "#ffb74d",
+                                page.id === "ibibanza"
+                                  ? "#34d399"
+                                  : page.id === "talent"
+                                    ? "#38bdf8"
+                                    : "#ffb74d",
                             }
                           : undefined,
                       }}

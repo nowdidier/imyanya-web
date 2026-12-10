@@ -2,46 +2,21 @@ import React from "react";
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import * as yup from "yup";
-import { Box, Button, Divider, Stack, Typography } from "@mui/material";
-import LoginIcon from "@mui/icons-material/Login";
-import FacebookIcon from "@mui/icons-material/Facebook";
+import { Box, Button, Divider, Paper, Stack, Typography } from "@mui/material";
+import EmailOutlinedIcon from "@mui/icons-material/EmailOutlined";
 import GoogleIcon from "@mui/icons-material/Google";
-import { LoginSocialFacebook, LoginSocialGoogle } from "reactjs-social-login";
+import LoginIcon from "@mui/icons-material/Login";
+import VerifiedUserOutlinedIcon from "@mui/icons-material/VerifiedUserOutlined";
 
 import TextFieldCustom from "../../../../components/controls/TextFieldCustom";
 import PasswordTextFieldCustom from "../../../../components/controls/PasswordTextFieldCustom";
-import { AUTH_CONFIG } from "../../../../configs/constants";
-import { getSocialAuthConfigIssue } from "../../../../utils/authErrorMessage";
-import toastMessages from "../../../../utils/toastMessages";
-import { getSocialLoginRedirectUri } from "../../../../utils/socialLogin";
 
 const JobSeekerLoginForm = ({
   onLogin,
   onInvalid,
-  onFacebookLogin,
   onGoogleLogin,
-  onSocialReject,
+  loading = false,
 }) => {
-  const socialRedirectUri = getSocialLoginRedirectUri();
-
-  const facebookIssue = getSocialAuthConfigIssue("facebook", {
-    facebookAppId: AUTH_CONFIG.FACEBOOK_CLIENT_ID,
-  });
-  const googleIssue = getSocialAuthConfigIssue("google", {
-    googleClientId: AUTH_CONFIG.GOOGLE_CLIENT_ID,
-  });
-
-  const guardClick = (issue) => (event) => {
-    if (issue) {
-      event.stopPropagation();
-      if (onSocialReject) {
-        onSocialReject({ data: issue });
-      } else {
-        toastMessages.error(issue);
-      }
-    }
-  };
-
   const schema = yup.object().shape({
     email: yup
       .string()
@@ -59,127 +34,130 @@ const JobSeekerLoginForm = ({
   });
 
   return (
-    <Box
-      component="form"
-      onSubmit={handleSubmit(onLogin, onInvalid)}
-      sx={{ width: "100%" }}
-    >
-      <Stack spacing={2.25} sx={{ mb: 2.75 }}>
-        <TextFieldCustom
-          name="email"
-          control={control}
-          title="Email address"
-          placeholder="you@example.com"
-          showRequired={true}
-        />
-        <PasswordTextFieldCustom
-          name="password"
-          control={control}
-          title="Password"
-          placeholder="Enter your password"
-          showRequired={true}
-        />
-      </Stack>
-
-      <Button
-        fullWidth
-        disableElevation
-        variant="contained"
-        size="large"
-        type="submit"
-        startIcon={<LoginIcon />}
+    <Box sx={{ width: "100%" }}>
+      {/* Option 1: One-Click Google Sign-In Card */}
+      <Paper
+        variant="outlined"
         sx={{
-          textTransform: "none",
-          fontWeight: 700,
-          borderRadius: 2,
-          py: 1.2,
-          whiteSpace: "nowrap",
+          p: 1.75,
+          borderRadius: 2.5,
+          bgcolor: (theme) =>
+            theme.palette.mode === "dark"
+              ? "rgba(255,255,255,0.03)"
+              : "#f8fafc",
+          borderColor: "divider",
+          mb: 2.5,
         }}
       >
-        Sign in to account
-      </Button>
+        <Stack spacing={1.25}>
+          <Stack direction="row" spacing={1} alignItems="center" justifyContent="space-between">
+            <Typography variant="caption" fontWeight={800} color="text.secondary" sx={{ letterSpacing: "0.04em", textTransform: "uppercase" }}>
+              Express sign-in
+            </Typography>
+            <Stack direction="row" spacing={0.5} alignItems="center">
+              <VerifiedUserOutlinedIcon sx={{ fontSize: 14, color: "success.main" }} />
+              <Typography variant="caption" fontWeight={700} color="success.main">
+                1-Click Popup
+              </Typography>
+            </Stack>
+          </Stack>
+          <Button
+            fullWidth
+            type="button"
+            variant="outlined"
+            size="large"
+            disabled={loading}
+            startIcon={<GoogleIcon sx={{ color: "#DB4437" }} />}
+            onClick={() => onGoogleLogin?.()}
+            data-testid="google-signin-btn"
+            sx={{
+              textTransform: "none",
+              fontWeight: 800,
+              borderRadius: 2,
+              py: 1.15,
+              borderColor: "divider",
+              color: "text.primary",
+              bgcolor: "background.paper",
+              whiteSpace: "nowrap",
+              "&:hover": {
+                borderColor: "#441da0",
+                bgcolor: "background.paper",
+                boxShadow: "0 4px 14px -4px rgba(68, 29, 160, 0.2)",
+              },
+            }}
+          >
+            Continue with Google
+          </Button>
+        </Stack>
+      </Paper>
 
-      <Divider sx={{ my: 2.75 }}>
-        <Typography variant="caption" color="text.secondary" fontWeight={600}>
-          Or continue instantly with
+      <Divider sx={{ mb: 2.5 }}>
+        <Typography
+          variant="caption"
+          color="text.secondary"
+          fontWeight={700}
+          sx={{ px: 0.75, textTransform: "uppercase", letterSpacing: "0.06em" }}
+        >
+          Or sign in with email &amp; password
         </Typography>
       </Divider>
 
-      <Stack
-        direction={{ xs: "column", sm: "row" }}
-        spacing={1.5}
-        sx={{
-          width: "100%",
-          "& > *": { flex: 1 },
-        }}
+      {/* Option 2: Standard Website Email & Password */}
+      <Box
+        component="form"
+        onSubmit={handleSubmit(onLogin, onInvalid)}
+        noValidate
+        sx={{ width: "100%" }}
       >
-        <LoginSocialFacebook
-          appId={AUTH_CONFIG.FACEBOOK_CLIENT_ID}
-          scope="email,public_profile"
-          fieldsProfile={"id"}
-          isOnlyGetToken={true}
-          redirect_uri={socialRedirectUri}
-          ux_mode="popup"
-          onResolve={onFacebookLogin}
-          onReject={onSocialReject}
-        >
-          <Button
-            fullWidth
-            variant="outlined"
-            startIcon={<FacebookIcon sx={{ color: "#1877F2" }} />}
-            onClick={guardClick(facebookIssue)}
-            sx={{
-              textTransform: "none",
-              fontWeight: 700,
-              borderRadius: 2,
-              py: 1,
-              borderColor: "divider",
-              color: "text.primary",
-              bgcolor: "background.paper",
-              whiteSpace: "nowrap",
-              "&:hover": {
-                borderColor: "#1877F2",
-                bgcolor: "action.hover",
-              },
-            }}
-          >
-            Facebook
-          </Button>
-        </LoginSocialFacebook>
+        <Stack spacing={2} sx={{ mb: 2.5 }}>
+          <TextFieldCustom
+            name="email"
+            control={control}
+            title="Email address"
+            placeholder="you@example.com"
+            autoComplete="email"
+            icon={<EmailOutlinedIcon sx={{ fontSize: 18, color: "text.secondary" }} />}
+            showRequired={true}
+          />
+          <PasswordTextFieldCustom
+            name="password"
+            control={control}
+            title="Password"
+            placeholder="Enter your password"
+            autoComplete="current-password"
+            showRequired={true}
+          />
+        </Stack>
 
-        <LoginSocialGoogle
-          client_id={AUTH_CONFIG.GOOGLE_CLIENT_ID}
-          isOnlyGetToken={true}
-          typeResponse="accessToken"
-          scope="openid profile email"
-          onResolve={onGoogleLogin}
-          onReject={onSocialReject}
-          ux_mode="popup"
+        <Button
+          fullWidth
+          disableElevation
+          variant="contained"
+          size="large"
+          type="submit"
+          disabled={loading}
+          startIcon={<LoginIcon />}
+          data-testid="email-signin-submit-btn"
+          sx={{
+            textTransform: "none",
+            fontWeight: 800,
+            borderRadius: 2,
+            py: 1.25,
+            whiteSpace: "nowrap",
+            "&&": {
+              bgcolor: "#441da0",
+              color: "#ffffff",
+              backgroundImage: "none",
+            },
+            "&&:hover": {
+              bgcolor: "#361585",
+              backgroundImage: "none",
+            },
+          }}
         >
-          <Button
-            fullWidth
-            variant="outlined"
-            startIcon={<GoogleIcon sx={{ color: "#DB4437" }} />}
-            onClick={guardClick(googleIssue)}
-            sx={{
-              textTransform: "none",
-              fontWeight: 700,
-              borderRadius: 2,
-              py: 1,
-              borderColor: "divider",
-              color: "text.primary",
-              bgcolor: "background.paper",
-              whiteSpace: "nowrap",
-              "&:hover": {
-                borderColor: "#DB4437",
-                bgcolor: "action.hover",
-              },
-            }}
-          >
-            Google
-          </Button>
-        </LoginSocialGoogle>
-      </Stack>
+          Sign in &amp; access all features
+        </Button>
+      </Box>
     </Box>
   );
 };

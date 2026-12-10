@@ -12,6 +12,7 @@ import {
 
 import PageLoading from "../components/PageLoading";
 import routesConfig from "../configs/routesConfig";
+import { getSafeRedirectPath } from "../utils/funcUtils";
 
 // ==============================
 // PRIVATE ROUTE
@@ -27,9 +28,14 @@ const PrivateRoute = ({
     checkCondition &&
     !checkCondition(settings)
   ) {
+    let targetUrl = redirectUrl;
+    if (redirectUrl === "/" && typeof window !== "undefined") {
+      const paramRedirect = new URLSearchParams(window.location.search).get("redirect");
+      targetUrl = getSafeRedirectPath(paramRedirect, redirectUrl);
+    }
     return (
       <Navigate
-        to={redirectUrl}
+        to={targetUrl}
         replace
       />
     );

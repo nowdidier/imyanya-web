@@ -3,53 +3,45 @@ import { Link as RouterLink } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import * as yup from "yup";
-import { Box, Button, Divider, Link, Stack, Typography } from "@mui/material";
-import HowToRegIcon from "@mui/icons-material/HowToReg";
-import FacebookIcon from "@mui/icons-material/Facebook";
+import {
+  Box,
+  Button,
+  Divider,
+  Grid,
+  Link,
+  Paper,
+  Stack,
+  Typography,
+} from "@mui/material";
+import EmailOutlinedIcon from "@mui/icons-material/EmailOutlined";
 import GoogleIcon from "@mui/icons-material/Google";
-import { LoginSocialFacebook, LoginSocialGoogle } from "reactjs-social-login";
+import HowToRegIcon from "@mui/icons-material/HowToReg";
+import PersonOutlineIcon from "@mui/icons-material/PersonOutline";
+import PhoneOutlinedIcon from "@mui/icons-material/PhoneOutlined";
 
 import TextFieldCustom from "../../../../components/controls/TextFieldCustom";
 import PasswordTextFieldCustom from "../../../../components/controls/PasswordTextFieldCustom";
-import { AUTH_CONFIG, ROUTES } from "../../../../configs/constants";
-import { getSocialAuthConfigIssue } from "../../../../utils/authErrorMessage";
-import toastMessages from "../../../../utils/toastMessages";
-import { getSocialLoginRedirectUri } from "../../../../utils/socialLogin";
+import { ROUTES } from "../../../../configs/constants";
 
 const JobSeekerSignUpForm = ({
   onRegister,
-  onFacebookRegister,
   onGoogleRegister,
-  onSocialReject,
   serverErrors = {},
+  loading = false,
 }) => {
-  const socialRedirectUri = getSocialLoginRedirectUri();
-
-  const facebookIssue = getSocialAuthConfigIssue("facebook", {
-    facebookAppId: AUTH_CONFIG.FACEBOOK_CLIENT_ID,
-  });
-  const googleIssue = getSocialAuthConfigIssue("google", {
-    googleClientId: AUTH_CONFIG.GOOGLE_CLIENT_ID,
-  });
-
-  const guardClick = (issue) => (event) => {
-    if (issue) {
-      event.stopPropagation();
-      if (onSocialReject) {
-        onSocialReject({ data: issue });
-      } else {
-        toastMessages.error(issue);
-      }
-    }
-  };
-
   const schema = yup.object().shape({
-    fullName: yup.string().required("Full Name is required."),
+    fullName: yup.string().trim().required("Full Name is required."),
     email: yup
       .string()
+      .trim()
       .required("Email is required!")
       .email("Invalid email format")
       .max(100, "Email exceeds the maximum length."),
+    phone: yup
+      .string()
+      .trim()
+      .max(25, "Phone number is too long.")
+      .optional(),
     password: yup
       .string()
       .required("Password is required!")
@@ -57,7 +49,7 @@ const JobSeekerSignUpForm = ({
       .max(128, "Password exceeds the maximum length.")
       .matches(
         /^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[!@#$%^&*])(?=.{8,})/,
-        "Must contain one uppercase letter, one lowercase letter, one number, and one special character"
+        "Must contain one uppercase letter, one lowercase letter, one number, and one special character (!@#$%^&*)"
       ),
     confirmPassword: yup
       .string()
@@ -69,6 +61,7 @@ const JobSeekerSignUpForm = ({
     defaultValues: {
       fullName: "",
       email: "",
+      phone: "",
       password: "",
       confirmPassword: "",
     },
@@ -76,178 +69,186 @@ const JobSeekerSignUpForm = ({
   });
 
   React.useEffect(() => {
-    for (let err in serverErrors) {
-      setError(err, { type: 400, message: serverErrors[err]?.join(" ") });
+    for (const err in serverErrors) {
+      const msg = Array.isArray(serverErrors[err])
+        ? serverErrors[err].join(" ")
+        : String(serverErrors[err] || "");
+      if (msg) {
+        setError(err, { type: "server", message: msg });
+      }
     }
   }, [serverErrors, setError]);
 
   return (
-    <Box
-      component="form"
-      onSubmit={handleSubmit(onRegister)}
-      sx={{ width: "100%" }}
-    >
-      <Stack spacing={2.25} sx={{ mb: 2.5 }}>
-        <TextFieldCustom
-          name="fullName"
-          control={control}
-          title="Full Name"
-          placeholder="e.g. Ange Uwase"
-          showRequired={true}
-        />
-        <TextFieldCustom
-          name="email"
-          control={control}
-          title="Email address"
-          placeholder="you@example.com"
-          showRequired={true}
-        />
-        <Box>
-          <PasswordTextFieldCustom
-            name="password"
-            control={control}
-            title="Password"
-            placeholder="Minimum 8 characters"
-            showRequired={true}
-          />
-          <Typography
-            variant="caption"
-            color="text.secondary"
-            sx={{ display: "block", mt: 0.6 }}
-          >
-            Include 8+ characters, uppercase &amp; lowercase letters, a number, and a symbol (!@#$%^&amp;*).
-          </Typography>
-        </Box>
-        <PasswordTextFieldCustom
-          name="confirmPassword"
-          control={control}
-          title="Confirm Password"
-          placeholder="Re-enter your password"
-          showRequired={true}
-        />
-      </Stack>
-
-      <Button
-        fullWidth
-        disableElevation
-        variant="contained"
-        size="large"
-        type="submit"
-        endIcon={<HowToRegIcon />}
+    <Box sx={{ width: "100%" }}>
+      {/* Instant Google Sign Up */}
+      <Paper
+        variant="outlined"
         sx={{
-          textTransform: "none",
-          fontWeight: 700,
-          borderRadius: 2,
-          py: 1.2,
-          whiteSpace: "nowrap",
+          p: 1.5,
+          borderRadius: 2.5,
+          bgcolor: (theme) =>
+            theme.palette.mode === "dark"
+              ? "rgba(255,255,255,0.03)"
+              : "#f8fafc",
+          borderColor: "divider",
+          mb: 1.5,
         }}
       >
-        Create free account
-      </Button>
+        <Button
+          fullWidth
+          type="button"
+          variant="outlined"
+          size="large"
+          disabled={loading}
+          startIcon={<GoogleIcon sx={{ color: "#DB4437" }} />}
+          onClick={() => onGoogleRegister?.()}
+          data-testid="google-signup-btn"
+          sx={{
+            textTransform: "none",
+            fontWeight: 800,
+            borderRadius: 2,
+            py: 1.1,
+            borderColor: "divider",
+            color: "text.primary",
+            bgcolor: "background.paper",
+            whiteSpace: "nowrap",
+            "&:hover": {
+              borderColor: "#441da0",
+              bgcolor: "background.paper",
+            },
+          }}
+        >
+          Sign up in 1 click with Google
+        </Button>
+      </Paper>
 
-      <Divider sx={{ my: 2.75 }}>
-        <Typography variant="caption" color="text.secondary" fontWeight={600}>
-          Or sign up in one click with
+      <Divider sx={{ mb: 1.5 }}>
+        <Typography
+          variant="caption"
+          color="text.secondary"
+          fontWeight={700}
+          sx={{ px: 0.75, textTransform: "uppercase", letterSpacing: "0.06em" }}
+        >
+          Or register once with email
         </Typography>
       </Divider>
 
-      <Stack
-        direction={{ xs: "column", sm: "row" }}
-        spacing={1.5}
-        sx={{
-          width: "100%",
-          "& > *": { flex: 1 },
-        }}
+      <Box
+        component="form"
+        onSubmit={handleSubmit(onRegister)}
+        noValidate
+        sx={{ width: "100%" }}
       >
-        <LoginSocialFacebook
-          appId={AUTH_CONFIG.FACEBOOK_CLIENT_ID}
-          scope="email,public_profile"
-          fieldsProfile={"id"}
-          isOnlyGetToken={true}
-          redirect_uri={socialRedirectUri}
-          ux_mode="popup"
-          onResolve={onFacebookRegister}
-          onReject={(err) => {
-            if (onSocialReject) onSocialReject(err);
-            else console.error(err);
+        <Stack spacing={1.25} sx={{ mb: 1.75 }}>
+          <Grid container spacing={1.5}>
+            <Grid item xs={12} sm={6}>
+              <TextFieldCustom
+                name="fullName"
+                control={control}
+                title="Full Name"
+                placeholder="e.g. Ange Uwase"
+                autoComplete="name"
+                icon={<PersonOutlineIcon sx={{ fontSize: 18, color: "text.secondary" }} />}
+                showRequired={true}
+              />
+            </Grid>
+            <Grid item xs={12} sm={6}>
+              <TextFieldCustom
+                name="phone"
+                control={control}
+                title="Phone / WhatsApp (Optional)"
+                placeholder="078..."
+                autoComplete="tel"
+                icon={<PhoneOutlinedIcon sx={{ fontSize: 18, color: "text.secondary" }} />}
+                helperText="Pre-fills Ibibanza & Tickets"
+              />
+            </Grid>
+          </Grid>
+
+          <TextFieldCustom
+            name="email"
+            control={control}
+            title="Email address"
+            placeholder="you@example.com"
+            autoComplete="email"
+            icon={<EmailOutlinedIcon sx={{ fontSize: 18, color: "text.secondary" }} />}
+            showRequired={true}
+          />
+
+          <Box>
+            <PasswordTextFieldCustom
+              name="password"
+              control={control}
+              title="Password"
+              placeholder="Minimum 8 characters"
+              autoComplete="new-password"
+              showRequired={true}
+            />
+            <Typography
+              variant="caption"
+              color="text.secondary"
+              sx={{ display: "block", mt: 0.5 }}
+            >
+              Include 8+ characters, uppercase &amp; lowercase, a number, and a symbol (!@#$%^&amp;*).
+            </Typography>
+          </Box>
+
+          <PasswordTextFieldCustom
+            name="confirmPassword"
+            control={control}
+            title="Confirm Password"
+            placeholder="Re-enter your password"
+            autoComplete="new-password"
+            showRequired={true}
+          />
+        </Stack>
+
+        <Button
+          fullWidth
+          disableElevation
+          variant="contained"
+          size="large"
+          type="submit"
+          disabled={loading}
+          endIcon={<HowToRegIcon />}
+          data-testid="email-signup-submit-btn"
+          sx={{
+            textTransform: "none",
+            fontWeight: 800,
+            borderRadius: 2,
+            py: 1.25,
+            whiteSpace: "nowrap",
+            "&&": {
+              bgcolor: "#441da0",
+              color: "#ffffff",
+              backgroundImage: "none",
+            },
+            "&&:hover": {
+              bgcolor: "#361585",
+              backgroundImage: "none",
+            },
           }}
         >
-          <Button
-            fullWidth
-            variant="outlined"
-            startIcon={<FacebookIcon sx={{ color: "#1877F2" }} />}
-            onClick={guardClick(facebookIssue)}
-            sx={{
-              textTransform: "none",
-              fontWeight: 700,
-              borderRadius: 2,
-              py: 1,
-              borderColor: "divider",
-              color: "text.primary",
-              bgcolor: "background.paper",
-              whiteSpace: "nowrap",
-              "&:hover": {
-                borderColor: "#1877F2",
-                bgcolor: "action.hover",
-              },
-            }}
-          >
-            Facebook
-          </Button>
-        </LoginSocialFacebook>
+          Create single account &amp; unlock all options
+        </Button>
 
-        <LoginSocialGoogle
-          client_id={AUTH_CONFIG.GOOGLE_CLIENT_ID}
-          isOnlyGetToken={true}
-          typeResponse="accessToken"
-          scope="openid profile email"
-          onResolve={onGoogleRegister}
-          onReject={(err) => {
-            if (onSocialReject) onSocialReject(err);
-            else console.error(err);
-          }}
-          ux_mode="popup"
+        <Typography
+          variant="caption"
+          color="text.secondary"
+          sx={{ display: "block", textAlign: "center", mt: 1.5 }}
         >
-          <Button
-            fullWidth
-            variant="outlined"
-            startIcon={<GoogleIcon sx={{ color: "#DB4437" }} />}
-            onClick={guardClick(googleIssue)}
-            sx={{
-              textTransform: "none",
-              fontWeight: 700,
-              borderRadius: 2,
-              py: 1,
-              borderColor: "divider",
-              color: "text.primary",
-              bgcolor: "background.paper",
-              whiteSpace: "nowrap",
-              "&:hover": {
-                borderColor: "#DB4437",
-                bgcolor: "action.hover",
-              },
-            }}
+          Manpower worker without a CV or email?{" "}
+          <Link
+            component={RouterLink}
+            to={`/${ROUTES.JOB_SEEKER.TALENT}?register=manpower`}
+            underline="hover"
+            sx={{ fontWeight: 700, color: "primary.main" }}
           >
-            Google
-          </Button>
-        </LoginSocialGoogle>
-      </Stack>
-
-      <Typography
-        variant="caption"
-        color="text.secondary"
-        sx={{ display: "block", textAlign: "center", mt: 2.25 }}
-      >
-        Manpower worker without a CV or email?{" "}
-        <Link
-          component={RouterLink}
-          to={`/${ROUTES.JOB_SEEKER.TALENT}?register=manpower`}
-          underline="hover"
-          sx={{ fontWeight: 700, color: "primary.main" }}
-        >
-          Post a No-Degree profile directly on Give Directly →
-        </Link>
-      </Typography>
+            Post a No-Degree profile directly on Give Directly →
+          </Link>
+        </Typography>
+      </Box>
     </Box>
   );
 };

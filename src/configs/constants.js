@@ -415,6 +415,8 @@ const ROUTES = {
     EMAIL_VERIFICATION: "email-verification-required",
     LOGIN: "dang-nhap",
     REGISTER: "dang-ky",
+    EMPLOYER_LOGIN: "employer/login",
+    EMPLOYER_REGISTER: "employer/register",
     FORGOT_PASSWORD: "quen-mat-khau",
     RESET_PASSWORD: "cap-nhat-mat-khau/:token",
   },

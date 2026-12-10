@@ -4,28 +4,25 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Alert, AlertTitle, Grid, Typography } from '@mui/material';
 
 import { TabTitle } from '../../../utils/generalFunction';
-import getAuthErrorMessage, {
-  getSocialLoginErrorMessage,
-} from '../../../utils/authErrorMessage';
 import {
-  AUTH_PROVIDER,
   ROLES_NAME,
   ROUTES,
 } from '../../../configs/constants';
 import BackdropLoading from '../../../components/loading/BackdropLoading';
 import AuthShell from '../../../components/AuthShell';
 import { getRedirectParam, getSafeRedirectPath } from '../../../utils/funcUtils';
+import toastMessages from '../../../utils/toastMessages';
 
-import { updateVerifyEmail } from '../../../redux/authSlice';
-import { getUserInfo } from '../../../redux/userSlice';
+import { setAuthenticatedUser } from '../../../redux/userSlice';
 import JobSeekerLoginForm from '../../components/auths/JobSeekerLoginForm';
-
-import authService from '../../../services/authService';
-import tokenService from '../../../services/tokenService';
+import {
+  loginWebsiteAccount,
+  signInWithGooglePopup,
+} from '../../../services/imyanyaAuthService';
 import { syncSignedUpUserProfile } from '../../../services/publicProfilesService';
 
 const JobSeekerLogin = () => {
-  TabTitle('Sign in — Job Seeker | Imyanya');
+  TabTitle('Sign in — Unified Imyanya Account | Imyanya');
 
   const dispatch = useDispatch();
   const nav = useNavigate();
@@ -53,113 +50,47 @@ const JobSeekerLogin = () => {
     setErrorMessage(errorMsg);
   }, [searchParams]);
 
-  const handleLogin = (data) => {
-    const getAccesToken = async (email, password, roleName) => {
-      setIsFullScreenLoading(true);
-      setErrorMessage(null);
-
-      try {
-        const resData = await authService.getToken(email, password, roleName);
-        const {
-          access_token: accessToken,
-          refresh_token: refreshToken,
-          backend,
-        } = resData.data;
-
-        const isSaveTokenToCookie =
-          tokenService.saveAccessTokenAndRefreshTokenToCookie(
-            accessToken,
-            refreshToken,
-            backend
-          );
-        if (isSaveTokenToCookie) {
-          try {
-            const user = await dispatch(getUserInfo()).unwrap();
-            syncSignedUpUserProfile({ user });
-            nav(redirectPath);
-          } catch (error) {
-            setErrorMessage(getAuthErrorMessage(error));
-          }
-        } else {
-          setErrorMessage(
-            'Unable to save the login session in this browser. Please allow cookies and try again.'
-          );
-        }
-      } catch (error) {
-        setErrorMessage(getAuthErrorMessage(error));
-      } finally {
-        setIsFullScreenLoading(false);
-      }
-    };
-
-    const checkCreds = async (email, password, roleName) => {
-      setIsFullScreenLoading(true);
-      setErrorMessage(null);
-
-      try {
-        const resData = await authService.checkCreds(email, roleName);
-
-        const { exists, email: resEmail, email_verified } = resData.data;
-        if (exists === true && email_verified === false) {
-          dispatch(
-            updateVerifyEmail({
-              isAllowVerifyEmail: true,
-              email: email,
-              roleName: roleName,
-            })
-          );
-          nav(`/${ROUTES.AUTH.EMAIL_VERIFICATION}${redirectParam}`);
-
-          return;
-        } else if (exists === false) {
-          setErrorMessage('No job seeker account found with this email!');
-          return;
-        }
-
-        await getAccesToken(resEmail, password, roleName);
-      } catch (error) {
-        setErrorMessage(getAuthErrorMessage(error));
-      } finally {
-        setIsFullScreenLoading(false);
-      }
-    };
-
-    checkCreds(data.email, data.password, ROLES_NAME.JOB_SEEKER);
+  const completeLoginSession = (user) => {
+    dispatch(setAuthenticatedUser(user));
+    if (user?.roleName === ROLES_NAME.JOB_SEEKER) {
+      syncSignedUpUserProfile({ user });
+    }
+    toastMessages.success(`Welcome back, ${user.fullName || 'Member'}!`);
+    nav(redirectPath || '/');
   };
 
-  const handleSocialLogin = async (provider, token) => {
+  const handleLogin = async (data) => {
     setIsFullScreenLoading(true);
     setErrorMessage(null);
-
     try {
-      const resData = await authService.convertToken(provider, token);
-      const {
-        access_token: accessToken,
-        refresh_token: refreshToken,
-        backend,
-      } = resData.data;
-
-      const isSaveTokenToCookie =
-        tokenService.saveAccessTokenAndRefreshTokenToCookie(
-          accessToken,
-          refreshToken,
-          backend
-        );
-      if (isSaveTokenToCookie) {
-        try {
-          const user = await dispatch(getUserInfo()).unwrap();
-          syncSignedUpUserProfile({ user });
-          nav(redirectPath);
-        } catch (error) {
-          setErrorMessage(getAuthErrorMessage(error));
-        }
-      } else {
-        setErrorMessage(
-          'Unable to save the login session in this browser. Please allow cookies and try again.'
-        );
-      }
+      const user = await loginWebsiteAccount({
+        email: data.email,
+        password: data.password,
+        roleName: ROLES_NAME.JOB_SEEKER,
+      });
+      completeLoginSession(user);
     } catch (error) {
-      setErrorMessage(getAuthErrorMessage(error));
+      setErrorMessage(
+        error?.message ||
+          'Unable to sign in. Please check your email and password.'
+      );
+    } finally {
+      setIsFullScreenLoading(false);
+    }
+  };
+
+  const handleGoogleLogin = async () => {
+    setIsFullScreenLoading(true);
+    setErrorMessage(null);
+    try {
+      const user = await signInWithGooglePopup({
+        roleName: ROLES_NAME.JOB_SEEKER,
+      });
+      completeLoginSession(user);
+    } catch (error) {
+      setErrorMessage(
+        error?.message || 'Google sign-in could not be completed. Please try again.'
+      );
     } finally {
       setIsFullScreenLoading(false);
     }
@@ -169,39 +100,13 @@ const JobSeekerLogin = () => {
     setErrorMessage('Please enter your email and password, then try again.');
   };
 
-  const handleFacebookLogin = (result) => {
-    const accessToken = result.data?.accessToken;
-    if (accessToken) {
-      handleSocialLogin(AUTH_PROVIDER.FACEBOOK, accessToken);
-    } else {
-      setErrorMessage(
-        'Facebook did not return an access token. Please try again.'
-      );
-    }
-  };
-
-  const handleGoogleLogin = (result) => {
-    const accessToken = result.data?.access_token;
-    if (accessToken) {
-      handleSocialLogin(AUTH_PROVIDER.GOOGLE, accessToken);
-    } else {
-      setErrorMessage(
-        'Google did not return an access token. Please try again.'
-      );
-    }
-  };
-
-  const handleSocialReject = (error) => {
-    setErrorMessage(getSocialLoginErrorMessage(error));
-  };
-
   return (
     <>
       <AuthShell
         role="jobSeeker"
         mode="login"
-        title="Welcome back"
-        subtitle="Sign in to manage your saved jobs, alerts, and CV profile."
+        title="Welcome back to Imyanya"
+        subtitle="Sign in once with your website account to unlock Jobs, Imyanya y'ibibanza, Tickets, CV tools, and Paid Services."
         querySuffix={redirectParam}
         footer={
           <Grid
@@ -252,7 +157,7 @@ const JobSeekerLogin = () => {
         }
       >
         {errorMessage && (
-          <Alert severity="error" sx={{ mb: 2.5, borderRadius: 2 }}>
+          <Alert severity="error" data-testid="login-error-alert" sx={{ mb: 2.5, borderRadius: 2 }}>
             <AlertTitle>Sign-in issue</AlertTitle>
             {errorMessage}
           </Alert>
@@ -268,9 +173,8 @@ const JobSeekerLogin = () => {
         <JobSeekerLoginForm
           onLogin={handleLogin}
           onInvalid={handleInvalidLogin}
-          onFacebookLogin={handleFacebookLogin}
           onGoogleLogin={handleGoogleLogin}
-          onSocialReject={handleSocialReject}
+          loading={isFullScreenLoading}
         />
       </AuthShell>
       {isFullScreenLoading && <BackdropLoading />}

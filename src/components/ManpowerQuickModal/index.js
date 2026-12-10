@@ -48,7 +48,7 @@ const DEFAULT_PRESET = MANPOWER_ROLE_PRESETS[0];
 const buildInitialForm = (currentUser = null) => ({
   presetId: DEFAULT_PRESET.id,
   fullName: currentUser?.fullName || "",
-  whatsappPhone: "",
+  whatsappPhone: currentUser?.phone || "",
   email: currentUser?.email || "",
   headline: DEFAULT_PRESET.headline,
   category: DEFAULT_PRESET.category,
@@ -76,6 +76,7 @@ const ManpowerQuickModal = ({
       setForm((prev) => ({
         ...prev,
         fullName: prev.fullName || currentUser?.fullName || "",
+        whatsappPhone: prev.whatsappPhone || currentUser?.phone || "",
         email: prev.email || currentUser?.email || "",
       }));
     }

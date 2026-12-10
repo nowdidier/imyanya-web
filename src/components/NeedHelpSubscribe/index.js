@@ -32,6 +32,10 @@ import {
 import MomoPayQrCard from "../HelpToApply/MomoPayQrCard";
 import { useOptionalHelpToApply } from "../HelpToApply";
 import {
+  UnifiedAccountGateDialog,
+  useUnifiedAccountGate,
+} from "../UnifiedAccountGate";
+import {
   PAY_FIRST_HIGHLIGHTS,
   buildApplicantMessage,
   buildInboxEmailMailtoUrl,
@@ -58,6 +62,7 @@ const NeedHelpSubscribe = ({
 }) => {
   const helpContext = useOptionalHelpToApply();
   const openHelpModal = helpContext?.openHelp || null;
+  const { prefill, requireAccount, gateDialogProps } = useUnifiedAccountGate();
 
   const [serviceId, setServiceId] = React.useState(SERVICE_OPTIONS[0].id);
   const [abroadMode, setAbroadMode] = React.useState(false);
@@ -74,6 +79,16 @@ const NeedHelpSubscribe = ({
   const [isSubmitting, setIsSubmitting] = React.useState(false);
   const [resultInfo, setResultInfo] = React.useState(null);
   const fileInputRef = React.useRef(null);
+
+  React.useEffect(() => {
+    if (prefill?.isSignedIn) {
+      setForm((prev) => ({
+        ...prev,
+        name: prev.name || prefill.fullName || "",
+        contact: prev.contact || prefill.phone || prefill.email || "",
+      }));
+    }
+  }, [prefill]);
 
   const selectedService =
     SERVICE_OPTIONS.find((item) => item.id === serviceId) || SERVICE_OPTIONS[0];
@@ -97,16 +112,27 @@ const NeedHelpSubscribe = ({
     setErrors((prev) => ({ ...prev, proof: undefined }));
   };
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    const contactStr = String(form.contact || "").trim();
+  const executePaidHelpSubmit = async (authenticatedUser = null) => {
+    const fallbackName = authenticatedUser?.fullName || prefill?.fullName || "";
+    const fallbackContact =
+      authenticatedUser?.phone ||
+      authenticatedUser?.email ||
+      prefill?.phone ||
+      prefill?.email ||
+      "";
+    const resolvedName = String(form.name || fallbackName).trim();
+    const contactStr = String(form.contact || fallbackContact).trim();
     const isEmail = contactStr.includes("@");
     const needStr = String(form.need || "").trim();
+
+    if (resolvedName !== form.name || contactStr !== form.contact) {
+      setForm((prev) => ({ ...prev, name: resolvedName, contact: contactStr }));
+    }
 
     const validation = validatePaymentProofSubmission({
       isQuoteOnly: false,
       paymentMethod,
-      fullName: form.name,
+      fullName: resolvedName,
       payerPhone: isEmail ? "" : contactStr,
       payerEmail: isEmail ? contactStr : "",
       txId: form.txId,
@@ -214,6 +240,11 @@ const NeedHelpSubscribe = ({
         `Order ${orderRef} saved — click Send Proof on WhatsApp or Open Email below to deliver receipt.`
       );
     }
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    requireAccount("submit your paid help request", executePaidHelpSubmit);
   };
 
   const prefilledWhatsappUrl = buildWhatsAppUrl(
@@ -629,6 +660,8 @@ const NeedHelpSubscribe = ({
           )}
         </Stack>
       </CardContent>
+
+      <UnifiedAccountGateDialog {...gateDialogProps} />
     </Card>
   );
 };

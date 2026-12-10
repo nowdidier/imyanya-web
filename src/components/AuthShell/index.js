@@ -9,39 +9,57 @@ import {
   Typography,
   useTheme,
 } from '@mui/material';
-import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
+import BusinessCenterOutlinedIcon from '@mui/icons-material/BusinessCenterOutlined';
+import ConfirmationNumberOutlinedIcon from '@mui/icons-material/ConfirmationNumberOutlined';
+import LandscapeOutlinedIcon from '@mui/icons-material/LandscapeOutlined';
+import PersonOutlineIcon from '@mui/icons-material/PersonOutline';
 import QrCode2Icon from '@mui/icons-material/QrCode2';
+import WorkOutlineIcon from '@mui/icons-material/WorkOutline';
 
 import { HELP_TO_APPLY_CONFIG, ROUTES } from '../../configs/constants';
 import { useOptionalHelpToApply } from '../HelpToApply';
 
+const UNIFIED_ACCESS_PILLARS = [
+  {
+    code: '01',
+    name: "Imyanya y'akazi",
+    detail: 'Apply to Rwanda jobs, scholarships & Give Directly',
+    icon: WorkOutlineIcon,
+    accent: '#93c5fd',
+  },
+  {
+    code: '02',
+    name: "Imyanya y'ibibanza",
+    detail: 'Pin plots, request viewings & submit land offers',
+    icon: LandscapeOutlinedIcon,
+    accent: '#6ee7b7',
+  },
+  {
+    code: '03',
+    name: 'Imyanya Tickets',
+    detail: 'Book events, manage QR passes & host shows',
+    icon: ConfirmationNumberOutlinedIcon,
+    accent: '#fcd34d',
+  },
+];
+
 const PORTAL_CONTENT = {
   jobSeeker: {
-    eyebrow: 'CANDIDATE PORTAL · IMYANYA.RW',
-    headline: 'Your next career step in Rwanda starts here.',
+    eyebrow: 'SINGLE IMYANYA PASSPORT · EVERY SITE OPTION',
+    headline: 'One account unlocks jobs, Ibibanza plots & events.',
     summary:
-      'Sign in or create a free account to track vacancies, auto-fill our CV yo mu Rwanda builder, and apply directly to verified employers.',
-    highlights: [
-      'One-click profile sync into free Word (.docx) & PDF CV builders',
-      'Track applications, saved jobs, and verified RPPA company listings',
-      'Fast sign-in with email, Google, or Facebook',
-    ],
-    quickLinkLabel: 'Explore Free Career Tools & CV Builder',
-    quickLinkTo: `/${ROUTES.JOB_SEEKER.CAREER_TOOLS}`,
+      'Sign up once with your Imyanya details to unlock every single service — no separate logins for plots, tickets, CV tools, or job applications.',
+    quickLinkLabel: "Explore Imyanya y'ibibanza & Career Tools",
+    quickLinkTo: `/${ROUTES.JOB_SEEKER.IBIBANZA}`,
   },
   employer: {
-    eyebrow: 'EMPLOYER PORTAL · EMPLOYERS.IMYANYA.RW',
-    headline: 'Hire skilled talent across Kigali and all 30 districts.',
+    eyebrow: 'EMPLOYER & PARTNER PORTAL · IMYANYA',
+    headline: 'Recruit, promote land plots & host ticketed events.',
     summary:
-      'Manage job postings, review candidate CVs, and build a verified company presence on Imyanya.',
-    highlights: [
-      'Publish vacancies to active candidates across Rwanda',
-      'Pin your office on the map for local applicants',
-      'Dedicated candidate pipeline & shortlist tools',
-    ],
-    quickLinkLabel: 'See Hiring & Shortlist Services',
-    quickLinkTo: `/${ROUTES.EMPLOYER.SERVICE}`,
+      'One verified partner account handles job vacancies, Ibibanza commission mandates, event ticket hosting, and MoMo-backed shortlisting.',
+    quickLinkLabel: 'View Paid Service & Commission Packages',
+    quickLinkTo: `/${ROUTES.JOB_SEEKER.PAID_SERVICES}`,
   },
 };
 
@@ -63,15 +81,22 @@ const AuthShell = ({
   const openHelp = helpContext?.openHelp;
   const portal = PORTAL_CONTENT[role] || PORTAL_CONTENT.jobSeeker;
 
-  const loginTo = `/${ROUTES.AUTH.LOGIN}${querySuffix || location.search || ''}`;
-  const registerTo = `/${ROUTES.AUTH.REGISTER}${querySuffix || location.search || ''}`;
+  const activeSearch = querySuffix || location.search || '';
+  const loginTo =
+    role === 'employer'
+      ? `/${ROUTES.AUTH.EMPLOYER_LOGIN}${activeSearch}`
+      : `/${ROUTES.AUTH.LOGIN}${activeSearch}`;
+  const registerTo =
+    role === 'employer'
+      ? `/${ROUTES.AUTH.EMPLOYER_REGISTER}${activeSearch}`
+      : `/${ROUTES.AUTH.REGISTER}${activeSearch}`;
 
   return (
     <Box
       sx={{
-        py: { xs: 2.5, sm: 4, md: 6 },
+        py: { xs: 2, sm: 2.5, md: 3 },
         px: { xs: 0, sm: 2 },
-        minHeight: 'calc(100vh - 140px)',
+        minHeight: 'calc(100vh - 120px)',
         display: 'flex',
         alignItems: 'center',
       }}
@@ -86,33 +111,38 @@ const AuthShell = ({
             },
             border: '1px solid',
             borderColor: 'divider',
-            borderRadius: { xs: 2, md: 3 },
+            borderRadius: { xs: 2.5, md: 3 },
             overflow: 'hidden',
             bgcolor: 'background.paper',
+            boxShadow: isDark
+              ? '0 24px 60px -24px rgba(0,0,0,0.75)'
+              : '0 24px 60px -28px rgba(15, 23, 42, 0.18)',
           }}
         >
-          {/* Left editorial column */}
+          {/* Left Unified Visual Access Showcase */}
           <Box
             sx={{
               order: { xs: 2, md: 1 },
-              p: { xs: 3, sm: 4, md: 4.5 },
-              bgcolor: isDark ? '#090d16' : '#0f172a',
+              p: { xs: 2.5, sm: 3.5, md: 3.75 },
+              bgcolor: '#0b1120',
+              backgroundImage:
+                'linear-gradient(160deg, #0b1120 0%, #17113b 62%, #0f172a 100%)',
               color: '#f8fafc',
               display: 'flex',
               flexDirection: 'column',
               justifyContent: 'space-between',
-              borderRight: { md: '1px solid rgba(148, 163, 184, 0.2)' },
-              borderTop: { xs: '1px solid rgba(148, 163, 184, 0.2)', md: 'none' },
+              borderRight: { md: '1px solid rgba(148, 163, 184, 0.22)' },
+              borderTop: { xs: '1px solid rgba(148, 163, 184, 0.22)', md: 'none' },
             }}
           >
-            <Stack spacing={3}>
+            <Stack spacing={2.1}>
               <Typography
                 variant="caption"
-                className="font-mono-label"
                 sx={{
-                  color: '#93c5fd',
+                  fontFamily: "'JetBrains Mono', monospace",
+                  color: '#fbbf24',
                   fontWeight: 700,
-                  letterSpacing: '0.09em',
+                  letterSpacing: '0.1em',
                   display: 'block',
                 }}
               >
@@ -126,10 +156,11 @@ const AuthShell = ({
                   sx={{
                     fontFamily: '"Bricolage Grotesque", sans-serif',
                     fontWeight: 800,
-                    lineHeight: 1.18,
-                    letterSpacing: '-0.02em',
+                    lineHeight: 1.14,
+                    letterSpacing: '-0.025em',
                     color: '#ffffff',
-                    mb: 1.5,
+                    mb: 1.25,
+                    textWrap: 'balance',
                   }}
                 >
                   {portal.headline}
@@ -142,36 +173,71 @@ const AuthShell = ({
                 </Typography>
               </Box>
 
-              <Stack spacing={1.5} sx={{ pt: 1 }}>
-                {portal.highlights.map((item) => (
-                  <Stack
-                    key={item}
-                    direction="row"
-                    spacing={1.25}
-                    alignItems="flex-start"
-                  >
-                    <CheckCircleOutlineIcon
-                      sx={{ fontSize: 18, color: '#34d399', mt: 0.2, flexShrink: 0 }}
-                    />
-                    <Typography
-                      variant="body2"
-                      sx={{ color: '#e2e8f0', lineHeight: 1.55 }}
+              {/* Hairline 3-Service Unified Passport Matrix */}
+              <Box
+                sx={{
+                  border: '1px solid rgba(148, 163, 184, 0.24)',
+                  borderRadius: 2,
+                  overflow: 'hidden',
+                  bgcolor: 'rgba(15, 23, 42, 0.55)',
+                }}
+              >
+                {UNIFIED_ACCESS_PILLARS.map((item, idx) => {
+                  const IconComp = item.icon;
+                  return (
+                    <Stack
+                      key={item.code}
+                      direction="row"
+                      spacing={1.5}
+                      alignItems="center"
+                      sx={{
+                        px: 1.75,
+                        py: 1.35,
+                        borderTop:
+                          idx > 0 ? '1px solid rgba(148, 163, 184, 0.18)' : 'none',
+                      }}
                     >
-                      {item}
-                    </Typography>
-                  </Stack>
-                ))}
-              </Stack>
+                      <Typography
+                        sx={{
+                          fontFamily: "'JetBrains Mono', monospace",
+                          fontSize: 12,
+                          fontWeight: 700,
+                          color: item.accent,
+                          flexShrink: 0,
+                        }}
+                      >
+                        {item.code}
+                      </Typography>
+                      <Box sx={{ flex: 1, minWidth: 0 }}>
+                        <Typography
+                          variant="subtitle2"
+                          fontWeight={800}
+                          sx={{ color: '#ffffff', lineHeight: 1.2 }}
+                        >
+                          {item.name}
+                        </Typography>
+                        <Typography
+                          variant="caption"
+                          sx={{ color: '#cbd5e1', display: 'block', lineHeight: 1.4 }}
+                        >
+                          {item.detail}
+                        </Typography>
+                      </Box>
+                      <IconComp sx={{ fontSize: 19, color: item.accent, flexShrink: 0 }} />
+                    </Stack>
+                  );
+                })}
+              </Box>
             </Stack>
 
-            <Stack spacing={2} sx={{ mt: { xs: 3.5, md: 5 } }}>
+            <Stack spacing={1.5} sx={{ mt: { xs: 2.5, md: 3 } }}>
               {openHelp && (
                 <Box
                   sx={{
                     p: 1.75,
                     borderRadius: 2,
-                    border: '1px solid rgba(251, 191, 36, 0.45)',
-                    bgcolor: 'rgba(245, 158, 11, 0.1)',
+                    border: '1px solid rgba(251, 191, 36, 0.4)',
+                    bgcolor: 'rgba(245, 158, 11, 0.08)',
                   }}
                 >
                   <Stack direction="row" spacing={1} alignItems="center" sx={{ mb: 0.5 }}>
@@ -181,16 +247,15 @@ const AuthShell = ({
                       fontWeight={800}
                       sx={{ color: '#fde68a', letterSpacing: '0.02em' }}
                     >
-                      NEED HANDS-ON APPLICATION OR CV HELP?
+                      PAID HANDS-ON DESK · MOMO 156833
                     </Typography>
                   </Stack>
                   <Typography
                     variant="caption"
                     sx={{ color: '#cbd5e1', display: 'block', lineHeight: 1.5, mb: 1 }}
                   >
-                    Paid service starting at 1,000 RWF via MTN MoMo Pay{' '}
-                    {HELP_TO_APPLY_CONFIG.MOMO_MERCHANT_ID}. Pay first to unlock
-                    same-day handling.
+                    Want Imyanya staff to apply or handle hiring/plots? Pay upfront via Merchant ID{' '}
+                    {HELP_TO_APPLY_CONFIG.MOMO_MERCHANT_ID}. Unpaid inbox requests receive zero reply.
                   </Typography>
                   <Button
                     type="button"
@@ -213,7 +278,7 @@ const AuthShell = ({
                       whiteSpace: 'nowrap',
                     }}
                   >
-                    Pay via MoMo 156833 &amp; Request Help
+                    Open MoMo 156833 Payment Desk
                   </Button>
                 </Box>
               )}
@@ -241,17 +306,103 @@ const AuthShell = ({
             </Stack>
           </Box>
 
-          {/* Right auth form workspace */}
+          {/* Right Form & Portal Controls */}
           <Box
             sx={{
               order: { xs: 1, md: 2 },
-              p: { xs: 2.5, sm: 4, md: 5 },
+              p: { xs: 2.25, sm: 3.25, md: 3.75 },
               display: 'flex',
               flexDirection: 'column',
               justifyContent: 'center',
               minWidth: 0,
             }}
           >
+            {/* Portal Role Switcher (Candidate vs Employer/Partner) */}
+            <Stack
+              direction="row"
+              spacing={1}
+              justifyContent="space-between"
+              alignItems="center"
+              sx={{
+                mb: 2,
+                pb: 1.5,
+                borderBottom: '1px solid',
+                borderColor: 'divider',
+                flexWrap: 'wrap',
+                rowGap: 1,
+              }}
+            >
+              <Typography
+                variant="caption"
+                color="text.secondary"
+                sx={{
+                  fontFamily: "'JetBrains Mono', monospace",
+                  fontWeight: 700,
+                  textTransform: 'uppercase',
+                  letterSpacing: '0.06em',
+                }}
+              >
+                Account type
+              </Typography>
+              <Box
+                sx={{
+                  display: 'flex',
+                  flexWrap: 'wrap',
+                  gap: 0.75,
+                  width: { xs: '100%', sm: 'auto' },
+                }}
+              >
+                <Button
+                  component={RouterLink}
+                  to={
+                    mode === 'signup'
+                      ? `/${ROUTES.AUTH.REGISTER}${activeSearch}`
+                      : `/${ROUTES.AUTH.LOGIN}${activeSearch}`
+                  }
+                  size="small"
+                  variant={role === 'jobSeeker' ? 'outlined' : 'text'}
+                  color={role === 'jobSeeker' ? 'primary' : 'inherit'}
+                  startIcon={<PersonOutlineIcon sx={{ fontSize: 15 }} />}
+                  data-testid="portal-switch-personal"
+                  sx={{
+                    textTransform: 'none',
+                    fontWeight: 700,
+                    fontSize: { xs: 11.75, sm: 12.5 },
+                    borderRadius: 1.5,
+                    whiteSpace: 'nowrap',
+                    px: { xs: 1, sm: 1.25 },
+                    flex: { xs: '1 1 auto', sm: '0 0 auto' },
+                  }}
+                >
+                  Explorer &amp; Candidate
+                </Button>
+                <Button
+                  component={RouterLink}
+                  to={
+                    mode === 'signup'
+                      ? `/${ROUTES.AUTH.EMPLOYER_REGISTER}${activeSearch}`
+                      : `/${ROUTES.AUTH.EMPLOYER_LOGIN}${activeSearch}`
+                  }
+                  size="small"
+                  variant={role === 'employer' ? 'outlined' : 'text'}
+                  color={role === 'employer' ? 'primary' : 'inherit'}
+                  startIcon={<BusinessCenterOutlinedIcon sx={{ fontSize: 15 }} />}
+                  data-testid="portal-switch-employer"
+                  sx={{
+                    textTransform: 'none',
+                    fontWeight: 700,
+                    fontSize: { xs: 11.75, sm: 12.5 },
+                    borderRadius: 1.5,
+                    whiteSpace: 'nowrap',
+                    px: { xs: 1, sm: 1.25 },
+                    flex: { xs: '1 1 auto', sm: '0 0 auto' },
+                  }}
+                >
+                  Employer &amp; Partner
+                </Button>
+              </Box>
+            </Stack>
+
             {showModeTabs && (
               <Box
                 sx={{
@@ -259,7 +410,7 @@ const AuthShell = ({
                   gridTemplateColumns: '1fr 1fr',
                   gap: 0.75,
                   p: 0.5,
-                  mb: 3,
+                  mb: 2,
                   borderRadius: 2,
                   border: '1px solid',
                   borderColor: 'divider',
@@ -273,11 +424,14 @@ const AuthShell = ({
                   disableElevation
                   variant={mode === 'login' ? 'contained' : 'text'}
                   color={mode === 'login' ? 'primary' : 'inherit'}
+                  data-testid="auth-mode-tab-login"
                   sx={{
                     textTransform: 'none',
                     fontWeight: 700,
+                    fontSize: { xs: '0.8125rem', sm: '0.875rem' },
                     borderRadius: 1.5,
                     py: 0.9,
+                    px: { xs: 1, sm: 1.5 },
                     whiteSpace: 'nowrap',
                     ...(mode !== 'login' && {
                       color: 'text.secondary',
@@ -293,23 +447,26 @@ const AuthShell = ({
                   disableElevation
                   variant={mode === 'signup' ? 'contained' : 'text'}
                   color={mode === 'signup' ? 'primary' : 'inherit'}
+                  data-testid="auth-mode-tab-signup"
                   sx={{
                     textTransform: 'none',
                     fontWeight: 700,
+                    fontSize: { xs: '0.8125rem', sm: '0.875rem' },
                     borderRadius: 1.5,
                     py: 0.9,
+                    px: { xs: 1, sm: 1.5 },
                     whiteSpace: 'nowrap',
                     ...(mode !== 'signup' && {
                       color: 'text.secondary',
                     }),
                   }}
                 >
-                  Create account
+                  Create free account
                 </Button>
               </Box>
             )}
 
-            <Box sx={{ mb: 3 }}>
+            <Box sx={{ mb: 1.75 }}>
               <Typography
                 variant="h4"
                 component="h1"
@@ -318,7 +475,7 @@ const AuthShell = ({
                   fontWeight: 800,
                   letterSpacing: '-0.02em',
                   color: 'text.primary',
-                  mb: 0.75,
+                  mb: 0.65,
                 }}
               >
                 {title}

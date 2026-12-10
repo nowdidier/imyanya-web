@@ -32,7 +32,7 @@ import {
 import { submitPlotBuyerInquiry } from "../../services/ibibanzaService";
 import MomoPayQrCard from "../HelpToApply/MomoPayQrCard";
 
-const BuyerPlotInquiryModal = ({ plot, open, onClose, onSubmitted }) => {
+const BuyerPlotInquiryModal = ({ plot, open, onClose, onSubmitted, prefill = null }) => {
   const [visitOption, setVisitOption] = React.useState(
     "Site Viewing + Commission Intro"
   );
@@ -46,6 +46,14 @@ const BuyerPlotInquiryModal = ({ plot, open, onClose, onSubmitted }) => {
   const [errors, setErrors] = React.useState({});
   const [submitting, setSubmitting] = React.useState(false);
   const [confirmedRef, setConfirmedRef] = React.useState("");
+
+  React.useEffect(() => {
+    if (open && prefill) {
+      setBuyerName((prev) => prev || prefill.fullName || "");
+      setBuyerPhone((prev) => prev || prefill.phone || "");
+      setBuyerEmail((prev) => prev || prefill.email || "");
+    }
+  }, [open, prefill]);
 
   const isEscortPaid = visitOption === "Buyer UPI Escort & Inspection (15,000 RWF)";
   const isCounterOffer = visitOption === "Submit Protected Counter-Offer";

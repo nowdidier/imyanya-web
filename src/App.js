@@ -41,6 +41,7 @@ import { captureInboundReferral } from "./utils/referral";
 import { syncSignedUpUserProfile } from "./services/publicProfilesService";
 import { startOpportunitiesAutoPipeline } from "./services/opportunitiesAggregatorService";
 import jobSeekerProfileService from "./services/jobSeekerProfileService";
+import tokenService from "./services/tokenService";
 
 import { CV_TYPES, ROLES_NAME, ROUTES, isEmployerHost } from "./configs/constants";
 
@@ -108,6 +109,15 @@ function AppShell() {
     location.pathname.startsWith(`/${ROUTES.JOB_SEEKER.CHAT}`) ||
     location.pathname.startsWith(`/${ROUTES.EMPLOYER.CHAT}`);
 
+  const isAuthRoute = [
+    `/${ROUTES.AUTH.LOGIN}`,
+    `/${ROUTES.AUTH.REGISTER}`,
+    `/${ROUTES.AUTH.EMPLOYER_LOGIN}`,
+    `/${ROUTES.AUTH.EMPLOYER_REGISTER}`,
+    `/${ROUTES.AUTH.FORGOT_PASSWORD}`,
+    `/${ROUTES.AUTH.RESET_PASSWORD}`,
+  ].some((prefix) => location.pathname.startsWith(prefix));
+
   const settings = {
     isAuthenticated,
     isJobSeekerRole: currentUser?.roleName === ROLES_NAME.JOB_SEEKER,
@@ -148,12 +158,18 @@ function AppShell() {
 
     const initializeApp = async () => {
       try {
-        const loadedConfig = await dispatch(getAllConfig()).unwrap();
+        const [configResult, userResult] = await Promise.allSettled([
+          dispatch(getAllConfig()).unwrap(),
+          dispatch(getUserInfo()).unwrap(),
+        ]);
 
-        try {
-          const user = await dispatch(getUserInfo()).unwrap();
-          if (user?.roleName === ROLES_NAME.JOB_SEEKER) {
-            syncSignedUpUserProfile({ user, allConfig: loadedConfig });
+        const loadedConfig =
+          configResult.status === "fulfilled" ? configResult.value : null;
+        const user = userResult.status === "fulfilled" ? userResult.value : null;
+
+        if (user?.roleName === ROLES_NAME.JOB_SEEKER) {
+          syncSignedUpUserProfile({ user, allConfig: loadedConfig });
+          if (tokenService.getAccessTokenFromCookie()) {
             Promise.allSettled([
               jobSeekerProfileService.getProfile(),
               user.jobSeekerProfileId
@@ -170,8 +186,6 @@ function AppShell() {
               });
             });
           }
-        } catch (authError) {
-          console.warn("User not authenticated", authError);
         }
       } catch (err) {
         console.error("Initialization failed:", err);
@@ -226,17 +240,22 @@ function AppShell() {
 
             <AppRoutes settings={settings} />
 
-            <ToastContainer autoClose={1300} theme={isDark ? "dark" : "light"} />
+            <ToastContainer
+              autoClose={1300}
+              position="top-right"
+              style={{ top: "74px" }}
+              theme={isDark ? "dark" : "light"}
+            />
 
             {!hideChatFeatures && (
               <>
-                <Feedback />
+                {!isAuthRoute && <Feedback />}
 
-                {!isEmployerHost() && <LiveActivityToast />}
+                {!isEmployerHost() && !isAuthRoute && <LiveActivityToast />}
 
                 <WhatsAppContactButton />
 
-                {!isAuthenticated && !isEmployerHost() && (
+                {!isAuthenticated && !isEmployerHost() && !isAuthRoute && (
                   <SignupNudge variant="sticky" />
                 )}
               </>

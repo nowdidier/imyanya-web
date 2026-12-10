@@ -9,7 +9,7 @@ import {
   query,
   where,
 } from 'firebase/firestore';
-import db from '../../configs/firebase-config';
+import db, { auth } from '../../configs/firebase-config';
 import { ROLES_NAME, ROUTES } from '../../configs/constants';
 
 const ChatCard = () => {
@@ -23,7 +23,8 @@ const ChatCard = () => {
   }, [currentUser]);
 
   React.useEffect(() => {
-    if (!db || !currentUserId) {
+    if (!db || !currentUserId || !auth?.currentUser) {
+      setCount(0);
       return undefined;
     }
 
@@ -34,18 +35,23 @@ const ChatCard = () => {
       where('unreadCount', '>', 0)
     );
 
-    const unsubscribe = onSnapshot(q, async (querySnapshot) => {
-      let total = 0;
-      querySnapshot.forEach((doc) => {
-        
-        const documentData = doc.data();
-        const unreadCount = documentData.unreadCount || 0;
+    const unsubscribe = onSnapshot(
+      q,
+      async (querySnapshot) => {
+        let total = 0;
+        querySnapshot.forEach((doc) => {
+          const documentData = doc.data();
+          const unreadCount = documentData.unreadCount || 0;
 
-        total += unreadCount;
-      });
+          total += unreadCount;
+        });
 
-      setCount(total);
-    });
+        setCount(total);
+      },
+      () => {
+        setCount(0);
+      }
+    );
 
     return () => {
       unsubscribe();

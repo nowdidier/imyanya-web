@@ -1,4 +1,5 @@
 import { getApp, getApps, initializeApp } from 'firebase/app';
+import { getAuth } from 'firebase/auth';
 import { doc, getDocFromServer, getFirestore, serverTimestamp } from 'firebase/firestore';
 import appletFirebaseConfig from '../../firebase-applet-config.json';
 
@@ -20,19 +21,24 @@ const firebaseConfig = hasAppletConfig
       firestoreDatabaseId: process.env.REACT_APP_FIREBASE_DATABASE_ID,
     };
 
+let app = null;
 let db = null;
+let auth = null;
+
 try {
   if (!firebaseConfig?.apiKey || !firebaseConfig?.projectId) {
-    console.warn('Firestore is disabled: missing Firebase configuration.');
+    console.warn('Firebase is disabled: missing Firebase configuration.');
   } else {
-    const app = getApps().length > 0 ? getApp() : initializeApp(firebaseConfig);
+    app = getApps().length > 0 ? getApp() : initializeApp(firebaseConfig);
     db = firebaseConfig.firestoreDatabaseId
       ? getFirestore(app, firebaseConfig.firestoreDatabaseId)
       : getFirestore(app);
+    auth = getAuth(app);
   }
 } catch (error) {
-  console.error('Firestore init failed:', error);
+  console.error('Firebase init failed:', error);
   db = null;
+  auth = null;
 }
 
 export async function testConnection() {
@@ -52,5 +58,5 @@ if (typeof window !== 'undefined' && db) {
   testConnection();
 }
 
-export { serverTimestamp };
+export { app, auth, db, serverTimestamp };
 export default db;

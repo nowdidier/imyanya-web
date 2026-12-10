@@ -475,6 +475,14 @@ const routesConfig = {
               path: ROUTES.AUTH.REGISTER,
               element: JobSeekerSignUp,
             },
+            {
+              path: ROUTES.AUTH.EMPLOYER_LOGIN,
+              element: EmployerLogin,
+            },
+            {
+              path: ROUTES.AUTH.EMPLOYER_REGISTER,
+              element: EmployerSignUp,
+            },
           ],
         },
         {
@@ -582,6 +590,14 @@ const routesConfig = {
         },
         {
           path: ROUTES.AUTH.REGISTER,
+          element: EmployerSignUp,
+        },
+        {
+          path: ROUTES.AUTH.EMPLOYER_LOGIN,
+          element: EmployerLogin,
+        },
+        {
+          path: ROUTES.AUTH.EMPLOYER_REGISTER,
           element: EmployerSignUp,
         },
       ],

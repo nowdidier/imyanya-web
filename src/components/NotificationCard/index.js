@@ -27,7 +27,7 @@ import {
   doc,
   writeBatch,
 } from 'firebase/firestore';
-import db from '../../configs/firebase-config';
+import db, { auth } from '../../configs/firebase-config';
 
 import { IMAGES, ROUTES } from '../../configs/constants';
 import MuiImageCustom from '../MuiImageCustom';
@@ -55,7 +55,7 @@ const NotificationCard = () => {
   };
 
   React.useEffect(() => {
-    if (!db || !currentUserId) {
+    if (!db || !currentUserId || !auth?.currentUser) {
       setBadgeCount(0);
       return undefined;
     }
@@ -72,13 +72,19 @@ const NotificationCard = () => {
       where('is_read', '==', false)
     );
 
-    const unsubscribe = onSnapshot(allQuery, (querySnapshot) => {
-      let total = 0;
-      querySnapshot.forEach(() => {
-        total = total + 1;
-      });
-      setBadgeCount(total);
-    });
+    const unsubscribe = onSnapshot(
+      allQuery,
+      (querySnapshot) => {
+        let total = 0;
+        querySnapshot.forEach(() => {
+          total = total + 1;
+        });
+        setBadgeCount(total);
+      },
+      () => {
+        setBadgeCount(0);
+      }
+    );
 
     return () => {
       unsubscribe();
@@ -86,7 +92,7 @@ const NotificationCard = () => {
   }, [currentUserId]);
 
   React.useEffect(() => {
-    if (!db || !currentUserId) {
+    if (!db || !currentUserId || !auth?.currentUser) {
       setCount(0);
       return undefined;
     }
@@ -99,13 +105,19 @@ const NotificationCard = () => {
     );
     const allQuery = query(notificationsRef, where('is_deleted', '==', false));
 
-    const unsubscribe = onSnapshot(allQuery, (querySnapshot) => {
-      let total = 0;
-      querySnapshot.forEach(() => {
-        total = total + 1;
-      });
-      setCount(total);
-    });
+    const unsubscribe = onSnapshot(
+      allQuery,
+      (querySnapshot) => {
+        let total = 0;
+        querySnapshot.forEach(() => {
+          total = total + 1;
+        });
+        setCount(total);
+      },
+      () => {
+        setCount(0);
+      }
+    );
 
     return () => {
       unsubscribe();
@@ -113,7 +125,7 @@ const NotificationCard = () => {
   }, [currentUserId]);
 
   React.useEffect(() => {
-    if (!db || !currentUserId) {
+    if (!db || !currentUserId || !auth?.currentUser) {
       setNotifications([]);
       setLastKey(null);
       return undefined;
@@ -132,17 +144,23 @@ const NotificationCard = () => {
       limit(PAGE_SIZE)
     );
 
-    const unsubscribe = onSnapshot(first, (querySnapshot) => {
-      const notificationList = [];
-      querySnapshot.forEach((doc) => {
-        notificationList.push({
-          ...doc.data(),
-          key: doc.id,
+    const unsubscribe = onSnapshot(
+      first,
+      (querySnapshot) => {
+        const notificationList = [];
+        querySnapshot.forEach((doc) => {
+          notificationList.push({
+            ...doc.data(),
+            key: doc.id,
+          });
         });
-      });
-      setNotifications(notificationList);
-      setLastKey(querySnapshot.docs[querySnapshot.docs.length - 1] || null);
-    });
+        setNotifications(notificationList);
+        setLastKey(querySnapshot.docs[querySnapshot.docs.length - 1] || null);
+      },
+      () => {
+        setNotifications([]);
+      }
+    );
 
     return () => {
       unsubscribe();

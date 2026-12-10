@@ -51,6 +51,11 @@ import {
   subscribePublicProfiles,
 } from "../../../services/publicProfilesService";
 import SeoBreadcrumbs from "../../../components/SeoBreadcrumbs";
+import {
+  UnifiedAccountBanner,
+  UnifiedAccountGateDialog,
+  useUnifiedAccountGate,
+} from "../../../components/UnifiedAccountGate";
 import OrganisationsMap from "../../../components/OrganisationsMap";
 import DirectJobsCommunityBanner from "../../../components/DirectJobsCommunityBanner";
 import TalentContactDialog from "../../../components/TalentContactDialog";
@@ -64,6 +69,7 @@ const TalentPage = () => {
     (state) => state.user || {}
   );
   const { allConfig } = useSelector((state) => state.config || {});
+  const { requireAccount, gateDialogProps } = useUnifiedAccountGate();
 
   const [profiles, setProfiles] = React.useState(() =>
     getSynchronizedPublicProfiles()
@@ -77,11 +83,19 @@ const TalentPage = () => {
   const [contactProfile, setContactProfile] = React.useState(null);
   const [focusPin, setFocusPin] = React.useState(null);
 
-  React.useEffect(() => {
-    if (searchParams.get("register") === "manpower") {
+  const handleOpenManpowerModal = React.useCallback(() => {
+    requireAccount("publish your Manpower / No-Degree profile", () => {
       setManpowerModalOpen(true);
+    });
+  }, [requireAccount]);
+
+  const handledRegisterParamRef = React.useRef(false);
+  React.useEffect(() => {
+    if (searchParams.get("register") === "manpower" && !handledRegisterParamRef.current) {
+      handledRegisterParamRef.current = true;
+      handleOpenManpowerModal();
     }
-  }, [searchParams]);
+  }, [searchParams, handleOpenManpowerModal]);
 
   const isJobSeeker =
     Boolean(isAuthenticated) && currentUser?.roleName === ROLES_NAME.JOB_SEEKER;
@@ -177,6 +191,11 @@ const TalentPage = () => {
         ]}
       />
 
+      <UnifiedAccountBanner
+        featureName="Give Directly Manpower & Talent Directory"
+        sx={{ mb: 2 }}
+      />
+
       {/* Editorial Page Intro + Account Action */}
       <Stack
         direction="column"
@@ -201,7 +220,7 @@ const TalentPage = () => {
             variant="contained"
             size="medium"
             startIcon={<ConstructionOutlinedIcon />}
-            onClick={() => setManpowerModalOpen(true)}
+            onClick={handleOpenManpowerModal}
             data-testid="open-manpower-profile-btn"
             sx={{
               borderRadius: 2,
@@ -415,7 +434,7 @@ const TalentPage = () => {
             type="button"
             size="small"
             variant="text"
-            onClick={() => setManpowerModalOpen(true)}
+            onClick={handleOpenManpowerModal}
             sx={{ textTransform: "none", fontWeight: 800, whiteSpace: "nowrap", color: "#0d9488" }}
           >
             + Post Manpower Profile Without Degree →
@@ -472,7 +491,7 @@ const TalentPage = () => {
                   type="button"
                   variant="contained"
                   startIcon={<ConstructionOutlinedIcon />}
-                  onClick={() => setManpowerModalOpen(true)}
+                  onClick={handleOpenManpowerModal}
                   sx={{
                     borderRadius: 2,
                     textTransform: "none",
@@ -860,6 +879,8 @@ const TalentPage = () => {
         onClose={handleCloseManpowerModal}
         currentUser={currentUser}
       />
+
+      <UnifiedAccountGateDialog {...gateDialogProps} />
     </Box>
   );
 };

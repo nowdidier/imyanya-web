@@ -3,7 +3,6 @@ import { useDispatch } from 'react-redux';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Alert, AlertTitle, Typography } from '@mui/material';
 import {
-  AUTH_PROVIDER,
   PLATFORM,
   ROLES_NAME,
   ROUTES,
@@ -11,23 +10,20 @@ import {
 
 import { TabTitle } from '../../../utils/generalFunction';
 import toastMessages from '../../../utils/toastMessages';
-import getAuthErrorMessage, {
-  getSocialLoginErrorMessage,
-} from '../../../utils/authErrorMessage';
 import BackdropLoading from '../../../components/loading/BackdropLoading';
 import AuthShell from '../../../components/AuthShell';
-import errorHandling from '../../../utils/errorHandling';
 import JobSeekerSignUpForm from '../../components/auths/JobSeekerSignUpForm';
 
-import tokenService from '../../../services/tokenService';
-import authService from '../../../services/authService';
 import { getRedirectParam, getSafeRedirectPath } from '../../../utils/funcUtils';
-import { getUserInfo } from '../../../redux/userSlice';
-import { updateVerifyEmail } from '../../../redux/authSlice';
+import { setAuthenticatedUser } from '../../../redux/userSlice';
+import {
+  registerWebsiteAccount,
+  signInWithGooglePopup,
+} from '../../../services/imyanyaAuthService';
 import { syncSignedUpUserProfile } from '../../../services/publicProfilesService';
 
 const JobSeekerSignUp = () => {
-  TabTitle('Create Account — Job Seeker | Imyanya');
+  TabTitle('Create Unified Account | Imyanya');
 
   const dispatch = useDispatch();
   const nav = useNavigate();
@@ -44,111 +40,69 @@ const JobSeekerSignUp = () => {
   const [isFullScreenLoading, setIsFullScreenLoading] = React.useState(false);
   const [serverErrors, setServerErrors] = React.useState({});
 
-  const handleRegister = (data) => {
-    const register = async (data, roleName) => {
-      setIsFullScreenLoading(true);
-      try {
-        const resData = await authService.jobSeekerRegister(data);
-        const registeredUser = resData.data || {};
-
-        dispatch(
-          updateVerifyEmail({
-            isAllowVerifyEmail: true,
-            email: registeredUser.email || data?.email,
-            roleName: registeredUser.roleName || roleName,
-          })
-        );
-        syncSignedUpUserProfile({
-          user: {
-            id: registeredUser.id,
-            fullName: registeredUser.fullName || data?.fullName,
-            email: registeredUser.email || data?.email,
-            roleName: registeredUser.roleName || roleName,
-          },
-        });
-        if (registeredUser.emailSent === false) {
-          toastMessages.warn(
-            'Account created, but the verification email was not sent. Please use Resend email.'
-          );
-        }
-        nav(`/${ROUTES.AUTH.EMAIL_VERIFICATION}${redirectParam}`);
-      } catch (error) {
-        errorHandling(error, setServerErrors);
-      } finally {
-        setIsFullScreenLoading(false);
-      }
-    };
-
-    register({ ...data, platform: PLATFORM }, ROLES_NAME.JOB_SEEKER);
+  const finishRegistration = (user) => {
+    dispatch(setAuthenticatedUser(user));
+    if (user?.roleName === ROLES_NAME.JOB_SEEKER) {
+      syncSignedUpUserProfile({ user });
+    }
+    toastMessages.success(
+      `Welcome, ${user.fullName}! Your single Imyanya account unlocks every service.`
+    );
+    nav(redirectPath || '/');
   };
 
-  const handleSocialRegister = async (provider, token) => {
+  const handleRegister = async (data) => {
     setIsFullScreenLoading(true);
-
+    setErrorMessage(null);
+    setServerErrors({});
     try {
-      const resData = await authService.convertToken(provider, token);
-      const { access_token: accessToken, refresh_token: refreshToken, backend } =
-        resData.data;
-
-      const isSaveTokenToCookie =
-        tokenService.saveAccessTokenAndRefreshTokenToCookie(
-          accessToken,
-          refreshToken,
-          backend
-        );
-      if (isSaveTokenToCookie) {
-        dispatch(getUserInfo())
-          .unwrap()
-          .then((user) => {
-            syncSignedUpUserProfile({ user });
-            nav(redirectPath);
-          })
-          .catch(() => {
-            toastMessages.error('An error occurred, please log in again!');
-          });
-      } else {
-        toastMessages.error('An error occurred, please log in again!');
-      }
+      const result = await registerWebsiteAccount({
+        fullName: data.fullName,
+        email: data.email,
+        password: data.password,
+        phone: data.phone || '',
+        roleName: ROLES_NAME.JOB_SEEKER,
+        rawPayload: {
+          fullName: data.fullName,
+          email: data.email,
+          password: data.password,
+          confirmPassword: data.confirmPassword,
+          platform: PLATFORM,
+        },
+      });
+      finishRegistration(result.user);
     } catch (error) {
-      const res = error?.response;
-      const apiMessage = res?.data?.errors?.errorMessage;
-
-      if (Array.isArray(apiMessage) && apiMessage.length > 0) {
-        setErrorMessage(apiMessage.join(' '));
-      } else if (typeof apiMessage === 'string' && apiMessage) {
-        setErrorMessage(apiMessage);
+      if (error?.fieldErrors) {
+        setServerErrors(error.fieldErrors);
+        setErrorMessage(error.message);
+      } else if (error?.response?.data?.errors) {
+        setServerErrors(error.response.data.errors);
+        setErrorMessage('Please check the highlighted fields below.');
       } else {
-        setErrorMessage(getAuthErrorMessage(error));
+        setErrorMessage(
+          error?.message || 'Unable to create your account right now. Please try again.'
+        );
       }
     } finally {
       setIsFullScreenLoading(false);
     }
   };
 
-  const handleFacebookRegister = (result) => {
-    const accessToken = result.data?.accessToken;
-    if (accessToken) {
-      handleSocialRegister(AUTH_PROVIDER.FACEBOOK, accessToken);
-    } else {
+  const handleGoogleRegister = async () => {
+    setIsFullScreenLoading(true);
+    setErrorMessage(null);
+    try {
+      const user = await signInWithGooglePopup({
+        roleName: ROLES_NAME.JOB_SEEKER,
+      });
+      finishRegistration(user);
+    } catch (error) {
       setErrorMessage(
-        'Facebook did not return an access token. Please try again.'
+        error?.message || 'Google sign-up could not be completed. Please try again.'
       );
+    } finally {
+      setIsFullScreenLoading(false);
     }
-  };
-
-  const handleGoogleRegister = (result) => {
-    const accessToken = result.data?.access_token;
-    if (accessToken) {
-      handleSocialRegister(AUTH_PROVIDER.GOOGLE, accessToken);
-    } else {
-      setErrorMessage(
-        'Google did not return an access token. Please try again.'
-      );
-    }
-  };
-
-  const handleSocialReject = (error) => {
-    setErrorMessage(getSocialLoginErrorMessage(error));
   };
 
   return (
@@ -156,8 +110,8 @@ const JobSeekerSignUp = () => {
       <AuthShell
         role="jobSeeker"
         mode="signup"
-        title="Create your account"
-        subtitle="Build your candidate profile once and apply faster across Rwanda."
+        title="Create your single Imyanya account"
+        subtitle="Sign up once to access Jobs, Imyanya y'ibibanza, Tickets, CV tools, and Paid Packages without another registration."
         querySuffix={redirectParam}
         footer={
           <Typography variant="body2" color="text.secondary" align="center">
@@ -179,7 +133,7 @@ const JobSeekerSignUp = () => {
         }
       >
         {errorMessage && (
-          <Alert severity="error" sx={{ mb: 2.5, borderRadius: 2 }}>
+          <Alert severity="error" data-testid="signup-error-alert" sx={{ mb: 2.5, borderRadius: 2 }}>
             <AlertTitle>Registration issue</AlertTitle>
             {errorMessage}
           </Alert>
@@ -187,10 +141,9 @@ const JobSeekerSignUp = () => {
 
         <JobSeekerSignUpForm
           onRegister={handleRegister}
-          onFacebookRegister={handleFacebookRegister}
           onGoogleRegister={handleGoogleRegister}
-          onSocialReject={handleSocialReject}
           serverErrors={serverErrors}
+          loading={isFullScreenLoading}
         />
       </AuthShell>
       {isFullScreenLoading && <BackdropLoading />}

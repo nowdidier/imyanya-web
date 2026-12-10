@@ -44,6 +44,11 @@ import {
 } from "../../../configs/constants";
 import { TabTitle } from "../../../utils/generalFunction";
 import SeoBreadcrumbs from "../../../components/SeoBreadcrumbs";
+import {
+  UnifiedAccountBanner,
+  UnifiedAccountGateDialog,
+  useUnifiedAccountGate,
+} from "../../../components/UnifiedAccountGate";
 import MomoPayQrCard from "../../../components/HelpToApply/MomoPayQrCard";
 import { PAYMENT_METHODS } from "../../../components/HelpToApply/helpToApplyUtils";
 import toastMessages from "../../../utils/toastMessages";
@@ -61,6 +66,7 @@ import {
 
 const PaidPackagesPage = () => {
   TabTitle(`Paid Services & Commission Packages | ${APP_NAME}`);
+  const { prefill, requireAccount, gateDialogProps } = useUnifiedAccountGate();
 
   const [activePillar, setActivePillar] = React.useState("all");
   const [selectedPkg, setSelectedPkg] = React.useState(null);
@@ -92,6 +98,14 @@ const PaidPackagesPage = () => {
     return () => window.removeEventListener(SERVICE_ORDERS_UPDATED_EVENT, sync);
   }, []);
 
+  React.useEffect(() => {
+    if (prefill?.isSignedIn) {
+      setCustomerName((prev) => prev || prefill.companyName || prefill.fullName || "");
+      setCustomerPhone((prev) => prev || prefill.phone || "");
+      setCustomerEmail((prev) => prev || prefill.email || "");
+    }
+  }, [prefill]);
+
   const visiblePackages = React.useMemo(
     () => filterPaidPackages(activePillar),
     [activePillar]
@@ -108,11 +122,16 @@ const PaidPackagesPage = () => {
   );
 
   const openCheckoutForPackage = (pkg) => {
-    setSelectedPkg(pkg);
-    setFormErrors({});
-    setConfirmedOrder(null);
-    setConfirmedPolicy(false);
-    setTxId("");
+    requireAccount(`order ${pkg?.title || "a paid package"}`, (user) => {
+      setSelectedPkg(pkg);
+      setCustomerName((prev) => prev || user?.company?.companyName || user?.fullName || prefill?.fullName || "");
+      setCustomerPhone((prev) => prev || user?.phone || prefill?.phone || "");
+      setCustomerEmail((prev) => prev || user?.email || prefill?.email || "");
+      setFormErrors({});
+      setConfirmedOrder(null);
+      setConfirmedPolicy(false);
+      setTxId("");
+    });
   };
 
   const handleCloseCheckout = () => {
@@ -171,6 +190,11 @@ const PaidPackagesPage = () => {
             { label: "Home", to: "/" },
             { label: "Paid Services & Commission Packages" },
           ]}
+        />
+
+        <UnifiedAccountBanner
+          featureName="Paid Service Packages & MoMo Desk"
+          sx={{ mb: 2.5 }}
         />
 
         {/* Hero Proposition */}
@@ -799,6 +823,8 @@ const PaidPackagesPage = () => {
           )}
         </DialogContent>
       </Dialog>
+
+      <UnifiedAccountGateDialog {...gateDialogProps} />
     </Box>
   );
 };

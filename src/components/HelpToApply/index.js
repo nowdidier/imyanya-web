@@ -1,4 +1,5 @@
 import React from "react";
+import { useSelector } from "react-redux";
 import {
   Alert,
   Box,
@@ -47,6 +48,7 @@ import {
   HELP_TO_APPLY_CONFIG,
 } from "../../configs/constants";
 import MomoPayQrCard from "./MomoPayQrCard";
+import { extractPrefillFromUser } from "../../utils/authSessionUtils";
 import {
   PAY_FIRST_HIGHLIGHTS,
   PAYMENT_METHODS,
@@ -141,6 +143,8 @@ const HelpToApplyModal = () => {
   const theme = useTheme();
   const isDark = theme.palette.mode === "dark";
   const { request, closeHelp } = useHelpToApply();
+  const { currentUser = null } = useSelector((state) => state.user || {});
+  const prefill = React.useMemo(() => extractPrefillFromUser(currentUser), [currentUser]);
   const [serviceId, setServiceId] = React.useState(
     HELP_TO_APPLY_CONFIG.SERVICES.SUBMIT_ONLY.id
   );
@@ -183,12 +187,12 @@ const HelpToApplyModal = () => {
         requestMode.config.DEFAULT_SERVICE_BY_SOURCE[request.source] ||
         requestMode.defaultServiceId
     );
-    setCompany(request.company || "");
+    setCompany(request.company || prefill.companyName || "");
     setPaymentMethod(request.paymentMethod || "mtn-momo");
     setOrderRef(generateHelpOrderRef());
-    setFullName(request.initialName || "");
-    setPayerPhone(request.initialPhone || "");
-    setPayerEmail(request.initialEmail || "");
+    setFullName(request.initialName || prefill.fullName || "");
+    setPayerPhone(request.initialPhone || prefill.phone || "");
+    setPayerEmail(request.initialEmail || prefill.email || "");
     setTxId(request.initialTxId || "");
     setNotes(request.initialNotes || "");
     setProofFile(null);
@@ -197,7 +201,7 @@ const HelpToApplyModal = () => {
     setIsSubmitting(false);
     setSubmissionResult(null);
     setSavedOrders(readSavedHelpOrders());
-  }, [request, isDark]);
+  }, [request, isDark, prefill]);
 
   if (!request) {
     return null;

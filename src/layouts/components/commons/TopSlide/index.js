@@ -37,27 +37,28 @@ const TopSlide = () => {
 
   const pathways = [
     {
-      index: "01",
+      index: "01 · IMYANYA Y'AKAZI",
       title: t("jobsPage.tabVacancies") || "Jobs & Vacancies",
       desc: t("jobsPage.vacanciesModeDesc") || "Direct Rwanda employer openings with RWF filters",
       to: `/${ROUTES.JOB_SEEKER.JOBS_EN}`,
     },
     {
-      index: "02",
-      title: t("jobsPage.tabOpportunities") || "All Opportunities",
-      desc: t("jobsPage.opportunitiesModeDesc") || "Auto-synced scholarships, grants, tenders & remote",
-      to: `/${ROUTES.JOB_SEEKER.JOBS_EN}?tab=opportunities`,
+      index: "02 · IMYANYA Y'IBIBANZA",
+      title: "Imyanya y'ibibanza — Plots Map",
+      desc: "Spot verified plots, land titles & commercial spots with map + bank simulator",
+      to: `/${ROUTES.JOB_SEEKER.IBIBANZA}`,
+      highlight: true,
     },
     {
-      index: "03",
-      title: t("home.titleEmployers") || "Verified Companies",
-      desc: "Explore active Rwandan employers & verified open-source logos",
-      to: `/${ROUTES.JOB_SEEKER.COMPANY_EN}`,
+      index: "03 · TICKETS & EVENTS",
+      title: t("nav.bookEvents") || "Imyanya Tickets",
+      desc: "Concerts, sports & expos with instant digital QR passes",
+      to: `/${ROUTES.JOB_SEEKER.TICKETS}`,
     },
     {
-      index: "04",
-      title: t("nav.talent") || "Give Directly",
-      desc: "Browse signed-up job seeker public profiles across Rwanda",
+      index: "04 · COMPANIES & TALENT",
+      title: t("nav.talent") || "Give Directly & Companies",
+      desc: "4,839 verified businesses & signed-up public talent profiles",
       to: `/${ROUTES.JOB_SEEKER.TALENT}`,
     },
   ];

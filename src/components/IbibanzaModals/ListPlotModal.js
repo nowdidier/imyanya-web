@@ -57,11 +57,22 @@ const DEFAULT_DRAFT = {
   agreedCommission: false,
 };
 
-const ListPlotModal = ({ open, onClose, onCreated }) => {
+const ListPlotModal = ({ open, onClose, onCreated, prefill = null }) => {
   const [draft, setDraft] = React.useState(DEFAULT_DRAFT);
   const [errors, setErrors] = React.useState({});
   const [submitting, setSubmitting] = React.useState(false);
   const [submittedResult, setSubmittedResult] = React.useState(null);
+
+  React.useEffect(() => {
+    if (open && prefill) {
+      setDraft((prev) => ({
+        ...prev,
+        sellerName: prev.sellerName || prefill.fullName || "",
+        sellerPhone: prev.sellerPhone || prefill.phone || "",
+        sellerEmail: prev.sellerEmail || prefill.email || "",
+      }));
+    }
+  }, [open, prefill]);
 
   const selectedPkg =
     PLOT_LISTING_PACKAGES.find((p) => p.id === draft.listingPackage) ||
@@ -131,7 +142,12 @@ const ListPlotModal = ({ open, onClose, onCreated }) => {
       setSubmittedResult(res);
       toastMessages.success("Plot pinned on Ibibanza Map with commission mandate registered.");
       onCreated?.(res.plot);
-      setDraft(DEFAULT_DRAFT);
+      setDraft({
+        ...DEFAULT_DRAFT,
+        sellerName: prefill?.fullName || "",
+        sellerPhone: prefill?.phone || "",
+        sellerEmail: prefill?.email || "",
+      });
     } catch (err) {
       if (err?.fieldErrors) {
         setErrors(err.fieldErrors);

@@ -44,6 +44,11 @@ import { APP_NAME, HELP_TO_APPLY_CONFIG } from "../../../configs/constants";
 import toastMessages from "../../../utils/toastMessages";
 import { TabTitle } from "../../../utils/generalFunction";
 import SeoBreadcrumbs from "../../../components/SeoBreadcrumbs";
+import {
+  UnifiedAccountBanner,
+  UnifiedAccountGateDialog,
+  useUnifiedAccountGate,
+} from "../../../components/UnifiedAccountGate";
 import MomoPayQrCard from "../../../components/HelpToApply/MomoPayQrCard";
 import TicketsMap from "../../../components/TicketsMap";
 import {
@@ -85,6 +90,7 @@ const resolveTabIndexFromSearch = (search = "") => {
 const TicketsPage = () => {
   TabTitle(`Imyanya Tickets — Events, Concerts, Sports & Digital QR Passes in Rwanda | ${APP_NAME}`);
   const location = useLocation();
+  const { prefill, requireAccount, gateDialogProps } = useUnifiedAccountGate();
 
   const [activeTab, setActiveTab] = React.useState(() => resolveTabIndexFromSearch(location.search));
   React.useEffect(() => {
@@ -167,6 +173,20 @@ const TicketsPage = () => {
     };
   }, []);
 
+  React.useEffect(() => {
+    if (prefill?.isSignedIn) {
+      setAttendeeName((prev) => prev || prefill.fullName || "");
+      setAttendeePhone((prev) => prev || prefill.phone || "");
+      setAttendeeEmail((prev) => prev || prefill.email || "");
+      setHostDraft((prev) => ({
+        ...prev,
+        organizerName: prev.organizerName || prefill.companyName || prefill.fullName || "",
+        organizerPhone: prev.organizerPhone || prefill.phone || "",
+        organizerEmail: prev.organizerEmail || prefill.email || "",
+      }));
+    }
+  }, [prefill]);
+
   const cityOptions = React.useMemo(() => {
     const s = new Set(events.map((e) => e.city).filter(Boolean));
     return ["All", ...Array.from(s).sort()];
@@ -194,13 +214,18 @@ const TicketsPage = () => {
   );
 
   const openCheckout = (evt) => {
-    setCheckoutEvent(evt);
-    setSelectedTierId(evt?.tiers?.[0]?.id || "");
-    setQuantity(1);
-    setPromoInput("");
-    setAppliedPromo("");
-    setCheckoutErrors({});
-    setIssuedPass(null);
+    requireAccount(`buy tickets for ${evt?.title || "this event"}`, (user) => {
+      setCheckoutEvent(evt);
+      setSelectedTierId(evt?.tiers?.[0]?.id || "");
+      setQuantity(1);
+      setPromoInput("");
+      setAppliedPromo("");
+      setAttendeeName((prev) => prev || user?.fullName || prefill?.fullName || "");
+      setAttendeePhone((prev) => prev || user?.phone || prefill?.phone || "");
+      setAttendeeEmail((prev) => prev || user?.email || prefill?.email || "");
+      setCheckoutErrors({});
+      setIssuedPass(null);
+    });
   };
 
   const handleApplyPromo = () => {
@@ -246,8 +271,7 @@ const TicketsPage = () => {
     }
   };
 
-  const handleCreateEvent = async (e) => {
-    e.preventDefault();
+  const executeCreateEvent = async () => {
     setHosting(true);
     setHostErrors({});
     try {
@@ -262,9 +286,9 @@ const TicketsPage = () => {
         city: "Kigali",
         venueName: "",
         dateLabel: "",
-        organizerName: "",
-        organizerPhone: "",
-        organizerEmail: "",
+        organizerName: prefill?.companyName || prefill?.fullName || "",
+        organizerPhone: prefill?.phone || "",
+        organizerEmail: prefill?.email || "",
         regularPriceRwf: 5000,
         vipPriceRwf: 15000,
         capacityTotal: 300,
@@ -278,6 +302,11 @@ const TicketsPage = () => {
     } finally {
       setHosting(false);
     }
+  };
+
+  const handleCreateEvent = async (e) => {
+    e.preventDefault();
+    requireAccount("publish an event on Imyanya Tickets", executeCreateEvent);
   };
 
   const handleGateLookup = async (codeOverride = null) => {
@@ -304,7 +333,7 @@ const TicketsPage = () => {
     }
   };
 
-  const handleRedeemAtGate = async () => {
+  const executeRedeemAtGate = async () => {
     if (!gatePass) return;
     setGateBusy(true);
     setGateErrorMsg("");
@@ -325,6 +354,10 @@ const TicketsPage = () => {
     }
   };
 
+  const handleRedeemAtGate = async () => {
+    requireAccount("confirm QR gate check-in", executeRedeemAtGate);
+  };
+
   const grossEst = Math.max(0, Number(estTickets || 0)) * Math.max(0, Number(estPrice || 0));
   const estPlatformCommission = Math.round((grossEst * TICKET_COMMISSION_RATE_PCT) / 100);
 
@@ -336,6 +369,11 @@ const TicketsPage = () => {
             { label: "Home", to: "/" },
             { label: "Imyanya Tickets & Events" },
           ]}
+        />
+
+        <UnifiedAccountBanner
+          featureName="Imyanya Tickets, QR Passes & Event Hosting"
+          sx={{ mb: 2.5 }}
         />
 
         {/* Hero Header */}
@@ -1547,6 +1585,8 @@ const TicketsPage = () => {
           )}
         </DialogContent>
       </Dialog>
+
+      <UnifiedAccountGateDialog {...gateDialogProps} />
     </Box>
   );
 };

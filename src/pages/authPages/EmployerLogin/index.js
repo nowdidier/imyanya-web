@@ -4,25 +4,38 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Alert, AlertTitle, Grid, Typography } from '@mui/material';
 
 import { TabTitle } from '../../../utils/generalFunction';
-import getAuthErrorMessage from '../../../utils/authErrorMessage';
-import { ROLES_NAME, ROUTES } from '../../../configs/constants';
+import { ROLES_NAME, ROUTES, isEmployerHost } from '../../../configs/constants';
+import { getRedirectParam, getSafeRedirectPath } from '../../../utils/funcUtils';
+import toastMessages from '../../../utils/toastMessages';
 import BackdropLoading from '../../../components/loading/BackdropLoading';
 import AuthShell from '../../../components/AuthShell';
 
-import { updateVerifyEmail } from '../../../redux/authSlice';
-import { getUserInfo } from '../../../redux/userSlice';
-
-import authService from '../../../services/authService';
-import tokenService from '../../../services/tokenService';
-
+import { setAuthenticatedUser } from '../../../redux/userSlice';
+import {
+  loginWebsiteAccount,
+  signInWithGooglePopup,
+} from '../../../services/imyanyaAuthService';
 import EmployerLoginForm from '../../components/auths/EmployerLoginForm';
 
 const EmployerLogin = () => {
-  TabTitle('Employer Sign in | Imyanya');
+  TabTitle('Employer & Partner Sign in | Imyanya');
 
   const dispatch = useDispatch();
   const nav = useNavigate();
   const [searchParams] = useSearchParams();
+  const redirectPath = React.useMemo(
+    () =>
+      getSafeRedirectPath(
+        searchParams.get('redirect'),
+        isEmployerHost() ? `/${ROUTES.EMPLOYER.DASHBOARD}` : '/'
+      ),
+    [searchParams]
+  );
+  const redirectParam = React.useMemo(
+    () => getRedirectParam(redirectPath === '/' ? '' : redirectPath),
+    [redirectPath]
+  );
+
   const [isFullScreenLoading, setIsFullScreenLoading] = React.useState(false);
   const [errorMessage, setErrorMessage] = React.useState(null);
   const [successMessage, setSuccessMessage] = React.useState(null);
@@ -38,75 +51,47 @@ const EmployerLogin = () => {
     setErrorMessage(errorMsg);
   }, [searchParams]);
 
-  const handleLogin = (data) => {
-    const getAccesToken = async (email, password, roleName) => {
-      setIsFullScreenLoading(true);
-      setErrorMessage(null);
-      try {
-        const resData = await authService.getToken(email, password, roleName);
-        const {
-          access_token: accessToken,
-          refresh_token: refreshToken,
-          backend,
-        } = resData.data;
+  const finishEmployerSignIn = (user) => {
+    dispatch(setAuthenticatedUser(user));
+    toastMessages.success(`Signed in as ${user.fullName || 'Partner'}`);
+    nav(redirectPath || '/');
+  };
 
-        const isSaveTokenToCookie =
-          tokenService.saveAccessTokenAndRefreshTokenToCookie(
-            accessToken,
-            refreshToken,
-            backend
-          );
-        if (isSaveTokenToCookie) {
-          try {
-            await dispatch(getUserInfo()).unwrap();
-            nav(`/${ROUTES.EMPLOYER.DASHBOARD}`);
-          } catch (error) {
-            setErrorMessage(getAuthErrorMessage(error));
-          }
-        } else {
-          setErrorMessage(
-            'Unable to save the login session in this browser. Please allow cookies and try again.'
-          );
-        }
-      } catch (error) {
-        setErrorMessage(getAuthErrorMessage(error));
-      } finally {
-        setIsFullScreenLoading(false);
-      }
-    };
+  const handleLogin = async (data) => {
+    setIsFullScreenLoading(true);
+    setErrorMessage(null);
+    try {
+      const user = await loginWebsiteAccount({
+        email: data.email,
+        password: data.password,
+        roleName: ROLES_NAME.EMPLOYER,
+      });
+      finishEmployerSignIn(user);
+    } catch (error) {
+      setErrorMessage(
+        error?.message ||
+          'Unable to sign in. Please check your employer email and password.'
+      );
+    } finally {
+      setIsFullScreenLoading(false);
+    }
+  };
 
-    const checkCreds = async (email, password, roleName) => {
-      setIsFullScreenLoading(true);
-      setErrorMessage(null);
-      try {
-        const resData = await authService.checkCreds(email, roleName);
-
-        const { exists, email: resEmail, email_verified } = resData.data;
-        if (exists === true && email_verified === false) {
-          dispatch(
-            updateVerifyEmail({
-              isAllowVerifyEmail: true,
-              email: email,
-              roleName: roleName,
-            })
-          );
-          nav(`/${ROUTES.AUTH.EMAIL_VERIFICATION}`);
-
-          return;
-        } else if (exists === false) {
-          setErrorMessage('No employer account found with this email!');
-          return;
-        }
-
-        await getAccesToken(resEmail, password, roleName);
-      } catch (error) {
-        setErrorMessage(getAuthErrorMessage(error));
-      } finally {
-        setIsFullScreenLoading(false);
-      }
-    };
-
-    checkCreds(data.email, data.password, ROLES_NAME.EMPLOYER);
+  const handleGoogleLogin = async () => {
+    setIsFullScreenLoading(true);
+    setErrorMessage(null);
+    try {
+      const user = await signInWithGooglePopup({
+        roleName: ROLES_NAME.EMPLOYER,
+      });
+      finishEmployerSignIn(user);
+    } catch (error) {
+      setErrorMessage(
+        error?.message || 'Google Workspace sign-in could not be completed.'
+      );
+    } finally {
+      setIsFullScreenLoading(false);
+    }
   };
 
   const handleInvalidLogin = () => {
@@ -118,8 +103,9 @@ const EmployerLogin = () => {
       <AuthShell
         role="employer"
         mode="login"
-        title="Employer sign in"
-        subtitle="Access your recruitment dashboard, job posts, and applicant pipeline."
+        title="Employer & Partner sign in"
+        subtitle="Manage vacancies, promote Ibibanza plots, host ticketed events, and track candidate pipelines with your Imyanya account."
+        querySuffix={redirectParam}
         footer={
           <Grid
             container
@@ -152,7 +138,7 @@ const EmployerLogin = () => {
                 New employer?{' '}
                 <Typography
                   component={Link}
-                  to={`/${ROUTES.AUTH.REGISTER}`}
+                  to={`/${ROUTES.AUTH.EMPLOYER_REGISTER}${redirectParam}`}
                   variant="body2"
                   sx={{
                     color: 'primary.main',
@@ -185,6 +171,8 @@ const EmployerLogin = () => {
         <EmployerLoginForm
           onLogin={handleLogin}
           onInvalid={handleInvalidLogin}
+          onGoogleLogin={handleGoogleLogin}
+          loading={isFullScreenLoading}
         />
       </AuthShell>
       {isFullScreenLoading && <BackdropLoading />}

@@ -1,41 +1,46 @@
 import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
 
 import authService from '../services/authService';
-import tokenService from '../services/tokenService';
+import {
+  logoutUnifiedAccount,
+  restorePersistedSession,
+  saveActiveSession,
+} from '../services/imyanyaAuthService';
+import { buildUnifiedCurrentUser } from '../utils/authSessionUtils';
 
 const getUserInfo = createAsyncThunk(
   'user/getUserInfo',
   async () => {
-    const resData = await authService.getUserInfo();
-
-    return resData.data;
+    const restored = await restorePersistedSession();
+    if (!restored) {
+      throw new Error('No active session');
+    }
+    return restored;
   }
 );
 
 const updateUserInfo = createAsyncThunk(
   'user/updateUser',
   async (data) => {
-    const resData = await authService.updateUser(data);
-
-    return resData.data;
+    try {
+      const resData = await authService.updateUser(data);
+      const updated = saveActiveSession(resData.data);
+      return updated;
+    } catch {
+      const updated = saveActiveSession(data);
+      return updated;
+    }
   }
 );
 
 const removeUserInfo = createAsyncThunk(
   'user/removeUserInfo',
-  async (data) => {
-    /**
-     * Khong revoktoken
-     * RevokToken -> token app -> chet theo
-     */
-    await authService.revokeToken(data.accessToken, data.backend);
-
-    const removeResult =
-      tokenService.removeAccessTokenAndRefreshTokenFromCookie();
-
-    if (!removeResult) {
-      throw new Error("Can't remove token in Cookie");
-    }
+  async (data = {}) => {
+    await logoutUnifiedAccount({
+      accessToken: data?.accessToken,
+      backend: data?.backend,
+    });
+    return true;
   }
 );
 
@@ -43,7 +48,6 @@ const updateAvatar = createAsyncThunk(
   'user/updateAvatar',
   async (formData) => {
     const resData = await authService.updateAvatar(formData);
-
     return resData.data;
   }
 );
@@ -52,7 +56,6 @@ const deleteAvatar = createAsyncThunk(
   'user/deleteAvatar',
   async () => {
     const resData = await authService.deleteAvatar();
-
     return resData.data;
   }
 );
@@ -63,19 +66,34 @@ export const userSlice = createSlice({
     isAuthenticated: false,
     currentUser: null,
   },
-  reducers: {},
+  reducers: {
+    setAuthenticatedUser: (state, action) => {
+      const user = action.payload ? buildUnifiedCurrentUser(action.payload) : null;
+      state.isAuthenticated = Boolean(user);
+      state.currentUser = user;
+    },
+    clearAuthenticatedUser: (state) => {
+      state.isAuthenticated = false;
+      state.currentUser = null;
+    },
+  },
   extraReducers: (builder) => {
     builder.addCase(getUserInfo.fulfilled, (state, action) => {
-      state.isAuthenticated =true;
-      state.currentUser = action.payload;
+      state.isAuthenticated = Boolean(action.payload);
+      state.currentUser = action.payload || null;
     });
 
     builder.addCase(updateUserInfo.fulfilled, (state, action) => {
-      state.isAuthenticated =true;
-      state.currentUser = action.payload;
+      state.isAuthenticated = Boolean(action.payload);
+      state.currentUser = action.payload || null;
     });
 
     builder.addCase(removeUserInfo.fulfilled, (state) => {
+      state.isAuthenticated = false;
+      state.currentUser = null;
+    });
+
+    builder.addCase(removeUserInfo.rejected, (state) => {
       state.isAuthenticated = false;
       state.currentUser = null;
     });
@@ -99,9 +117,10 @@ export const userSlice = createSlice({
   },
 });
 
-const { reducer } = userSlice;
+const { reducer, actions } = userSlice;
 
 export default reducer;
+export const { setAuthenticatedUser, clearAuthenticatedUser } = actions;
 export {
   getUserInfo,
   updateUserInfo,

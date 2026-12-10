@@ -1,32 +1,27 @@
 import * as React from 'react';
 import Backdrop from '@mui/material/Backdrop';
-import Fade from '@mui/material/Fade';
 import { LOADING_IMAGES } from '../../../configs/constants';
 
-const BackdropLoading = ({ bgColor = 'rgba(0, 0, 0, 0.4)', open =true }) => {
+const BackdropLoading = ({ bgColor = 'rgba(15, 23, 42, 0.52)', open = true }) => {
   return (
     <Backdrop
       sx={{
         color: '#fff',
         backgroundColor: bgColor,
+        backdropFilter: 'blur(4px)',
         position: 'fixed',
-      }}
-      style={{
         zIndex: 9999,
       }}
       open={open}
-      TransitionComponent={Fade}
-      TransitionProps={{
-        timeout: 100
-      }}
+      transitionDuration={120}
     >
-      <img 
+      <img
         src={LOADING_IMAGES.LOADING_SPINNER}
-        alt="Loading ..."
+        alt="Loading"
         style={{
-          width: '100px',
+          width: '84px',
           height: 'auto',
-          animation: 'spin 2s linear infinite'
+          animation: 'spin 2s linear infinite',
         }}
       />
     </Backdrop>

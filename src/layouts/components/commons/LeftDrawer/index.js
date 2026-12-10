@@ -212,7 +212,7 @@ const LeftDrawer = ({
             variant="contained"
             color="error"
             fullWidth
-            sx={{ py: 1 }}
+            sx={{ py: 1, textTransform: "none", fontWeight: 700, borderRadius: 2 }}
             onClick={() =>
               confirmModal(
                 handleLogout,
@@ -225,21 +225,26 @@ const LeftDrawer = ({
             {t("nav.logout")}
           </Button>
         ) : (
-          <Button
-            variant="contained"
-            color="primary"
-            fullWidth
-            sx={{
-              py: 1,
-              display: {
-                xs: "block",
-                sm: "none",
-              },
-            }}
-            onClick={() => nav(`/${ROUTES.AUTH.REGISTER}`)}
-          >
-            {t("nav.register")}
-          </Button>
+          <Stack spacing={1} sx={{ display: { xs: "flex", sm: "none" } }}>
+            <Button
+              variant="outlined"
+              color="primary"
+              fullWidth
+              sx={{ py: 0.9, textTransform: "none", fontWeight: 700, borderRadius: 2 }}
+              onClick={() => nav(`/${ROUTES.AUTH.LOGIN}`)}
+            >
+              {t("nav.login")}
+            </Button>
+            <Button
+              variant="contained"
+              color="primary"
+              fullWidth
+              sx={{ py: 0.95, textTransform: "none", fontWeight: 700, borderRadius: 2 }}
+              onClick={() => nav(`/${ROUTES.AUTH.REGISTER}`)}
+            >
+              {t("nav.register")}
+            </Button>
+          </Stack>
         )}
       </Stack>
     </Box>

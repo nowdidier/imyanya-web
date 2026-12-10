@@ -1,7 +1,10 @@
 import React from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
-import { Button, Menu, Stack, Typography } from "@mui/material";
+import { Box, Button, Divider, Menu, Stack, Typography } from "@mui/material";
+import ConfirmationNumberOutlinedIcon from "@mui/icons-material/ConfirmationNumberOutlined";
+import DashboardOutlinedIcon from "@mui/icons-material/DashboardOutlined";
+import LandscapeOutlinedIcon from "@mui/icons-material/LandscapeOutlined";
 import LogoutIcon from "@mui/icons-material/Logout";
 
 import { confirmModal } from "../../../../utils/sweetalert2Modal";
@@ -21,6 +24,7 @@ const jobSeekerUserMenu = [
   {
     label: "Account Management",
     path: ROUTES.JOB_SEEKER.DASHBOARD,
+    icon: DashboardOutlinedIcon,
   },
 ];
 
@@ -28,6 +32,7 @@ const employerUserMenu = [
   {
     label: "Employer Dashboard",
     path: ROUTES.EMPLOYER.DASHBOARD,
+    icon: DashboardOutlinedIcon,
   },
 ];
 
@@ -37,9 +42,9 @@ const UserMenu = ({ anchorElUser, open, handleCloseUserMenu }) => {
   const { currentUser } = useSelector((state) => state.user);
 
   const menuItems = React.useMemo(() => {
-    return currentUser.roleName === ROLES_NAME.JOB_SEEKER
+    return currentUser?.roleName === ROLES_NAME.JOB_SEEKER
       ? jobSeekerUserMenu
-      : currentUser.roleName === ROLES_NAME.EMPLOYER
+      : currentUser?.roleName === ROLES_NAME.EMPLOYER
       ? employerUserMenu
       : [];
   }, [currentUser]);
@@ -70,15 +75,11 @@ const UserMenu = ({ anchorElUser, open, handleCloseUserMenu }) => {
       PaperProps={{
         elevation: 0,
         sx: {
+          minWidth: 240,
           overflow: "visible",
-          filter: "drop-shadow(0px 2px 8px rgba(0,0,0,0.32))",
+          filter: "drop-shadow(0px 4px 16px rgba(15, 23, 42, 0.18))",
           mt: 1.5,
-          "& .MuiAvatar-root": {
-            width: 32,
-            height: 32,
-            ml: -0.5,
-            mr: 1,
-          },
+          borderRadius: 2,
           "&:before": {
             content: '""',
             display: "block",
@@ -88,44 +89,121 @@ const UserMenu = ({ anchorElUser, open, handleCloseUserMenu }) => {
             width: 10,
             height: 10,
             bgcolor: "background.paper",
-           transform: "translateY(-50%) rotate(45deg)",
+            transform: "translateY(-50%) rotate(45deg)",
             zIndex: 0,
           },
         },
       }}
-     transformOrigin={{ horizontal: "right", vertical: "top" }}
+      transformOrigin={{ horizontal: "right", vertical: "top" }}
       anchorOrigin={{ horizontal: "right", vertical: "bottom" }}
     >
-      <Stack spacing={1} sx={{ p: 1 }}>
-        {menuItems.map((item) => (
-          <Link to={`/${item.path}`} key={item.path}>
+      <Box sx={{ px: 2, py: 1.25 }}>
+        <Typography variant="subtitle2" fontWeight={800} noWrap>
+          {currentUser?.fullName || "Imyanya Member"}
+        </Typography>
+        {currentUser?.email && (
+          <Typography variant="caption" color="text.secondary" noWrap sx={{ display: "block" }}>
+            {currentUser.email}
+          </Typography>
+        )}
+        <Typography
+          variant="caption"
+          color="primary.main"
+          fontWeight={700}
+          sx={{ display: "block", mt: 0.35 }}
+        >
+          1 Account · All Site Options Unlocked
+        </Typography>
+      </Box>
+
+      <Divider />
+
+      <Stack spacing={0.5} sx={{ p: 1 }}>
+        {menuItems.map((item) => {
+          const IconComp = item.icon;
+          return (
             <Button
+              key={item.path}
+              component={Link}
+              to={`/${item.path}`}
+              onClick={handleCloseUserMenu}
               color="primary"
               variant="text"
-              sx={{ textTransform: "inherit" }}
+              startIcon={<IconComp fontSize="small" />}
+              sx={{
+                textTransform: "none",
+                fontWeight: 700,
+                justifyContent: "flex-start",
+                borderRadius: 1.5,
+              }}
               fullWidth
             >
-              <Typography marginRight="auto"> {item.label}</Typography>
+              {item.label}
             </Button>
-          </Link>
-        ))}
+          );
+        })}
+
         <Button
-          startIcon={<LogoutIcon style={{ marginLeft: 4 }} />}
+          component={Link}
+          to={`/${ROUTES.JOB_SEEKER.IBIBANZA}`}
+          onClick={handleCloseUserMenu}
+          color="inherit"
+          variant="text"
+          startIcon={<LandscapeOutlinedIcon fontSize="small" color="success" />}
+          sx={{
+            textTransform: "none",
+            fontWeight: 600,
+            justifyContent: "flex-start",
+            borderRadius: 1.5,
+          }}
+          fullWidth
+        >
+          Imyanya y&apos;ibibanza
+        </Button>
+
+        <Button
+          component={Link}
+          to={`/${ROUTES.JOB_SEEKER.TICKETS}`}
+          onClick={handleCloseUserMenu}
+          color="inherit"
+          variant="text"
+          startIcon={<ConfirmationNumberOutlinedIcon fontSize="small" color="warning" />}
+          sx={{
+            textTransform: "none",
+            fontWeight: 600,
+            justifyContent: "flex-start",
+            borderRadius: 1.5,
+          }}
+          fullWidth
+        >
+          Imyanya Tickets &amp; Passes
+        </Button>
+
+        <Divider sx={{ my: 0.5 }} />
+
+        <Button
+          startIcon={<LogoutIcon fontSize="small" />}
           variant="text"
           color="error"
-          sx={{ textTransform: "inherit" }}
+          data-testid="usermenu-logout-btn"
+          sx={{
+            textTransform: "none",
+            fontWeight: 700,
+            justifyContent: "flex-start",
+            borderRadius: 1.5,
+          }}
           fullWidth
           onClick={() => {
             handleCloseUserMenu();
             confirmModal(
               handleLogout,
               "Logout account",
-              'Are you sure you want to sign out?',
+              "Are you sure you want to sign out?",
               "question"
             );
           }}
         >
-          <Typography marginRight="auto">Logout</Typography>
+          Logout
         </Button>
       </Stack>
     </Menu>

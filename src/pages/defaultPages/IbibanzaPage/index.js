@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Link as RouterLink } from "react-router-dom";
+import { Link as RouterLink, useSearchParams } from "react-router-dom";
 import {
   Alert,
   Box,
@@ -42,6 +42,11 @@ import { APP_NAME, ROUTES } from "../../../configs/constants";
 import toastMessages from "../../../utils/toastMessages";
 import { TabTitle } from "../../../utils/generalFunction";
 import SeoBreadcrumbs from "../../../components/SeoBreadcrumbs";
+import {
+  UnifiedAccountBanner,
+  UnifiedAccountGateDialog,
+  useUnifiedAccountGate,
+} from "../../../components/UnifiedAccountGate";
 import IbibanzaMap from "../../../components/IbibanzaMap";
 import ListPlotModal from "../../../components/IbibanzaModals/ListPlotModal";
 import BuyerPlotInquiryModal from "../../../components/IbibanzaModals/BuyerPlotInquiryModal";
@@ -88,6 +93,8 @@ const SIZE_FILTERS = [
 
 const IbibanzaPage = () => {
   TabTitle(`Imyanya y'ibibanza — Rwanda Plots, Land & Commercial Spots Map | ${APP_NAME}`);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const { prefill, requireAccount, gateDialogProps } = useUnifiedAccountGate();
 
   const [plots, setPlots] = React.useState(() => getCachedLandPlots());
   const [query, setQuery] = React.useState("");
@@ -155,6 +162,43 @@ const IbibanzaPage = () => {
       window.removeEventListener(IBIBANZA_UPDATED_EVENT, sync);
     };
   }, []);
+
+  React.useEffect(() => {
+    if (prefill?.isSignedIn) {
+      setAlertDraft((prev) => ({
+        ...prev,
+        buyerName: prev.buyerName || prefill.fullName || "",
+        buyerPhone: prev.buyerPhone || prefill.phone || "",
+        buyerEmail: prev.buyerEmail || prefill.email || "",
+      }));
+    }
+  }, [prefill]);
+
+  const handledQueryRef = React.useRef({ action: "", focus: "" });
+  React.useEffect(() => {
+    const actionParam = searchParams.get("action");
+    const focusParam = searchParams.get("focus");
+
+    if (actionParam === "list" && handledQueryRef.current.action !== "list") {
+      handledQueryRef.current.action = "list";
+      const next = new URLSearchParams(searchParams);
+      next.delete("action");
+      setSearchParams(next, { replace: true });
+      requireAccount("pin & list your plot on Ibibanza", () => setListModalOpen(true));
+    }
+
+    if (focusParam && handledQueryRef.current.focus !== focusParam && plots.length > 0) {
+      const target = plots.find((p) => p.id === focusParam);
+      if (target) {
+        handledQueryRef.current.focus = focusParam;
+        setSelectedPlotId(target.id);
+        setFocusPlot({ ...target, ts: Date.now() });
+        setTimeout(() => {
+          mapSectionRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+        }, 120);
+      }
+    }
+  }, [searchParams, setSearchParams, plots, requireAccount]);
 
   const districtOptions = React.useMemo(() => {
     const set = new Set(plots.map((p) => p.district).filter(Boolean));
@@ -252,8 +296,7 @@ const IbibanzaPage = () => {
     setSavedOnly(false);
   };
 
-  const handleAlertSubmit = async (e) => {
-    e.preventDefault();
+  const executeAlertSubmit = async () => {
     setAlertSubmitting(true);
     setAlertErrors({});
     try {
@@ -267,6 +310,11 @@ const IbibanzaPage = () => {
     } finally {
       setAlertSubmitting(false);
     }
+  };
+
+  const handleAlertSubmit = async (e) => {
+    e.preventDefault();
+    requireAccount("activate a district plot alert", executeAlertSubmit);
   };
 
   const hasActiveFilter =
@@ -285,6 +333,11 @@ const IbibanzaPage = () => {
             { label: "Home", to: "/" },
             { label: "Imyanya y'ibibanza (Plots & Commercial Spots)" },
           ]}
+        />
+
+        <UnifiedAccountBanner
+          featureName="Imyanya y'ibibanza (Plots, Viewings & Offers)"
+          sx={{ mb: 2.5 }}
         />
 
         {/* Editorial Hero with Slogan */}
@@ -338,7 +391,9 @@ const IbibanzaPage = () => {
                   variant="contained"
                   size="large"
                   startIcon={<AddLocationAltOutlinedIcon />}
-                  onClick={() => setListModalOpen(true)}
+                  onClick={() =>
+                    requireAccount("pin & list your plot on Ibibanza", () => setListModalOpen(true))
+                  }
                   data-testid="open-list-plot-modal-btn"
                   sx={{
                     py: 1.35,
@@ -662,7 +717,9 @@ const IbibanzaPage = () => {
             selectedPlotId={selectedPlotId}
             focusPlot={focusPlot}
             onSelectPlot={(p) => setSelectedPlotId(p.id)}
-            onRequestViewing={(p) => setInquiryPlot(p)}
+            onRequestViewing={(p) =>
+              requireAccount("request a plot viewing or bid", () => setInquiryPlot(p))
+            }
             height={470}
           />
         </Box>
@@ -812,7 +869,9 @@ const IbibanzaPage = () => {
                             variant="contained"
                             size="small"
                             startIcon={<VisibilityOutlinedIcon />}
-                            onClick={() => setInquiryPlot(plot)}
+                            onClick={() =>
+                              requireAccount("request a plot viewing or bid", () => setInquiryPlot(plot))
+                            }
                             data-testid={`request-viewing-btn-${plot.id}`}
                             sx={{
                               flex: "1 1 170px",
@@ -1364,12 +1423,15 @@ const IbibanzaPage = () => {
         open={compareOpen}
         onClose={() => setCompareOpen(false)}
         onSelectPlotForMap={(plot) => handleSpotOnMap(plot)}
-        onRequestViewing={(plot) => setInquiryPlot(plot)}
+        onRequestViewing={(plot) =>
+          requireAccount("request a plot viewing or bid", () => setInquiryPlot(plot))
+        }
       />
 
       <ListPlotModal
         open={listModalOpen}
         onClose={() => setListModalOpen(false)}
+        prefill={prefill}
         onCreated={(newPlot) => {
           setPlots(getCachedLandPlots());
           if (newPlot) {
@@ -1381,11 +1443,14 @@ const IbibanzaPage = () => {
       <BuyerPlotInquiryModal
         plot={inquiryPlot}
         open={Boolean(inquiryPlot)}
+        prefill={prefill}
         onClose={() => setInquiryPlot(null)}
         onSubmitted={() => {
           setPlots(getCachedLandPlots());
         }}
       />
+
+      <UnifiedAccountGateDialog {...gateDialogProps} />
     </Box>
   );
 };

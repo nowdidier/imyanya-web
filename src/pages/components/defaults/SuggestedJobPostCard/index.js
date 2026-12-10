@@ -4,6 +4,7 @@ import { Grid, Pagination, Stack } from '@mui/material';
 import { ImageSvg8, ROLES_NAME } from '../../../../configs/constants';
 import NoDataCard from '../../../../components/NoDataCard';
 import jobService from '../../../../services/jobService';
+import tokenService from '../../../../services/tokenService';
 import JobPost from '../../../../components/JobPost';
 import errorHandling from '../../../../utils/errorHandling';
 import { useSelector } from 'react-redux';
@@ -48,15 +49,32 @@ const SuggestedJobPostCard = ({ pageSize = 12, fullWidth = false }) => {
   React.useEffect(() => {
     const getJobPosts = async () => {
       setIsLoading(true);
-     try {
-        const resData = await jobService.getSuggestedJobPosts({
+      try {
+        const hasOAuthCookie = Boolean(
+          tokenService.getAccessTokenFromCookie()
+        );
+        if (hasOAuthCookie) {
+          try {
+            const resData = await jobService.getSuggestedJobPosts({
+              pageSize: pageSize,
+              page: page,
+            });
+            const data = resData.data;
+            setCount(data.count);
+            setJobPosts(data.results);
+            return;
+          } catch {
+            // Fall through cleanly to public job feed if OAuth token expired or backend rejected
+          }
+        }
+
+        const publicRes = await jobService.getJobPosts({
           pageSize: pageSize,
           page: page,
         });
-        const data = resData.data;
-
-        setCount(data.count);
-        setJobPosts(data.results);
+        const publicData = publicRes?.data || {};
+        setCount(publicData.count || 0);
+        setJobPosts(publicData.results || []);
       } catch (error) {
         errorHandling(error);
       } finally {
@@ -70,7 +88,7 @@ const SuggestedJobPostCard = ({ pageSize = 12, fullWidth = false }) => {
       setIsLoading(false);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [page]);
+  }, [page, isAuthenticated, currentUser?.roleName]);
 
   const handleChangePage = (event, newPage) => {
     setPage(newPage);

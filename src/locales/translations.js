@@ -12,6 +12,7 @@ export const TRANSLATIONS = {
     nav: {
       home: "Home",
       jobs: "Jobs",
+      ibibanzaNav: "Imyanya y'ibibanza",
       company: "Company",
       talent: "Give Directly",
       resources: "Resources",
@@ -246,6 +247,7 @@ export const TRANSLATIONS = {
     nav: {
       home: "Ahabanza",
       jobs: "Imyanya",
+      ibibanzaNav: "Imyanya y'ibibanza",
       company: "Ibigo",
       talent: "Give Directly",
       resources: "Ibindi bikoresho",
@@ -480,6 +482,7 @@ export const TRANSLATIONS = {
     nav: {
       home: "Accueil",
       jobs: "Emplois",
+      ibibanzaNav: "Imyanya y'ibibanza",
       company: "Entreprises",
       talent: "Give Directly",
       resources: "Ressources",

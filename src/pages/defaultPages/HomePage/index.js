@@ -42,6 +42,7 @@ import NeedHelpSubscribe from "../../../components/NeedHelpSubscribe";
 import RwandaOpportunitiesHub from "../../../components/RwandaOpportunitiesHub";
 import DirectJobsCommunityBanner from "../../../components/DirectJobsCommunityBanner";
 import OrganisationsMap from "../../../components/OrganisationsMap";
+import IbibanzaPriorityBand from "../../../components/IbibanzaPriorityBand";
 import careerCvStudioImg from "../../../assets/images/home_career_cv_studio_1796380082848.jpg";
 
 export default function HomePage() {
@@ -137,7 +138,12 @@ export default function HomePage() {
         </Card>
       </Box>
 
-      {/* 2. Open-Source Live Opportunities + Verified Companies & Categories */}
+      {/* 2. PRIORITY PILLAR: Imyanya y'ibibanza right after Imyanya y'akazi */}
+      <Box sx={{ mt: { xs: 5, md: 7 } }}>
+        <IbibanzaPriorityBand />
+      </Box>
+
+      {/* 3. Open-Source Live Opportunities + Verified Companies & Categories */}
       <Box sx={{ mt: { xs: 6, md: 9 } }}>
         <RwandaOpportunitiesHub compact showOpenHubLink />
       </Box>

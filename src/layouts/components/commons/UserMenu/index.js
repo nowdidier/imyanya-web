@@ -176,7 +176,7 @@ const UserMenu = ({ anchorElUser, open, handleCloseUserMenu }) => {
           }}
           fullWidth
         >
-          Imyanya Tickets &amp; Passes
+          Bus Tickets &amp; QR Passes
         </Button>
 
         <Divider sx={{ my: 0.5 }} />

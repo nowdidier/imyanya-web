@@ -676,6 +676,150 @@
         "paymentTxId", "attendeeName", "attendeePhone", "attendeeEmail", "status",
         "createdAt", "updatedAt"
       ]
+    },
+    "BusTrip": {
+      "title": "BusTrip",
+      "description": "Publicly scheduled or drawn Rwanda bus route corridor with real-time seat occupancy, waypoints, coach telemetry, and direct ticket-holder contact.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "slug": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "routeCode": { "type": "string", "maxLength": 32 },
+        "operatorName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "plateNumber": { "type": "string", "maxLength": 32 },
+        "coachModel": { "type": "string", "maxLength": 100 },
+        "originCity": { "type": "string", "maxLength": 60 },
+        "originStop": { "type": "string", "maxLength": 100 },
+        "destinationCity": { "type": "string", "maxLength": 60 },
+        "destinationStop": { "type": "string", "maxLength": 100 },
+        "corridorSummary": { "type": "string", "maxLength": 400 },
+        "distanceKm": { "type": "number" },
+        "durationMinutes": { "type": "number" },
+        "departureTimeLabel": { "type": "string", "maxLength": 80 },
+        "fareRwf": { "type": "number" },
+        "capacityTotal": { "type": "number" },
+        "seatsRemaining": { "type": "number" },
+        "occupiedSeats": { "type": "array" },
+        "statusBadge": { "type": "string", "enum": ["available", "low", "full", "departed"] },
+        "currentStopName": { "type": "string", "maxLength": 100 },
+        "nextStopName": { "type": "string", "maxLength": 100 },
+        "etaMinutes": { "type": "number" },
+        "speedKmh": { "type": "number" },
+        "routeProgressPct": { "type": "number" },
+        "currentLat": { "type": "number" },
+        "currentLng": { "type": "number" },
+        "waypoints": { "type": "array" },
+        "amenities": { "type": "array" },
+        "driverName": { "type": "string", "maxLength": 80 },
+        "holderName": { "type": "string", "maxLength": 80 },
+        "holderRole": { "type": "string", "maxLength": 60 },
+        "safetyBadge": { "type": "string", "maxLength": 80 },
+        "whatsappDispatchPhone": { "type": "string", "maxLength": 40 },
+        "isPublic": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id", "slug", "routeCode", "operatorName", "plateNumber", "coachModel",
+        "originCity", "originStop", "destinationCity", "destinationStop", "corridorSummary",
+        "distanceKm", "durationMinutes", "departureTimeLabel", "fareRwf", "capacityTotal",
+        "seatsRemaining", "occupiedSeats", "statusBadge", "currentStopName", "nextStopName",
+        "etaMinutes", "speedKmh", "routeProgressPct", "currentLat", "currentLng",
+        "waypoints", "amenities", "driverName", "safetyBadge", "whatsappDispatchPhone",
+        "isPublic", "createdAt", "updatedAt"
+      ]
+    },
+    "BusStopAlert": {
+      "title": "BusStopAlert",
+      "description": "Bus-stop live seat availability broadcast or direct peer-to-peer ticket offer/request posted with direct contact phone (no website payments).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "tripId": { "type": "string", "maxLength": 128 },
+        "routeCode": { "type": "string", "maxLength": 32 },
+        "stopName": { "type": "string", "maxLength": 100 },
+        "alertType": {
+          "type": "string",
+          "enum": ["seats_available", "ticket_for_transfer", "few_seats", "sold_out", "arriving_now", "want_ticket", "commuter_watch"]
+        },
+        "reportedSeatsLeft": { "type": "number" },
+        "reporterName": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "reporterRole": { "type": "string", "enum": ["ticket_holder", "stop_agent", "conductor", "commuter"] },
+        "contactPhone": { "type": "string", "maxLength": 40 },
+        "message": { "type": "string", "maxLength": 300 },
+        "autoBuyChannel": { "type": "string", "enum": ["whatsapp", "call", "sms", "none"] },
+        "isPublic": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id", "tripId", "routeCode", "stopName", "alertType", "reportedSeatsLeft",
+        "reporterName", "reporterRole", "message", "autoBuyChannel", "isPublic",
+        "createdAt", "updatedAt"
+      ]
+    },
+    "BusPass": {
+      "title": "BusPass",
+      "description": "Zero-site-fee scannable digital QR boarding handoff card showing seat numbers, stops, operator, and direct contact medium.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "bookingCode": { "type": "string", "maxLength": 64 },
+        "tripId": { "type": "string", "maxLength": 128 },
+        "routeCode": { "type": "string", "maxLength": 32 },
+        "operatorName": { "type": "string", "maxLength": 100 },
+        "plateNumber": { "type": "string", "maxLength": 32 },
+        "boardingStop": { "type": "string", "maxLength": 100 },
+        "dropoffStop": { "type": "string", "maxLength": 100 },
+        "departureTimeLabel": { "type": "string", "maxLength": 80 },
+        "seatLabels": { "type": "array" },
+        "totalPaidRwf": { "type": "number" },
+        "holderInitials": { "type": "string", "maxLength": 16 },
+        "paymentChannel": { "type": "string", "enum": ["whatsapp_direct", "call_direct", "sms_direct", "peer_handoff"] },
+        "checkedIn": { "type": "boolean" },
+        "checkedInAtIso": { "type": "string", "maxLength": 40 },
+        "isPublic": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id", "bookingCode", "tripId", "routeCode", "operatorName", "plateNumber",
+        "boardingStop", "dropoffStop", "departureTimeLabel", "seatLabels",
+        "totalPaidRwf", "holderInitials", "paymentChannel", "checkedIn",
+        "checkedInAtIso", "isPublic", "createdAt", "updatedAt"
+      ]
+    },
+    "BusOrder": {
+      "title": "BusOrder",
+      "description": "Write-only private bus seat reservation handoff record connecting traveler and ticket holder directly (serviceFeeRwf = 0, no website payment).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "bookingCode": { "type": "string", "maxLength": 64 },
+        "tripId": { "type": "string", "maxLength": 128 },
+        "routeCode": { "type": "string", "maxLength": 32 },
+        "boardingStop": { "type": "string", "maxLength": 100 },
+        "dropoffStop": { "type": "string", "maxLength": 100 },
+        "seatLabels": { "type": "array" },
+        "passengerCount": { "type": "number" },
+        "fareTotalRwf": { "type": "number" },
+        "serviceFeeRwf": { "type": "number" },
+        "grandTotalRwf": { "type": "number" },
+        "paymentChannel": { "type": "string", "enum": ["whatsapp_direct", "call_direct", "sms_direct", "peer_handoff"] },
+        "paymentTxId": { "type": "string", "maxLength": 80 },
+        "passengerName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "passengerPhone": { "type": "string", "maxLength": 40 },
+        "passengerEmail": { "type": "string", "maxLength": 160 },
+        "status": { "type": "string", "enum": ["direct_handoff_pending", "peer_agreed"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id", "bookingCode", "tripId", "routeCode", "boardingStop", "dropoffStop",
+        "seatLabels", "passengerCount", "fareTotalRwf", "serviceFeeRwf",
+        "grandTotalRwf", "paymentChannel", "paymentTxId", "passengerName",
+        "passengerPhone", "passengerEmail", "status", "createdAt", "updatedAt"
+      ]
     }
   },
   "firestore": {
@@ -762,6 +906,30 @@
         "$ref": "#/entities/TicketOrder"
       },
       "description": "Write-only attendee ticket purchase orders and MoMo Pay 156833 transaction proofs."
+    },
+    "/busTrips/{tripId}": {
+      "schema": {
+        "$ref": "#/entities/BusTrip"
+      },
+      "description": "Publicly drawn and scheduled Rwanda bus routes with real-time seat inventory and holder contact info."
+    },
+    "/busStopAlerts/{alertId}": {
+      "schema": {
+        "$ref": "#/entities/BusStopAlert"
+      },
+      "description": "Live bus-stop conductor, ticket-holder, and commuter alerts along active routes."
+    },
+    "/busPasses/{passId}": {
+      "schema": {
+        "$ref": "#/entities/BusPass"
+      },
+      "description": "Zero-site-fee scannable digital QR bus boarding handoff cards for conductors and travelers."
+    },
+    "/busOrders/{orderId}": {
+      "schema": {
+        "$ref": "#/entities/BusOrder"
+      },
+      "description": "Write-only private bus seat coordination logs between traveler and ticket holder (zero site payments)."
     }
   }
 }

@@ -294,7 +294,22 @@ const Footer = () => {
                 <ListItemText
                   sx={{ cursor: 'pointer' }}
                   onClick={() => nav(`/${ROUTES.JOB_SEEKER.TICKETS}`)}
-                  primary={t('footer.eventsTickets')}
+                  primary="Bus Tickets & Live Route Map"
+                />
+              </ListItem>
+              <ListItem>
+                <ListItemText
+                  primary={
+                    <Link
+                      href="https://tickets.imyanya.rw/"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      color="inherit"
+                      underline="hover"
+                    >
+                      {t('footer.eventsTickets')} (tickets.imyanya.rw)
+                    </Link>
+                  }
                 />
               </ListItem>
               <ListItem>
@@ -392,7 +407,7 @@ const Footer = () => {
                 <ListItemText
                   sx={{ cursor: 'pointer' }}
                   onClick={() => nav(`/${ROUTES.JOB_SEEKER.TICKETS}`)}
-                  primary="Imyanya Tickets — Events & QR Passes"
+                  primary="Bus Tickets & Stop Seat Alerts"
                 />
               </ListItem>
               <ListItem>

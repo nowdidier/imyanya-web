@@ -209,7 +209,7 @@ const IbibanzaMap = ({
   height = 500,
 }) => {
   const [hubTarget, setHubTarget] = React.useState(null);
-  const [mapMode, setMapMode] = React.useState("street");
+  const [mapMode, setMapMode] = React.useState("satellite");
   const markersRef = React.useRef(new Map());
 
   const handleRegisterMarker = React.useCallback((id, marker) => {
@@ -244,6 +244,7 @@ const IbibanzaMap = ({
         overflow: "hidden",
         border: "1px solid",
         borderColor: "divider",
+        bgcolor: mapMode === "satellite" ? "#0b191e" : "#eef2f6",
         height,
       }}
     >

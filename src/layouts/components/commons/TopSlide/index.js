@@ -50,9 +50,9 @@ const TopSlide = () => {
       highlight: true,
     },
     {
-      index: "03 · TICKETS & EVENTS",
-      title: t("nav.bookEvents") || "Imyanya Tickets",
-      desc: "Concerts, sports & expos with instant digital QR passes",
+      index: "03 · BUS TICKETS & ROUTE MAP",
+      title: t("nav.bookEvents") || "Bus Tickets & Stop Alerts",
+      desc: "Visual bus maps, seat decks & direct WhatsApp/call — zero site payment",
       to: `/${ROUTES.JOB_SEEKER.TICKETS}`,
     },
     {

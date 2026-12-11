@@ -66,7 +66,7 @@ const getPrimaryNavItems = (t) => ({
     },
     {
       id: "ibibanza",
-      label: t("nav.ibibanzaNav") || "Imyanya y'ibibanza",
+      label: t("nav.ibibanzaNav") || "Ibibanza",
       path: `/${ROUTES.JOB_SEEKER.IBIBANZA}`,
       matchPrefixes: [
         `/${ROUTES.JOB_SEEKER.IBIBANZA}`,
@@ -113,11 +113,18 @@ const getResourceItems = (t) => [
     icon: <BuildOutlinedIcon fontSize="small" color="primary" />,
   },
   {
-    id: "events",
+    id: "bus-tickets",
     label: t("nav.bookEvents"),
-    description: "Events, QR passes & tickets.imyanya.rw",
+    description: "Visual route maps, seat deck & direct holder WhatsApp/call",
     path: `/${ROUTES.JOB_SEEKER.TICKETS}`,
     icon: <ConfirmationNumberOutlinedIcon fontSize="small" color="warning" />,
+  },
+  {
+    id: "event-tickets-portal",
+    label: "Event Tickets (tickets.imyanya.rw)",
+    description: "Direct portal for concerts, sports & summits",
+    href: "https://tickets.imyanya.rw/",
+    icon: <ConfirmationNumberOutlinedIcon fontSize="small" color="primary" />,
   },
   {
     id: "paid-services",

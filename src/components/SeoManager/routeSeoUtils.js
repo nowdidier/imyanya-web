@@ -131,28 +131,28 @@ export const SEO_BY_PATH = {
     canonicalPath: "/ibibanza",
   },
   "/tickets": {
-    title: "Imyanya Tickets — Events, Concerts, Sports & Digital QR Passes in Rwanda | Imyanya",
+    title: "Imyanya Tickets — Visual Bus Routes, Stop Alerts & Direct Connect | Imyanya",
     description:
-      "Book Rwanda events, BK Arena concerts, summits & expos with tiered VIP passes, MoMo Pay 156833 checkout, QR gate check-in, or host events with 0 RWF upfront.",
+      "Rwanda bus tickets with visual route maps, bus-stop seat alerts & direct holder WhatsApp or call contact — plus events on tickets.imyanya.rw.",
     keywords:
-      "tickets.imyanya.rw, Imyanya Tickets, events in Rwanda, Kigali concerts tickets, BK Arena tickets, KCC conference passes, Rwanda QR tickets, host event Rwanda",
+      "Rwanda bus tickets, Nyabugogo bus schedule, Volcano Express tickets, Virunga Express, Ritco bus, Kigali bus route map, tickets.imyanya.rw, Imyanya Tickets",
   },
   "/events": {
-    title: "Imyanya Tickets — Events, Concerts, Sports & Digital QR Passes in Rwanda | Imyanya",
+    title: "Imyanya Tickets — Visual Bus Routes, Stop Alerts & Direct Connect | Imyanya",
     description:
-      "Book Rwanda events, BK Arena concerts, summits & expos with tiered VIP passes, MoMo Pay 156833 checkout, QR gate check-in, or host events with 0 RWF upfront.",
+      "Rwanda bus tickets with visual route maps, bus-stop seat alerts & direct holder WhatsApp or call contact — plus events on tickets.imyanya.rw.",
     canonicalPath: "/tickets",
   },
   "/imyanya-tickets": {
-    title: "Imyanya Tickets — Events, Concerts, Sports & Digital QR Passes in Rwanda | Imyanya",
+    title: "Imyanya Tickets — Visual Bus Routes, Stop Alerts & Direct Connect | Imyanya",
     description:
-      "Book Rwanda events, BK Arena concerts, summits & expos with tiered VIP passes, MoMo Pay 156833 checkout, QR gate check-in, or host events with 0 RWF upfront.",
+      "Rwanda bus tickets with visual route maps, bus-stop seat alerts & direct holder WhatsApp or call contact — plus events on tickets.imyanya.rw.",
     canonicalPath: "/tickets",
   },
   "/tickets-rwanda": {
-    title: "Imyanya Tickets — Events, Concerts, Sports & Digital QR Passes in Rwanda | Imyanya",
+    title: "Imyanya Tickets — Visual Bus Routes, Stop Alerts & Direct Connect | Imyanya",
     description:
-      "Book Rwanda events, BK Arena concerts, summits & expos with tiered VIP passes, MoMo Pay 156833 checkout, QR gate check-in, or host events with 0 RWF upfront.",
+      "Rwanda bus tickets with visual route maps, bus-stop seat alerts & direct holder WhatsApp or call contact — plus events on tickets.imyanya.rw.",
     canonicalPath: "/tickets",
   },
   "/paid-services": {

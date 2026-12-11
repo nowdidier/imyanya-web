@@ -561,9 +561,240 @@ service cloud.firestore {
         incoming().diff(existing()).affectedKeys().hasOnly(['checkedIn', 'checkedInAtIso', 'updatedAt']);
     }
 
+    function isValidBusTrip(data, tripId) {
+      return data.keys().hasAll([
+          'id', 'slug', 'routeCode', 'operatorName', 'plateNumber', 'coachModel',
+          'originCity', 'originStop', 'destinationCity', 'destinationStop', 'corridorSummary',
+          'distanceKm', 'durationMinutes', 'departureTimeLabel', 'fareRwf', 'capacityTotal',
+          'seatsRemaining', 'occupiedSeats', 'statusBadge', 'currentStopName', 'nextStopName',
+          'etaMinutes', 'speedKmh', 'routeProgressPct', 'currentLat', 'currentLng',
+          'waypoints', 'amenities', 'driverName', 'safetyBadge', 'whatsappDispatchPhone',
+          'isPublic', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'slug', 'routeCode', 'operatorName', 'plateNumber', 'coachModel',
+          'originCity', 'originStop', 'destinationCity', 'destinationStop', 'corridorSummary',
+          'distanceKm', 'durationMinutes', 'departureTimeLabel', 'fareRwf', 'capacityTotal',
+          'seatsRemaining', 'occupiedSeats', 'statusBadge', 'currentStopName', 'nextStopName',
+          'etaMinutes', 'speedKmh', 'routeProgressPct', 'currentLat', 'currentLng',
+          'waypoints', 'amenities', 'driverName', 'holderName', 'holderRole',
+          'safetyBadge', 'whatsappDispatchPhone', 'isPublic', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.id) && data.id == tripId &&
+        isValidId(data.slug) && data.slug == tripId &&
+        data.routeCode is string && data.routeCode.size() >= 3 && data.routeCode.size() <= 32 &&
+        data.operatorName is string && data.operatorName.size() >= 2 && data.operatorName.size() <= 100 &&
+        data.plateNumber is string && data.plateNumber.size() <= 32 &&
+        data.coachModel is string && data.coachModel.size() <= 100 &&
+        data.originCity is string && data.originCity.size() <= 60 &&
+        data.originStop is string && data.originStop.size() <= 100 &&
+        data.destinationCity is string && data.destinationCity.size() <= 60 &&
+        data.destinationStop is string && data.destinationStop.size() <= 100 &&
+        data.corridorSummary is string && data.corridorSummary.size() <= 400 &&
+        data.distanceKm is number && data.distanceKm >= 1 && data.distanceKm <= 2000 &&
+        data.durationMinutes is number && data.durationMinutes >= 5 && data.durationMinutes <= 1440 &&
+        data.departureTimeLabel is string && data.departureTimeLabel.size() <= 80 &&
+        data.fareRwf is number && data.fareRwf >= 100 && data.fareRwf <= 500000 &&
+        data.capacityTotal is number && data.capacityTotal >= 10 && data.capacityTotal <= 70 &&
+        data.seatsRemaining is number && data.seatsRemaining >= 0 && data.seatsRemaining <= data.capacityTotal &&
+        data.occupiedSeats is list && data.occupiedSeats.size() <= 70 &&
+        (data.occupiedSeats.size() == 0 || data.occupiedSeats[0] is string) &&
+        data.statusBadge in ['available', 'low', 'full', 'departed'] &&
+        data.currentStopName is string && data.currentStopName.size() <= 100 &&
+        data.nextStopName is string && data.nextStopName.size() <= 100 &&
+        data.etaMinutes is number && data.etaMinutes >= 0 && data.etaMinutes <= 720 &&
+        data.speedKmh is number && data.speedKmh >= 0 && data.speedKmh <= 140 &&
+        data.routeProgressPct is number && data.routeProgressPct >= 0 && data.routeProgressPct <= 100 &&
+        data.currentLat is number && data.currentLat >= -3.5 && data.currentLat <= -0.8 &&
+        data.currentLng is number && data.currentLng >= 28.5 && data.currentLng <= 31.2 &&
+        data.waypoints is list && data.waypoints.size() >= 2 && data.waypoints.size() <= 12 &&
+        data.amenities is list && data.amenities.size() <= 12 &&
+        (data.amenities.size() == 0 || data.amenities[0] is string) &&
+        data.driverName is string && data.driverName.size() <= 80 &&
+        (!('holderName' in data) || (data.holderName is string && data.holderName.size() <= 80)) &&
+        (!('holderRole' in data) || (data.holderRole is string && data.holderRole.size() <= 60)) &&
+        data.safetyBadge is string && data.safetyBadge.size() <= 80 &&
+        data.whatsappDispatchPhone is string && data.whatsappDispatchPhone.size() <= 40 &&
+        data.isPublic == true &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidBusStopAlert(data, alertId) {
+      return data.keys().hasAll([
+          'id', 'tripId', 'routeCode', 'stopName', 'alertType', 'reportedSeatsLeft',
+          'reporterName', 'reporterRole', 'message', 'autoBuyChannel', 'isPublic',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'tripId', 'routeCode', 'stopName', 'alertType', 'reportedSeatsLeft',
+          'reporterName', 'reporterRole', 'contactPhone', 'message', 'autoBuyChannel',
+          'isPublic', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.id) && data.id == alertId &&
+        isValidId(data.tripId) &&
+        data.routeCode is string && data.routeCode.size() <= 32 &&
+        data.stopName is string && data.stopName.size() >= 2 && data.stopName.size() <= 100 &&
+        data.alertType in ['seats_available', 'ticket_for_transfer', 'few_seats', 'sold_out', 'arriving_now', 'want_ticket', 'commuter_watch'] &&
+        data.reportedSeatsLeft is number && data.reportedSeatsLeft >= 0 && data.reportedSeatsLeft <= 70 &&
+        data.reporterName is string && data.reporterName.size() >= 2 && data.reporterName.size() <= 80 &&
+        data.reporterRole in ['ticket_holder', 'stop_agent', 'conductor', 'commuter'] &&
+        (!('contactPhone' in data) || (data.contactPhone is string && data.contactPhone.size() <= 40)) &&
+        data.message is string && data.message.size() <= 300 &&
+        data.autoBuyChannel in ['whatsapp', 'call', 'sms', 'none'] &&
+        data.isPublic == true &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidBusPass(data, passId) {
+      return data.keys().hasAll([
+          'id', 'bookingCode', 'tripId', 'routeCode', 'operatorName', 'plateNumber',
+          'boardingStop', 'dropoffStop', 'departureTimeLabel', 'seatLabels',
+          'totalPaidRwf', 'holderInitials', 'paymentChannel', 'checkedIn',
+          'checkedInAtIso', 'isPublic', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'bookingCode', 'tripId', 'routeCode', 'operatorName', 'plateNumber',
+          'boardingStop', 'dropoffStop', 'departureTimeLabel', 'seatLabels',
+          'totalPaidRwf', 'holderInitials', 'paymentChannel', 'checkedIn',
+          'checkedInAtIso', 'isPublic', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.id) && data.id == passId &&
+        data.bookingCode is string && data.bookingCode.size() >= 6 && data.bookingCode.size() <= 64 &&
+        isValidId(data.tripId) &&
+        data.routeCode is string && data.routeCode.size() <= 32 &&
+        data.operatorName is string && data.operatorName.size() <= 100 &&
+        data.plateNumber is string && data.plateNumber.size() <= 32 &&
+        data.boardingStop is string && data.boardingStop.size() <= 100 &&
+        data.dropoffStop is string && data.dropoffStop.size() <= 100 &&
+        data.departureTimeLabel is string && data.departureTimeLabel.size() <= 80 &&
+        data.seatLabels is list && data.seatLabels.size() >= 1 && data.seatLabels.size() <= 10 &&
+        data.seatLabels[0] is string &&
+        data.totalPaidRwf is number && data.totalPaidRwf >= 0 &&
+        data.holderInitials is string && data.holderInitials.size() <= 16 &&
+        data.paymentChannel in ['whatsapp_direct', 'call_direct', 'sms_direct', 'peer_handoff'] &&
+        data.checkedIn is bool &&
+        data.checkedInAtIso is string && data.checkedInAtIso.size() <= 40 &&
+        data.isPublic == true &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidBusOrder(data, orderId) {
+      return data.keys().hasAll([
+          'id', 'bookingCode', 'tripId', 'routeCode', 'boardingStop', 'dropoffStop',
+          'seatLabels', 'passengerCount', 'fareTotalRwf', 'serviceFeeRwf',
+          'grandTotalRwf', 'paymentChannel', 'paymentTxId', 'passengerName',
+          'passengerPhone', 'passengerEmail', 'status', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'bookingCode', 'tripId', 'routeCode', 'boardingStop', 'dropoffStop',
+          'seatLabels', 'passengerCount', 'fareTotalRwf', 'serviceFeeRwf',
+          'grandTotalRwf', 'paymentChannel', 'paymentTxId', 'passengerName',
+          'passengerPhone', 'passengerEmail', 'status', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.id) && data.id == orderId &&
+        data.bookingCode is string && data.bookingCode.size() >= 6 && data.bookingCode.size() <= 64 &&
+        isValidId(data.tripId) &&
+        data.routeCode is string && data.routeCode.size() <= 32 &&
+        data.boardingStop is string && data.boardingStop.size() <= 100 &&
+        data.dropoffStop is string && data.dropoffStop.size() <= 100 &&
+        data.seatLabels is list && data.seatLabels.size() >= 1 && data.seatLabels.size() <= 10 &&
+        data.seatLabels[0] is string &&
+        data.passengerCount is number && data.passengerCount >= 1 && data.passengerCount <= 10 &&
+        data.fareTotalRwf is number && data.fareTotalRwf >= 0 &&
+        data.serviceFeeRwf == 0 &&
+        data.grandTotalRwf is number && data.grandTotalRwf >= 0 &&
+        data.paymentChannel in ['whatsapp_direct', 'call_direct', 'sms_direct', 'peer_handoff'] &&
+        data.paymentTxId is string && data.paymentTxId.size() <= 80 &&
+        data.passengerName is string && data.passengerName.size() >= 2 && data.passengerName.size() <= 100 &&
+        data.passengerPhone is string && data.passengerPhone.size() <= 40 &&
+        data.passengerEmail is string && data.passengerEmail.size() <= 160 &&
+        data.status in ['direct_handoff_pending', 'peer_agreed'] &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
     match /ticketOrders/{orderId} {
       allow create: if isValidId(orderId) &&
         isValidTicketOrder(incoming(), orderId) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+    }
+
+    match /busTrips/{tripId} {
+      allow get: if isValidId(tripId) && (
+        resource == null || existing().isPublic == true
+      );
+
+      allow list: if resource.data.isPublic == true;
+
+      allow create: if isValidId(tripId) &&
+        isValidBusTrip(incoming(), tripId) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isValidId(tripId) &&
+        isValidBusTrip(incoming(), tripId) &&
+        incoming().id == existing().id &&
+        incoming().slug == existing().slug &&
+        incoming().routeCode == existing().routeCode &&
+        incoming().operatorName == existing().operatorName &&
+        incoming().originCity == existing().originCity &&
+        incoming().destinationCity == existing().destinationCity &&
+        incoming().fareRwf == existing().fareRwf &&
+        incoming().capacityTotal == existing().capacityTotal &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'seatsRemaining', 'occupiedSeats', 'statusBadge', 'currentStopName',
+          'nextStopName', 'etaMinutes', 'speedKmh', 'routeProgressPct',
+          'currentLat', 'currentLng', 'updatedAt'
+        ]);
+    }
+
+    match /busStopAlerts/{alertId} {
+      allow get: if isValidId(alertId) && (
+        resource == null || existing().isPublic == true
+      );
+
+      allow list: if resource.data.isPublic == true;
+
+      allow create: if isValidId(alertId) &&
+        isValidBusStopAlert(incoming(), alertId) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+    }
+
+    match /busPasses/{passId} {
+      allow get: if isValidId(passId) && (
+        resource == null || existing().isPublic == true
+      );
+
+      allow list: if resource.data.isPublic == true;
+
+      allow create: if isValidId(passId) &&
+        isValidBusPass(incoming(), passId) &&
+        incoming().checkedIn == false &&
+        incoming().checkedInAtIso == '' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isValidId(passId) &&
+        isValidBusPass(incoming(), passId) &&
+        existing().checkedIn == false &&
+        incoming().checkedIn == true &&
+        incoming().bookingCode == existing().bookingCode &&
+        incoming().tripId == existing().tripId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['checkedIn', 'checkedInAtIso', 'updatedAt']);
+    }
+
+    match /busOrders/{orderId} {
+      allow create: if isValidId(orderId) &&
+        isValidBusOrder(incoming(), orderId) &&
         incoming().createdAt == request.time &&
         incoming().updatedAt == request.time;
     }

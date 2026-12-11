@@ -1,12 +1,14 @@
 import * as React from 'react';
 import { Link as RouterLink } from 'react-router-dom';
 import { Box, Button, Card, CardContent, Stack, Typography } from '@mui/material';
-import ConfirmationNumberOutlinedIcon from '@mui/icons-material/ConfirmationNumberOutlined';
-import EventIcon from '@mui/icons-material/Event';
-import StorefrontIcon from '@mui/icons-material/Storefront';
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
+import ConfirmationNumberOutlinedIcon from '@mui/icons-material/ConfirmationNumberOutlined';
+import DirectionsBusOutlinedIcon from '@mui/icons-material/DirectionsBusOutlined';
+import EventIcon from '@mui/icons-material/Event';
+import OpenInNewIcon from '@mui/icons-material/OpenInNew';
 
 import { ROUTES, isEmployerHost } from '../../configs/constants';
+import { EVENTS_PORTAL_URL } from '../../utils/busUtils';
 
 const Banner = () => (
   <Card
@@ -53,13 +55,13 @@ const Banner = () => (
                 color: 'primary.main',
               }}
             >
-              IMYANYA TICKETS · TICKETS.IMYANYA.RW
+              IMYANYA BUS TICKETS · EVENTS ON TICKETS.IMYANYA.RW
             </Typography>
             <Typography variant="h5" component="h2" fontWeight={700} color="text.primary" sx={{ mt: 0.25 }}>
-              Events, concerts &amp; sports across Rwanda
+              Live Rwanda Bus Routes, Stop Alerts &amp; Event Tickets
             </Typography>
             <Typography variant="body2" color="text.secondary" sx={{ maxWidth: 640, mt: 0.5, lineHeight: 1.6 }}>
-              Discover concerts, tech summits &amp; expos in Kigali, pay via MoMo Pay 156833, get your instant Digital QR Pass, or host events with 0 RWF upfront.
+              Inspect live Rwanda bus route maps, 2×2 seat schematics &amp; stop alerts — ticket holders and passengers connect directly via WhatsApp or phone (no site payments), or visit tickets.imyanya.rw for events.
             </Typography>
           </Box>
         </Stack>
@@ -70,21 +72,24 @@ const Banner = () => (
             to={`/${ROUTES.JOB_SEEKER.TICKETS}`}
             variant="contained"
             color="primary"
-            startIcon={<EventIcon />}
+            startIcon={<DirectionsBusOutlinedIcon />}
             endIcon={<ArrowForwardIcon />}
-            sx={{ fontWeight: 700, textTransform: 'none' }}
+            sx={{ fontWeight: 700, textTransform: 'none', whiteSpace: 'nowrap' }}
           >
-            Find Events &amp; QR Passes
+            Bus Tickets &amp; Route Map
           </Button>
           <Button
-            component={RouterLink}
-            to={`/${ROUTES.JOB_SEEKER.TICKETS}?tab=host`}
+            component="a"
+            href={EVENTS_PORTAL_URL}
+            target="_blank"
+            rel="noopener noreferrer"
             variant="outlined"
             color="primary"
-            startIcon={<StorefrontIcon />}
-            sx={{ fontWeight: 700, textTransform: 'none' }}
+            startIcon={<EventIcon />}
+            endIcon={<OpenInNewIcon sx={{ fontSize: 15 }} />}
+            sx={{ fontWeight: 700, textTransform: 'none', whiteSpace: 'nowrap' }}
           >
-            Sell Tickets
+            Event Tickets (tickets.imyanya.rw)
           </Button>
         </Stack>
       </Stack>

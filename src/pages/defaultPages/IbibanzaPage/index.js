@@ -32,11 +32,15 @@ import NotificationsActiveOutlinedIcon from "@mui/icons-material/NotificationsAc
 import PaymentsOutlinedIcon from "@mui/icons-material/PaymentsOutlined";
 import PlayCircleOutlineIcon from "@mui/icons-material/PlayCircleOutline";
 import RestartAltIcon from "@mui/icons-material/RestartAlt";
+import SatelliteAltOutlinedIcon from "@mui/icons-material/SatelliteAltOutlined";
 import SearchIcon from "@mui/icons-material/Search";
 import SquareFootOutlinedIcon from "@mui/icons-material/SquareFootOutlined";
 import VerifiedOutlinedIcon from "@mui/icons-material/VerifiedOutlined";
 import VisibilityOutlinedIcon from "@mui/icons-material/VisibilityOutlined";
 import WorkOutlineIcon from "@mui/icons-material/WorkOutline";
+
+import kigaliSatellitePlotsImg from "../../../assets/images/kigali_satellite_plots_1796982244223.jpg";
+import rwandaParcelAerialImg from "../../../assets/images/rwanda_parcel_aerial_view_1796982241171.jpg";
 
 import { APP_NAME, ROUTES } from "../../../configs/constants";
 import toastMessages from "../../../utils/toastMessages";
@@ -113,6 +117,8 @@ const IbibanzaPage = () => {
   const [focusPlot, setFocusPlot] = React.useState(null);
   const [listModalOpen, setListModalOpen] = React.useState(false);
   const [inquiryPlot, setInquiryPlot] = React.useState(null);
+  const [aerialView, setAerialView] = React.useState("corridor");
+  const [aerialImgFailed, setAerialImgFailed] = React.useState(false);
 
   // Dual Calculator state: 0 = Seller Commission Proceeds, 1 = Rwanda Bank Mortgage Simulator
   const [calcTab, setCalcTab] = React.useState(0);
@@ -349,28 +355,33 @@ const IbibanzaPage = () => {
             borderColor: "divider",
           }}
         >
-          <Grid container spacing={3} alignItems="flex-end">
-            <Grid item xs={12} md={8}>
+          <Grid container spacing={3} alignItems="stretch">
+            <Grid item xs={12} md={7} sx={{ display: "flex", flexDirection: "column", justifyContent: "center" }}>
               <Typography
                 variant="overline"
                 data-testid="ibibanza-slogan-eyebrow"
                 sx={{
                   color: "primary.main",
                   fontWeight: 900,
-                  letterSpacing: 1.3,
+                  letterSpacing: 1.2,
                   display: "block",
                   mb: 0.75,
                 }}
               >
-                {IBIBANZA_SLOGAN.toUpperCase()} · RWANDA LAND &amp; COMMISSION MARKETPLACE
+                {IBIBANZA_SLOGAN} · Rwanda Satellite Plots &amp; Commission Marketplace
               </Typography>
               <Typography
                 variant="h3"
                 component="h1"
                 fontWeight={900}
-                sx={{ letterSpacing: "-0.02em", lineHeight: 1.12, mb: 1.25 }}
+                sx={{
+                  letterSpacing: "-0.02em",
+                  lineHeight: 1.12,
+                  mb: 1.25,
+                  textWrap: "balance",
+                }}
               >
-                {IBIBANZA_SLOGAN} — Spot Verified Plots &amp; Commercial Spots on Satellite &amp; Street Map
+                {IBIBANZA_SLOGAN} — Spot Verified Plots &amp; Commercial Spots on Satellite Map
               </Typography>
               <Typography
                 variant="subtitle1"
@@ -380,12 +391,11 @@ const IbibanzaPage = () => {
               >
                 “{IBIBANZA_SLOGAN_SUB}”
               </Typography>
-              <Typography color="text.secondary" sx={{ lineHeight: 1.7, maxWidth: 760 }}>
+              <Typography color="text.secondary" sx={{ lineHeight: 1.7, maxWidth: 680, mb: 2.25 }}>
                 In Rwanda, <strong>Ibibanza</strong> spans both <strong>physical land parcels / commercial spots</strong> and <strong>open career spots</strong>. Inspect satellite terrain, compare RWF/m² against district averages, estimate Rwandan bank mortgages or protected 2.5%–5% commissions, and book UPI-verified viewings.
               </Typography>
-            </Grid>
-            <Grid item xs={12} md={4}>
-              <Stack spacing={1.25}>
+
+              <Stack direction="row" spacing={1.25} flexWrap="wrap" useFlexGap alignItems="center" sx={{ mb: 1.25 }}>
                 <Button
                   type="button"
                   variant="contained"
@@ -396,7 +406,8 @@ const IbibanzaPage = () => {
                   }
                   data-testid="open-list-plot-modal-btn"
                   sx={{
-                    py: 1.35,
+                    py: 1.2,
+                    px: 2.5,
                     fontWeight: 800,
                     textTransform: "none",
                     whiteSpace: "nowrap",
@@ -406,51 +417,255 @@ const IbibanzaPage = () => {
                 >
                   List Your Plot (0 RWF Upfront)
                 </Button>
-                <Stack direction="row" spacing={1}>
-                  <Button
-                    component={RouterLink}
-                    to={`/${ROUTES.JOB_SEEKER.PAID_SERVICES}`}
-                    variant="outlined"
-                    size="small"
-                    fullWidth
-                    startIcon={<PaymentsOutlinedIcon />}
-                    sx={{
-                      textTransform: "none",
-                      whiteSpace: "nowrap",
-                      fontWeight: 700,
-                      borderRadius: "8px !important",
-                    }}
-                  >
-                    Paid Packages
-                  </Button>
-                  <Button
-                    component={RouterLink}
-                    to={`/${ROUTES.JOB_SEEKER.TICKETS}`}
-                    variant="outlined"
-                    size="small"
-                    fullWidth
-                    startIcon={<ConfirmationNumberOutlinedIcon />}
-                    sx={{
-                      textTransform: "none",
-                      whiteSpace: "nowrap",
-                      fontWeight: 700,
-                      borderRadius: "8px !important",
-                    }}
-                  >
-                    Tickets &amp; Expos
-                  </Button>
-                </Stack>
                 <Button
                   component={RouterLink}
-                  to={`/${ROUTES.JOB_SEEKER.JOBS_EN}`}
-                  variant="text"
+                  to={`/${ROUTES.JOB_SEEKER.PAID_SERVICES}`}
+                  variant="outlined"
                   size="small"
-                  startIcon={<WorkOutlineIcon />}
-                  sx={{ textTransform: "none", fontWeight: 700, alignSelf: "flex-start" }}
+                  startIcon={<PaymentsOutlinedIcon />}
+                  sx={{
+                    py: 0.9,
+                    px: 1.6,
+                    textTransform: "none",
+                    whiteSpace: "nowrap",
+                    fontWeight: 700,
+                    borderRadius: "8px !important",
+                  }}
                 >
-                  Switch to Job Spots (Imyanya y&apos;Akazi)
+                  Paid Packages
+                </Button>
+                <Button
+                  component={RouterLink}
+                  to={`/${ROUTES.JOB_SEEKER.TICKETS}`}
+                  variant="outlined"
+                  size="small"
+                  startIcon={<ConfirmationNumberOutlinedIcon />}
+                  sx={{
+                    py: 0.9,
+                    px: 1.6,
+                    textTransform: "none",
+                    whiteSpace: "nowrap",
+                    fontWeight: 700,
+                    borderRadius: "8px !important",
+                  }}
+                >
+                  Tickets &amp; Expos
                 </Button>
               </Stack>
+
+              <Button
+                component={RouterLink}
+                to={`/${ROUTES.JOB_SEEKER.JOBS_EN}`}
+                variant="text"
+                size="small"
+                startIcon={<WorkOutlineIcon />}
+                sx={{ textTransform: "none", fontWeight: 700, alignSelf: "flex-start" }}
+              >
+                Switch to Job Spots (Imyanya y&apos;Akazi)
+              </Button>
+            </Grid>
+
+            <Grid item xs={12} md={5}>
+              <Card
+                variant="outlined"
+                data-testid="ibibanza-hero-satellite-panel"
+                sx={{
+                  height: "100%",
+                  borderRadius: 3,
+                  overflow: "hidden",
+                  display: "flex",
+                  flexDirection: "column",
+                  bgcolor: "#0b191e",
+                }}
+              >
+                <Box
+                  sx={{
+                    position: "relative",
+                    flexGrow: 1,
+                    minHeight: { xs: 230, md: 270 },
+                    background:
+                      "linear-gradient(135deg, #0b2824 0%, #11443c 55%, #0b191e 100%)",
+                  }}
+                >
+                  {!aerialImgFailed ? (
+                    <Box
+                      component="img"
+                      src={
+                        aerialView === "corridor"
+                          ? kigaliSatellitePlotsImg
+                          : rwandaParcelAerialImg
+                      }
+                      alt={
+                        aerialView === "corridor"
+                          ? "Daytime satellite view of Kigali green hillsides, paved arterial road, and surveyed land plots"
+                          : "Aerial view of a serviced commercial and residential corner plot along a Kigali tarmac avenue"
+                      }
+                      referrerPolicy="no-referrer"
+                      onError={() => setAerialImgFailed(true)}
+                      data-testid="ibibanza-hero-satellite-img"
+                      sx={{
+                        width: "100%",
+                        height: "100%",
+                        objectFit: "cover",
+                        display: "block",
+                      }}
+                    />
+                  ) : (
+                    <Stack
+                      alignItems="center"
+                      justifyContent="center"
+                      spacing={1}
+                      sx={{ height: "100%", p: 3, color: "#ecfdf5" }}
+                    >
+                      <SatelliteAltOutlinedIcon sx={{ fontSize: 38 }} />
+                      <Typography variant="subtitle2" fontWeight={800}>
+                        Rwanda Aerial Satellite Parcel View
+                      </Typography>
+                    </Stack>
+                  )}
+
+                  {/* Measured bottom scrim for crisp caption legibility */}
+                  <Box
+                    sx={{
+                      position: "absolute",
+                      inset: 0,
+                      background:
+                        "linear-gradient(180deg, rgba(8,20,24,0.28) 0%, rgba(8,20,24,0.12) 45%, rgba(8,20,24,0.88) 100%)",
+                      display: "flex",
+                      flexDirection: "column",
+                      justifyContent: "space-between",
+                      p: 1.75,
+                    }}
+                  >
+                    {/* Viewpoint switcher (functional segmented buttons) */}
+                    <Stack
+                      direction="row"
+                      spacing={0.5}
+                      sx={{
+                        alignSelf: "flex-start",
+                        p: 0.4,
+                        borderRadius: 1.75,
+                        bgcolor: "rgba(15, 23, 42, 0.78)",
+                        backdropFilter: "blur(6px)",
+                      }}
+                    >
+                      <Button
+                        type="button"
+                        size="small"
+                        onClick={() => {
+                          setAerialImgFailed(false);
+                          setAerialView("corridor");
+                        }}
+                        data-testid="hero-aerial-corridor-btn"
+                        sx={{
+                          minWidth: 0,
+                          px: 1.25,
+                          py: 0.35,
+                          fontSize: 11.5,
+                          fontWeight: 800,
+                          textTransform: "none",
+                          whiteSpace: "nowrap",
+                          borderRadius: "6px !important",
+                          bgcolor: aerialView === "corridor" ? "#ffffff" : "transparent",
+                          color: aerialView === "corridor" ? "#0f172a" : "#f8fafc",
+                          "&:hover": {
+                            bgcolor:
+                              aerialView === "corridor"
+                                ? "#f8fafc"
+                                : "rgba(255,255,255,0.14)",
+                          },
+                        }}
+                      >
+                        Satellite Hills
+                      </Button>
+                      <Button
+                        type="button"
+                        size="small"
+                        onClick={() => {
+                          setAerialImgFailed(false);
+                          setAerialView("parcel");
+                        }}
+                        data-testid="hero-aerial-parcel-btn"
+                        sx={{
+                          minWidth: 0,
+                          px: 1.25,
+                          py: 0.35,
+                          fontSize: 11.5,
+                          fontWeight: 800,
+                          textTransform: "none",
+                          whiteSpace: "nowrap",
+                          borderRadius: "6px !important",
+                          bgcolor: aerialView === "parcel" ? "#fbbf24" : "transparent",
+                          color: aerialView === "parcel" ? "#111827" : "#f8fafc",
+                          "&:hover": {
+                            bgcolor:
+                              aerialView === "parcel"
+                                ? "#f59e0b"
+                                : "rgba(255,255,255,0.14)",
+                          },
+                        }}
+                      >
+                        Serviced Corner Plot
+                      </Button>
+                    </Stack>
+
+                    <Stack
+                      direction="row"
+                      alignItems="flex-end"
+                      justifyContent="space-between"
+                      spacing={1.5}
+                    >
+                      <Box>
+                        <Typography
+                          variant="caption"
+                          sx={{
+                            color: "#99f6e4",
+                            fontWeight: 700,
+                            display: "flex",
+                            alignItems: "center",
+                            gap: 0.5,
+                          }}
+                        >
+                          <SatelliteAltOutlinedIcon sx={{ fontSize: 14 }} />
+                          {aerialView === "corridor"
+                            ? "Kigali Terraced Corridor · Satellite View"
+                            : "Gasabo Corner Parcel · Street Access"}
+                        </Typography>
+                        <Typography variant="subtitle2" fontWeight={800} sx={{ color: "#ffffff" }}>
+                          Inspect boundaries, slope &amp; tarmac access before viewing
+                        </Typography>
+                      </Box>
+                      <Button
+                        type="button"
+                        size="small"
+                        variant="contained"
+                        onClick={() =>
+                          mapSectionRef.current?.scrollIntoView({
+                            behavior: "smooth",
+                            block: "center",
+                          })
+                        }
+                        sx={{
+                          textTransform: "none",
+                          fontWeight: 800,
+                          whiteSpace: "nowrap",
+                          flexShrink: 0,
+                          borderRadius: "8px !important",
+                          "&&": {
+                            bgcolor: "#0f766e",
+                            color: "#ffffff",
+                          },
+                          "&&:hover": {
+                            bgcolor: "#0d9488",
+                          },
+                        }}
+                      >
+                        Live Map
+                      </Button>
+                    </Stack>
+                  </Box>
+                </Box>
+              </Card>
             </Grid>
           </Grid>
 

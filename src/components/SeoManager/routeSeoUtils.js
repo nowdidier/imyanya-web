@@ -11,11 +11,11 @@ export const EMPLOYER_ORIGIN = "https://employers.imyanya.rw";
 export const SHARE_IMAGE = `${MAIN_ORIGIN}/logo512.png`;
 
 export const MAIN_DEFAULT_SEO = {
-  title: "Imyanya | Jobs in Rwanda & Registered Businesses",
+  title: "Imyanya | Find Jobs and Opportunities in Rwanda",
   description:
-    "Jobs in Rwanda, Kigali vacancies, NGO roles, no-degree manpower & 4,839 RPPA registered Rwanda businesses. Free CV builder & instant apply on Imyanya.",
+    "Find current jobs, internships, scholarships and career opportunities across Rwanda. Explore employer information and practical career resources on Imyanya.",
   keywords:
-    "jobs in Rwanda, registered businesses in Rwanda, ibibanza Rwanda, plots for sale Rwanda, RPPA companies Rwanda, RRA TIN lookup Rwanda, Rwanda opportunities, Kigali jobs, no degree jobs Rwanda, manpower Rwanda, imyanya, free CV builder",
+    "jobs in Rwanda, Rwanda vacancies, Kigali jobs, internships Rwanda, NGO jobs Rwanda, scholarships Rwanda, career advice Rwanda, Imyanya",
 };
 
 export const EMPLOYER_DEFAULT_SEO = {

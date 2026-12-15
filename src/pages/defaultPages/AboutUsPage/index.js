@@ -1,9 +1,10 @@
 import React from "react";
-import { Box, Button, Card, Grid, Stack, Typography } from "@mui/material";
+import { Box, Button, Card, Container, Divider, Grid, Link, Stack, Typography } from "@mui/material";
 import WorkOutlineIcon from "@mui/icons-material/WorkOutline";
 import PersonOutlineIcon from "@mui/icons-material/PersonOutline";
 import LocationOnOutlinedIcon from "@mui/icons-material/LocationOnOutlined";
 import NotificationsNoneIcon from "@mui/icons-material/NotificationsNone";
+import VerifiedUserOutlinedIcon from "@mui/icons-material/VerifiedUserOutlined";
 import { Link as RouterLink } from "react-router-dom";
 
 import { TabTitle } from "../../../utils/generalFunction";
@@ -14,182 +15,198 @@ import { useLanguage } from "../../../contexts/LanguageContext";
 
 const AboutUsPage = () => {
   const { t } = useLanguage();
-  TabTitle(`About ${APP_NAME} | Jobs and Career Opportunities in Rwanda`);
+  TabTitle(`About ${APP_NAME} | Jobs, Salary Tools & Career Guides in Rwanda`);
 
   const features = [
     {
-      title: "Find the right opportunities",
+      title: "Verified vacancies & company data",
       icon: WorkOutlineIcon,
       description:
-        "Search jobs in Rwanda by career, location, and work type with clear information to help you apply confidently.",
+        "Browse jobs across Kigali and upcountry districts alongside verified employers and officially registered RPPA businesses with RRA TIN lookup and RDB verification links.",
     },
     {
-      title: "Build a strong profile",
+      title: "Free CV, cover letter & tax calculators",
       icon: PersonOutlineIcon,
       description:
-        "Create and improve your CV/profile so employers can quickly understand your skills and experience.",
+        "Prepare Word (.docx) CVs, tailored cover letters, and exact net-to-gross RRA PAYE & RSSB payroll breakdowns free without mandatory registration.",
     },
     {
-      title: "Explore jobs near you",
+      title: "Rwanda regional coverage & maps",
       icon: LocationOnOutlinedIcon,
       description:
-        "Discover opportunities across Kigali and other regions in Rwanda that match your goals and availability.",
+        "Explore opportunities in Kigali, Huye, Musanze, Rubavu, Muhanga, Rusizi, and Nyagatare on our interactive Rwanda jobs & talent map.",
     },
     {
-      title: "Stay updated",
+      title: "135+ original editorial guides",
       icon: NotificationsNoneIcon,
       description:
-        "Get timely updates and keep track of relevant opportunities, companies, and career resources.",
+        "Read curated guides written in Kigali covering MIFOTRA e-Recruitment, HEC degree equivalence, Rwanda Labour Law N° 66/2018, and entrepreneurship.",
     },
   ];
 
   const contentStandards = [
     {
-      title: "Rwanda-focused job information",
+      title: "Independent Kigali editorial desk",
       description:
-        "We help candidates compare opportunities across Rwanda with practical guidance on applications, locations, categories, and employers.",
+        "Imyanya (imyanya.rw) is operated from Kigali, Rwanda. Our editorial team produces original salary, tax, legal, and job-search guides referenced against RRA, RSSB, RDB, and MIFOTRA publications.",
     },
     {
-      title: "Clear tools for job seekers and employers",
+      title: "100% free core candidate tools",
       description:
-        "Job seekers can prepare profiles and apply, while employers can publish roles, review applicants, and connect with talent.",
+        "Searching jobs, creating accounts, applying directly to employers, generating CVs, running PAYE calculations, and browsing business registries are completely free for candidates.",
     },
     {
-      title: "Trust and safety",
+      title: "Verification, privacy & transparency",
       description:
-        "We encourage users to review job details carefully and report suspicious listings or unclear requests.",
+        "We actively review reported listings under our Verification and Correction policies and publish clear editorial and advertising disclosures on all public pages.",
     },
   ];
 
   return (
-    <Box sx={{ maxWidth: "1100px", margin: "0 auto", py: 5, px: 3 }}>
-      <SeoBreadcrumbs
-        items={[{ label: "Home", href: "/" }, { label: "About us" }]}
-      />
+    <Container maxWidth="lg">
+      <Box sx={{ py: 5 }}>
+        <SeoBreadcrumbs
+          items={[{ label: "Home", href: "/" }, { label: "About us" }]}
+        />
 
-      <Box sx={{ mb: 5 }}>
-        <Typography variant="h3" component="h1" fontWeight={800} sx={{ mb: 1.5, color: "text.primary" }}>
-          {t("pages.aboutTitle")}
-        </Typography>
-        <Typography sx={{ maxWidth: 860, color: "text.secondary", lineHeight: 1.8 }}>
-          {APP_NAME} helps people find jobs and career opportunities in Rwanda while enabling
-          employers to reach qualified candidates. Our goal is to make job search, applications,
-          and hiring simpler, faster, and more accessible.
-        </Typography>
-        <Stack direction={{ xs: "column", sm: "row" }} spacing={1.5} sx={{ mt: 2.5 }}>
-          <Button
-            component={RouterLink}
-            to={`/${ROUTES.JOB_SEEKER.JOBS_EN}`}
-            variant="contained"
-            sx={{ textTransform: "none", fontWeight: 700, borderRadius: "20px", boxShadow: "none" }}
-          >
-            Browse jobs in Rwanda
-          </Button>
-          <Button
-            component={RouterLink}
-            to={`/${ROUTES.JOB_SEEKER.COMPANY_EN}`}
-            variant="outlined"
-            sx={{ textTransform: "none", fontWeight: 700, borderRadius: "20px" }}
-          >
-            Explore companies
-          </Button>
-        </Stack>
+        <Box sx={{ mb: 5 }}>
+          <Typography variant="h3" component="h1" fontWeight={800} sx={{ mb: 1.5, color: "text.primary" }}>
+            {t("pages.aboutTitle")}
+          </Typography>
+          <Typography sx={{ maxWidth: 880, color: "text.secondary", lineHeight: 1.8 }}>
+            <strong>{APP_NAME} (imyanya.rw)</strong> is a Rwanda-based career, business intelligence,
+            and digital utility platform published from Kigali. Since launch, our mission has been
+            to equip Rwandan job seekers, graduates, employers, and entrepreneurs with reliable daily
+            vacancies, free payroll and CV calculators, transparent RPPA vendor data, and original
+            career guides tailored to Rwanda&apos;s employment and regulatory landscape.
+          </Typography>
+          <Stack direction={{ xs: "column", sm: "row" }} spacing={1.5} sx={{ mt: 2.5 }}>
+            <Button
+              component={RouterLink}
+              to={`/${ROUTES.JOB_SEEKER.JOBS_EN}`}
+              variant="contained"
+              sx={{ textTransform: "none", fontWeight: 700, borderRadius: "20px", boxShadow: "none" }}
+            >
+              Browse jobs in Rwanda
+            </Button>
+            <Button
+              component={RouterLink}
+              to={`/${ROUTES.JOB_SEEKER.CAREER_ADVICE}`}
+              variant="outlined"
+              sx={{ textTransform: "none", fontWeight: 700, borderRadius: "20px" }}
+            >
+              Read 135+ career guides
+            </Button>
+            <Button
+              component={RouterLink}
+              to={`/${ROUTES.JOB_SEEKER.CAREER_TOOLS}`}
+              variant="outlined"
+              sx={{ textTransform: "none", fontWeight: 700, borderRadius: "20px" }}
+            >
+              Try free salary &amp; CV tools
+            </Button>
+          </Stack>
+        </Box>
+
+        <Box sx={{ mb: 6 }}>
+          <Typography variant="h4" component="h2" fontWeight={700} sx={{ mb: 2.5 }}>
+            Who runs {APP_NAME} &amp; what we stand for
+          </Typography>
+          <Grid container spacing={3}>
+            {contentStandards.map((item) => (
+              <Grid item xs={12} md={4} key={item.title}>
+                <Card variant="outlined" sx={{ height: "100%", p: 3, borderRadius: 2 }}>
+                  <Typography variant="h6" fontWeight={700} sx={{ mb: 1 }}>
+                    {item.title}
+                  </Typography>
+                  <Typography color="text.secondary" sx={{ lineHeight: 1.75 }}>
+                    {item.description}
+                  </Typography>
+                </Card>
+              </Grid>
+            ))}
+          </Grid>
+        </Box>
+
+        <Box sx={{ mb: 6 }}>
+          <Typography variant="h4" component="h2" fontWeight={700} sx={{ mb: 2.5 }}>
+            Core platform pillars
+          </Typography>
+          <Grid container spacing={3}>
+            {features.map((feature) => (
+              <Grid item xs={12} sm={6} md={3} key={feature.title}>
+                <Card variant="outlined" sx={{ height: "100%", p: 2.5, borderRadius: 2 }}>
+                  <Box
+                    sx={{
+                      width: 44,
+                      height: 44,
+                      borderRadius: 2,
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      bgcolor: "primary.background",
+                      color: "primary.main",
+                      mb: 1.5,
+                    }}
+                  >
+                    <feature.icon />
+                  </Box>
+                  <Typography variant="h6" sx={{ mb: 1, fontSize: "1.05rem", fontWeight: 700 }}>
+                    {feature.title}
+                  </Typography>
+                  <Typography color="text.secondary" sx={{ lineHeight: 1.7, fontSize: "0.95rem" }}>
+                    {feature.description}
+                  </Typography>
+                </Card>
+              </Grid>
+            ))}
+          </Grid>
+        </Box>
+
+        <Card variant="outlined" sx={{ p: 3, borderRadius: 2, mb: 4 }}>
+          <Stack direction="row" spacing={1} alignItems="center" sx={{ mb: 1 }}>
+            <VerifiedUserOutlinedIcon color="primary" />
+            <Typography variant="h5" fontWeight={700}>
+              Publisher Information, Editorial Governance &amp; Contact
+            </Typography>
+          </Stack>
+          <Typography color="text.secondary" sx={{ lineHeight: 1.75, mb: 2 }}>
+            Operated from Kigali, Rwanda by Imyanya (Didier Iradukunda &amp; Editorial Contributors).
+            For editorial inquiries, employer account verification, privacy requests, or error
+            corrections, email{" "}
+            <Link href="mailto:nowdidier@gmail.com" underline="hover" fontWeight={700}>
+              nowdidier@gmail.com
+            </Link>{" "}
+            or review our public governance policies below:
+          </Typography>
+          <Divider sx={{ mb: 2 }} />
+          <Stack direction="row" flexWrap="wrap" gap={2}>
+            <Link component={RouterLink} to={`/${ROUTES.JOB_SEEKER.EDITORIAL_POLICY}`} underline="hover" fontWeight={700}>
+              Editorial Policy
+            </Link>
+            <Link component={RouterLink} to={`/${ROUTES.JOB_SEEKER.VERIFICATION_POLICY}`} underline="hover" fontWeight={700}>
+              Verification Policy
+            </Link>
+            <Link component={RouterLink} to={`/${ROUTES.JOB_SEEKER.CORRECTION_POLICY}`} underline="hover" fontWeight={700}>
+              Correction Policy
+            </Link>
+            <Link component={RouterLink} to={`/${ROUTES.JOB_SEEKER.PRIVACY_POLICY}`} underline="hover" fontWeight={700}>
+              Privacy Policy
+            </Link>
+            <Link component={RouterLink} to={`/${ROUTES.JOB_SEEKER.TERMS_OF_USE}`} underline="hover" fontWeight={700}>
+              Terms of Use
+            </Link>
+            <Link component={RouterLink} to={`/${ROUTES.JOB_SEEKER.CONTACT}`} underline="hover" fontWeight={700}>
+              Contact Support
+            </Link>
+          </Stack>
+        </Card>
+
+        <Box sx={{ mt: 2 }}>
+          <AppIntroductionCard />
+        </Box>
       </Box>
-
-      <Box sx={{ mb: 6 }}>
-        <Typography variant="h4" component="h2" fontWeight={700} sx={{ mb: 2.5 }}>
-          What we do
-        </Typography>
-        <Grid container spacing={3}>
-          {contentStandards.map((item) => (
-            <Grid item xs={12} md={4} key={item.title}>
-              <Card variant="outlined" sx={{ height: "100%", p: 3, borderRadius: 2 }}>
-                <Typography variant="h6" fontWeight={700} sx={{ mb: 1 }}>
-                  {item.title}
-                </Typography>
-                <Typography color="text.secondary" sx={{ lineHeight: 1.75 }}>
-                  {item.description}
-                </Typography>
-              </Card>
-            </Grid>
-          ))}
-        </Grid>
-      </Box>
-
-      <Box sx={{ mb: 6 }}>
-        <Typography variant="h4" component="h2" fontWeight={700} sx={{ mb: 2.5 }}>
-          How {APP_NAME} helps
-        </Typography>
-        <Grid container spacing={3}>
-          {features.map((feature) => (
-            <Grid item xs={12} sm={6} md={3} key={feature.title}>
-              <Card variant="outlined" sx={{ height: "100%", p: 2.5, borderRadius: 2 }}>
-                <Box
-                  sx={{
-                    width: 44,
-                    height: 44,
-                    borderRadius: 2,
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    bgcolor: "primary.background",
-                    color: "primary.main",
-                    mb: 1.5,
-                  }}
-                >
-                  <feature.icon />
-                </Box>
-                <Typography variant="h6" sx={{ mb: 1, fontSize: "1.05rem", fontWeight: 700 }}>
-                  {feature.title}
-                </Typography>
-                <Typography color="text.secondary" sx={{ lineHeight: 1.7, fontSize: "0.95rem" }}>
-                  {feature.description}
-                </Typography>
-              </Card>
-            </Grid>
-          ))}
-        </Grid>
-      </Box>
-
-      <Card
-        variant="outlined"
-        sx={{
-          p: 3,
-          borderRadius: 2,
-          mb: 4,
-          bgcolor: (theme) =>
-            theme.palette.mode === "dark"
-              ? "rgba(56, 189, 248, 0.1)"
-              : "#f8fbff",
-          borderColor: (theme) =>
-            theme.palette.mode === "dark"
-              ? "rgba(56, 189, 248, 0.25)"
-              : "#d2e3fc",
-        }}
-      >
-        <Typography variant="h5" fontWeight={700} sx={{ mb: 1 }}>
-          Get started
-        </Typography>
-        <Typography color="text.secondary" sx={{ mb: 2, lineHeight: 1.7 }}>
-          Browse current opportunities, explore companies hiring in Rwanda, and use our career tools to prepare strong applications.
-        </Typography>
-        <Stack direction={{ xs: "column", sm: "row" }} spacing={1.5}>
-          <Button component={RouterLink} to={`/${ROUTES.JOB_SEEKER.JOBS_EN}`} variant="contained" sx={{ textTransform: "none", fontWeight: 700, borderRadius: 1.5, boxShadow: "none" }}>
-            Find jobs
-          </Button>
-          <Button component={RouterLink} to={`/${ROUTES.JOB_SEEKER.COMPANY_EN}`} variant="outlined" sx={{ textTransform: "none", fontWeight: 700, borderRadius: 1.5 }}>
-            Explore companies
-          </Button>
-          <Button component={RouterLink} to={`/${ROUTES.JOB_SEEKER.CAREER_TOOLS}`} variant="outlined" sx={{ textTransform: "none", fontWeight: 700, borderRadius: 1.5 }}>
-            Career tools
-          </Button>
-        </Stack>
-      </Card>
-
-      <Box sx={{ mt: 2 }}>
-        <AppIntroductionCard />
-      </Box>
-    </Box>
+    </Container>
   );
 };
 

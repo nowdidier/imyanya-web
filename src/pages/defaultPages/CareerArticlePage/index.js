@@ -4,7 +4,9 @@ import {
   Box,
   Button,
   Card,
+  CardActionArea,
   CardContent,
+  Chip,
   Container,
   Divider,
   Grid,
@@ -26,10 +28,13 @@ import PhoneAndroidOutlinedIcon from "@mui/icons-material/PhoneAndroidOutlined";
 import CodeOutlinedIcon from "@mui/icons-material/CodeOutlined";
 import ApiOutlinedIcon from "@mui/icons-material/ApiOutlined";
 import OpenInNewIcon from "@mui/icons-material/OpenInNew";
+import VerifiedUserOutlinedIcon from "@mui/icons-material/VerifiedUserOutlined";
+import AccountBalanceOutlinedIcon from "@mui/icons-material/AccountBalanceOutlined";
 
 import { TabTitle } from "../../../utils/generalFunction";
 import { APP_NAME, ROUTES } from "../../../configs/constants";
 import careerArticles from "../../../data/rwandaCareerArticles";
+import { enrichCareerArticle } from "../../../utils/articleQualityUtils";
 
 const isNumericCell = (val) => /^[~+]?[\d,.\-%]+(\s*(RWF|USD|%))?$/i.test(String(val || "").trim());
 
@@ -37,7 +42,11 @@ const CareerArticlePage = () => {
   const { slug } = useParams();
   const nav = useNavigate();
 
-  const article = careerArticles.find((a) => a.slug === slug);
+  const rawArticle = careerArticles.find((a) => a.slug === slug);
+  const article = React.useMemo(
+    () => (rawArticle ? enrichCareerArticle(rawArticle, careerArticles) : null),
+    [rawArticle]
+  );
 
   if (!article) {
     TabTitle(`Article Not Found | ${APP_NAME}`);
@@ -75,7 +84,7 @@ const CareerArticlePage = () => {
           Back to Career Advice
         </Button>
 
-        <Stack spacing={1.5} sx={{ mb: 4 }}>
+        <Stack spacing={1.5} sx={{ mb: 3 }}>
           <Typography
             variant="caption"
             sx={{
@@ -85,7 +94,7 @@ const CareerArticlePage = () => {
               color: "primary.main",
             }}
           >
-            {article.category} · {article.readingTime}
+            {article.category} · {article.computedReadingTime || article.readingTime}
             {article.updatedLabel ? ` · ${article.updatedLabel}` : ""}
           </Typography>
           <Typography
@@ -100,6 +109,60 @@ const CareerArticlePage = () => {
             {article.excerpt}
           </Typography>
         </Stack>
+
+        {article.editorialMeta && (
+          <Stack
+            spacing={1}
+            sx={{
+              mb: 4,
+              p: 1.75,
+              borderRadius: 2,
+              border: "1px solid",
+              borderColor: "divider",
+              bgcolor: "action.hover",
+            }}
+          >
+            <Stack
+              direction={{ xs: "column", sm: "row" }}
+              spacing={1}
+              alignItems={{ xs: "flex-start", sm: "center" }}
+              justifyContent="space-between"
+            >
+              <Stack direction="row" spacing={1} alignItems="center">
+                <VerifiedUserOutlinedIcon fontSize="small" color="primary" />
+                <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 600 }}>
+                  Written by <strong>{article.editorialMeta.author}</strong> ·{" "}
+                  {article.editorialMeta.reviewedBy} ({article.editorialMeta.lastReviewed})
+                </Typography>
+              </Stack>
+              <Stack direction="row" spacing={1.5}>
+                <MuiLink
+                  component={Link}
+                  to={`/${ROUTES.JOB_SEEKER.EDITORIAL_POLICY}`}
+                  underline="hover"
+                  variant="caption"
+                  fontWeight={700}
+                >
+                  Editorial Policy
+                </MuiLink>
+                <MuiLink
+                  component={Link}
+                  to={`/${ROUTES.JOB_SEEKER.VERIFICATION_POLICY}`}
+                  underline="hover"
+                  variant="caption"
+                  fontWeight={700}
+                >
+                  Verification Standards
+                </MuiLink>
+              </Stack>
+            </Stack>
+            {article.editorialMeta.methodology && (
+              <Typography variant="caption" color="text.secondary" sx={{ lineHeight: 1.5 }}>
+                <strong>Sources &amp; Methodology:</strong> {article.editorialMeta.methodology}
+              </Typography>
+            )}
+          </Stack>
+        )}
 
         {article.relatedTool && (
           <Card
@@ -258,11 +321,56 @@ const CareerArticlePage = () => {
           </Box>
         ))}
 
+        {article.officialLinks?.length > 0 && (
+          <Card
+            variant="outlined"
+            sx={{ mb: 4.5, borderRadius: 2, borderColor: "divider", bgcolor: "background.paper" }}
+          >
+            <CardContent sx={{ p: { xs: 2.5, md: 3 } }}>
+              <Stack direction="row" spacing={1} alignItems="center" sx={{ mb: 1.5 }}>
+                <AccountBalanceOutlinedIcon fontSize="small" color="primary" />
+                <Typography variant="subtitle1" fontWeight={700}>
+                  Official Rwanda Institutions &amp; Reference Portals
+                </Typography>
+              </Stack>
+              <Stack spacing={1.25} divider={<Divider />}>
+                {article.officialLinks.map((refLink) => (
+                  <Box key={refLink.label}>
+                    {refLink.internal ? (
+                      <MuiLink
+                        component={Link}
+                        to={refLink.url}
+                        underline="hover"
+                        sx={{ fontWeight: 700, fontSize: "0.94rem" }}
+                      >
+                        {refLink.label}
+                      </MuiLink>
+                    ) : (
+                      <MuiLink
+                        href={refLink.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        underline="hover"
+                        sx={{ fontWeight: 700, fontSize: "0.94rem", display: "inline-flex", alignItems: "center", gap: 0.5 }}
+                      >
+                        {refLink.label} <OpenInNewIcon sx={{ fontSize: 13 }} />
+                      </MuiLink>
+                    )}
+                    <Typography variant="body2" color="text.secondary" sx={{ lineHeight: 1.55 }}>
+                      {refLink.note}
+                    </Typography>
+                  </Box>
+                ))}
+              </Stack>
+            </CardContent>
+          </Card>
+        )}
+
         {article.resources && (
           <Box sx={{ my: 5 }}>
             <Divider sx={{ mb: 4 }} />
             <Typography variant="h5" component="h2" fontWeight={700} sx={{ mb: 1 }}>
-              Essential Books, Rwanda Apps, Open-Source Tools & Public APIs
+              Essential Books, Rwanda Apps, Open-Source Tools &amp; Public APIs
             </Typography>
             <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
               Verified tools, literature, and live public economic feeds for budgeting and benchmarking salaries in Rwanda.
@@ -312,7 +420,7 @@ const CareerArticlePage = () => {
                       <Stack direction="row" spacing={1} alignItems="center" sx={{ mb: 1.5 }}>
                         <PhoneAndroidOutlinedIcon fontSize="small" color="primary" />
                         <Typography variant="subtitle1" fontWeight={700}>
-                          Rwanda & Budgeting Apps
+                          Rwanda &amp; Budgeting Apps
                         </Typography>
                       </Stack>
                       <Stack spacing={1.75} divider={<Divider />}>
@@ -384,7 +492,7 @@ const CareerArticlePage = () => {
                       <Stack direction="row" spacing={1} alignItems="center" sx={{ mb: 1.5 }}>
                         <ApiOutlinedIcon fontSize="small" color="primary" />
                         <Typography variant="subtitle1" fontWeight={700}>
-                          Public APIs & Official Tariff Sources
+                          Public APIs &amp; Official Tariff Sources
                         </Typography>
                       </Stack>
                       <Stack spacing={1.75} divider={<Divider />}>
@@ -455,6 +563,35 @@ const CareerArticlePage = () => {
                 </CardContent>
               </Card>
             ))}
+          </Box>
+        )}
+
+        {article.relatedArticles?.length > 0 && (
+          <Box sx={{ mb: 5 }}>
+            <Typography variant="h5" component="h2" fontWeight={700} sx={{ mb: 2 }}>
+              Related Rwanda Guides
+            </Typography>
+            <Grid container spacing={2}>
+              {article.relatedArticles.map((rel) => (
+                <Grid item xs={12} md={4} key={rel.slug}>
+                  <Card variant="outlined" sx={{ height: "100%", borderRadius: 2 }}>
+                    <CardActionArea
+                      component={Link}
+                      to={`/${ROUTES.JOB_SEEKER.CAREER_ADVICE}/${rel.slug}`}
+                      sx={{ height: "100%", display: "flex", flexDirection: "column", alignItems: "flex-start", p: 2 }}
+                    >
+                      <Chip label={rel.category} size="small" variant="outlined" sx={{ mb: 1 }} />
+                      <Typography variant="subtitle2" fontWeight={700} gutterBottom>
+                        {rel.title}
+                      </Typography>
+                      <Typography variant="caption" color="text.secondary" sx={{ lineHeight: 1.55 }}>
+                        {rel.excerpt}
+                      </Typography>
+                    </CardActionArea>
+                  </Card>
+                </Grid>
+              ))}
+            </Grid>
           </Box>
         )}
 

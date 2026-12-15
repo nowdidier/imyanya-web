@@ -106,7 +106,7 @@ const JobSeekerLogin = () => {
         role="jobSeeker"
         mode="login"
         title="Welcome back to Imyanya"
-        subtitle="Sign in once with your website account to unlock Jobs, Imyanya y'ibibanza, Tickets, CV tools, and Paid Services."
+        subtitle="Sign in once with your website account to unlock Jobs, Give Directly, CV tools, and Paid Services."
         querySuffix={redirectParam}
         footer={
           <Grid

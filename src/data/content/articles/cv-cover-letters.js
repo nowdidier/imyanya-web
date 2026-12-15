@@ -9,7 +9,7 @@ const cvCoverLetters = [
       {
         heading: "Why Your CV Matters More Than Ever",
         paragraphs: [
-          "In Rwanda's competitive job market, recruiters spend an average of 7 seconds scanning a CV before deciding whether to shortlist or discard. With unemployment among graduates at 22% and over 50,000 students entering the job market annually, your CV must immediately demonstrate value.",
+          "In Rwanda's competitive job market, busy hiring managers spend only a few moments on an initial CV scan before deciding whom to shortlist. With tens of thousands of university and TVET graduates entering the workforce each year, your CV needs to show relevant results immediately.",
           "The Rwandan job market has unique characteristics: multilingual requirements (Kinyarwanda, English, French), emphasis on certifications (CPA, ACCA, PMP), and growing importance of digital skills. A generic CV won't cut it.",
         ],
       },
@@ -56,7 +56,7 @@ const cvCoverLetters = [
     faq: [
       { q: "Should I include a photo on my CV?", a: "No, unless applying to hospitality/tourism or explicitly requested. Rwandan professional norms favour no-photo CVs." },
       { q: "How long should my CV be?", a: "1-2 pages for most roles. Senior professionals (10+ years) may use 2 pages. Government applications may have specific length requirements." },
-      { q: "Do I need a different CV for each application?", a: "Yes, at minimum adjust your Professional Summary and top skills to match each job description. Tailored CVs get 3x more interviews." },
+      { q: "Do I need a different CV for each application?", a: "Yes, at minimum adjust your Professional Summary and top skills to match each job description. Tailored applications stand out far more consistently during HR screening." },
     ],
   },
   {
@@ -171,7 +171,7 @@ const cvCoverLetters = [
         heading: "What is an ATS?",
         paragraphs: [
           "An Applicant Tracking System (ATS) is software that automatically reads, parses, and ranks CVs before a human sees them. Major Rwandan employers using ATS include BK Group, MTN Rwanda, Airtel, and most international NGOs.",
-          "If your CV isn't ATS-friendly, it may be rejected automatically — regardless of your qualifications. Up to 75% of CVs are filtered out by ATS before reaching a recruiter.",
+          "If your CV uses complex columns, images, or non-standard headings, automated screening software can misread your qualifications or drop you from keyword searches before a human recruiter reviews the file.",
         ],
       },
       {
@@ -195,7 +195,7 @@ const cvCoverLetters = [
       },
     ],
     takeaways: [
-      "75% of CVs are filtered out by ATS before human review",
+      "Complex graphics and multi-column tables frequently break ATS text extraction",
       "Use standard section headers: Professional Experience, Education, Skills",
       "No tables, columns, text boxes, or graphics",
       "Mirror exact keywords from the job description",
@@ -401,7 +401,7 @@ const cvCoverLetters = [
       {
         heading: "CV and LinkedIn Serve Different Purposes",
         paragraphs: [
-          "Your CV is a targeted document for specific job applications. Your LinkedIn profile is your public professional brand. In Rwanda, 87% of recruiters use LinkedIn to source candidates — but your CV still wins the job.",
+          "Your CV is a targeted document for specific job applications. Your LinkedIn profile is your public professional brand. Most corporate HR teams, NGOs, and international employers in Rwanda review LinkedIn profiles alongside formal CVs during shortlisting.",
           "The mistake most Rwandan professionals make: treating LinkedIn like a CV dump or treating their CV like a LinkedIn profile.",
         ],
       },
@@ -426,7 +426,7 @@ const cvCoverLetters = [
     ],
     takeaways: [
       "CV = targeted per application; LinkedIn = public professional brand",
-      "87% of Rwandan recruiters use LinkedIn to source candidates",
+      "Kigali HR teams and INGOs routinely review LinkedIn alongside submitted CVs",
       "CV: formal, metrics-driven, ATS-optimised. LinkedIn: conversational, narrative",
       "LinkedIn headline: Role | Skills | Value (not just job title)",
       "Post monthly; comment weekly; connect strategically",

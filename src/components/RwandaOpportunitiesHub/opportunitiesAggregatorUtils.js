@@ -1,4 +1,5 @@
 import { resolveOpportunityLocationCoords } from "../../data/countryCapitals";
+import { classifyOpportunityStage } from "../../utils/opportunityQualityUtils";
 
 export const OPPORTUNITY_KINDS = [
   { id: "all", label: "All Opportunities" },
@@ -1880,73 +1881,46 @@ export const filterOpportunities = (
   });
 };
 
-const FEE_SCAM_PATTERN =
-  /\b(registration\s+fee\s+required|pay\s+to\s+apply|application\s+fee\s+via\s+(momo|whatsapp)|wire\s+transfer\s+before\s+interview|guaranteed\s+visa\s+for\s+fee)\b/i;
-
-const isValidHttpUrl = (value = "") => {
-  const raw = String(value || "").trim();
-  if (!raw) return false;
-  try {
-    const parsed = new URL(raw);
-    return parsed.protocol === "https:" || parsed.protocol === "http:";
-  } catch {
-    return false;
-  }
-};
-
 export const verifyOpportunityRecord = (item, { now = new Date() } = {}) => {
-  if (!item || typeof item !== "object") {
-    return { verified: false, reason: "invalid-record", item: null };
+  const decision = classifyOpportunityStage(item, { now });
+  if (decision.stage === "REJECT") {
+    return {
+      verified: false,
+      stage: "REJECT",
+      score: decision.score,
+      reason: decision.reasons[0] || "rejected",
+      reasons: decision.reasons,
+      item: null,
+    };
   }
 
   const title = stripOpportunityHtml(item.title || "");
   const organization = stripOpportunityHtml(item.organization || "");
-  if (title.length < 4) {
-    return { verified: false, reason: "missing-title", item: null };
-  }
-  if (organization.length < 2) {
-    return { verified: false, reason: "missing-organization", item: null };
-  }
-
-  const hasInternalRoute = Boolean(item.internalPath && item.id?.startsWith("imyanya-"));
-  if (!hasInternalRoute && !isValidHttpUrl(item.url)) {
-    return { verified: false, reason: "invalid-url", item: null };
-  }
-
-  const combinedCopy = `${title} ${stripOpportunityHtml(item.summary || "")}`;
-  if (FEE_SCAM_PATTERN.test(combinedCopy)) {
-    return { verified: false, reason: "suspicious-fee-pattern", item: null };
-  }
-
   const currentMs =
     now instanceof Date && !Number.isNaN(now.getTime()) ? now.getTime() : Date.now();
-  if (item.deadlineLabel && /^\d{4}-\d{2}-\d{2}/.test(String(item.deadlineLabel).trim())) {
-    const parsedDeadline = new Date(String(item.deadlineLabel).trim());
-    if (!Number.isNaN(parsedDeadline.getTime())) {
-      const oneDayMs = 24 * 60 * 60 * 1000;
-      if (parsedDeadline.getTime() < currentMs - oneDayMs) {
-        return { verified: false, reason: "expired", item: null };
-      }
-    }
-  }
-
   const trustedSourceDomain =
-    item.organizationDomain ||
-    extractDomainFromUrl(item.url) ||
-    "imyanya.rw";
+    item.organizationDomain || extractDomainFromUrl(item.url) || "imyanya.rw";
+
+  const enriched = {
+    ...item,
+    title,
+    organization,
+    qualityScore: decision.score,
+    qualityReasons: decision.reasons,
+    opportunityFingerprint: decision.fingerprint,
+    verificationStatus: decision.stage === "PUBLISH" ? "verified" : "needs-review",
+    pipelineStage: decision.stage === "PUBLISH" ? "published" : "review",
+    verifiedAt: new Date(currentMs).toISOString(),
+    trustedSourceDomain,
+  };
 
   return {
-    verified: true,
-    reason: "ok",
-    item: {
-      ...item,
-      title,
-      organization,
-      verificationStatus: "verified",
-      pipelineStage: "published",
-      verifiedAt: new Date(currentMs).toISOString(),
-      trustedSourceDomain,
-    },
+    verified: decision.stage === "PUBLISH",
+    stage: decision.stage,
+    score: decision.score,
+    reason: decision.stage === "PUBLISH" ? "ok" : decision.reasons[0] || "needs-review",
+    reasons: decision.reasons,
+    item: enriched,
   };
 };
 
@@ -1963,23 +1937,54 @@ export const reconcileUpdatedOpportunities = (
   }
 
   const verifiedItems = [];
+  const reviewItems = [];
   const seenKeys = new Set();
+  const seenFingerprints = new Set();
   let rejectedCount = 0;
+  let duplicateCount = 0;
+  let expiredCount = 0;
   let newCount = 0;
   let updatedCount = 0;
   let preservedCount = 0;
 
   for (const rawItem of Array.isArray(discoveredItems) ? discoveredItems : []) {
-    const check = verifyOpportunityRecord(ensureNonBlankOpportunityFields(rawItem), { now });
-    if (!check.verified || !check.item) {
+    if (!rawItem || typeof rawItem !== "object") {
       rejectedCount += 1;
       continue;
     }
 
-    const clean = ensureNonBlankOpportunityFields(check.item);
+    const decision = classifyOpportunityStage(rawItem, { now, seenFingerprints });
+    if (decision.stage === "REJECT") {
+      rejectedCount += 1;
+      if (decision.reasons.includes("duplicate")) duplicateCount += 1;
+      if (decision.expired || decision.reasons.includes("expired")) expiredCount += 1;
+      continue;
+    }
+
+    const currentMs =
+      now instanceof Date && !Number.isNaN(now.getTime()) ? now.getTime() : Date.now();
+    const trustedSourceDomain =
+      rawItem.organizationDomain || extractDomainFromUrl(rawItem.url) || "imyanya.rw";
+
+    const clean = ensureNonBlankOpportunityFields({
+      ...rawItem,
+      qualityScore: decision.score,
+      qualityReasons: decision.reasons,
+      opportunityFingerprint: decision.fingerprint,
+      verificationStatus: decision.stage === "PUBLISH" ? "verified" : "needs-review",
+      pipelineStage: decision.stage === "PUBLISH" ? "published" : "review",
+      verifiedAt: new Date(currentMs).toISOString(),
+      trustedSourceDomain,
+    });
+
     const key = clean.id || clean.slug;
     if (key) seenKeys.add(key);
     const prev = key ? prevByKey.get(key) : null;
+
+    if (decision.stage === "REVIEW") {
+      reviewItems.push(clean);
+      continue;
+    }
 
     if (!prev) {
       newCount += 1;
@@ -2013,24 +2018,37 @@ export const reconcileUpdatedOpportunities = (
       const key = prev.id || prev.slug;
       if (key && seenKeys.has(key)) continue;
       if (prev.sourceName && succeededSet.has(prev.sourceName)) continue;
-      const check = verifyOpportunityRecord(ensureNonBlankOpportunityFields(prev), { now });
-      if (check.verified && check.item) {
+      const decision = classifyOpportunityStage(prev, { now, seenFingerprints });
+      if (decision.stage === "PUBLISH") {
         if (key) seenKeys.add(key);
-        verifiedItems.push(ensureNonBlankOpportunityFields(check.item));
+        verifiedItems.push(
+          ensureNonBlankOpportunityFields({
+            ...prev,
+            qualityScore: decision.score,
+            qualityReasons: decision.reasons,
+            verificationStatus: "verified",
+            pipelineStage: "published",
+          })
+        );
         preservedCount += 1;
       }
     }
   }
 
   const publishedItems = dedupeAndSortOpportunities(verifiedItems);
+  const sortedReviewItems = dedupeAndSortOpportunities(reviewItems);
 
   return {
     publishedItems,
+    reviewItems: sortedReviewItems,
     stats: {
       discoveredCount: Array.isArray(discoveredItems) ? discoveredItems.length : 0,
-      verifiedCount: verifiedItems.length,
+      verifiedCount: publishedItems.length,
+      reviewCount: sortedReviewItems.length,
       preservedCount,
       rejectedCount,
+      duplicateCount,
+      expiredCount,
       newCount,
       updatedCount,
       publishedCount: publishedItems.length,
@@ -2041,4 +2059,5 @@ export const reconcileUpdatedOpportunities = (
     },
   };
 };
+
 

@@ -104,7 +104,7 @@ const EmployerLogin = () => {
         role="employer"
         mode="login"
         title="Employer & Partner sign in"
-        subtitle="Manage vacancies, promote Ibibanza plots, host ticketed events, and track candidate pipelines with your Imyanya account."
+        subtitle="Manage vacancies, verify company profiles, message applicants, and track candidate pipelines with your Imyanya account."
         querySuffix={redirectParam}
         footer={
           <Grid

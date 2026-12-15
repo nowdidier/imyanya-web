@@ -23,7 +23,7 @@ module.exports = [
   firebaseRulesPlugin.flatRecommended,
   js.configs.recommended,
   {
-    files: ['*.config.js', 'eslint.config.js', 'craco.config.js'],
+    files: ['*.config.js', 'eslint.config.js', 'craco.config.js', 'scripts/esbuild-dev-loader.js'],
     languageOptions: {
       ecmaVersion: 'latest',
       sourceType: 'commonjs',

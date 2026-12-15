@@ -963,6 +963,16 @@ const JobDetailPage = () => {
   React.useEffect(() => {
     if (!jobPostDetail) return undefined;
 
+    const isExpired = Boolean(
+      jobPostDetail?.deadline &&
+        dayjs(jobPostDetail.deadline).endOf("day").isBefore(dayjs())
+    );
+    if (isExpired) {
+      document.getElementById("imyanya-jobposting-schema")?.remove();
+      document.getElementById("imyanya-job-breadcrumb-schema")?.remove();
+      return undefined;
+    }
+
     const stripHtml = (html = "") =>
       String(html || "")
         .replace(/<[^>]*>/g, " ")

@@ -44,7 +44,7 @@ const CompanyPage = () => {
 
   TabTitle(
     activeView === 'rppa'
-      ? 'RPPA Category F Contractors (4,839) | Imyanya'
+      ? 'RPPA Registered Businesses & TIN Directory | Imyanya'
       : `${t('pages.companiesTitle')} | Imyanya`
   );
 
@@ -85,7 +85,7 @@ const CompanyPage = () => {
                   mb: 0.75,
                 }}
               >
-                EMPLOYER &amp; BUSINESS REGISTRY · OPERATING COMPANIES &amp; RPPA TINs (4,839)
+                EMPLOYER &amp; BUSINESS REGISTRY · OPERATING COMPANIES &amp; RPPA TIN DIRECTORY
               </Typography>
               <Typography
                 variant="h3"
@@ -107,7 +107,7 @@ const CompanyPage = () => {
               >
                 Find verified, registered businesses actively operating across
                 Rwanda — explore active employer profiles, sector &amp; district
-                maps, open positions, and 4,839 official RPPA-registered
+                maps, open positions, and official RPPA-registered
                 contractors with instant RRA TIN lookup.
               </Typography>
             </Box>
@@ -228,7 +228,7 @@ const CompanyPage = () => {
                 },
               }}
             >
-              RPPA Registered Businesses &amp; TINs (4,839)
+              RPPA Registered Businesses &amp; TINs
             </Button>
           </Box>
         </Box>
@@ -259,7 +259,7 @@ const CompanyPage = () => {
                   Verify Registered &amp; Operating Status in Rwanda
                 </Typography>
                 <Typography variant="caption" color="text.secondary" sx={{ lineHeight: 1.5, display: 'block' }}>
-                  Cross-check RRA Taxpayer Identification Numbers (TIN) in the RPPA 4,839 Registry or verify company registration with the Rwanda Development Board (RDB).
+                  Cross-check RRA Taxpayer Identification Numbers (TIN) in the RPPA Contractor Registry or verify company registration with the Rwanda Development Board (RDB).
                 </Typography>
               </Box>
             </Stack>
@@ -277,7 +277,7 @@ const CompanyPage = () => {
                     whiteSpace: 'nowrap',
                   }}
                 >
-                  Search 4,839 TIN Records
+                  Search RPPA TIN Directory
                 </Button>
               )}
               <Button
@@ -344,8 +344,8 @@ const CompanyPage = () => {
 
         <Box sx={{ mt: 4 }}>
           <NeedHelpSubscribe
-            title="Need help finding a company or hiring? (Paid Service — Not Free)"
-            subtitle="Any hands-on employer outreach, job posting, or application help requires payment first via MoMo Pay 156833 & QR. We only reply to confirmed payments."
+            title="Optional Employer Recruitment & Application Support"
+            subtitle="Searching the RPPA business directory and applying directly are free. Need personalized job posting or candidate shortlisting assistance? Attach your MoMo Pay 156833 receipt below."
             source="companies"
           />
         </Box>

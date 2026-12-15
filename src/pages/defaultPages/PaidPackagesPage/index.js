@@ -32,7 +32,7 @@ import {
 import CalculateOutlinedIcon from "@mui/icons-material/CalculateOutlined";
 import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutline";
 import CloseIcon from "@mui/icons-material/Close";
-import LandscapeOutlinedIcon from "@mui/icons-material/LandscapeOutlined";
+import WorkOutlineIcon from "@mui/icons-material/WorkOutline";
 import LockOutlinedIcon from "@mui/icons-material/LockOutlined";
 import QrCode2Icon from "@mui/icons-material/QrCode2";
 import WhatsAppIcon from "@mui/icons-material/WhatsApp";
@@ -52,8 +52,8 @@ import {
 import MomoPayQrCard from "../../../components/HelpToApply/MomoPayQrCard";
 import { PAYMENT_METHODS } from "../../../components/HelpToApply/helpToApplyUtils";
 import toastMessages from "../../../utils/toastMessages";
-import { CURRENCY_FORMAT_RWF } from "../../../utils/ibibanzaUtils";
 import {
+  CURRENCY_FORMAT_RWF,
   SERVICE_ORDERS_UPDATED_EVENT,
   SERVICE_PILLARS,
   calculateCommissionEstimate,
@@ -62,7 +62,7 @@ import {
 import {
   getSavedServiceOrders,
   submitPaidServiceOrder,
-} from "../../../services/ibibanzaService";
+} from "../../../services/paidPackagesService";
 
 const PaidPackagesPage = () => {
   TabTitle(`Paid Services & Commission Packages | ${APP_NAME}`);
@@ -72,10 +72,10 @@ const PaidPackagesPage = () => {
   const [selectedPkg, setSelectedPkg] = React.useState(null);
   const [abroadMode, setAbroadMode] = React.useState(false);
 
-  // Interactive commission estimator state
-  const [estCategory, setEstCategory] = React.useState("ibibanza");
-  const [estDealValue, setEstDealValue] = React.useState(40000000);
-  const [estTier, setEstTier] = React.useState("spotlight");
+  // Interactive recruitment fee estimator state
+  const [estCategory, setEstCategory] = React.useState("recruitment");
+  const [estDealValue, setEstDealValue] = React.useState(800000);
+  const [estTier, setEstTier] = React.useState("standard");
 
   // Checkout modal state
   const [paymentMethod, setPaymentMethod] = React.useState("mtn-momo");
@@ -220,10 +220,10 @@ const PaidPackagesPage = () => {
                 fontWeight={900}
                 sx={{ letterSpacing: "-0.02em", lineHeight: 1.12, mb: 1.5 }}
               >
-                All Paid Services, Recruitment &amp; Ibibanza Commission Packages
+                All Paid Career, Recruitment &amp; Manpower Packages
               </Typography>
               <Typography color="text.secondary" sx={{ lineHeight: 1.7, maxWidth: 740 }}>
-                Transparent RWF pricing across Job Seeker application support, Employer hiring shortlists, and Ibibanza land brokerage commissions. Self-service job browsing and free CV builders remain free — pay upfront here whenever you want hands-on Imyanya execution or featured priority.
+                Transparent RWF pricing across Job Seeker application support, Employer hiring shortlists, and Manpower priority boosts. Self-service job browsing and free CV builders remain free — pay upfront here whenever you want hands-on Imyanya execution or featured priority.
               </Typography>
             </Grid>
             <Grid item xs={12} md={4}>
@@ -249,26 +249,26 @@ const PaidPackagesPage = () => {
                 </Typography>
                 <Button
                   component={RouterLink}
-                  to={`/${ROUTES.JOB_SEEKER.IBIBANZA}`}
+                  to={`/${ROUTES.JOB_SEEKER.JOBS_EN}`}
                   size="small"
                   variant="outlined"
-                  startIcon={<LandscapeOutlinedIcon />}
+                  startIcon={<WorkOutlineIcon />}
                   sx={{ mt: 1.25, textTransform: "none", fontWeight: 700, borderRadius: "8px !important" }}
                 >
-                  Open Ibibanza Plots Map
+                  Browse Jobs in Rwanda
                 </Button>
               </Paper>
             </Grid>
           </Grid>
 
           <Alert
-            severity="warning"
+            severity="info"
             icon={<LockOutlinedIcon fontSize="small" />}
             data-testid="paid-packages-inbox-policy"
             sx={{ mt: 2.5, borderRadius: 2 }}
           >
             <Typography variant="body2" fontWeight={700}>
-              Strict Pay-First Inbox Policy: Do NOT enter our email or WhatsApp inbox requesting hands-on applications, recruitment, or plot promotion without paying MoMo Pay 156833 first (or registering a seller Commission Mandate). Unpaid inbox requests receive zero reply.
+              Service Processing Policy: Self-serve job searches, free CV/salary tools, and general support via nowdidier@gmail.com are always free. For optional hands-on packages below, attach your MoMo Pay 156833 Transaction ID or receipt inside the form so our team can verify and respond quickly.
             </Typography>
           </Alert>
         </Box>
@@ -393,11 +393,11 @@ const PaidPackagesPage = () => {
             <Stack direction="row" spacing={1} alignItems="center" sx={{ mb: 1.5 }}>
               <CalculateOutlinedIcon color="primary" />
               <Typography variant="h5" fontWeight={800}>
-                Commission &amp; Placement Fee Calculator
+                Recruitment Placement Fee Calculator
               </Typography>
             </Stack>
             <Typography variant="body2" color="text.secondary" sx={{ mb: 2.5 }}>
-              Model expected fees for Ibibanza land sales (2.5%–4% brokerage commission) or Full Employer Recruitment (10% of 1st-month gross salary).
+              Model expected fees for Full Employer Recruitment (8%–10% of 1st-month gross salary) or Executive Specialist Search (12%).
             </Typography>
 
             <Grid container spacing={2} sx={{ mb: 2.5 }}>
@@ -406,16 +406,16 @@ const PaidPackagesPage = () => {
                   fullWidth
                   select
                   size="small"
-                  label="Commission Category"
+                  label="Recruitment Category"
                   value={estCategory}
                   onChange={(e) => {
                     const next = e.target.value;
                     setEstCategory(next);
-                    setEstDealValue(next === "recruitment" ? 900000 : 40000000);
+                    setEstDealValue(next === "executive" ? 1500000 : 800000);
                   }}
                 >
-                  <MenuItem value="ibibanza">Ibibanza Land / Commercial Plot Sale</MenuItem>
-                  <MenuItem value="recruitment">Full Employer Staff Recruitment (10%)</MenuItem>
+                  <MenuItem value="recruitment">Full Staff Recruitment (8%–10%)</MenuItem>
+                  <MenuItem value="executive">Executive / Specialist Search (12%)</MenuItem>
                 </TextField>
               </Grid>
               <Grid item xs={12} sm={4}>
@@ -423,11 +423,7 @@ const PaidPackagesPage = () => {
                   fullWidth
                   type="number"
                   size="small"
-                  label={
-                    estCategory === "recruitment"
-                      ? "1st-Month Gross Salary (RWF)"
-                      : "Plot Asking / Sale Value (RWF)"
-                  }
+                  label="1st-Month Gross Salary (RWF)"
                   value={estDealValue}
                   onChange={(e) => setEstDealValue(Number(e.target.value || 0))}
                   inputProps={{ "data-testid": "commission-calc-value-input" }}
@@ -438,14 +434,13 @@ const PaidPackagesPage = () => {
                   fullWidth
                   select
                   size="small"
-                  label="Commission Package Tier"
+                  label="Placement Package Tier"
                   value={estTier}
-                  disabled={estCategory === "recruitment"}
+                  disabled={estCategory === "executive"}
                   onChange={(e) => setEstTier(e.target.value)}
                 >
-                  <MenuItem value="standard">Commission-Only (0 RWF + 4%)</MenuItem>
-                  <MenuItem value="spotlight">Map Spotlight (10,000 RWF + 2.5%)</MenuItem>
-                  <MenuItem value="video">Video Shoot + YouTube (35,000 RWF + 3%)</MenuItem>
+                  <MenuItem value="standard">Standard Single Hire (10% · 50% Deposit)</MenuItem>
+                  <MenuItem value="volume">Multi-Hire Volume Rate (8% · 50% Deposit)</MenuItem>
                 </TextField>
               </Grid>
             </Grid>
@@ -765,7 +760,7 @@ const PaidPackagesPage = () => {
                       multiline
                       minRows={2}
                       size="small"
-                      label="Job Link / Plot Location / Brief Details"
+                      label="Job Link / Role Title / Brief Details"
                       value={notes}
                       onChange={(e) => setNotes(e.target.value)}
                       inputProps={{ "data-testid": "checkout-notes" }}

@@ -94,7 +94,9 @@ function AppShell() {
   const { mode, isDark } = useColorMode();
   const { lang } = useLanguage();
 
-  const [isInitializing, setIsInitializing] = React.useState(true);
+  const [isInitializing, setIsInitializing] = React.useState(() =>
+    isBlockingRoute(location.pathname)
+  );
   const bootstrapStartedRef = React.useRef(false);
 
   const { isAllowVerifyEmail } = useSelector((state) => state.auth || {});
@@ -140,6 +142,7 @@ function AppShell() {
 
   React.useEffect(() => {
     captureInboundReferral();
+    removeInitialLoader();
   }, []);
 
   React.useEffect(() => {

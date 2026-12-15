@@ -18,7 +18,7 @@ const sections = [
   {
     title: "Reporting Suspicious Listings",
     body:
-      "Job seekers who encounter a listing that appears fraudulent, misleading, or otherwise suspicious should report it immediately through the platform or by emailing report@imyanya.rw. We investigate all reports and take appropriate action, which may include removing the listing, contacting the employer, or referring the matter to relevant authorities such as the Rwanda National Police or the Rwanda Investigation Bureau.",
+      "Job seekers who encounter a listing that appears fraudulent, misleading, or otherwise suspicious should report it immediately through the platform or by emailing nowdidier@gmail.com. We investigate all reports and take appropriate action, which may include removing the listing, contacting the employer, or referring serious abuse to relevant authorities such as the Rwanda National Police or the Rwanda Investigation Bureau.",
   },
   {
     title: "Red Flags We Watch For",
@@ -90,7 +90,7 @@ const VerificationPolicyPage = () => {
           variant="body2"
           sx={{ mt: 6, fontStyle: "italic" }}
         >
-          Last updated: July 2026
+          Last updated: December 2026
         </Typography>
       </Box>
     </Container>

@@ -1,11 +1,16 @@
 export const SERVICE_ORDERS_STORAGE_KEY = "imyanya-paid-service-orders-v1";
 export const SERVICE_ORDERS_UPDATED_EVENT = "imyanya:service-orders-updated";
 
+export const CURRENCY_FORMAT_RWF = (amount = 0) => {
+  const n = Number(amount);
+  if (!Number.isFinite(n)) return "0 RWF";
+  return `${Math.round(n).toLocaleString("en-US")} RWF`;
+};
+
 export const SERVICE_PILLARS = [
   { id: "all", label: "All Paid Packages" },
   { id: "job-seekers", label: "Job Seekers (Help to Apply)" },
   { id: "employers", label: "Employers & Recruitment" },
-  { id: "ibibanza", label: "Ibibanza & Land Commission" },
   { id: "spotlight", label: "Manpower & Visibility Boosts" },
 ];
 
@@ -137,78 +142,6 @@ export const ALL_PAID_PACKAGES = [
     ctaLabel: "Request Retainer Quote",
   },
   {
-    id: "land-commission-only",
-    pillar: "ibibanza",
-    badge: "Zero Upfront Risk",
-    title: "Ibibanza Plot Listing (Commission Mandate)",
-    kinyarwandaSubtitle: "Gushyira Ikibanza ku Ikarita (Komisiyo 3%–5% gusa)",
-    priceRwf: 0,
-    priceLabel: "0 RWF Upfront · 3%–5% Sale Commission",
-    commissionModel: "Commission earned upon closing",
-    turnaround: "Live on map within 12 hours of UPI check",
-    popular: false,
-    deliverables: [
-      "Interactive pin on Imyanya Ibibanza Map with masked UPI safety",
-      "Commission-protected buyer qualification (buyers contact via Imyanya)",
-      "Imyanya coordinates site visit & Irembo land transfer introduction",
-    ],
-    ctaLabel: "List Plot on Commission",
-  },
-  {
-    id: "land-map-spotlight",
-    pillar: "ibibanza",
-    badge: "High-Intent Land Boost",
-    title: "Ibibanza Map Spotlight + Reduced 2.5% Commission",
-    kinyarwandaSubtitle: "Kwamamaza Ikibanza ku Ikarita + WhatsApp/Telegram",
-    priceRwf: 10000,
-    priceLabel: "10,000 RWF + 2.5% Sale Commission",
-    commissionModel: "10,000 RWF listing boost + 2.5% on sale",
-    turnaround: "Featured pin & channel blast same day",
-    popular: true,
-    deliverables: [
-      "Featured gold map pin at the top of the Ibibanza marketplace for 30 days",
-      "Direct broadcast to Imyanya diaspora & Kigali buyer WhatsApp/Telegram lists",
-      "Reduced 2.5% closing commission rate locked in writing",
-    ],
-    ctaLabel: "Pay 10,000 RWF & Feature Plot",
-  },
-  {
-    id: "land-upi-escort",
-    pillar: "ibibanza",
-    badge: "Buyer Protection Escort",
-    title: "Buyer Site Visit & UPI Verification Escort",
-    kinyarwandaSubtitle: "Gusura ikibanza no kugenzura ibyangombwa (UPI)",
-    priceRwf: 15000,
-    priceLabel: "15,000 RWF Flat Fee",
-    commissionModel: "Credited 100% toward commission if bought",
-    turnaround: "Scheduled within 24 hours",
-    popular: false,
-    deliverables: [
-      "Accompanied inspection in Kigali / Bugesera / Rwamagana corridor",
-      "Zoning, road reserve, encumbrance & UPI boundary verification walkthrough",
-      "100% credited if transaction closes through Imyanya",
-    ],
-    ctaLabel: "Pay 15,000 RWF & Book Visit",
-  },
-  {
-    id: "land-video-youtube",
-    pillar: "ibibanza",
-    badge: "Fastest Closing Tier",
-    title: "Plot / House Video Production + YouTube Feature",
-    kinyarwandaSubtitle: "Gufata Video y'Ikibanza / Inzu + YouTube (@imyanyarw)",
-    priceRwf: 35000,
-    priceLabel: "35,000 RWF + 3% Sale Commission",
-    commissionModel: "Production package + 3% closing commission",
-    turnaround: "Shoot scheduled within 48h; live within 72h",
-    popular: false,
-    deliverables: [
-      "Edited property tour published on Imyanya YouTube (@imyanyarw) & Places for Sale",
-      "Pinned GPS listing on interactive Ibibanza Map with social distribution",
-      "Dedicated Imyanya deal coordinator protecting seller & buyer terms",
-    ],
-    ctaLabel: "Pay 35,000 RWF & Book Shoot",
-  },
-  {
     id: "spotlight-priority-talent",
     pillar: "spotlight",
     badge: "Manpower / Trades Boost",
@@ -234,13 +167,14 @@ export const filterPaidPackages = (pillar = "all") => {
 };
 
 export const calculateCommissionEstimate = ({
-  category = "ibibanza",
-  dealValueRwf = 35000000,
+  category = "recruitment",
+  dealValueRwf = 800000,
   tier = "standard",
 } = {}) => {
   const val = Math.max(0, Number(dealValueRwf || 0));
-  if (category === "recruitment") {
-    const commissionPct = 10;
+
+  if (category === "executive") {
+    const commissionPct = 12;
     const totalCommissionRwf = Math.round((val * commissionPct) / 100);
     const depositRwf = Math.round(totalCommissionRwf * 0.5);
     return {
@@ -251,29 +185,27 @@ export const calculateCommissionEstimate = ({
       closingBalanceRwf: totalCommissionRwf - depositRwf,
       totalImyanyaFeeRwf: totalCommissionRwf,
       clientNetRwf: Math.max(0, val - totalCommissionRwf),
-      note: "10% of 1st month gross salary (50% paid on mandate start, 50% on candidate start).",
+      note: "12% executive / specialist search (50% mandate retainer, 50% on candidate start).",
     };
   }
 
-  // ibibanza land brokerage commission tiers
   const rateMap = {
-    spotlight: { pct: 2.5, upfront: 10000, label: "Map Spotlight Boost (10,000 RWF + 2.5%)" },
-    video: { pct: 3.0, upfront: 35000, label: "Video Shoot + YouTube (35,000 RWF + 3.0%)" },
-    standard: { pct: 4.0, upfront: 0, label: "Commission-Only Mandate (0 RWF + 4.0%)" },
+    standard: { pct: 10, depositRatio: 0.5, label: "Standard Full Recruitment (10% of 1st-Month Salary)" },
+    volume: { pct: 8, depositRatio: 0.5, label: "Multi-Hire Volume Mandate (8% per hire)" },
   };
   const selected = rateMap[tier] || rateMap.standard;
-  const closingCommissionRwf = Math.round((val * selected.pct) / 100);
-  const totalImyanyaFeeRwf = selected.upfront + closingCommissionRwf;
+  const totalCommissionRwf = Math.round((val * selected.pct) / 100);
+  const depositRwf = Math.round(totalCommissionRwf * selected.depositRatio);
 
   return {
     category,
     dealValueRwf: val,
     commissionPct: selected.pct,
-    upfrontFeeRwf: selected.upfront,
-    closingBalanceRwf: closingCommissionRwf,
-    totalImyanyaFeeRwf,
-    clientNetRwf: Math.max(0, val - closingCommissionRwf),
-    note: selected.label,
+    upfrontFeeRwf: depositRwf,
+    closingBalanceRwf: totalCommissionRwf - depositRwf,
+    totalImyanyaFeeRwf: totalCommissionRwf,
+    clientNetRwf: Math.max(0, val - totalCommissionRwf),
+    note: `${selected.label} — 50% deposit on mandate start, 50% on hire confirmation.`,
   };
 };
 

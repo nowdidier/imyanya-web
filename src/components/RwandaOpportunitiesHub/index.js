@@ -124,7 +124,11 @@ const RwandaOpportunitiesHub = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [customSources.length]
   );
-  const [pipelineStats, setPipelineStats] = React.useState(null);
+  const [pipelineStats, setPipelineStats] = React.useState(() =>
+    items.length > 0
+      ? { verifiedCount: items.length, reviewCount: 0, rejectedCount: 0 }
+      : null
+  );
   const [lastUpdatedAt, setLastUpdatedAt] = React.useState("");
   const [autoRefreshEnabled, setAutoRefreshEnabled] = React.useState(() =>
     getOpportunitiesAutoRefresh()
@@ -1090,6 +1094,10 @@ const RwandaOpportunitiesHub = ({
                 })}
                 {pipelineStats
                   ? ` · Verified (${pipelineStats.verifiedCount ?? items.length}${
+                      pipelineStats.reviewCount > 0
+                        ? `, ${pipelineStats.reviewCount} in editorial review`
+                        : ""
+                    }${
                       pipelineStats.rejectedCount > 0
                         ? `, ${pipelineStats.rejectedCount} filtered`
                         : ""
@@ -1286,8 +1294,8 @@ const RwandaOpportunitiesHub = ({
             <Box sx={{ mt: 2 }}>
               <NeedHelpSubscribe
                 compact
-                title="Need help applying? (Paid — Not Free)"
-                subtitle="Paid hands-on assistance (from 1,000 RWF) via MoMo Pay 156833 & QR. We only reply to confirmed payments."
+                title="Optional Application Writing Desk"
+                subtitle="Every opportunity portal below is free to explore directly. Need optional 1-on-1 CV or cover letter help from 1,000 RWF? Attach your MoMo Pay 156833 receipt."
                 source="opportunities-hub"
               />
             </Box>

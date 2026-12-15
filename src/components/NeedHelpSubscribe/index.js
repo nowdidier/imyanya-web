@@ -55,8 +55,8 @@ const SERVICE_OPTIONS = [
 ];
 
 const NeedHelpSubscribe = ({
-  title = "Need help applying? (Paid Service — Not Free)",
-  subtitle = "Any request needing our hands-on help must be paid first via MTN MoMo Pay 156833 & QR. We only reply to who paid.",
+  title = "Optional 1-on-1 Application & Recruitment Desk",
+  subtitle = "All self-serve job applications and CV tools on Imyanya are free. Need personalized hands-on preparation? Submit your service package receipt via MoMo Pay 156833 below.",
   source = "website",
   compact = false,
 }) => {
@@ -148,7 +148,7 @@ const NeedHelpSubscribe = ({
     if (!validation.valid || mergedErrors.need) {
       setErrors(mergedErrors);
       toastMessages.error(
-        "Pay first via MoMo Pay 156833, attach Transaction ID or screenshot, and tick confirmation. We only reply to who paid."
+        "Please complete MoMo Pay 156833 payment, attach your Transaction ID or receipt image, and confirm the checkbox below."
       );
       return;
     }
@@ -311,12 +311,12 @@ const NeedHelpSubscribe = ({
           </Stack>
 
           <Alert
-            severity="warning"
+            severity="info"
             data-testid="need-help-inbox-warning"
             sx={{ borderRadius: 2, py: 0.75 }}
           >
             <Typography variant="caption" fontWeight={700} sx={{ display: "block", lineHeight: 1.55 }}>
-              WARNING — Do Not Enter Our Inbox Without Payment: Never email ({HELP_TO_APPLY_CONFIG.SUPPORT_INBOX_EMAIL}) or message our WhatsApp inbox asking for help applying unless you have paid FIRST via MoMo Pay 156833 ({HELP_TO_APPLY_CONFIG.MOMO_NUMBER_DISPLAY}). Unpaid inbox messages are ignored automatically — we only reply to who paid.
+              How This Desk Works: Self-serve job search, CV building, and direct applying on Imyanya are free. For optional 1-on-1 CV/cover letter preparation or employer posting concierge, attach your MoMo Pay 156833 ({HELP_TO_APPLY_CONFIG.MOMO_NUMBER_DISPLAY}) receipt or Transaction ID below so our team can verify and respond quickly. General support or listing reports remain free at {HELP_TO_APPLY_CONFIG.SUPPORT_INBOX_EMAIL}.
             </Typography>
           </Alert>
 
@@ -571,7 +571,7 @@ const NeedHelpSubscribe = ({
                     }
                     label={
                       <Typography variant="caption" sx={{ lineHeight: 1.5, fontWeight: 600 }}>
-                        I have paid via MoMo Pay 156833 / 0789 690 247 first and attached proof — I understand sending unpaid help requests to the inbox receives zero reply.
+                        I confirm my MoMo Pay 156833 / 0789 690 247 payment receipt is attached above for optional 1-on-1 service processing.
                       </Typography>
                     }
                   />

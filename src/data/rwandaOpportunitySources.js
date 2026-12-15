@@ -192,20 +192,6 @@ export const FREE_RSS_FEEDS = [
     defaultKind: "scholarships",
   },
   {
-    id: "youth-opportunities",
-    name: "Youth Opportunities",
-    domain: "youthop.com",
-    homepageUrl: "https://www.youthop.com/",
-    sector: "Global Youth Fellowships, Internships & Grants",
-    headquarters: "Global / Worldwide",
-    about:
-      "Worldwide youth portal sharing fully funded conferences, fellowships, competitions, internships, and scholarships open to applicants in Rwanda.",
-    rssUrl: "https://www.youthop.com/feed",
-    wpApiUrl: "https://www.youthop.com/wp-json/wp/v2/posts?per_page=100",
-    defaultScope: "global",
-    defaultKind: "fellowships",
-  },
-  {
     id: "afterschool-africa",
     name: "AfterSchool Africa",
     domain: "afterschoolafrica.com",
@@ -290,6 +276,8 @@ export const OFFICIAL_RWANDA_OPPORTUNITY_PORTALS = [
     title: "Youth, Women & SME Startup Grants, Advisory & Credit Guarantees",
     organization: "Business Development Fund (BDF Rwanda)",
     domain: "bdf.rw",
+    logoUrl:
+      "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%230f766e'/><text x='32' y='40' text-anchor='middle' font-family='Arial,sans-serif' font-size='22' font-weight='800' fill='%23ffffff'>BDF</text></svg>",
     sector: "SME Finance, Youth Grants & Advisory",
     headquarters: "Kigali & District Branches, Rwanda",
     about:

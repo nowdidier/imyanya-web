@@ -121,7 +121,7 @@ const EmployerSignUp = () => {
         role="employer"
         mode="signup"
         title="Register employer & partner account"
-        subtitle="Set up your credentials once and unlock job posting, Ibibanza promotion, and event hosting."
+        subtitle="Set up your credentials once and unlock job posting, applicant management, and candidate screening."
         maxWidth="lg"
         querySuffix={redirectParam}
         footer={

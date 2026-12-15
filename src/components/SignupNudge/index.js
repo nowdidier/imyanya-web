@@ -31,7 +31,7 @@ const SignupNudge = ({ variant = "banner" }) => {
   const [visible, setVisible] = React.useState(false);
   const [referredBy, setReferredBy] = React.useState(null);
 
-  const hideStickyOnRoute = /^\/(dang-nhap|dang-ky|quen-mat-khau|cap-nhat-mat-khau|email-verification-required|employer\/(login|register)|ibibanza|plots-for-sale|land-for-sale-rwanda|tickets|events|imyanya-tickets|tickets-rwanda|paid-services)/i.test(
+  const hideStickyOnRoute = /^\/(dang-nhap|dang-ky|quen-mat-khau|cap-nhat-mat-khau|email-verification-required|employer\/(login|register)|paid-services|rwanda-career-advice|career-advice|about|about-us|contact|faq|editorial-policy|verification-policy|correction-policy|privacy-policy|terms-of-use)/i.test(
     location.pathname || ""
   );
 

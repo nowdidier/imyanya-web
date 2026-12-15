@@ -45,6 +45,15 @@ const isMeaningfulSalary = (salaryLabel = "") => {
   return true;
 };
 
+export const isJobExpired = (jobSeoData = null, nowMs = Date.now()) => {
+  if (!jobSeoData) return false;
+  if (jobSeoData.isExpired === true) return true;
+  if (!jobSeoData.deadline) return false;
+  const parsed = new Date(jobSeoData.deadline);
+  if (Number.isNaN(parsed.getTime())) return false;
+  return parsed.getTime() < nowMs;
+};
+
 export const buildJobDetailSeo = (
   jobSeoData = null,
   { pathname = "" } = {}

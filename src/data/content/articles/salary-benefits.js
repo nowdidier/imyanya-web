@@ -9,8 +9,8 @@ const salaryBenefits = [
       {
         heading: "Why Negotiate in Rwanda?",
         paragraphs: [
-          "Studies show that professionals who negotiate their salary earn 10-20% more over their career. In Rwanda, where the gender pay gap is 12-18% (World Bank), negotiation is a critical skill.",
-          "Many Rwandan professionals don't negotiate — out of cultural deference, fear of losing the offer, or simply not knowing it's expected. Employers often expect negotiation.",
+          "Negotiating professionally is one of the clearest levers job seekers control when evaluating an offer. Candidates who benchmark salary bands before responding are far less likely to leave base pay or allowances on the table.",
+          "Many Rwandan professionals hesitate to negotiate out of politeness or fear of losing an offer—yet most private-sector and NGO hiring managers expect informed candidates to discuss total compensation calmly.",
         ],
       },
       {
@@ -44,7 +44,7 @@ const salaryBenefits = [
       },
     ],
     takeaways: [
-      "Negotiation earns 10-20% more over career — always negotiate",
+      "Informed negotiation compounds total earnings across your career — discuss offers professionally",
       "Research market rate from 3+ sources",
       "Define walk-away, target, and stretch numbers",
       "Express enthusiasm → State case → Be specific → Use silence → Be flexible",
@@ -111,7 +111,7 @@ const salaryBenefits = [
       {
         heading: "Mandatory Benefits (Legal Requirements)",
         paragraphs: [
-          "RSSB Contributions: 5% employer + 3% employee (pension), 2% employer (medical insurance). Non-negotiable — it's the law.",
+          "RSSB Contributions: Mandatory pension contributions under Rwanda's 2025/2026 reform are 6% employee + 6% employer of gross salary, alongside 0.3% maternity benefit (employee + employer each) and 2% employer occupational hazard coverage. Check with RSSB for any updated statutory schedules.",
           "Annual Leave: Minimum 18 working days per year (Labour Law Article 99). Most companies offer 21-25 days.",
           "Maternity Leave: 12 weeks (84 days) at full pay. Some companies extend to 16 weeks.",
           "Paternity Leave: 5 working days at full pay.",
@@ -151,7 +151,7 @@ const salaryBenefits = [
       },
     ],
     takeaways: [
-      "Mandatory: RSSB (5%+3% pension, 2% medical), 18+ leave days, maternity 12 weeks",
+      "Mandatory: RSSB pension (6% employee + 6% employer), maternity & occupational hazard cover, 18+ leave days",
       "Common: health insurance, transport/housing/meal allowances, performance bonus",
       "Negotiate benefits when base is fixed: development, flexibility, leave, review timeline",
       "Remote work and wellness programmes are growing trends",
@@ -421,44 +421,42 @@ const salaryBenefits = [
         ],
       },
       {
-        heading: "Key Deductions",
+        heading: "Key Deductions (Rwanda PAYE & RSSB)",
         paragraphs: [
-          "PAYE (Pay As You Earn): Progressive tax rates: 0% up to 30,000 RWF/month, 20% from 30,001-100,000, 30% from 100,001-200,000, 40% above 200,000. Monthly threshold: 30,000 RWF.",
-          "RSSB Pension: 3% of gross salary (employee contribution). Employer matches 5%. Vesting: 15 years for full benefit or partial withdrawal at certain ages.",
-          "RSSB Medical: 2% employer contribution (not deducted from salary). Provides medical insurance coverage.",
-          "Maternity Insurance: 0.3% employer contribution.",
-          "National Identity Card: 1,500 RWF/year (trivial).",
+          "PAYE (Pay As You Earn — Law No. 027/2022): Progressive monthly tax bands on taxable employment income: 0% on the first 60,000 RWF, 10% on 60,001–100,000 RWF, 20% on 100,001–200,000 RWF, and 30% above 200,000 RWF.",
+          "RSSB Pension: Under the 2025/2026 statutory schedule, employee pension contribution is 6% of gross salary, matched by 6% from the employer (+2% employer occupational hazard).",
+          "Maternity Leave Benefit: 0.3% of gross salary contributed by employee and matched 0.3% by the employer.",
+          "Medical & CBHI: Eligible public/institutional employers contribute to RAMA (7.5% employee + 7.5% employer on base pay), while formal employees not covered by RAMA contribute 0.5% CBHI (Mutuelle) on net cash salary or receive private employer medical insurance.",
         ],
       },
       {
-        heading: "Salary Example",
+        heading: "Salary Example (1,500,000 RWF Monthly Gross)",
         paragraphs: [
           "Gross salary: 1,500,000 RWF/month",
-          "RSSB Pension (3%): -45,000",
-          "Taxable income: 1,455,000",
-          "PAYE: ~380,000 (approximate, after relief)",
-          "Net salary: ~1,030,000 RWF",
-          "Effective tax rate: ~31%",
-          "Note: Actual PAYE depends on personal reliefs (disability, children, insurance). Use the RRA online calculator for precise figures.",
+          "PAYE (0% first 60k + 10% next 40k + 20% next 100k + 30% remainder): 414,000 RWF",
+          "RSSB Pension (6% of gross): 90,000 RWF",
+          "RSSB Maternity Leave (0.3% of gross): 4,500 RWF",
+          "CBHI / Mutuelle (0.5% of net cash): ~4,958 RWF",
+          "Estimated Net Take-Home Pay: ~986,542 RWF (~34.2% total deductions; exact medical scheme depends on employer)",
+          "Note: Verify statutory calculations anytime with the official RRA e-Tax guidelines or Imyanya's Gross-to-Net Salary Calculator.",
         ],
       },
       {
         heading: "Tips to Maximise Take-Home",
         paragraphs: [
-          "Salary sacrifice schemes: Some companies offer pension top-ups or insurance that reduce taxable income.",
-          "Allowances: Housing and transport allowances are taxable but sometimes structured tax-efficiently.",
-          "Negotiate gross, not net: Always negotiate based on gross salary; understand the deductions yourself.",
-          "Use the RRA e-tax portal to verify your PAYE calculations.",
+          "Verify allowances vs. base pay: Most cash allowances (housing, transport, airtime) form part of taxable employment income under RRA rules, so always verify total net outcomes.",
+          "Confirm non-cash benefits: Employer-provided medical insurance for spouse/dependents and approved pension top-ups add tangible household value.",
+          "Negotiate gross, not net: Always agree clear gross salary terms in writing so statutory deductions are transparent on your payslip.",
+          "Use the RRA e-Tax portal (rra.gov.rw) or Imyanya's free Salary Calculator to verify payslip accuracy.",
         ],
       },
     ],
     takeaways: [
-      "PAYE: Progressive rates 0-40% above 30,000 RWF threshold",
-      "RSSB Pension: 3% employee + 5% employer",
-      "Effective tax rate on 1.5M RWF gross: ~31%",
-      "Use RRA online calculator for precise PAYE",
-      "Allowances are taxable but can be structured tax-efficiently",
-      "Always negotiate gross salary, not net",
+      "PAYE (Law No. 027/2022): Progressive bands from 0% (up to 60,000 RWF) up to 30% (above 200,000 RWF)",
+      "RSSB Pension: 6% employee + 6% employer under the 2025/2026 statutory reform",
+      "Estimated net on 1,500,000 RWF gross is ~986,542 RWF after PAYE, RSSB pension, maternity, and CBHI",
+      "Use RRA official guidance and Imyanya's Salary Calculator to verify exact deductions",
+      "Always negotiate clear gross salary and itemized medical/transport benefits in writing",
     ],
     faq: [
       { q: "How do I check if my employer is deducting correct PAYE?", a: "Use the RRA PAYE calculator (rra.rw) with your gross salary and compare. If there's a significant difference, ask HR or consult a tax advisor." },

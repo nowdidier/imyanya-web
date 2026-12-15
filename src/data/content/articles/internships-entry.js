@@ -375,7 +375,7 @@ const internshipsEntry = [
       {
         heading: "Why Networking Matters in Rwanda",
         paragraphs: [
-          "In Rwanda, many jobs are filled through referrals and personal connections before they're publicly advertised. An estimated 40-50% of positions are filled through networks. Networking isn't optional—it's essential.",
+          "In Rwanda, many opportunities—especially internships and early-career openings—come through referrals, alumni introductions, and direct professional connections before or alongside public adverts. Networking isn't optional; it is essential.",
           "The good news: Rwandans are generally welcoming and willing to help students and young professionals. You just need to approach them professionally.",
         ],
       },
@@ -410,7 +410,7 @@ const internshipsEntry = [
       },
     ],
     takeaways: [
-      "40-50% of Rwandan jobs are filled through networks",
+      "Referrals and alumni connections open doors alongside public job postings",
       "Network at university events, professional associations, industry conferences, LinkedIn",
       "Give before you ask; be specific about what you need",
       "Follow up within 24 hours and check in quarterly with contacts",

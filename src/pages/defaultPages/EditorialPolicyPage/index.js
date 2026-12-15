@@ -38,7 +38,7 @@ const sections = [
   {
     title: "Contact Our Editorial Team",
     body:
-      `If you have questions about our editorial process, want to suggest a topic, or believe an article needs correction, please contact us through the contact page or email editorial@imyanya.rw. We welcome feedback from readers and job seekers.`,
+      `If you have questions about our editorial process, want to suggest a Rwanda career topic, or believe an article needs factual review, please reach our Kigali editorial desk via the Contact page or email nowdidier@gmail.com. We welcome constructive feedback from readers, employers, and job seekers.`,
   },
 ];
 
@@ -90,7 +90,7 @@ const EditorialPolicyPage = () => {
           variant="body2"
           sx={{ mt: 6, fontStyle: "italic" }}
         >
-          Last updated: July 2026
+          Last updated: December 2026
         </Typography>
       </Box>
     </Container>

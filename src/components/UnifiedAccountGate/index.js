@@ -114,7 +114,7 @@ export const UnifiedAccountBanner = ({ featureName = "this feature", sx = {} }) 
             One Imyanya website account gives full access to {featureName}
           </Typography>
           <Typography variant="caption" color="text.secondary">
-            Already signed up on Imyanya? Sign in once — your profile automatically fills Ibibanza, Tickets, Jobs &amp; Paid Services.
+            Already signed up on Imyanya? Sign in once — your profile automatically fills Jobs, Career Tools, Give Directly &amp; Paid Services.
           </Typography>
         </Box>
       </Stack>
@@ -287,7 +287,7 @@ export const UnifiedAccountGateDialog = ({
 
       <DialogContent sx={{ pt: 2.25 }}>
         <Typography variant="caption" color="text.secondary" sx={{ display: "block", mb: 1.75, lineHeight: 1.55 }}>
-          Your single Imyanya sign-up details work across Jobs, Imyanya y&apos;ibibanza, Tickets, Career Tools &amp; Paid Services without creating another account.
+          Your single Imyanya sign-up details work across Jobs, Give Directly, Career Tools &amp; Paid Services without creating another account.
         </Typography>
 
         <Button

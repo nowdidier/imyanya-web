@@ -12,15 +12,13 @@ export const TRANSLATIONS = {
     nav: {
       home: "Home",
       jobs: "Jobs",
-      ibibanzaNav: "Ibibanza",
       company: "Company",
       talent: "Give Directly",
+      careerGuides: "Career Guides",
       resources: "Resources",
       makeCvCl: "Make CV & CL",
-      ibibanza: "Imyanya y'Ibibanza (Plots Map)",
       paidServices: "Paid Packages & MoMo",
       aboutUs: "About Us",
-      bookEvents: "Bus Tickets & Route Map",
       postJob: "Post a Job",
       login: "Login",
       register: "Register",
@@ -63,7 +61,7 @@ export const TRANSLATIONS = {
       recommendedTitle: "Recommended jobs for you",
       ctaBannerTitle: "Looking for a job or a registered business in Rwanda?",
       ctaBannerSubtitle:
-        "Search active vacancies, scholarships, tenders, and 4,839+ verified registered businesses operating across Rwanda with RRA TIN lookup.",
+        "Search active vacancies, scholarships, tenders, and verified employers operating across Rwanda with RRA TIN lookup.",
       exploreCompanies: "Find Registered Businesses",
       eyebrowCommunity: "Community",
       ratingsTitle: "User Ratings",
@@ -182,7 +180,6 @@ export const TRANSLATIONS = {
       forJobSeekers: "For Job Seekers",
       jobs: "Jobs",
       company: "Company",
-      eventsTickets: "Events & Tickets",
       candidateMgmt: "Candidate Management",
       popularSearches: "Popular Searches",
       mobileApp: "Mobile App",
@@ -193,11 +190,16 @@ export const TRANSLATIONS = {
     pages: {
       companiesTitle: "Registered & Operating Businesses in Rwanda",
       careerToolsTitle: "Free Career Tools & CV Builders",
+      careerAdviceTitle: "Rwanda Career Guides, PAYE & Employment Advice",
+      careerAdviceSubtitle:
+        "135+ original Rwanda career, MIFOTRA public-sector, RRA tax, scholarship, and salary benchmarks reviewed in Kigali.",
       aboutTitle: "About Imyanya",
       faqTitle: "Frequently Asked Questions",
+      faqSubtitle:
+        "Clear answers about applying for jobs in Rwanda, free CV & payroll tools, verification standards, and optional assistance.",
       contactTitle: "Contact Imyanya",
       contactSubtitle:
-        "Reach our team for job seeker support, employer onboarding, paid application assistance, or verification requests.",
+        "Reach our Kigali desk for job seeker support, employer onboarding, editorial corrections, or verification requests.",
     },
     community: {
       badge: "DIRECT JOBS COMMUNITY",
@@ -247,15 +249,13 @@ export const TRANSLATIONS = {
     nav: {
       home: "Ahabanza",
       jobs: "Imyanya",
-      ibibanzaNav: "Ibibanza",
       company: "Ibigo",
       talent: "Give Directly",
+      careerGuides: "Inama ku Mwuga",
       resources: "Ibindi bikoresho",
       makeCvCl: "Kora CV na CL",
-      ibibanza: "Imyanya y'Ibibanza (Ubutaka)",
       paidServices: "Serivisi Zishyurwa & MoMo",
       aboutUs: "Abo turi bo",
-      bookEvents: "Amatike ya Bisi & Ikarita",
       postJob: "Tanga akazi",
       login: "Injira",
       register: "Iyandikishe",
@@ -298,7 +298,7 @@ export const TRANSLATIONS = {
       recommendedTitle: "Imyanya ikugenewe",
       ctaBannerTitle: "Urashaka akazi cyangwa ikigo cyanditswe gikora mu Rwanda?",
       ctaBannerSubtitle:
-        "Shakisha imyanya y'akazi, buruse, amasoko ya Leta, n'ibigo birenga 4,839 byanditswe kandi bikora mu Rwanda hamwe na TIN.",
+        "Shakisha imyanya y'akazi, buruse, amasoko ya Leta, n'ibigo bikora byagenzuwe mu Rwanda hamwe na TIN.",
       exploreCompanies: "Shaka Ibigo Bikora",
       eyebrowCommunity: "Abakoresha bacu",
       ratingsTitle: "Ibitekerezo by'Abakoresha",
@@ -417,7 +417,6 @@ export const TRANSLATIONS = {
       forJobSeekers: "Ku Bashaka Akazi",
       jobs: "Imyanya",
       company: "Ibigo",
-      eventsTickets: "Ibikorwa & Amatike",
       candidateMgmt: "Konti y'ushaka akazi",
       popularSearches: "Ibishakishwa cyane",
       mobileApp: "Porogaramu ya Telefone",
@@ -428,11 +427,16 @@ export const TRANSLATIONS = {
     pages: {
       companiesTitle: "Ibigo Byanditswe kandi Bikora mu Rwanda",
       careerToolsTitle: "Ibikoresho byo Gukora CV ku Buntu",
+      careerAdviceTitle: "Inyandiko n'Inama ku Mwuga n'Imishahara mu Rwanda",
+      careerAdviceSubtitle:
+        "Inyandiko 135+ ziteguwe mu Rwanda ku mikorere ya MIFOTRA, imisoro ya RRA, RSSB, amakuru y'imishahara n'inama ku mwuga.",
       aboutTitle: "Ibyerekeye Imyanya",
       faqTitle: "Ibibazo Bikunze Kubazwa",
+      faqSubtitle:
+        "Ibisubizo birambuye ku buryo bwo gusaba akazi mu Rwanda, ibikoresho bya CV ku buntu, n'ubundi bufasha.",
       contactTitle: "Twandikire kuri Imyanya",
       contactSubtitle:
-        "Twandikire ku bufasha bw'abashaka akazi, abakoresha, ubufasha bwo gusaba akazi, cyangwa igenzura.",
+        "Twandikire ku bufasha bw'abashaka akazi, abakoresha, ubugenzuzi bw'imyandikire, cyangwa igenzura.",
     },
     community: {
       badge: "AMAKURU Y'AKAZI AKO KANYA",
@@ -482,15 +486,13 @@ export const TRANSLATIONS = {
     nav: {
       home: "Accueil",
       jobs: "Emplois",
-      ibibanzaNav: "Ibibanza",
       company: "Entreprises",
       talent: "Give Directly",
+      careerGuides: "Guides Carrière",
       resources: "Ressources",
       makeCvCl: "Créer CV & LM",
-      ibibanza: "Imyanya y'Ibibanza (Terrains)",
       paidServices: "Forfaits Payants & MoMo",
       aboutUs: "À propos",
-      bookEvents: "Billets Bus & Itinéraires",
       postJob: "Publier un emploi",
       login: "Connexion",
       register: "Inscription",
@@ -534,7 +536,7 @@ export const TRANSLATIONS = {
       recommendedTitle: "Emplois recommandés pour vous",
       ctaBannerTitle: "Vous cherchez un emploi ou une entreprise enregistrée au Rwanda ?",
       ctaBannerSubtitle:
-        "Explorez emplois, bourses, marchés publics et plus de 4 839 entreprises enregistrées actives au Rwanda avec recherche TIN.",
+        "Explorez emplois, bourses, marchés publics et entreprises enregistrées actives au Rwanda avec recherche TIN.",
       exploreCompanies: "Trouver des Entreprises",
       eyebrowCommunity: "Communauté",
       ratingsTitle: "Avis des utilisateurs",
@@ -653,7 +655,6 @@ export const TRANSLATIONS = {
       forJobSeekers: "Pour les candidats",
       jobs: "Emplois",
       company: "Entreprises",
-      eventsTickets: "Événements & Billets",
       candidateMgmt: "Espace candidat",
       popularSearches: "Recherches populaires",
       mobileApp: "Application mobile",
@@ -664,11 +665,16 @@ export const TRANSLATIONS = {
     pages: {
       companiesTitle: "Entreprises Enregistrées et Actives au Rwanda",
       careerToolsTitle: "Outils de carrière & Créateur de CV gratuit",
+      careerAdviceTitle: "Guides Carrière, Salaires & Fiscalité au Rwanda",
+      careerAdviceSubtitle:
+        "Plus de 135 guides originaux sur les recrutements MIFOTRA, la fiscalité RRA, la RSSB, les CV et le marché du travail au Rwanda.",
       aboutTitle: "À propos d'Imyanya",
       faqTitle: "Foire aux questions",
+      faqSubtitle:
+        "Réponses claires sur la recherche d'emploi au Rwanda, nos outils gratuits de CV et calcul de salaire net, et la vérification des annonces.",
       contactTitle: "Contacter Imyanya",
       contactSubtitle:
-        "Contactez notre équipe pour l'assistance candidats, l'espace employeurs, l'aide à la candidature ou la vérification.",
+        "Contactez notre équipe à Kigali pour l'assistance candidats, l'espace employeurs, les corrections éditoriales ou la vérification.",
     },
     community: {
       badge: "OFFRES DIRECTES EN TEMPS RÉEL",

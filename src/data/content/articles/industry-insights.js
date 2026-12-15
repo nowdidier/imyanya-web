@@ -4,42 +4,42 @@ const industryInsights = [
     category: "Industry Insights",
     readingTime: "8 min",
     title: "Rwanda Tech Sector Hiring Trends 2026: What Skills Employers Actually Want",
-    excerpt: "Data-driven analysis of Rwanda's technology hiring landscape, based on 500+ job postings and employer surveys.",
+    excerpt: "Editorial breakdown of skills, portfolios, and interview expectations across Rwanda's technology hiring ecosystem.",
     body: [
       {
         heading: "The Tech Hiring Landscape in 2026",
         paragraphs: [
-          "Rwanda's technology sector continues its rapid expansion. The Smart Rwanda Master Plan, Kigali Innovation City, and a growing startup ecosystem have created sustained demand. But hiring patterns have shifted from 'any developer' to specific, specialised skills.",
-          "Our analysis of 500+ tech job postings on Imyanya.rw and LinkedIn from January to June 2026 reveals clear patterns in what employers actually hire for.",
+          "Rwanda's technology sector continues expanding under the Smart Rwanda Master Plan, Kigali Innovation City, and an active ecosystem of startups, banks, and regional hubs. Hiring criteria have shifted from general coding familiarity to specialised, production-ready engineering skills.",
+          "Across software, fintech, and IT vacancies published by Kigali employers, hiring managers look for candidates who can ship reliable applications, integrate local payment rails, and maintain clean documentation.",
         ],
       },
       {
         heading: "Most In-Demand Roles",
         paragraphs: [
-          "Full-stack developers remain the highest-volume role, but the stack has standardised. React/Node.js and React/Django combinations dominate. Mobile development (Flutter, React Native) has grown 40% year-over-year as fintechs and e-commerce platforms prioritise mobile-first.",
-          "Data roles have split: data analysts (SQL, Python, Tableau/Power BI) are hired by banks, telcos, and NGOs. Data engineers (Airflow, Spark, cloud data warehouses) are rarer but command 30-50% premiums. Machine learning engineers appear almost exclusively in fintech and agritech.",
+          "Full-stack engineering remains the most common requirement for lean teams, with React/Node.js and React/Django stacks appearing most frequently. Mobile development (Flutter and React Native) is also strongly prioritized as fintech and commerce teams serve mobile-first users.",
+          "Data roles increasingly split into specialised tracks: data analysts (SQL, Python, Tableau/Power BI) are hired across banks, telecoms, and NGOs, while data engineers (Airflow, Spark, cloud data warehouses) and ML specialists remain concentrated in fintech, analytics, and agritech.",
         ],
         list: [
-          "Full-stack: React + Node.js/Django (35% of postings)",
-          "Mobile: Flutter, React Native (18% of postings)",
-          "Backend: Go, Python/FastAPI, Java/Spring Boot (22% of postings)",
-          "Data Analyst: SQL, Python, Tableau/Power BI (15% of postings)",
-          "DevOps/Cloud: AWS, Docker, Kubernetes, Terraform (12% of postings)",
-          "QA/Automation: Cypress, Playwright, Selenium (8% of postings)",
+          "Full-stack web development: React paired with Node.js or Django/FastAPI",
+          "Cross-platform mobile development: Flutter and React Native for customer-facing apps",
+          "Backend & API engineering: Python, Node.js, Java/Spring Boot, and Go",
+          "Data analytics & business intelligence: SQL, Python, Excel, Tableau, and Power BI",
+          "DevOps & cloud infrastructure: AWS, GCP, Azure, Docker, Kubernetes, and Terraform",
+          "Quality assurance & test automation: Playwright, Cypress, and API regression testing",
         ],
       },
       {
         heading: "What Employers Actually Test For",
         paragraphs: [
-          "Technical interviews have moved beyond algorithm puzzles. 70% of companies now use take-home projects: build a small API, debug a failing service, design a database schema. These mirror actual work.",
-          "System design interviews appear for senior roles. Expect questions on: scaling a mobile money platform, designing a real-time notification system, architecting a multi-tenant SaaS. Rwanda-specific context (mobile money integration, unreliable connectivity, regulatory constraints) is a major differentiator.",
+          "Technical interviews have largely moved beyond abstract textbook quizzes. Many Rwandan software teams use practical take-home exercises or live pair programming—building a small API endpoint, debugging a failing service, or modelling a relational database schema—because these mirror real daily work.",
+          "System design interviews appear for mid-level and senior roles. Expect practical questions on mobile money webhook reliability, low-bandwidth resilience, notification queues, and access-control architecture tailored to local operating constraints.",
         ],
       },
       {
         heading: "The Certification Reality",
         paragraphs: [
-          "AWS certifications appear in 40% of cloud-related postings. Google Cloud and Azure follow. But certifications alone don't secure offers—projects do. A certified candidate with no deployed projects loses to an uncertified candidate with a live portfolio.",
-          "For junior roles, ALX, Moringa School, and Refactory graduates have strong placement rates because their programmes include capstone projects and employer partnerships.",
+          "Cloud and security certificates from AWS, Google Cloud, and Microsoft Azure frequently appear alongside DevOps listings. However, certificates rarely substitute for live, working code—a candidate who demonstrates deployed projects and clear problem-solving outperforms someone presenting theory alone.",
+          "Entry-level applicants from university computer science programmes as well as practical coding cohorts such as ALX, Moringa School, and Refactory gain traction fastest when they bring verifiable capstone repositories and employer references.",
         ],
       },
       {
@@ -49,21 +49,21 @@ const industryInsights = [
           "Mid-level (3-5 years): 1,000,000 - 2,000,000 RWF/month",
           "Senior (6+ years): 2,200,000 - 4,500,000 RWF/month",
           "Team Lead/Architect: 3,500,000 - 7,000,000 RWF/month",
-          "Remote roles for international companies: often 2-3x local rates, paid in USD",
+          "Remote roles for international companies: typically structured in USD or EUR above local market ranges",
         ],
       },
     ],
     takeaways: [
-      "Full-stack React/Node.js or React/Django is the dominant stack",
-      "Mobile development (Flutter/React Native) growing fastest",
-      "Take-home projects replace algorithm interviews",
-      "Rwanda-specific system design knowledge is a key differentiator",
-      "Projects > certifications for landing offers",
-      "Remote international roles pay 2-3x local market rates",
+      "Full-stack React/Node.js or React/Django remains the most versatile web stack",
+      "Cross-platform mobile engineering (Flutter/React Native) is widely sought in fintech",
+      "Practical take-home tasks and portfolio projects outweigh theoretical algorithms",
+      "Understanding Rwanda payment workflows and reliability constraints sets candidates apart",
+      "Live deployed projects matter more than unapplied certificates",
+      "International remote engineering roles compensate significantly above local baselines",
     ],
     faq: [
-      { q: "Do I need a CS degree for tech jobs in Rwanda?", a: "No. 60%+ of developers in Rwanda are self-taught or bootcamp graduates. Portfolio and practical interviews matter more than degrees." },
-      { q: "Which cloud platform should I learn?", a: "AWS leads (60% market share), but multi-cloud is growing. Learn one deeply (AWS recommended), understand core concepts that transfer." },
+      { q: "Do I need a CS degree for tech jobs in Rwanda?", a: "While computer science degrees help for structured corporate graduate programmes, many employers in Kigali evaluate GitHub portfolios, problem-solving tasks, and technical interviews directly regardless of academic path." },
+      { q: "Which cloud platform should I learn?", a: "AWS and Google Cloud appear widely across regional engineering teams, alongside Azure in enterprise banking. Learning core Linux, networking, Docker, and one major cloud platform deeply transfers well." },
     ],
   },
   {
@@ -239,8 +239,8 @@ const industryInsights = [
       {
         heading: "Rwanda's Fintech Landscape in 2026",
         paragraphs: [
-          "Rwanda's fintech sector has grown exponentially, with over 80 registered fintech companies operating across mobile money, digital lending, insurance technology, and payment processing. The National Bank of Rwanda's progressive regulatory sandbox has enabled innovation while maintaining financial stability.",
-          "Mobile money remains the backbone, with over 90% of adults using mobile wallets. But the ecosystem has diversified significantly, with venture capital funding reaching $120M in 2025 and projected to exceed $180M in 2026.",
+          "Rwanda's fintech sector continues to mature across mobile money, digital lending, insurance technology, merchant settlements, and cross-border payment processing. The National Bank of Rwanda's (BNR) regulatory sandbox supports product testing while safeguarding financial stability and consumer protection.",
+          "Mobile money remains the daily foundation for consumer payments and merchant trade, while licensed payment providers, microfinance digitization teams, and regional fintech companies continue expanding specialist product, engineering, and compliance hiring.",
         ],
       },
       {
@@ -362,8 +362,8 @@ const industryInsights = [
       {
         heading: "Tourism Sector Employment Overview",
         paragraphs: [
-          "Rwanda's tourism sector employs over 150,000 people directly and indirectly, contributing 15% to GDP. The industry has rebounded strongly, with visitor numbers exceeding pre-pandemic levels and average spending per tourist increasing by 40%.",
-          "The government's Vision 2050 targets 2 million annual visitors by 2030, requiring significant workforce expansion across accommodation, tour operations, conservation, and support services.",
+          "Tourism remains one of Rwanda's flagship foreign-exchange earners and a major service-sector employer across Kigali, Musanze, Rubavu, and Eastern Province conservation corridors. Growth across high-value eco-tourism, conference (MICE) events, and domestic hospitality continues supporting structured hiring.",
+          "The national development agenda continues emphasizing sustainable hospitality, park conservation, and international conference capacity, sustaining long-term career demand across accommodation, tour operations, conservation management, and guest services.",
         ],
       },
       {
@@ -395,8 +395,8 @@ const industryInsights = [
       },
     ],
     takeaways: [
-      "Tourism contributes 15% to GDP with 150,000+ direct and indirect jobs",
-      "Luxury segment and MICE tourism are growing fastest",
+      "Tourism and MICE hospitality generate steady formal and seasonal roles across Rwanda",
+      "Luxury eco-lodges and international conference venues drive specialized career tracks",
       "Language skills directly correlate with earning potential and career advancement",
       "Conservation tourism combines hospitality with environmental stewardship",
       "Corporate training programmes accelerate career progression",
@@ -476,8 +476,8 @@ const industryInsights = [
       {
         heading: "Telecoms Market Overview",
         paragraphs: [
-          "Rwanda's telecommunications sector is dominated by MTN Rwanda and Airtel Rwanda, with over 14 million mobile subscribers and 95% population coverage. The sector employs approximately 25,000 people directly and supports over 100,000 indirect jobs through distribution networks and value-added services.",
-          "4G coverage exceeds 90% of the population, with 5G trials commencing in Kigali. The government's Smart Rwanda Master Plan positions telecommunications as critical infrastructure for digital transformation.",
+          "Rwanda's telecommunications sector centers on MTN Rwanda and Airtel Rwanda alongside wholesale fiber and digital infrastructure providers. Network expansion, mobile financial services, and enterprise connectivity create ongoing technical and commercial employment.",
+          "Expanding 4G coverage and ongoing network modernization under national digital transformation priorities keep demand high for radio access engineers, enterprise solutions specialists, and mobile money operations.",
         ],
       },
       {
@@ -534,8 +534,8 @@ const industryInsights = [
       {
         heading: "Construction Sector Overview",
         paragraphs: [
-          "Rwanda's construction sector has experienced double-digit growth for a decade, driven by infrastructure development, urbanization, and real estate investment. The sector employs over 200,000 workers and contributes approximately 8% to GDP.",
-          "Major projects include the Kigali Convention Centre, new city districts (Bugesera, Muhanga), industrial parks, and affordable housing programmes. The government targets 1.5 million urban housing units by 2030.",
+          "Rwanda's construction and real estate sector continues generating widespread demand across public infrastructure, industrial parks, commercial offices, and urban housing in Kigali and secondary cities.",
+          "Major development pipelines—including transport infrastructure, industrial zones, and affordable housing initiatives—create ongoing hiring for civil engineers, quantity surveyors, site supervisors, and certified TVET artisans.",
         ],
       },
       {

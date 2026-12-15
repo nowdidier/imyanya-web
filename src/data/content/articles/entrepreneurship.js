@@ -317,7 +317,7 @@ const entrepreneurship = [
       "Build networks and seek mentorship from successful women entrepreneurs",
     ],
     faq: [
-      { q: "What percentage of Rwandan businesses are women-owned?", a: "Approximately 42% of registered businesses are women-owned. The government targets 50% and has active programmes to achieve this." },
+      { q: "Where can women founders verify official business registration and financing support?", a: "Rwanda Development Board (RDB), the Business Development Fund (BDF Women Window), and National Institute of Statistics of Rwanda (NISR) enterprise reports publish official registration rules, MSME financing schemes, and women-led entrepreneurship programmes." },
     ],
   },
 ];

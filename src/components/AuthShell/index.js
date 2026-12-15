@@ -11,8 +11,8 @@ import {
 } from '@mui/material';
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 import BusinessCenterOutlinedIcon from '@mui/icons-material/BusinessCenterOutlined';
-import ConfirmationNumberOutlinedIcon from '@mui/icons-material/ConfirmationNumberOutlined';
-import LandscapeOutlinedIcon from '@mui/icons-material/LandscapeOutlined';
+import BuildOutlinedIcon from '@mui/icons-material/BuildOutlined';
+import VerifiedUserOutlinedIcon from '@mui/icons-material/VerifiedUserOutlined';
 import PersonOutlineIcon from '@mui/icons-material/PersonOutline';
 import QrCode2Icon from '@mui/icons-material/QrCode2';
 import WorkOutlineIcon from '@mui/icons-material/WorkOutline';
@@ -30,35 +30,35 @@ const UNIFIED_ACCESS_PILLARS = [
   },
   {
     code: '02',
-    name: "Imyanya y'ibibanza",
-    detail: 'Pin plots, request viewings & submit land offers',
-    icon: LandscapeOutlinedIcon,
+    name: 'Free Career Tools & PAYE',
+    detail: 'Save Word/PDF CVs, cover letters & RRA net-pay plans',
+    icon: BuildOutlinedIcon,
     accent: '#6ee7b7',
   },
   {
     code: '03',
-    name: 'Imyanya Tickets',
-    detail: 'Book events, manage QR passes & host shows',
-    icon: ConfirmationNumberOutlinedIcon,
+    name: 'Verified Employers & Talent',
+    detail: 'Direct messaging, job alerts & RPPA business verification',
+    icon: VerifiedUserOutlinedIcon,
     accent: '#fcd34d',
   },
 ];
 
 const PORTAL_CONTENT = {
   jobSeeker: {
-    eyebrow: 'SINGLE IMYANYA PASSPORT · EVERY SITE OPTION',
-    headline: 'One account unlocks jobs, Ibibanza plots & events.',
+    eyebrow: 'SINGLE IMYANYA PASSPORT · RWANDA CAREERS',
+    headline: 'One account unlocks jobs, CV tools & direct employer chat.',
     summary:
-      'Sign up once with your Imyanya details to unlock every single service — no separate logins for plots, tickets, CV tools, or job applications.',
-    quickLinkLabel: "Explore Imyanya y'ibibanza & Career Tools",
-    quickLinkTo: `/${ROUTES.JOB_SEEKER.IBIBANZA}`,
+      'Sign up once with your Imyanya details to apply to Kigali & Rwanda vacancies, save CVs, publish your Give Directly talent card, and receive daily alerts.',
+    quickLinkLabel: 'Explore Free Career Tools & CV Builder',
+    quickLinkTo: `/${ROUTES.JOB_SEEKER.CAREER_TOOLS}`,
   },
   employer: {
     eyebrow: 'EMPLOYER & PARTNER PORTAL · IMYANYA',
-    headline: 'Recruit, promote land plots & host ticketed events.',
+    headline: 'Recruit verified talent, publish roles & screen applicants.',
     summary:
-      'One verified partner account handles job vacancies, Ibibanza commission mandates, event ticket hosting, and MoMo-backed shortlisting.',
-    quickLinkLabel: 'View Paid Service & Commission Packages',
+      'One verified employer account manages job vacancies, candidate shortlists, direct applicant messaging, and optional MoMo-backed hiring assistance.',
+    quickLinkLabel: 'View Employer & Recruitment Packages',
     quickLinkTo: `/${ROUTES.JOB_SEEKER.PAID_SERVICES}`,
   },
 };
@@ -254,7 +254,7 @@ const AuthShell = ({
                     variant="caption"
                     sx={{ color: '#cbd5e1', display: 'block', lineHeight: 1.5, mb: 1 }}
                   >
-                    Want Imyanya staff to apply or handle hiring/plots? Pay upfront via Merchant ID{' '}
+                    Want Imyanya staff to apply or shortlist candidates for you? Pay upfront via Merchant ID{' '}
                     {HELP_TO_APPLY_CONFIG.MOMO_MERCHANT_ID}. Unpaid inbox requests receive zero reply.
                   </Typography>
                   <Button

@@ -60,7 +60,7 @@ import {
 const QUICK_STARTERS = [
   "Easy to find jobs and verified companies in Rwanda.",
   "The free CV builder and tools helped me prepare quickly.",
-  "RPPA 4,839 registered business TIN search works well.",
+  "RPPA registered business TIN search works well.",
   "I want more entry-level and no-degree opportunities.",
 ];
 

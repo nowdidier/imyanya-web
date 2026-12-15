@@ -4,10 +4,16 @@ import { Button, Stack } from '@mui/material';
 import { Result } from 'antd';
 
 import { TabTitle } from '../../../utils/generalFunction';
+import { setContentNoindex } from '../../../components/SeoManager/contentFlag';
 
 const NotFoundPage = () => {
   TabTitle("Page not found")
   const nav = useNavigate();
+
+  React.useEffect(() => {
+    setContentNoindex(true);
+    return () => setContentNoindex(null);
+  }, []);
 
   return (
     <Stack

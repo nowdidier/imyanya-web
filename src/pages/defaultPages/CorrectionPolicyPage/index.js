@@ -13,7 +13,7 @@ const sections = [
   {
     title: "How to Report an Error",
     body:
-      `If you find an error in any of our career articles, guides, employer profiles, or other editorial content, please contact us through the contact page or email corrections@imyanya.rw. Include the page URL, a description of the error, and the correct information if known. We aim to respond to correction requests within five business days.`,
+      `If you find an error in any of our career articles, guides, employer profiles, or payroll guides, please contact us through the Contact page or email nowdidier@gmail.com. Include the page URL, a description of the error, and the updated source if known. We aim to respond to correction requests within three to five business days.`,
   },
   {
     title: "Types of Corrections",
@@ -90,7 +90,7 @@ const CorrectionPolicyPage = () => {
           variant="body2"
           sx={{ mt: 6, fontStyle: "italic" }}
         >
-          Last updated: July 2026
+          Last updated: December 2026
         </Typography>
       </Box>
     </Container>

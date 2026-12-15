@@ -266,7 +266,7 @@ const scholarshipsStudy = [
         heading: "About CMU-Africa",
         paragraphs: [
           "Carnegie Mellon University Africa (CMU-Africa) is Africa's first CMU campus, located in Kigali's Innovation City. It offers Master's degrees in Information Technology, Electrical & Computer Engineering, and Engineering Artificial Intelligence.",
-          "CMU-Africa is highly competitive, with acceptance rates around 10-15%. The campus brings CMU's world-class education to African students, with many graduates working at top companies across the continent and globally.",
+          "CMU-Africa maintains highly selective graduate admissions, admitting strong engineering and computer science applicants from across the continent whose graduates work at leading technology and research institutions.",
         ],
       },
       {
@@ -301,7 +301,7 @@ const scholarshipsStudy = [
     ],
     takeaways: [
       "CMU-Africa offers MSIT, MS-ECE, MS-EAI (20 months each)",
-      "Highly competitive: ~10-15% acceptance rate",
+      "Selective graduate admissions reviewing strong technical foundation and purpose",
       "Requirements: related bachelor's, 3.0+ GPA, programming experience, IELTS 6.5+",
       "Scholarships: Mastercard Foundation (full), AFDB, Gates",
       "All programmes include industry practicum and capstone project",

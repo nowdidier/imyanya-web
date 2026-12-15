@@ -293,23 +293,15 @@ const Footer = () => {
               <ListItem>
                 <ListItemText
                   sx={{ cursor: 'pointer' }}
-                  onClick={() => nav(`/${ROUTES.JOB_SEEKER.TICKETS}`)}
-                  primary="Bus Tickets & Live Route Map"
+                  onClick={() => nav(`/${ROUTES.JOB_SEEKER.CAREER_TOOLS}`)}
+                  primary="Free CV &amp; Salary Tools"
                 />
               </ListItem>
               <ListItem>
                 <ListItemText
-                  primary={
-                    <Link
-                      href="https://tickets.imyanya.rw/"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      color="inherit"
-                      underline="hover"
-                    >
-                      {t('footer.eventsTickets')} (tickets.imyanya.rw)
-                    </Link>
-                  }
+                  sx={{ cursor: 'pointer' }}
+                  onClick={() => nav(`/${ROUTES.JOB_SEEKER.CAREER_ADVICE}`)}
+                  primary="Rwanda Career &amp; PAYE Guides"
                 />
               </ListItem>
               <ListItem>
@@ -399,29 +391,36 @@ const Footer = () => {
               <ListItem>
                 <ListItemText
                   sx={{ cursor: 'pointer' }}
-                  onClick={() => nav(`/${ROUTES.JOB_SEEKER.IBIBANZA}`)}
-                  primary="Imyanya y'Ibibanza — Plots & Satellite Map"
-                />
-              </ListItem>
-              <ListItem>
-                <ListItemText
-                  sx={{ cursor: 'pointer' }}
-                  onClick={() => nav(`/${ROUTES.JOB_SEEKER.TICKETS}`)}
-                  primary="Bus Tickets & Stop Seat Alerts"
+                  onClick={() => nav(`/${ROUTES.JOB_SEEKER.CAREER_ADVICE}`)}
+                  primary="Rwanda Labour &amp; PAYE Guides"
                 />
               </ListItem>
               <ListItem>
                 <ListItemText
                   sx={{ cursor: 'pointer' }}
                   onClick={() => nav(`/${ROUTES.JOB_SEEKER.PAID_SERVICES}`)}
-                  primary="Paid Services & Commission Packages"
+                  primary="Paid Recruitment &amp; CV Packages"
                 />
               </ListItem>
               <ListItem>
                 <ListItemText
-                  sx={{ cursor: 'pointer' }}
-                  onClick={() => nav(`/${ROUTES.JOB_SEEKER.PLACES_FOR_SALE}`)}
-                  primary="Places for Sale (Videos)"
+                  primary={
+                    <Link
+                      href="/#daily-job-alerts"
+                      color="inherit"
+                      underline="hover"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        nav('/');
+                        setTimeout(() => {
+                          const el = document.getElementById('daily-job-alerts');
+                          el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                        }, 120);
+                      }}
+                    >
+                      Daily Rwanda Job Alerts (Email)
+                    </Link>
+                  }
                 />
               </ListItem>
             </List>

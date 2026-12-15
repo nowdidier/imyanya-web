@@ -591,7 +591,7 @@ export const fetchAllRwandaOpportunities = async ({
       ? cachedPayload.items
       : readCachedAggregatedItems();
 
-    const { publishedItems, stats } = reconcileUpdatedOpportunities(
+    const { publishedItems, reviewItems, stats } = reconcileUpdatedOpportunities(
       collected,
       previousItems,
       { now: new Date(), succeededSourceNames }
@@ -602,6 +602,7 @@ export const fetchAllRwandaOpportunities = async ({
     const uniqueActiveSources = Array.from(new Set(activeSources));
     const payload = {
       items,
+      reviewItems: Array.isArray(reviewItems) ? reviewItems.slice(0, 60) : [],
       activeSourceCount: uniqueActiveSources.length,
       configuredSourceCount,
       activeSources: uniqueActiveSources,

@@ -129,7 +129,8 @@ export const sampleCompanies = [
     id: "mtn-rwanda",
     companyName: "MTN Rwanda",
     slug: "mtn-rwanda",
-    logoUrl: "https://www.google.com/s2/favicons?domain=mtn.rw&sz=128",
+    logoUrl:
+      "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%23ffcc00'/><text x='32' y='40' text-anchor='middle' font-family='Arial,sans-serif' font-size='19' font-weight='900' fill='%230f172a'>MTN</text></svg>",
     coverImageUrl: "",
     tagline: "Connecting Rwanda, empowering digital life",
     description: `<p>MTN Rwanda is the country's leading telecommunications operator, serving over 7 million subscribers. Part of the MTN Group (Africa's largest mobile network operator), MTN Rwanda has been instrumental in Rwanda's digital transformation since 1998.</p><p>The company provides mobile voice, data, fintech (MoMo), enterprise solutions, and digital services. MTN Rwanda is listed on the Rwanda Stock Exchange and is known for its network quality, innovation, and corporate social responsibility through the MTN Foundation.</p>`,

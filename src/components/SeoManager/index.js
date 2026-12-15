@@ -268,10 +268,6 @@ const SeoManager = () => {
       routeSchemas.companiesDirectory || null
     );
     upsertJsonLd(
-      "imyanya-ibibanza-schema",
-      routeSchemas.ibibanzaCollection || null
-    );
-    upsertJsonLd(
       "imyanya-paid-services-schema",
       routeSchemas.paidServicesCatalog || null
     );

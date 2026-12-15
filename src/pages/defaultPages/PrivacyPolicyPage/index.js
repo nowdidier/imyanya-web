@@ -53,7 +53,7 @@ const PrivacyPolicyPage = () => {
             Privacy Policy
           </Typography>
           <Typography color="text.secondary">
-            Last updated: July 14, 2026
+            Last updated: December 2026
           </Typography>
           <Typography sx={{ lineHeight: 1.75 }}>
             {APP_NAME} helps job seekers find opportunities and helps employers
@@ -76,7 +76,7 @@ const PrivacyPolicyPage = () => {
 
           <Box>
             <Typography variant="h5" component="h2" fontWeight={700} gutterBottom>
-              Google Advertising Disclosure
+              Google Advertising Disclosure &amp; Ad Personalization Controls
             </Typography>
             <Typography sx={{ lineHeight: 1.75 }}>
               Google explains how it uses data when users visit partner sites at{" "}
@@ -87,8 +87,15 @@ const PrivacyPolicyPage = () => {
               >
                 policies.google.com/technologies/partner-sites
               </Link>
-              . You can also review Google ad settings and browser controls to
-              manage personalized advertising choices.
+              . You can also manage or opt out of personalized Google advertising at{" "}
+              <Link
+                href="https://adssettings.google.com/"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                adssettings.google.com
+              </Link>{" "}
+              or through your browser cookie controls.
             </Typography>
           </Box>
 

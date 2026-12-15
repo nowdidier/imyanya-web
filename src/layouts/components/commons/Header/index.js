@@ -29,7 +29,6 @@ import CheckIcon from "@mui/icons-material/Check";
 import BuildOutlinedIcon from "@mui/icons-material/BuildOutlined";
 import ArticleOutlinedIcon from "@mui/icons-material/ArticleOutlined";
 import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
-import ConfirmationNumberOutlinedIcon from "@mui/icons-material/ConfirmationNumberOutlined";
 import PaymentsOutlinedIcon from "@mui/icons-material/PaymentsOutlined";
 
 import {
@@ -65,16 +64,6 @@ const getPrimaryNavItems = (t) => ({
       ],
     },
     {
-      id: "ibibanza",
-      label: t("nav.ibibanzaNav") || "Ibibanza",
-      path: `/${ROUTES.JOB_SEEKER.IBIBANZA}`,
-      matchPrefixes: [
-        `/${ROUTES.JOB_SEEKER.IBIBANZA}`,
-        "/plots-for-sale",
-        "/land-for-sale-rwanda",
-      ],
-    },
-    {
       id: "company",
       label: t("nav.company"),
       path: `/${ROUTES.JOB_SEEKER.COMPANY_EN}`,
@@ -94,6 +83,15 @@ const getPrimaryNavItems = (t) => ({
         "/candidates",
       ],
     },
+    {
+      id: "career-advice",
+      label: t("nav.careerGuides") || "Career Guides",
+      path: `/${ROUTES.JOB_SEEKER.CAREER_ADVICE}`,
+      matchPrefixes: [
+        `/${ROUTES.JOB_SEEKER.CAREER_ADVICE}`,
+        "/career-advice",
+      ],
+    },
   ],
   [HOST_NAME.EMPLOYER_MYJOB]: [
     { id: 1, label: "About", path: `/${ROUTES.EMPLOYER.INTRODUCE}` },
@@ -108,35 +106,21 @@ const getResourceItems = (t) => [
   {
     id: "career-tools",
     label: t("nav.makeCvCl"),
-    description: "Free Word & PDF builders",
+    description: "Free Word & PDF builders + PAYE tools",
     path: `/${ROUTES.JOB_SEEKER.CAREER_TOOLS}`,
     icon: <BuildOutlinedIcon fontSize="small" color="primary" />,
   },
   {
-    id: "bus-tickets",
-    label: t("nav.bookEvents"),
-    description: "Visual route maps, seat deck & direct holder WhatsApp/call",
-    path: `/${ROUTES.JOB_SEEKER.TICKETS}`,
-    icon: <ConfirmationNumberOutlinedIcon fontSize="small" color="warning" />,
-  },
-  {
-    id: "event-tickets-portal",
-    label: "Event Tickets (tickets.imyanya.rw)",
-    description: "Direct portal for concerts, sports & summits",
-    href: "https://tickets.imyanya.rw/",
-    icon: <ConfirmationNumberOutlinedIcon fontSize="small" color="primary" />,
-  },
-  {
     id: "paid-services",
     label: t("nav.paidServices"),
-    description: "MoMo 156833 packages & rates",
+    description: "Optional MoMo 156833 packages",
     path: `/${ROUTES.JOB_SEEKER.PAID_SERVICES}`,
     icon: <PaymentsOutlinedIcon fontSize="small" color="warning" />,
   },
   {
     id: "career-advice",
     label: t("footer.careerAdvice"),
-    description: "Interviews, CVs & skills articles",
+    description: "Interviews, CVs & Rwanda labour guides",
     path: `/${ROUTES.JOB_SEEKER.CAREER_ADVICE}`,
     icon: <ArticleOutlinedIcon fontSize="small" color="primary" />,
   },
@@ -160,14 +144,8 @@ const isPageActive = (page, pathname = "") => {
 const RESOURCE_PREFIXES = [
   `/${ROUTES.JOB_SEEKER.CAREER_TOOLS}`,
   `/${ROUTES.JOB_SEEKER.PAID_SERVICES}`,
-  `/${ROUTES.JOB_SEEKER.TICKETS}`,
-  "/events",
-  "/imyanya-tickets",
-  "/tickets-rwanda",
-  `/${ROUTES.JOB_SEEKER.CAREER_ADVICE}`,
   `/${ROUTES.JOB_SEEKER.ABOUT_US_EN}`,
   `/${ROUTES.JOB_SEEKER.ABOUT_US}`,
-  "/career-advice",
   "/packages",
   "/about",
 ];
@@ -194,11 +172,6 @@ const Header = () => {
               id: "career-tools",
               label: t("nav.makeCvCl"),
               path: `/${ROUTES.JOB_SEEKER.CAREER_TOOLS}`,
-            },
-            {
-              id: "events",
-              label: t("nav.bookEvents"),
-              path: `/${ROUTES.JOB_SEEKER.TICKETS}`,
             },
             {
               id: "paid-services",
@@ -511,10 +484,10 @@ const Header = () => {
                               height: 2.5,
                               borderRadius: 999,
                               bgcolor:
-                                page.id === "ibibanza"
-                                  ? "#34d399"
-                                  : page.id === "talent"
-                                    ? "#38bdf8"
+                                page.id === "talent"
+                                  ? "#38bdf8"
+                                  : page.id === "career-advice"
+                                    ? "#34d399"
                                     : "#ffb74d",
                             }
                           : undefined,

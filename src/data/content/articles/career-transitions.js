@@ -66,7 +66,7 @@ const careerTransitions = [
       {
         heading: "Why Teaching to Tech?",
         paragraphs: [
-          "Rwanda's tech sector is growing 20%+ annually, with severe talent shortages. Teachers bring transferable skills: communication, presentation, curriculum design, assessment, and patience — all valuable in tech.",
+          "Rwanda's technology and digital services ecosystem continues expanding steadily, with strong demand for skilled developers, QA engineers, and data analysts. Teachers bring transferable strengths—clear communication, presentation, curriculum structuring, assessment, and patience—that fit tech training, product support, and engineering teams well.",
           "Salaries: Teachers earn 300K-800K RWF/month. Entry-level tech roles start at 800K-1.5M. The financial incentive is significant.",
         ],
       },

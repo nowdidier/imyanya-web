@@ -32,6 +32,7 @@ import AppIntroductionCard from "../../../components/AppIntroductionCard";
 import MainJobRightBanner from "../../../components/MainJobRightBanner";
 import NeedHelpSubscribe from "../../../components/NeedHelpSubscribe";
 import DirectJobsCommunityBanner from "../../../components/DirectJobsCommunityBanner";
+import DailyJobAlertsBox from "../../../components/DailyJobAlertsBox";
 
 const normalizeTab = (value) =>
   value === "opportunities" ? "opportunities" : "jobs";
@@ -395,6 +396,10 @@ const JobPage = ({ defaultTab = "jobs" }) => {
           </Box>
 
           <Box sx={{ mt: 4 }}>
+            <DailyJobAlertsBox source="jobs_page" variant="full" />
+          </Box>
+
+          <Box sx={{ mt: 4 }}>
             <DirectJobsCommunityBanner />
           </Box>
         </Box>
@@ -486,10 +491,13 @@ const JobPage = ({ defaultTab = "jobs" }) => {
                   <DirectJobsCommunityBanner variant="compact" />
                 </Box>
                 <Box sx={{ mt: 2 }}>
+                  <DailyJobAlertsBox source="jobs_page" variant="compact" />
+                </Box>
+                <Box sx={{ mt: 2 }}>
                   <NeedHelpSubscribe
                     compact
-                    title="Need help applying? (Paid — Not Free)"
-                    subtitle="Paid hands-on assistance (from 1,000 RWF). Pay first via MoMo Pay 156833 & QR — we only reply to confirmed payments."
+                    title="Optional 1-on-1 Application Assistance"
+                    subtitle="Direct self-applications and free CV tools are always free. Need personalized document writing from 1,000 RWF? Attach your MoMo Pay 156833 receipt below."
                     source="jobs-in-rwanda"
                   />
                 </Box>

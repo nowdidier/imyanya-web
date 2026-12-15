@@ -1008,24 +1008,32 @@ const CompanyDetailPage = () => {
         return;
       }
 
-      const aggProfile = await getAggregatedOrganizationBySlug(companySlug, {
-        cityDict: allConfig?.cityDict || {},
-      });
-      if (!active) return;
+      const isRppaDirectSlug =
+        /-tin-[a-z0-9]+$/i.test(String(companySlug || "")) ||
+        /^rppa-[a-z0-9]+$/i.test(String(companySlug || ""));
 
-      if (aggProfile) {
-        setAggregatedOrg(aggProfile);
-        TabTitle(aggProfile.companyName);
-        setContentNoindex(null);
-        setCompanySeo({
-          companyName: aggProfile.companyName,
-          slug: aggProfile.slug,
-          description: stripHtml(aggProfile.description || ""),
-          location: aggProfile.headquarters || "Rwanda",
-          imageUrl: aggProfile.logoUrl || null,
-          websiteUrl: aggProfile.homepageUrl || null,
+      if (!isRppaDirectSlug) {
+        const aggProfile = await getAggregatedOrganizationBySlug(companySlug, {
+          cityDict: allConfig?.cityDict || {},
         });
-        return;
+        if (!active) return;
+
+        if (aggProfile) {
+          setAggregatedOrg(aggProfile);
+          TabTitle(aggProfile.companyName);
+          setContentNoindex(null);
+          setCompanySeo({
+            companyName: aggProfile.companyName,
+            slug: aggProfile.slug,
+            description: stripHtml(aggProfile.description || ""),
+            location: aggProfile.headquarters || "Rwanda",
+            hasActiveVacancies: Number(aggProfile.openOpportunitiesCount || 0) > 0,
+            isVerifiedEmployer: true,
+            imageUrl: aggProfile.logoUrl || null,
+            websiteUrl: aggProfile.homepageUrl || null,
+          });
+          return;
+        }
       }
 
       const rppaDataset = await loadRppaDirectory().catch(() => null);
@@ -1038,7 +1046,7 @@ const CompanyDetailPage = () => {
       if (rppaMatch) {
         setRppaCompany({ record: rppaMatch, dataset: rppaDataset });
         TabTitle(`${rppaMatch.companyName} (TIN ${rppaMatch.tin})`);
-        setContentNoindex(null);
+        setContentNoindex("rppa-directory-stub");
         setCompanySeo({
           companyName: rppaMatch.companyName,
           slug: rppaMatch.slug,
@@ -1047,6 +1055,7 @@ const CompanyDetailPage = () => {
           categoryShorts: rppaMatch.categoryShorts,
           categoryLabels: rppaMatch.categoryLabels,
           isRppaRegistered: true,
+          noindex: true,
           location: "Rwanda",
           description: `${rppaMatch.companyName} (RRA TIN ${rppaMatch.tin}, Registry #${rppaMatch.no}) is an officially registered Rwanda business listed under RPPA Category F/E (${(rppaMatch.categoryLabels || []).join(", ")}).`,
         });
@@ -1113,6 +1122,8 @@ const CompanyDetailPage = () => {
           slug: companySlug,
           description: plainDescription,
           location: cityName,
+          hasActiveVacancies: hasJobs,
+          isVerifiedEmployer: hasDescription || hasJobs,
           imageUrl:
             mergedData.companyImageUrl ||
             mergedData.companyCoverImageUrl ||

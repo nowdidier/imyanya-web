@@ -161,7 +161,7 @@ const JobSeekerSignUpForm = ({
                 placeholder="078..."
                 autoComplete="tel"
                 icon={<PhoneOutlinedIcon sx={{ fontSize: 18, color: "text.secondary" }} />}
-                helperText="Pre-fills Ibibanza & Tickets"
+                helperText="Pre-fills CV & job applications"
               />
             </Grid>
           </Grid>

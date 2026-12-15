@@ -331,6 +331,68 @@ const RppaCompanyView = ({ record, dataset, onShare }) => {
                   p: { xs: 2.25, md: 3 },
                   borderRadius: 2,
                   boxShadow: "none",
+                }}
+              >
+                <Typography
+                  variant="h5"
+                  sx={{
+                    fontFamily: '"Bricolage Grotesque", sans-serif',
+                    fontWeight: 700,
+                    mb: 1.25,
+                  }}
+                >
+                  Rwanda Procurement &amp; Vendor Verification Guide
+                </Typography>
+                <Typography color="text.secondary" sx={{ lineHeight: 1.75, mb: 1.5 }}>
+                  RPPA Category F and E classifications indicate contractors vetted for
+                  Rwanda public works, consultancy, engineering supervision, or institutional
+                  supply tenders advertised through the official{" "}
+                  <strong>Umucyo e-Procurement</strong> portal. Job seekers, subcontractors,
+                  and private buyers should still complete standard pre-contract checks before
+                  entering employment or commercial agreements with{" "}
+                  <strong>{record.companyName}</strong>.
+                </Typography>
+                <Box
+                  component="ul"
+                  sx={{
+                    pl: 2.5,
+                    m: 0,
+                    "& li": { color: "text.secondary", lineHeight: 1.7, mb: 0.65 },
+                  }}
+                >
+                  <li>
+                    <strong>RDB Corporate Standing:</strong> Confirm active company status,
+                    beneficial directors, and registered headquarters using{" "}
+                    <strong>TIN {record.tin}</strong> on{" "}
+                    <Link
+                      href="https://org.rdb.rw/queries/"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      underline="hover"
+                    >
+                      org.rdb.rw
+                    </Link>
+                    .
+                  </li>
+                  <li>
+                    <strong>RRA Tax &amp; EBM v2 Compliance:</strong> Request a current Rwanda
+                    Revenue Authority (RRA) Tax Clearance Certificate and ensure invoices use
+                    Electronic Billing Machine (EBM v2).
+                  </li>
+                  <li>
+                    <strong>RSSB &amp; Employment Verification:</strong> Prospective employees
+                    and subcontractors should request written contracts aligned with Rwanda
+                    Labour Law N° 66/2018 and monthly RSSB pension/medical declarations.
+                  </li>
+                </Box>
+              </Card>
+
+              <Card
+                variant="outlined"
+                sx={{
+                  p: { xs: 2.25, md: 3 },
+                  borderRadius: 2,
+                  boxShadow: "none",
                   bgcolor: "background.default",
                 }}
               >
@@ -422,7 +484,7 @@ const RppaCompanyView = ({ record, dataset, onShare }) => {
                         pt: 0.5,
                       }}
                     >
-                      Search all 4,839 registered businesses →
+                      Search RPPA registered businesses →
                     </Button>
                   </Stack>
                 </Card>

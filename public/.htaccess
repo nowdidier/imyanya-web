@@ -9,12 +9,16 @@
     RewriteCond %{HTTP_HOST} ^(www\.)?imyanya\.rw$ [NC]
     RewriteBase /
     
-    # Remove .html extension
+    # Always allow crawler verification and sitemap files directly
+    RewriteRule ^(ads\.txt|robots\.txt|sitemap.*\.xml)$ - [L]
+
+    # Remove .html extension only when the backing .html file exists
     RewriteCond %{REQUEST_FILENAME} !-f
     RewriteCond %{REQUEST_FILENAME} !-d
-    RewriteRule ^([^\.]+)$ $1.html [NC, L]
-    
-    # Route all requests to index.html for SPA routing
+    RewriteCond %{REQUEST_FILENAME}.html -f
+    RewriteRule ^([^\.]+)$ $1.html [NC,L]
+
+    # Route remaining requests to index.html for SPA routing
     RewriteCond %{REQUEST_FILENAME} !-f
     RewriteCond %{REQUEST_FILENAME} !-d
     RewriteRule ^(.*)$ index.html [QSA,L]

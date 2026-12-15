@@ -110,35 +110,34 @@ const ContactPage = () => {
                     </Link>
                   </Box>
                   <Alert
-                    severity="warning"
-                    data-testid="contact-no-unpaid-inbox-alert"
+                    severity="info"
+                    data-testid="contact-support-scope-alert"
                     sx={{ borderRadius: 2 }}
                   >
                     <Typography variant="caption" sx={{ lineHeight: 1.6, display: "block" }}>
-                      <strong>Do NOT Enter Our Inbox About Help Applying Without Payment:</strong>{" "}
-                      This email/WhatsApp inbox is for account access, privacy, reports, or{" "}
-                      <strong>already-paid</strong> orders only. Entering our inbox to ask for help applying, CVs, or submissions without paying{" "}
-                      <strong>MoMo Pay 156833 (0789 690 247)</strong> first is not allowed —{" "}
-                      <strong>unpaid help requests receive zero reply.</strong>
+                      <strong>Free Platform Support &amp; Editorial Corrections:</strong>{" "}
+                      General questions about accounts, privacy, factual errors, suspicious job
+                      reports, and company verification are always handled free at{" "}
+                      <strong>nowdidier@gmail.com</strong>. Optional 1-on-1 CV writing or done-for-you
+                      application packages are processed below once confirmed.
                     </Typography>
                   </Alert>
 
                   <Typography color="text.secondary" sx={{ lineHeight: 1.75 }}>
-                    For account or privacy requests, include your account email, the job or company name, and a short description of the issue.
+                    For account, editorial correction, or privacy requests, include your account
+                    email, the page or company link, and a short summary of how we can help.
                   </Typography>
                   <Box>
                     <Typography fontWeight={700}>
-                      Need help applying? (Paid — Not Free · MoMo Pay 156833 &amp; QR)
+                      Optional 1-on-1 Application Writing &amp; Submission Assistance
                     </Typography>
                     <Typography color="text.secondary" sx={{ lineHeight: 1.75, mb: 1 }}>
-                      Hands-on assistance is NOT free: Submit only (1,000 RWF),
-                      Letter + submit (2,000 RWF) or CV + letter + submit (3,000 RWF).
-                      Pay first via MoMo Pay Merchant ID <strong>156833</strong> (
-                      <strong>imyanya (Didier iradukunda)</strong>), scan QR, dial{" "}
-                      <strong>*182*8*1*156833*1000#</strong>, or remit via{" "}
-                      <strong>0789 690 247</strong> (Abroad / Global), then attach
-                      your receipt inside the paid form below — do not email our
-                      inbox unpaid, as we only reply to who paid.
+                      All job search, CV builder, cover letter templates, and direct applying tools
+                      are free to use yourself. For candidates who prefer hands-on preparation,
+                      optional packages start at 1,000 RWF (Submit only), 2,000 RWF (Letter + submit),
+                      or 3,000 RWF (CV + letter + submit) via MoMo Pay Merchant ID{" "}
+                      <strong>156833</strong> (<strong>imyanya (Didier iradukunda)</strong>) or{" "}
+                      <strong>0789 690 247</strong>, with order receipt attached in the form below.
                     </Typography>
                     <Button
                       variant="outlined"
@@ -148,20 +147,18 @@ const ContactPage = () => {
                       onClick={handleOpenHelp}
                       sx={{ textTransform: "none", fontWeight: 700 }}
                     >
-                      Nkeneye ubufasha bwo gusaba (Pay &amp; Attach Proof)
+                      Optional Application Assistance Desk
                     </Button>
                   </Box>
                   <Box>
                     <Typography fontWeight={700}>
-                      Need help hiring? (Paid — Dukeneye gufashwa gushaka umukozi)
+                      Optional Employer Recruitment Concierge
                     </Typography>
                     <Typography color="text.secondary" sx={{ lineHeight: 1.75, mb: 1 }}>
-                      We post your job for you (5,000 RWF), write the job
-                      description and post it (10,000 RWF), send up to 5
-                      shortlisted CVs (25,000 RWF), or run full recruitment
-                      (negotiated, 50% deposit before we start). Any hands-on
-                      work requires payment first via MoMo Pay 156833 &amp; QR
-                      and proof sent to our inbox — we only reply to who paid.
+                      Employers can publish vacancies directly on their dashboard or request optional
+                      concierge support: job posting (5,000 RWF), writing + posting (10,000 RWF),
+                      5 shortlisted CVs (25,000 RWF), or tailored full recruitment via MoMo Pay
+                      156833.
                     </Typography>
                     <Button
                       variant="outlined"
@@ -171,7 +168,7 @@ const ContactPage = () => {
                       onClick={handleOpenEmployerHelp}
                       sx={{ textTransform: "none", fontWeight: 700 }}
                     >
-                      Dukeneye gufashwa gushaka umukozi
+                      Employer Recruitment Desk
                     </Button>
                     <Typography variant="caption" display="block" sx={{ mt: 1 }}>
                       <Link

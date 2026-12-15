@@ -5,14 +5,11 @@ User-agent: *
 Allow: /
 Allow: /jobs-in-rwanda
 Allow: /companies
-Allow: /ibibanza
-Allow: /tickets
-Allow: /paid-services
-Allow: /places-for-sale
 Allow: /opportunities
 Allow: /talent
 Allow: /rwanda-career-advice
 Allow: /career-tools
+Allow: /paid-services
 Disallow: /dang-nhap
 Disallow: /dang-ky
 Disallow: /quen-mat-khau
@@ -30,7 +27,6 @@ Disallow: /ket-noi-voi-nha-tuyen-dung
 Disallow: /ket-noi-voi-ung-vien
 Disallow: /forbidden
 # Keep referral/UTM shares crawlable but canonical consolidates them.
-# Do not disallow ?ref= — shares drive traffic; canonical ignores query.
 Disallow: /*?*utm_*preview*
 Disallow: /api/
 
@@ -38,5 +34,3 @@ Sitemap: https://imyanya.rw/sitemap-index.xml
 Sitemap: https://imyanya.rw/sitemap.xml
 Sitemap: https://imyanya.rw/sitemap-jobs.xml
 Sitemap: https://imyanya.rw/sitemap-companies.xml
-Sitemap: https://imyanya.rw/sitemap-registered-businesses.xml
-Sitemap: https://employers.imyanya.rw/sitemap-employers.xml

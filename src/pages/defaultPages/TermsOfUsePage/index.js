@@ -53,7 +53,7 @@ const TermsOfUsePage = () => {
             Terms of Use
           </Typography>
           <Typography color="text.secondary">
-            Last updated: July 14, 2026
+            Last updated: December 2026
           </Typography>
           <Typography sx={{ lineHeight: 1.75 }}>
             By using {APP_NAME}, you agree to use the platform lawfully and to

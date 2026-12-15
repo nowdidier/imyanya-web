@@ -3,7 +3,6 @@ import { Box, Button, Stack, styled, useTheme } from "@mui/material";
 
 import { BANNER_TYPES } from "../../configs/constants";
 import myjobService from "../../services/myjobService";
-import errorHandling from "../../utils/errorHandling";
 
 const StyledBannerImage = styled("img")({
   width: "100%",
@@ -33,8 +32,8 @@ const MainJobRightBanner = () => {
         const data = resData?.data || [];
 
         setRightBanners(data);
-      } catch (error) {
-        errorHandling(error);
+      } catch {
+        setRightBanners([]);
       }
     };
 

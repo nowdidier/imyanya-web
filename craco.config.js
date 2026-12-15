@@ -127,10 +127,143 @@ class ProcessAssetsTracePlugin {
   }
 }
 
+const isAppBabelRule = (rule) =>
+  rule &&
+  typeof rule.loader === 'string' &&
+  rule.loader.includes('babel-loader') &&
+  !isDependencyBabelRule(rule);
+
+const optimizeDevCompilation = (webpackConfig) => {
+  webpackConfig.devtool = false;
+  webpackConfig.cache = false;
+  webpackConfig.stats = 'errors-only';
+  webpackConfig.watchOptions = {
+    ignored: /node_modules/,
+  };
+  webpackConfig.resolve = {
+    ...webpackConfig.resolve,
+    symlinks: false,
+  };
+  webpackConfig.output = {
+    ...webpackConfig.output,
+    pathinfo: false,
+  };
+  webpackConfig.optimization = {
+    ...webpackConfig.optimization,
+    removeAvailableModules: false,
+    removeEmptyChunks: false,
+    splitChunks: false,
+  };
+  webpackConfig.plugins = (webpackConfig.plugins || []).filter(
+    (plugin) =>
+      plugin?.constructor?.name !== 'CaseSensitivePathsPlugin' &&
+      plugin?.constructor?.name !== 'WebpackManifestPlugin'
+  );
+
+  (webpackConfig.module?.rules || []).forEach((rule) => {
+    if (!Array.isArray(rule.oneOf)) {
+      return;
+    }
+
+    rule.oneOf.forEach((child) => {
+      if (isDependencyBabelRule(child)) {
+        // Only run dependency Babel on docx (class transform) in dev instead of thousands of node_modules files.
+        child.include = /node_modules[\\/]docx[\\/]/;
+        child.options = {
+          ...child.options,
+          cacheDirectory: false,
+          sourceMaps: false,
+          inputSourceMap: false,
+        };
+        return;
+      }
+
+      if (isAppBabelRule(child)) {
+        let hasEsbuild = false;
+        try {
+          require.resolve('esbuild');
+          hasEsbuild = true;
+        } catch {
+          hasEsbuild = false;
+        }
+
+        if (hasEsbuild) {
+          delete child.loader;
+          delete child.options;
+          child.use = [
+            {
+              loader: path.resolve(__dirname, 'scripts/esbuild-dev-loader.js'),
+            },
+          ];
+        } else {
+          const origLoader = child.loader;
+          const origOptions = {
+            ...child.options,
+            cacheDirectory: false,
+          };
+          delete child.loader;
+          delete child.options;
+          child.use = [
+            {
+              loader: require.resolve('thread-loader'),
+              options: {
+                workers: 2,
+                workerParallelJobs: 50,
+                poolTimeout: 2000,
+              },
+            },
+            {
+              loader: origLoader,
+              options: origOptions,
+            },
+          ];
+        }
+        return;
+      }
+
+      if (Array.isArray(child.use)) {
+        child.use.forEach((useEntry) => {
+          if (useEntry && typeof useEntry === 'object' && useEntry.options && 'sourceMap' in useEntry.options) {
+            useEntry.options.sourceMap = false;
+          }
+        });
+      }
+    });
+  });
+};
+
+const optimizeProdCompilation = (webpackConfig) => {
+  webpackConfig.cache = false;
+
+  (webpackConfig.module?.rules || []).forEach((rule) => {
+    if (!Array.isArray(rule.oneOf)) {
+      return;
+    }
+
+    rule.oneOf.forEach((child) => {
+      if (isDependencyBabelRule(child)) {
+        child.include = /node_modules[\\/]docx[\\/]/;
+        child.options = {
+          ...child.options,
+          cacheDirectory: false,
+        };
+        return;
+      }
+
+      if (isAppBabelRule(child)) {
+        child.options = {
+          ...child.options,
+          cacheDirectory: false,
+        };
+      }
+    });
+  });
+};
+
 module.exports = {
   webpack: {
     configure: (webpackConfig) => {
-      webpackConfig.parallelism = 4;
+      webpackConfig.parallelism = process.env.NODE_ENV === 'production' ? 2 : 16;
       addDocxClassTransform(webpackConfig);
 
       const moduleScopePlugin = webpackConfig.resolve?.plugins?.find(
@@ -156,14 +289,9 @@ module.exports = {
       }
 
       if (process.env.NODE_ENV === 'production') {
-        webpackConfig.cache = false;
+        optimizeProdCompilation(webpackConfig);
       } else {
-        webpackConfig.cache = {
-          type: 'filesystem',
-          buildDependencies: {
-            config: [__filename],
-          },
-        };
+        optimizeDevCompilation(webpackConfig);
       }
 
       whenProd(() => {
@@ -176,18 +304,33 @@ module.exports = {
           return;
         }
 
+        let hasEsbuild = false;
+        try {
+          require.resolve('esbuild');
+          hasEsbuild = true;
+        } catch {
+          hasEsbuild = false;
+        }
+
         webpackConfig.optimization = {
           ...webpackConfig.optimization,
           minimize: true,
           minimizer: [
-            new TerserPlugin({
-              parallel: true,
-              terserOptions: {
-                compress: {
-                  drop_console: true,
-                },
-              },
-            }),
+            hasEsbuild
+              ? new TerserPlugin({
+                  minify: TerserPlugin.esbuildMinify,
+                  terserOptions: {
+                    drop: ['console'],
+                  },
+                })
+              : new TerserPlugin({
+                  parallel: 2,
+                  terserOptions: {
+                    compress: {
+                      drop_console: true,
+                    },
+                  },
+                }),
           ],
         };
       });
@@ -195,12 +338,18 @@ module.exports = {
       return webpackConfig;
     },
   },
+  eslint: {
+    enable: !isEnabled(process.env.DISABLE_ESLINT_PLUGIN),
+  },
   devServer: {
     host: '0.0.0.0',
     allowedHosts: 'all',
     historyApiFallback: true,
-    hot: true,
+    hot: false,
     liveReload: false,
+    static: {
+      watch: false,
+    },
     proxy: {
       '/api': {
         target: (() => {

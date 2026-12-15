@@ -10,7 +10,7 @@ const governmentNgo = [
         heading: "Understanding Government Recruitment Structure",
         paragraphs: [
           "Rwanda's public service employs over 100,000 people across central government, districts, and public institutions. Recruitment follows a standardised process managed by the Public Service Commission (PSC) and MIFOTRA (Ministry of Public Service and Labour).",
-          "Government jobs are highly sought after for their stability, benefits, and pension schemes. Competition is fierce — some positions receive 500+ applications.",
+          "Government jobs are widely sought after for their stability, clear pay grades, benefits, and statutory pension coverage, meaning popular vacancies often attract heavy applicant competition.",
         ],
       },
       {
@@ -339,7 +339,7 @@ const governmentNgo = [
       {
         heading: "Key Programmes",
         paragraphs: [
-          "Rwanda eggs Board (REB): Scholarships for education sector professionals.",
+          "Rwanda Basic Education Board (REB): Scholarships for education sector professionals.",
           "Rwanda ICT Chamber: Tech training scholarships and certifications.",
           "Rwanda Governance Board: Leadership development programmes.",
           "Rwanda Finance Ltd: Financial services training scholarships.",

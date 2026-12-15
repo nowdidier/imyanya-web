@@ -114,7 +114,7 @@ const careerAdvice = [
         heading: "The Context",
         paragraphs: [
           "Research shows women globally negotiate less often and ask for less. In Rwanda, cultural norms around modesty and respect for authority can compound this. Yet Rwanda leads globally in women's political representation—professional negotiation is the next frontier.",
-          "The gender pay gap in Rwanda's formal sector is estimated at 12-18% (World Bank, NISR). Negotiation is one lever you control directly.",
+          "For formal wage and labour market trends published nationally, candidates can review periodic reports from the National Institute of Statistics of Rwanda (NISR). Preparing documented achievements and researching role pay bands directly strengthens compensation conversations.",
         ],
       },
       {
@@ -263,7 +263,7 @@ const careerAdvice = [
       {
         heading: "Why Networking Matters in Rwanda",
         paragraphs: [
-          "70-80% of jobs in Rwanda are filled through networking — they're never publicly advertised. In a small professional community, relationships are everything.",
+          "Many mid-level and specialist vacancies in Rwanda are filled through referrals, professional networks, and direct recommendations before wide public circulation. In a close-knit professional community, trusted relationships multiply opportunity awareness.",
           "Networking isn't about collecting contacts; it's about building genuine relationships that benefit both parties over time.",
         ],
       },
@@ -300,7 +300,7 @@ const careerAdvice = [
       },
     ],
     takeaways: [
-      "70-80% of jobs filled through networking in Rwanda",
+      "Trusted professional relationships uncover referrals alongside public job boards",
       "Key venues: professional associations, business events, alumni networks, tech meetups",
       "Give before you ask; follow up within 24 hours",
       "WhatsApp is Rwanda's primary professional communication channel",

@@ -34,15 +34,12 @@ import UserRatingsHub from "../../../components/UserRatingsHub";
 import JobByCategory from "../../components/defaults/JobByCategory";
 import FilterJobPostCard from "../../components/defaults/FilterJobPostCard";
 import SuggestedJobPostCard from "../../components/defaults/SuggestedJobPostCard";
-import YouTubeVideoSection from "../../../components/YouTubeVideoSection";
-import TicketsPromo from "../../../components/TicketsPromo";
 import SignupNudge from "../../../components/SignupNudge";
 import SeoContent from "../../../components/SeoContent";
-import NeedHelpSubscribe from "../../../components/NeedHelpSubscribe";
 import RwandaOpportunitiesHub from "../../../components/RwandaOpportunitiesHub";
 import DirectJobsCommunityBanner from "../../../components/DirectJobsCommunityBanner";
 import OrganisationsMap from "../../../components/OrganisationsMap";
-import IbibanzaPriorityBand from "../../../components/IbibanzaPriorityBand";
+import DailyJobAlertsBox from "../../../components/DailyJobAlertsBox";
 import careerCvStudioImg from "../../../assets/images/home_career_cv_studio_1796380082848.jpg";
 
 export default function HomePage() {
@@ -138,12 +135,7 @@ export default function HomePage() {
         </Card>
       </Box>
 
-      {/* 2. PRIORITY PILLAR: Imyanya y'ibibanza right after Imyanya y'akazi */}
-      <Box sx={{ mt: { xs: 5, md: 7 } }}>
-        <IbibanzaPriorityBand />
-      </Box>
-
-      {/* 3. Open-Source Live Opportunities + Verified Companies & Categories */}
+      {/* 2. Open-Source Live Opportunities + Verified Companies & Categories */}
       <Box sx={{ mt: { xs: 6, md: 9 } }}>
         <RwandaOpportunitiesHub compact showOpenHubLink />
       </Box>
@@ -160,7 +152,7 @@ export default function HomePage() {
                 to={`/${ROUTES.JOB_SEEKER.COMPANY_EN}?view=rppa`}
                 sx={{ color: "primary.main", fontWeight: 700, textDecoration: "none" }}
               >
-                4,839 official RPPA contractors with RRA TIN lookup
+                official RPPA contractors with RRA TIN lookup
               </Typography>
               .
             </>
@@ -173,7 +165,7 @@ export default function HomePage() {
                 variant="text"
                 sx={{ fontWeight: 700, textTransform: "none", whiteSpace: "nowrap" }}
               >
-                4,839 TIN Directory
+                RPPA TIN Directory
               </Button>
               <Button
                 component={RouterLink}
@@ -438,16 +430,98 @@ export default function HomePage() {
       </Box>
 
       <Box sx={{ mt: { xs: 5, md: 7 } }}>
-        <Grid container spacing={3} alignItems="flex-start">
+        <Grid container spacing={3} alignItems="stretch">
           <Grid item xs={12} md={5}>
             <DirectJobsCommunityBanner />
           </Grid>
           <Grid item xs={12} md={7}>
-            <NeedHelpSubscribe
-              title="Need help applying or hiring? (Paid Service — Not Free)"
-              subtitle="Any hands-on work by our team must be paid first via MTN MoMo Pay 156833 & QR (imyanya (Didier iradukunda)). Attach your Transaction ID or receipt — we only reply to who paid."
-              source="home"
-            />
+            <Card
+              variant="outlined"
+              data-testid="home-editorial-resources-card"
+              sx={{
+                height: "100%",
+                borderRadius: 3,
+                bgcolor: "background.paper",
+              }}
+            >
+              <CardContent sx={{ p: { xs: 2.25, sm: 3 } }}>
+                <Typography
+                  variant="overline"
+                  color="primary"
+                  fontWeight={800}
+                  sx={{ letterSpacing: 1.2 }}
+                >
+                  EDITORIAL GUIDES &amp; FREE CANDIDATE TOOLS
+                </Typography>
+                <Typography variant="h5" fontWeight={800} sx={{ mt: 0.25, mb: 1 }}>
+                  Essential Rwanda Career, PAYE Tax &amp; Labour Law Resources
+                </Typography>
+                <Typography variant="body2" color="text.secondary" sx={{ lineHeight: 1.7, mb: 2 }}>
+                  Searching, applying directly, building a CV, and running salary tax estimates on
+                  Imyanya are 100% free. Read our Kigali editorial desk&apos;s flagship guides or
+                  explore optional 1-on-1 application writing packages separately.
+                </Typography>
+                <Grid container spacing={1.5} sx={{ mb: 2.25 }}>
+                  {[
+                    {
+                      title: "Kigali Salary & Cost of Living",
+                      to: `/${ROUTES.JOB_SEEKER.CAREER_ADVICE}/cost-of-living-rwanda-salary`,
+                    },
+                    {
+                      title: "How to Write a Rwanda CV",
+                      to: `/${ROUTES.JOB_SEEKER.CAREER_ADVICE}/how-to-write-a-winning-cv-for-rwanda-jobs`,
+                    },
+                    {
+                      title: "MIFOTRA & NGO Jobs Guide",
+                      to: `/${ROUTES.JOB_SEEKER.CAREER_ADVICE}/government-ngo-jobs-rwanda-guide`,
+                    },
+                    {
+                      title: "RRA Tax Guide for Freelancers",
+                      to: `/${ROUTES.JOB_SEEKER.CAREER_ADVICE}/rra-tax-guide-freelancers-small-businesses-rwanda`,
+                    },
+                  ].map((guide) => (
+                    <Grid item xs={12} sm={6} key={guide.to}>
+                      <Button
+                        component={RouterLink}
+                        to={guide.to}
+                        variant="outlined"
+                        fullWidth
+                        endIcon={<ArrowForwardIcon fontSize="small" />}
+                        sx={{
+                          justifyContent: "space-between",
+                          textTransform: "none",
+                          fontWeight: 700,
+                          py: 1,
+                          borderRadius: 2,
+                        }}
+                      >
+                        {guide.title}
+                      </Button>
+                    </Grid>
+                  ))}
+                </Grid>
+                <Stack direction="row" spacing={1.25} flexWrap="wrap" useFlexGap>
+                  <Button
+                    component={RouterLink}
+                    to={`/${ROUTES.JOB_SEEKER.CAREER_ADVICE}`}
+                    variant="contained"
+                    size="small"
+                    sx={{ textTransform: "none", fontWeight: 700, boxShadow: "none" }}
+                  >
+                    Read All 135+ Career Guides
+                  </Button>
+                  <Button
+                    component={RouterLink}
+                    to={`/${ROUTES.JOB_SEEKER.PAID_SERVICES}`}
+                    variant="text"
+                    size="small"
+                    sx={{ textTransform: "none", fontWeight: 700 }}
+                  >
+                    Optional Concierge Writing Services →
+                  </Button>
+                </Stack>
+              </CardContent>
+            </Card>
           </Grid>
         </Grid>
       </Box>
@@ -528,26 +602,15 @@ export default function HomePage() {
         </Stack>
       </Box>
 
+      <Box id="daily-job-alerts" sx={{ mt: { xs: 5, md: 7 }, scrollMarginTop: 96 }}>
+        <DailyJobAlertsBox source="home_page" />
+      </Box>
+
       {isGuest && (
         <Box sx={{ mt: { xs: 5, md: 7 } }}>
           <SignupNudge variant="banner" />
         </Box>
       )}
-
-      <Box sx={{ mt: { xs: 5, md: 7 } }}>
-        <TicketsPromo variant="banner" />
-      </Box>
-
-      <Box sx={{ mt: { xs: 6, md: 9 } }}>
-        <YouTubeVideoSection
-          title="Places for sale on video"
-          subtitle="Watch recent Imyanya videos for plots, houses, land, and places for sale in Rwanda."
-          maxVideos={6}
-          contactLabel="Ask about this place"
-          contactMessagePrefix="Hello Imyanya, I am interested in this plot/place for sale."
-          tagLabel="Place for sale"
-        />
-      </Box>
 
       <Box sx={{ mt: { xs: 6, md: 9 } }}>
         <UserRatingsHub />

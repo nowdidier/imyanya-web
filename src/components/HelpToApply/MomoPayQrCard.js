@@ -351,7 +351,7 @@ const MomoPayQrCard = ({
             lineHeight: 1.5,
           }}
         >
-          Priority &amp; Inbox Rule: Do NOT enter our inbox (email or WhatsApp) for help applying without paying Merchant {merchantId} first — unpaid requests receive zero reply.
+          Receipt Tip: After completing payment to Merchant {merchantId}, include your Transaction ID or screenshot above so our concierge team verifies and responds quickly.
         </Typography>
       </Stack>
     </Paper>

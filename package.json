@@ -87,9 +87,9 @@
     "yup": "^1.0.2"
   },
   "scripts": {
-    "dev": "cross-env PORT=3000 HOST=0.0.0.0 CHOKIDAR_USEPOLLING=true FAST_REFRESH=true DISABLE_ESLINT_PLUGIN=true craco start",
-    "start": "cross-env PORT=3000 HOST=0.0.0.0 CHOKIDAR_USEPOLLING=true FAST_REFRESH=true DISABLE_ESLINT_PLUGIN=true craco start",
-    "build": "cross-env CI=false GENERATE_SOURCEMAP=false DISABLE_ESLINT_PLUGIN=true craco build",
+    "dev": "cross-env PORT=3000 HOST=0.0.0.0 GENERATE_SOURCEMAP=false FAST_REFRESH=false DISABLE_ESLINT_PLUGIN=true NODE_OPTIONS=--max-old-space-size=2048 craco start",
+    "start": "cross-env PORT=3000 HOST=0.0.0.0 GENERATE_SOURCEMAP=false FAST_REFRESH=false DISABLE_ESLINT_PLUGIN=true NODE_OPTIONS=--max-old-space-size=2048 craco start",
+    "build": "cross-env CI=false GENERATE_SOURCEMAP=false DISABLE_ESLINT_PLUGIN=true NODE_OPTIONS=--max-old-space-size=1280 craco build",
     "build:fast": "cross-env NODE_ENV=production CI=false GENERATE_SOURCEMAP=false DISABLE_ESLINT_PLUGIN=true NODE_OPTIONS=--max-old-space-size=4096 craco build",
     "lint": "eslint . --max-warnings=0",
     "test": "craco test",

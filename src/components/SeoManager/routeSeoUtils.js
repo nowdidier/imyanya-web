@@ -1,9 +1,8 @@
 import careerArticles from "../../data/rwandaCareerArticles";
 import { getToolBySlug } from "../../data/content/tools";
-import { buildJobDetailSeo } from "./jobSeoUtils";
+import { evaluateArticleQuality } from "../../utils/articleQualityUtils.js";
+import { buildJobDetailSeo, isJobExpired } from "./jobSeoUtils";
 import { buildCompanyDetailSeo } from "./companySeoUtils";
-import { SEED_LAND_PLOTS } from "../../utils/ibibanzaUtils";
-import { SEED_TICKET_EVENTS } from "../../utils/ticketsUtils";
 import { ALL_PAID_PACKAGES } from "../../utils/paidPackagesUtils";
 
 export const MAIN_ORIGIN = "https://imyanya.rw";
@@ -11,11 +10,11 @@ export const EMPLOYER_ORIGIN = "https://employers.imyanya.rw";
 export const SHARE_IMAGE = `${MAIN_ORIGIN}/logo512.png`;
 
 export const MAIN_DEFAULT_SEO = {
-  title: "Imyanya | Jobs in Rwanda & Registered Businesses",
+  title: "Imyanya | Jobs in Rwanda, Career Guides & Employers",
   description:
-    "Jobs in Rwanda, Kigali vacancies, NGO roles, no-degree manpower & 4,839 RPPA registered Rwanda businesses. Free CV builder & instant apply on Imyanya.",
+    "Find verified jobs in Rwanda, Kigali vacancies, NGO and MIFOTRA roles, Rwanda career guides, and free PAYE salary & CV tools on Imyanya.",
   keywords:
-    "jobs in Rwanda, registered businesses in Rwanda, ibibanza Rwanda, plots for sale Rwanda, RPPA companies Rwanda, RRA TIN lookup Rwanda, Rwanda opportunities, Kigali jobs, no degree jobs Rwanda, manpower Rwanda, imyanya, free CV builder",
+    "jobs in Rwanda, Kigali jobs, Rwanda vacancies, NGO jobs Rwanda, MIFOTRA jobs, employers in Rwanda, Rwanda career advice, RRA PAYE calculator, free CV builder Rwanda, imyanya",
 };
 
 export const EMPLOYER_DEFAULT_SEO = {
@@ -91,87 +90,39 @@ export const SEO_BY_PATH = {
   "/cong-ty": {
     title: "Registered Businesses & Companies Hiring in Rwanda | Imyanya",
     description:
-      "Find verified, operating & RPPA-registered businesses in Rwanda (4,839 TINs), explore employer maps, active vacancies, and RDB verification links on Imyanya.",
+      "Find verified operating employers and RPPA-registered businesses in Rwanda, explore company profiles, active vacancies, and RDB verification links on Imyanya.",
     canonicalPath: "/companies",
   },
   "/companies": {
     title: "Registered Businesses & Companies Hiring in Rwanda | Imyanya",
     description:
-      "Find verified, operating & RPPA-registered businesses in Rwanda (4,839 TINs), explore employer maps, active vacancies, and RDB verification links on Imyanya.",
+      "Find verified operating employers and RPPA-registered businesses in Rwanda, explore company profiles, active vacancies, and RDB verification links on Imyanya.",
     keywords:
-      "registered businesses in Rwanda, companies in Rwanda, RPPA Category F contractors, RRA TIN lookup Rwanda, RDB company search, employers hiring Rwanda",
+      "registered businesses in Rwanda, companies in Rwanda, RPPA contractors Rwanda, RRA TIN lookup Rwanda, RDB company search, employers hiring Rwanda",
   },
   "/employers": {
     title: "Registered Businesses & Employers in Rwanda | Imyanya",
     description:
-      "Find registered businesses and employers operating in Rwanda, search 4,839 RPPA TINs, view company profiles, and explore active job openings on Imyanya.",
+      "Find registered businesses and employers operating in Rwanda, search RPPA TIN records, view company profiles, and explore active job openings on Imyanya.",
     canonicalPath: "/companies",
   },
-  "/ibibanza": {
-    title: "Imyanya y'Ibibanza — Plots, Satellite Map & Zoning in Rwanda | Imyanya",
-    description:
-      "Imyanya y'ibibanza: spot UPI land plots on street & satellite maps, filter Kigali zoning, compare RWF/m², estimate mortgages, or bid commission-protected.",
-    keywords:
-      "imyanya y'ibibanza, ibibanza Rwanda, plots for sale Kigali, land for sale Rwanda, Kigali master plan zoning, UPI check Rwanda, Bugesera plots, Rwanda mortgage calculator, real estate commission Rwanda",
-  },
-  "/plots-for-sale": {
-    title: "Imyanya y'Ibibanza — Plots, Satellite Map & Zoning in Rwanda | Imyanya",
-    description:
-      "Imyanya y'ibibanza: spot UPI land plots on street & satellite maps, filter Kigali zoning, compare RWF/m², estimate mortgages, or bid commission-protected.",
-    keywords:
-      "imyanya y'ibibanza, ibibanza Rwanda, plots for sale Kigali, land for sale Rwanda, UPI check Rwanda, commercial plots Rwanda",
-    canonicalPath: "/ibibanza",
-  },
-  "/land-for-sale-rwanda": {
-    title: "Imyanya y'Ibibanza — Plots, Satellite Map & Zoning in Rwanda | Imyanya",
-    description:
-      "Imyanya y'ibibanza: spot UPI land plots on street & satellite maps, filter Kigali zoning, compare RWF/m², estimate mortgages, or bid commission-protected.",
-    keywords:
-      "imyanya y'ibibanza, land for sale Rwanda, plots Kigali, ibibanza Rwanda, Bugesera land, UPI land verification Rwanda",
-    canonicalPath: "/ibibanza",
-  },
-  "/tickets": {
-    title: "Imyanya Tickets — Visual Bus Routes, Stop Alerts & Direct Connect | Imyanya",
-    description:
-      "Rwanda bus tickets with visual route maps, bus-stop seat alerts & direct holder WhatsApp or call contact — plus events on tickets.imyanya.rw.",
-    keywords:
-      "Rwanda bus tickets, Nyabugogo bus schedule, Volcano Express tickets, Virunga Express, Ritco bus, Kigali bus route map, tickets.imyanya.rw, Imyanya Tickets",
-  },
-  "/events": {
-    title: "Imyanya Tickets — Visual Bus Routes, Stop Alerts & Direct Connect | Imyanya",
-    description:
-      "Rwanda bus tickets with visual route maps, bus-stop seat alerts & direct holder WhatsApp or call contact — plus events on tickets.imyanya.rw.",
-    canonicalPath: "/tickets",
-  },
-  "/imyanya-tickets": {
-    title: "Imyanya Tickets — Visual Bus Routes, Stop Alerts & Direct Connect | Imyanya",
-    description:
-      "Rwanda bus tickets with visual route maps, bus-stop seat alerts & direct holder WhatsApp or call contact — plus events on tickets.imyanya.rw.",
-    canonicalPath: "/tickets",
-  },
-  "/tickets-rwanda": {
-    title: "Imyanya Tickets — Visual Bus Routes, Stop Alerts & Direct Connect | Imyanya",
-    description:
-      "Rwanda bus tickets with visual route maps, bus-stop seat alerts & direct holder WhatsApp or call contact — plus events on tickets.imyanya.rw.",
-    canonicalPath: "/tickets",
-  },
   "/paid-services": {
-    title: "Paid Services & Commission Packages | Imyanya",
+    title: "Paid Career & Recruitment Packages | Imyanya",
     description:
-      "Transparent MoMo Pay 156833 pricing for Help to Apply (1,000–3,000 RWF), Employer Hiring Shortlists, Ibibanza Commission Mandates & Manpower Boosts.",
+      "Transparent MoMo Pay 156833 pricing for Help to Apply (1,000–3,000 RWF), Employer Hiring Shortlists & Manpower Visibility Boosts.",
     keywords:
-      "Imyanya paid services, MoMo Pay 156833 Rwanda, help to apply Rwanda, recruitment packages Kigali, ibibanza commission Rwanda, manpower spotlight",
+      "Imyanya paid services, MoMo Pay 156833 Rwanda, help to apply Rwanda, recruitment packages Kigali, manpower spotlight",
   },
   "/packages": {
-    title: "Paid Services & Commission Packages | Imyanya",
+    title: "Paid Career & Recruitment Packages | Imyanya",
     description:
-      "Transparent MoMo Pay 156833 pricing for Help to Apply (1,000–3,000 RWF), Employer Hiring Shortlists, Ibibanza Commission Mandates & Manpower Boosts.",
+      "Transparent MoMo Pay 156833 pricing for Help to Apply (1,000–3,000 RWF), Employer Hiring Shortlists & Manpower Visibility Boosts.",
     canonicalPath: "/paid-services",
   },
   "/services-packages": {
-    title: "Paid Services & Commission Packages | Imyanya",
+    title: "Paid Career & Recruitment Packages | Imyanya",
     description:
-      "Transparent MoMo Pay 156833 pricing for Help to Apply (1,000–3,000 RWF), Employer Hiring Shortlists, Ibibanza Commission Mandates & Manpower Boosts.",
+      "Transparent MoMo Pay 156833 pricing for Help to Apply (1,000–3,000 RWF), Employer Hiring Shortlists & Manpower Visibility Boosts.",
     canonicalPath: "/paid-services",
   },
   "/talent": {
@@ -314,17 +265,6 @@ export const SEO_BY_PATH = {
     description:
       "Read the Imyanya terms of use for job seekers, employers, recruitment content, third-party links, and advertising on public pages.",
   },
-  "/places-for-sale": {
-    title: "Places and Plots for Sale in Rwanda | Imyanya",
-    description:
-      "Watch Imyanya property videos for plots, houses, land, and places for sale in Rwanda. Contact Imyanya for buyer introductions and commission details.",
-  },
-  "/youtube-videos": {
-    title: "Places and Plots for Sale Videos | Imyanya",
-    description:
-      "Watch Imyanya YouTube property videos for places and plots for sale in Rwanda, with social sharing and direct contact options.",
-    canonicalPath: "/places-for-sale",
-  },
 };
 
 export const normalizePath = (pathname) => {
@@ -368,7 +308,7 @@ export const getSeoForPath = (pathname, runtime = {}) => {
         ogDescription: builtJobSeo.ogDescription,
         keywords: builtJobSeo.keywords,
         canonicalPath: builtJobSeo.canonicalPath,
-        noindex: false,
+        noindex: isJobExpired(jobSeoData),
         jobSeo: jobSeoData,
       };
     }
@@ -386,17 +326,21 @@ export const getSeoForPath = (pathname, runtime = {}) => {
     const article = careerArticles.find((a) => a.slug === slug);
     const canonicalPath = `/rwanda-career-advice/${slug}`;
     if (article) {
+      const quality = evaluateArticleQuality(article);
       return {
         title: `${article.metaTitle || article.title} | Imyanya`,
         description: article.excerpt,
         canonicalPath,
+        noindex: !quality.indexable,
         article,
+        articleQuality: quality,
       };
     }
     return {
       title: "Career Advice Rwanda | Imyanya",
       description: "Original career advice articles for Rwandan job seekers.",
       canonicalPath,
+      noindex: true,
     };
   }
 
@@ -429,15 +373,29 @@ export const getSeoForPath = (pathname, runtime = {}) => {
     const builtCompanySeo = buildCompanyDetailSeo(companySeoData, { pathname: path });
 
     if (companySeoData) {
+      const hasRichProfile =
+        Boolean(companySeoData.hasActiveVacancies) ||
+        Boolean(companySeoData.isVerifiedEmployer) ||
+        (!companySeoData.isRppaRegistered &&
+          Boolean(
+            companySeoData.description &&
+              String(companySeoData.description).trim().length >= 80
+          ));
+      const shouldNoindex =
+        companySeoData.noindex === true ||
+        (companySeoData.isRppaRegistered && !hasRichProfile);
       return {
         title: builtCompanySeo.title,
         description: builtCompanySeo.description,
         keywords: builtCompanySeo.keywords,
         canonicalPath: builtCompanySeo.canonicalPath,
-        noindex: false,
+        noindex: shouldNoindex,
         companySeo: companySeoData,
       };
     }
+
+    const isRppaSlug =
+      /-tin-[a-z0-9]+$/i.test(segments[1]) || /^rppa-[a-z0-9]+$/i.test(segments[1]);
 
     return {
       title: builtCompanySeo.title,
@@ -446,6 +404,7 @@ export const getSeoForPath = (pathname, runtime = {}) => {
       canonicalPath: path.startsWith("/cong-ty/")
         ? path.replace(/^\/cong-ty\//, "/companies/")
         : path,
+      ...(isRppaSlug ? { noindex: true } : {}),
     };
   }
 
@@ -477,7 +436,11 @@ export const getSeoForPath = (pathname, runtime = {}) => {
     };
   }
 
-  return MAIN_DEFAULT_SEO;
+  return {
+    ...MAIN_DEFAULT_SEO,
+    title: "Page Not Found | Imyanya",
+    noindex: true,
+  };
 };
 
 export const buildRouteJsonLdSchemas = (pathname, seo = {}) => {
@@ -492,26 +455,26 @@ export const buildRouteJsonLdSchemas = (pathname, seo = {}) => {
       mainEntity: [
         {
           "@type": "Question",
-          name: "Where can I find verified jobs in Rwanda?",
+          name: "Where can I find verified jobs in Rwanda on Imyanya?",
           acceptedAnswer: {
             "@type": "Answer",
-            text: "Imyanya (Imyanya y'akazi) publishes Kigali vacancies, NGO jobs, internships, scholarships, remote and government roles with a free CV builder.",
+            text: "Imyanya publishes daily private-sector jobs in Kigali and across Rwanda alongside curated NGO, UN, and MIFOTRA public-service opportunities reviewed for active deadlines and official application links.",
           },
         },
         {
           "@type": "Question",
-          name: "Is Imyanya free for job seekers?",
+          name: "Are Imyanya's CV builder, salary calculator, and job applications free?",
           acceptedAnswer: {
             "@type": "Answer",
-            text: "Yes — creating an account, building a CV, getting job alerts and applying on Imyanya is 100% free.",
+            text: "Yes. Job seekers can browse vacancies, build Word (.docx) CVs and cover letters, calculate RRA PAYE and RSSB take-home pay, and apply directly for free without paying any application fee.",
           },
         },
         {
           "@type": "Question",
-          name: "How do I find registered businesses or Ibibanza land plots in Rwanda?",
+          name: "How can candidates verify employers and companies operating in Rwanda?",
           acceptedAnswer: {
             "@type": "Answer",
-            text: "Browse 4,839 official RPPA registered Rwanda businesses at /companies and explore mapped land plots and commercial Ibibanza at /ibibanza.",
+            text: "Job seekers can review hiring company profiles, open vacancies, and official Rwanda Public Procurement Authority (RPPA) contractor and TIN records on Imyanya's company directory, and cross-check RDB registration links before applying.",
           },
         },
       ],
@@ -525,7 +488,7 @@ export const buildRouteJsonLdSchemas = (pathname, seo = {}) => {
       name: "Registered Businesses & Operating Companies in Rwanda",
       url: `${MAIN_ORIGIN}/companies`,
       description:
-        "Directory of verified employers hiring in Rwanda and 4,839 official RPPA Category F & E registered businesses with RRA TIN lookup and RDB verification.",
+        "Directory of verified employers hiring in Rwanda and official RPPA Category F & E registered businesses with RRA TIN lookup and RDB verification.",
       isPartOf: {
         "@type": "WebSite",
         name: "Imyanya",
@@ -533,123 +496,15 @@ export const buildRouteJsonLdSchemas = (pathname, seo = {}) => {
       },
       about: {
         "@type": "Dataset",
-        name: "Rwanda RPPA Category F & E Registered Businesses & TIN Directory (4,839)",
+        name: "Rwanda RPPA Category F & E Registered Businesses & TIN Directory",
         description:
-          "Official Rwanda Public Procurement Authority (RPPA Ref N°010/2025/2026-0380/RPPA) list of 4,839 categorized businesses with Taxpayer Identification Numbers (TIN) and work classifications.",
+          "Official Rwanda Public Procurement Authority (RPPA) categorized businesses with Taxpayer Identification Numbers (TIN) and work classifications.",
         creator: {
           "@type": "Organization",
           name: "Rwanda Public Procurement Authority (RPPA)",
         },
         spatialCoverage: "Rwanda",
         url: `${MAIN_ORIGIN}/companies?view=rppa`,
-      },
-    };
-  }
-
-  if (
-    canonicalPath === "/ibibanza" ||
-    path === "/ibibanza" ||
-    path === "/plots-for-sale" ||
-    path === "/land-for-sale-rwanda"
-  ) {
-    schemas.ibibanzaCollection = {
-      "@context": "https://schema.org",
-      "@type": "CollectionPage",
-      name: "Imyanya y'Ibibanza — Verified Land Plots & Commercial Spots in Rwanda",
-      url: `${MAIN_ORIGIN}/ibibanza`,
-      description:
-        "Interactive Rwanda land & commercial spots map with street/satellite layers, Kigali zoning filters, mortgage estimator, and commission-protected bidding.",
-      mainEntity: {
-        "@type": "ItemList",
-        numberOfItems: SEED_LAND_PLOTS.length,
-        itemListElement: SEED_LAND_PLOTS.slice(0, 12).map((plot, index) => ({
-          "@type": "ListItem",
-          position: index + 1,
-          item: {
-            "@type": "RealEstateListing",
-            name: plot.title,
-            description: plot.summary,
-            url: `${MAIN_ORIGIN}/ibibanza?plot=${encodeURIComponent(plot.id)}`,
-            datePosted: "2026-12-08",
-            offers: {
-              "@type": "Offer",
-              price: String(plot.priceRwf),
-              priceCurrency: "RWF",
-              availability: "https://schema.org/InStock",
-            },
-            contentLocation: {
-              "@type": "Place",
-              name: `${plot.sectorAddress}, ${plot.district}`,
-              address: {
-                "@type": "PostalAddress",
-                addressLocality: plot.district,
-                addressCountry: "RW",
-              },
-            },
-          },
-        })),
-      },
-    };
-  }
-
-  if (
-    canonicalPath === "/tickets" ||
-    path === "/tickets" ||
-    path === "/events" ||
-    path === "/imyanya-tickets" ||
-    path === "/tickets-rwanda"
-  ) {
-    schemas.ticketsCollection = {
-      "@context": "https://schema.org",
-      "@type": "CollectionPage",
-      name: "Imyanya Tickets — Live Events, Concerts, Summits & Digital QR Passes in Rwanda",
-      url: `${MAIN_ORIGIN}/tickets`,
-      description:
-        "Browse concerts, tech summits, sports matches, and property expos across Kigali, Rubavu, and Musanze with MoMo Pay 156833 checkout and instant QR passes.",
-      mainEntity: {
-        "@type": "ItemList",
-        numberOfItems: SEED_TICKET_EVENTS.length,
-        itemListElement: SEED_TICKET_EVENTS.slice(0, 10).map((evt, index) => {
-          const lowestPrice = Math.min(
-            ...(Array.isArray(evt.tiers) && evt.tiers.length
-              ? evt.tiers.map((t) => Number(t.priceRwf) || 0)
-              : [0])
-          );
-          return {
-            "@type": "ListItem",
-            position: index + 1,
-            item: {
-              "@type": "Event",
-              name: evt.title,
-              description: evt.summary,
-              startDate: evt.eventDateIso,
-              eventStatus: "https://schema.org/EventScheduled",
-              eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
-              url: `${MAIN_ORIGIN}/tickets?event=${encodeURIComponent(evt.id)}`,
-              location: {
-                "@type": "Place",
-                name: evt.venueName,
-                address: {
-                  "@type": "PostalAddress",
-                  streetAddress: evt.address,
-                  addressLocality: evt.city,
-                  addressCountry: "RW",
-                },
-              },
-              organizer: {
-                "@type": "Organization",
-                name: evt.organizerName,
-              },
-              offers: {
-                "@type": "Offer",
-                price: String(lowestPrice),
-                priceCurrency: "RWF",
-                availability: "https://schema.org/InStock",
-                url: `${MAIN_ORIGIN}/tickets?event=${encodeURIComponent(evt.id)}`,
-              },
-            },
-          };
-        }),
       },
     };
   }
@@ -663,7 +518,7 @@ export const buildRouteJsonLdSchemas = (pathname, seo = {}) => {
     schemas.paidServicesCatalog = {
       "@context": "https://schema.org",
       "@type": "Service",
-      name: "Imyanya Paid Services & Commission Packages (MoMo Pay 156833)",
+      name: "Imyanya Paid Career & Recruitment Packages (MoMo Pay 156833)",
       provider: {
         "@type": "Organization",
         name: "Imyanya",
@@ -673,11 +528,11 @@ export const buildRouteJsonLdSchemas = (pathname, seo = {}) => {
       url: `${MAIN_ORIGIN}/paid-services`,
       hasOfferCatalog: {
         "@type": "OfferCatalog",
-        name: "Imyanya Paid Packages & Land Commissions",
+        name: "Imyanya Paid Career & Recruitment Packages",
         itemListElement: ALL_PAID_PACKAGES.map((pkg) => ({
           "@type": "Offer",
-          name: pkg.name,
-          description: pkg.tagline,
+          name: pkg.title,
+          description: pkg.commissionModel,
           price: String(pkg.priceRwf || 0),
           priceCurrency: "RWF",
         })),
@@ -705,14 +560,15 @@ export const buildRouteJsonLdSchemas = (pathname, seo = {}) => {
 
   if (
     (path.startsWith("/rwanda-career-advice/") || path.startsWith("/career-advice/")) &&
-    seo.article
+    seo.article &&
+    !seo.noindex
   ) {
     schemas.careerArticle = {
       "@context": "https://schema.org",
       "@type": "Article",
       headline: seo.article.title,
       description: seo.article.excerpt,
-      dateModified: "2026-12-08",
+      dateModified: "2026-12-13",
       inLanguage: "en-RW",
       mainEntityOfPage: `${MAIN_ORIGIN}/rwanda-career-advice/${seo.article.slug}`,
       publisher: {

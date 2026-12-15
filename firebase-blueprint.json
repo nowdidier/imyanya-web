@@ -491,70 +491,6 @@
         "updatedAt"
       ]
     },
-    "LandPlot": {
-      "title": "LandPlot",
-      "description": "Publicly visible Rwanda land plot or commercial spot (Ibibanza) pinned on the Imyanya map with seller PII isolated.",
-      "type": "object",
-      "properties": {
-        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
-        "slug": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
-        "title": { "type": "string", "minLength": 5, "maxLength": 140 },
-        "district": { "type": "string", "maxLength": 80 },
-        "sectorAddress": { "type": "string", "maxLength": 200 },
-        "lat": { "type": "number" },
-        "lng": { "type": "number" },
-        "plotSizeSqm": { "type": "number" },
-        "priceRwf": { "type": "number" },
-        "pricePerSqmRwf": { "type": "number" },
-        "zoningType": { "type": "string", "maxLength": 80 },
-        "upiMasked": { "type": "string", "maxLength": 80 },
-        "upiVerified": { "type": "boolean" },
-        "roadAccess": { "type": "string", "maxLength": 100 },
-        "utilities": { "type": "array" },
-        "commissionPct": { "type": "number" },
-        "listingPackage": { "type": "string", "enum": ["commission-only", "map-spotlight", "video-showcase"] },
-        "listingStatus": { "type": "string", "enum": ["Available", "Reserved", "Sold"] },
-        "summary": { "type": "string", "minLength": 15, "maxLength": 800 },
-        "isFeatured": { "type": "boolean" },
-        "isPublic": { "type": "boolean" },
-        "viewsCount": { "type": "number" },
-        "inquiriesCount": { "type": "number" },
-        "createdAt": { "type": "string", "format": "date-time" },
-        "updatedAt": { "type": "string", "format": "date-time" }
-      },
-      "required": [
-        "id", "slug", "title", "district", "sectorAddress", "lat", "lng",
-        "plotSizeSqm", "priceRwf", "pricePerSqmRwf", "zoningType", "upiMasked",
-        "upiVerified", "roadAccess", "utilities", "commissionPct", "listingPackage",
-        "listingStatus", "summary", "isFeatured", "isPublic", "viewsCount",
-        "inquiriesCount", "createdAt", "updatedAt"
-      ]
-    },
-    "PlotInquiry": {
-      "title": "PlotInquiry",
-      "description": "Private write-only commission-protected buyer inquiry or seller plot mandate registration.",
-      "type": "object",
-      "properties": {
-        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
-        "plotId": { "type": "string", "maxLength": 128 },
-        "plotTitle": { "type": "string", "maxLength": 140 },
-        "inquiryType": { "type": "string", "enum": ["buyer_viewing", "seller_listing", "escort_booking", "buyer_offer", "buyer_alert"] },
-        "contactName": { "type": "string", "minLength": 2, "maxLength": 100 },
-        "contactPhone": { "type": "string", "maxLength": 40 },
-        "contactEmail": { "type": "string", "maxLength": 160 },
-        "preferredPackage": { "type": "string", "maxLength": 60 },
-        "paymentTxId": { "type": "string", "maxLength": 80 },
-        "agreedCommissionPct": { "type": "number" },
-        "message": { "type": "string", "maxLength": 600 },
-        "createdAt": { "type": "string", "format": "date-time" },
-        "updatedAt": { "type": "string", "format": "date-time" }
-      },
-      "required": [
-        "id", "plotId", "plotTitle", "inquiryType", "contactName",
-        "contactPhone", "contactEmail", "preferredPackage", "paymentTxId",
-        "agreedCommissionPct", "message", "createdAt", "updatedAt"
-      ]
-    },
     "ServiceOrder": {
       "title": "ServiceOrder",
       "description": "Private write-only paid service package order or MoMo 156833 payment proof intake.",
@@ -563,7 +499,7 @@
         "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
         "packageId": { "type": "string", "maxLength": 64 },
         "packageTitle": { "type": "string", "maxLength": 160 },
-        "pillar": { "type": "string", "enum": ["job-seekers", "employers", "ibibanza", "spotlight"] },
+        "pillar": { "type": "string", "enum": ["job-seekers", "employers", "spotlight"] },
         "amountRwf": { "type": "number" },
         "paymentMethod": { "type": "string", "maxLength": 40 },
         "transactionId": { "type": "string", "maxLength": 80 },
@@ -581,244 +517,25 @@
         "customerEmail", "briefNotes", "status", "createdAt", "updatedAt"
       ]
     },
-    "TicketEvent": {
-      "title": "TicketEvent",
-      "description": "Publicly listed Rwanda event or venue hosted on Imyanya Tickets.",
+    "JobAlertSubscription": {
+      "title": "JobAlertSubscription",
+      "description": "Write-only daily job alert email subscription for job seekers in Rwanda.",
       "type": "object",
       "properties": {
         "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
-        "slug": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
-        "title": { "type": "string", "minLength": 5, "maxLength": 140 },
-        "category": { "type": "string", "maxLength": 60 },
-        "city": { "type": "string", "maxLength": 60 },
-        "venueName": { "type": "string", "maxLength": 120 },
-        "address": { "type": "string", "maxLength": 180 },
-        "lat": { "type": "number" },
-        "lng": { "type": "number" },
-        "dateLabel": { "type": "string", "maxLength": 80 },
-        "eventDateIso": { "type": "string", "maxLength": 40 },
-        "organizerName": { "type": "string", "maxLength": 100 },
-        "summary": { "type": "string", "minLength": 15, "maxLength": 800 },
-        "commissionPct": { "type": "number" },
-        "isFeatured": { "type": "boolean" },
-        "isPublic": { "type": "boolean" },
-        "ticketsSold": { "type": "number" },
-        "capacityTotal": { "type": "number" },
-        "tiers": { "type": "array" },
+        "email": { "type": "string", "minLength": 5, "maxLength": 160, "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$" },
+        "emailHash": { "type": "string", "minLength": 4, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "sector": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "district": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "frequency": { "type": "string", "enum": ["daily"] },
+        "status": { "type": "string", "enum": ["active"] },
+        "source": { "type": "string", "enum": ["home_page", "jobs_page", "career_advice"] },
         "createdAt": { "type": "string", "format": "date-time" },
         "updatedAt": { "type": "string", "format": "date-time" }
       },
       "required": [
-        "id", "slug", "title", "category", "city", "venueName", "address",
-        "lat", "lng", "dateLabel", "eventDateIso", "organizerName", "summary",
-        "commissionPct", "isFeatured", "isPublic", "ticketsSold", "capacityTotal",
-        "tiers", "createdAt", "updatedAt"
-      ]
-    },
-    "TicketPass": {
-      "title": "TicketPass",
-      "description": "Zero-PII scannable QR ticket pass record supporting single-use gate validation.",
-      "type": "object",
-      "properties": {
-        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
-        "ticketCode": { "type": "string", "maxLength": 64 },
-        "eventId": { "type": "string", "maxLength": 128 },
-        "eventTitle": { "type": "string", "maxLength": 140 },
-        "eventDateLabel": { "type": "string", "maxLength": 80 },
-        "venueName": { "type": "string", "maxLength": 120 },
-        "city": { "type": "string", "maxLength": 60 },
-        "tierId": { "type": "string", "maxLength": 64 },
-        "tierName": { "type": "string", "maxLength": 80 },
-        "quantity": { "type": "number" },
-        "totalPaidRwf": { "type": "number" },
-        "holderInitials": { "type": "string", "maxLength": 16 },
-        "paymentStatus": { "type": "string", "enum": ["momo_verified_pending_gate", "free_rsvp"] },
-        "checkedIn": { "type": "boolean" },
-        "checkedInAtIso": { "type": "string", "maxLength": 40 },
-        "isPublic": { "type": "boolean" },
-        "createdAt": { "type": "string", "format": "date-time" },
-        "updatedAt": { "type": "string", "format": "date-time" }
-      },
-      "required": [
-        "id", "ticketCode", "eventId", "eventTitle", "eventDateLabel", "venueName",
-        "city", "tierId", "tierName", "quantity", "totalPaidRwf", "holderInitials",
-        "paymentStatus", "checkedIn", "checkedInAtIso", "isPublic", "createdAt", "updatedAt"
-      ]
-    },
-    "TicketOrder": {
-      "title": "TicketOrder",
-      "description": "Write-only ticket purchase receipt containing attendee PII and MoMo Pay 156833 transaction proof.",
-      "type": "object",
-      "properties": {
-        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
-        "ticketCode": { "type": "string", "maxLength": 64 },
-        "eventId": { "type": "string", "maxLength": 128 },
-        "eventTitle": { "type": "string", "maxLength": 140 },
-        "tierId": { "type": "string", "maxLength": 64 },
-        "tierName": { "type": "string", "maxLength": 80 },
-        "quantity": { "type": "number" },
-        "unitPriceRwf": { "type": "number" },
-        "discountRwf": { "type": "number" },
-        "serviceFeeRwf": { "type": "number" },
-        "grandTotalRwf": { "type": "number" },
-        "promoCodeUsed": { "type": "string", "maxLength": 32 },
-        "paymentTxId": { "type": "string", "maxLength": 80 },
-        "attendeeName": { "type": "string", "minLength": 2, "maxLength": 100 },
-        "attendeePhone": { "type": "string", "maxLength": 40 },
-        "attendeeEmail": { "type": "string", "maxLength": 160 },
-        "status": { "type": "string", "enum": ["momo_proof_submitted", "free_rsvp_confirmed"] },
-        "createdAt": { "type": "string", "format": "date-time" },
-        "updatedAt": { "type": "string", "format": "date-time" }
-      },
-      "required": [
-        "id", "ticketCode", "eventId", "eventTitle", "tierId", "tierName", "quantity",
-        "unitPriceRwf", "discountRwf", "serviceFeeRwf", "grandTotalRwf", "promoCodeUsed",
-        "paymentTxId", "attendeeName", "attendeePhone", "attendeeEmail", "status",
-        "createdAt", "updatedAt"
-      ]
-    },
-    "BusTrip": {
-      "title": "BusTrip",
-      "description": "Publicly scheduled or drawn Rwanda bus route corridor with real-time seat occupancy, waypoints, coach telemetry, and direct ticket-holder contact.",
-      "type": "object",
-      "properties": {
-        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
-        "slug": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
-        "routeCode": { "type": "string", "maxLength": 32 },
-        "operatorName": { "type": "string", "minLength": 2, "maxLength": 100 },
-        "plateNumber": { "type": "string", "maxLength": 32 },
-        "coachModel": { "type": "string", "maxLength": 100 },
-        "originCity": { "type": "string", "maxLength": 60 },
-        "originStop": { "type": "string", "maxLength": 100 },
-        "destinationCity": { "type": "string", "maxLength": 60 },
-        "destinationStop": { "type": "string", "maxLength": 100 },
-        "corridorSummary": { "type": "string", "maxLength": 400 },
-        "distanceKm": { "type": "number" },
-        "durationMinutes": { "type": "number" },
-        "departureTimeLabel": { "type": "string", "maxLength": 80 },
-        "fareRwf": { "type": "number" },
-        "capacityTotal": { "type": "number" },
-        "seatsRemaining": { "type": "number" },
-        "occupiedSeats": { "type": "array" },
-        "statusBadge": { "type": "string", "enum": ["available", "low", "full", "departed"] },
-        "currentStopName": { "type": "string", "maxLength": 100 },
-        "nextStopName": { "type": "string", "maxLength": 100 },
-        "etaMinutes": { "type": "number" },
-        "speedKmh": { "type": "number" },
-        "routeProgressPct": { "type": "number" },
-        "currentLat": { "type": "number" },
-        "currentLng": { "type": "number" },
-        "waypoints": { "type": "array" },
-        "amenities": { "type": "array" },
-        "driverName": { "type": "string", "maxLength": 80 },
-        "holderName": { "type": "string", "maxLength": 80 },
-        "holderRole": { "type": "string", "maxLength": 60 },
-        "safetyBadge": { "type": "string", "maxLength": 80 },
-        "whatsappDispatchPhone": { "type": "string", "maxLength": 40 },
-        "isPublic": { "type": "boolean" },
-        "createdAt": { "type": "string", "format": "date-time" },
-        "updatedAt": { "type": "string", "format": "date-time" }
-      },
-      "required": [
-        "id", "slug", "routeCode", "operatorName", "plateNumber", "coachModel",
-        "originCity", "originStop", "destinationCity", "destinationStop", "corridorSummary",
-        "distanceKm", "durationMinutes", "departureTimeLabel", "fareRwf", "capacityTotal",
-        "seatsRemaining", "occupiedSeats", "statusBadge", "currentStopName", "nextStopName",
-        "etaMinutes", "speedKmh", "routeProgressPct", "currentLat", "currentLng",
-        "waypoints", "amenities", "driverName", "safetyBadge", "whatsappDispatchPhone",
-        "isPublic", "createdAt", "updatedAt"
-      ]
-    },
-    "BusStopAlert": {
-      "title": "BusStopAlert",
-      "description": "Bus-stop live seat availability broadcast or direct peer-to-peer ticket offer/request posted with direct contact phone (no website payments).",
-      "type": "object",
-      "properties": {
-        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
-        "tripId": { "type": "string", "maxLength": 128 },
-        "routeCode": { "type": "string", "maxLength": 32 },
-        "stopName": { "type": "string", "maxLength": 100 },
-        "alertType": {
-          "type": "string",
-          "enum": ["seats_available", "ticket_for_transfer", "few_seats", "sold_out", "arriving_now", "want_ticket", "commuter_watch"]
-        },
-        "reportedSeatsLeft": { "type": "number" },
-        "reporterName": { "type": "string", "minLength": 2, "maxLength": 80 },
-        "reporterRole": { "type": "string", "enum": ["ticket_holder", "stop_agent", "conductor", "commuter"] },
-        "contactPhone": { "type": "string", "maxLength": 40 },
-        "message": { "type": "string", "maxLength": 300 },
-        "autoBuyChannel": { "type": "string", "enum": ["whatsapp", "call", "sms", "none"] },
-        "isPublic": { "type": "boolean" },
-        "createdAt": { "type": "string", "format": "date-time" },
-        "updatedAt": { "type": "string", "format": "date-time" }
-      },
-      "required": [
-        "id", "tripId", "routeCode", "stopName", "alertType", "reportedSeatsLeft",
-        "reporterName", "reporterRole", "message", "autoBuyChannel", "isPublic",
-        "createdAt", "updatedAt"
-      ]
-    },
-    "BusPass": {
-      "title": "BusPass",
-      "description": "Zero-site-fee scannable digital QR boarding handoff card showing seat numbers, stops, operator, and direct contact medium.",
-      "type": "object",
-      "properties": {
-        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
-        "bookingCode": { "type": "string", "maxLength": 64 },
-        "tripId": { "type": "string", "maxLength": 128 },
-        "routeCode": { "type": "string", "maxLength": 32 },
-        "operatorName": { "type": "string", "maxLength": 100 },
-        "plateNumber": { "type": "string", "maxLength": 32 },
-        "boardingStop": { "type": "string", "maxLength": 100 },
-        "dropoffStop": { "type": "string", "maxLength": 100 },
-        "departureTimeLabel": { "type": "string", "maxLength": 80 },
-        "seatLabels": { "type": "array" },
-        "totalPaidRwf": { "type": "number" },
-        "holderInitials": { "type": "string", "maxLength": 16 },
-        "paymentChannel": { "type": "string", "enum": ["whatsapp_direct", "call_direct", "sms_direct", "peer_handoff"] },
-        "checkedIn": { "type": "boolean" },
-        "checkedInAtIso": { "type": "string", "maxLength": 40 },
-        "isPublic": { "type": "boolean" },
-        "createdAt": { "type": "string", "format": "date-time" },
-        "updatedAt": { "type": "string", "format": "date-time" }
-      },
-      "required": [
-        "id", "bookingCode", "tripId", "routeCode", "operatorName", "plateNumber",
-        "boardingStop", "dropoffStop", "departureTimeLabel", "seatLabels",
-        "totalPaidRwf", "holderInitials", "paymentChannel", "checkedIn",
-        "checkedInAtIso", "isPublic", "createdAt", "updatedAt"
-      ]
-    },
-    "BusOrder": {
-      "title": "BusOrder",
-      "description": "Write-only private bus seat reservation handoff record connecting traveler and ticket holder directly (serviceFeeRwf = 0, no website payment).",
-      "type": "object",
-      "properties": {
-        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
-        "bookingCode": { "type": "string", "maxLength": 64 },
-        "tripId": { "type": "string", "maxLength": 128 },
-        "routeCode": { "type": "string", "maxLength": 32 },
-        "boardingStop": { "type": "string", "maxLength": 100 },
-        "dropoffStop": { "type": "string", "maxLength": 100 },
-        "seatLabels": { "type": "array" },
-        "passengerCount": { "type": "number" },
-        "fareTotalRwf": { "type": "number" },
-        "serviceFeeRwf": { "type": "number" },
-        "grandTotalRwf": { "type": "number" },
-        "paymentChannel": { "type": "string", "enum": ["whatsapp_direct", "call_direct", "sms_direct", "peer_handoff"] },
-        "paymentTxId": { "type": "string", "maxLength": 80 },
-        "passengerName": { "type": "string", "minLength": 2, "maxLength": 100 },
-        "passengerPhone": { "type": "string", "maxLength": 40 },
-        "passengerEmail": { "type": "string", "maxLength": 160 },
-        "status": { "type": "string", "enum": ["direct_handoff_pending", "peer_agreed"] },
-        "createdAt": { "type": "string", "format": "date-time" },
-        "updatedAt": { "type": "string", "format": "date-time" }
-      },
-      "required": [
-        "id", "bookingCode", "tripId", "routeCode", "boardingStop", "dropoffStop",
-        "seatLabels", "passengerCount", "fareTotalRwf", "serviceFeeRwf",
-        "grandTotalRwf", "paymentChannel", "paymentTxId", "passengerName",
-        "passengerPhone", "passengerEmail", "status", "createdAt", "updatedAt"
+        "id", "email", "emailHash", "sector", "district",
+        "frequency", "status", "source", "createdAt", "updatedAt"
       ]
     }
   },
@@ -871,65 +588,17 @@
       },
       "description": "Public user ratings and multi-channel website feedback reviews."
     },
-    "/landPlots/{plotId}": {
-      "schema": {
-        "$ref": "#/entities/LandPlot"
-      },
-      "description": "Public Rwanda Ibibanza land plots and commercial spots directory with masked UPI and commission rate."
-    },
-    "/plotInquiries/{inquiryId}": {
-      "schema": {
-        "$ref": "#/entities/PlotInquiry"
-      },
-      "description": "Write-only commission-protected buyer inquiries and seller mandate submissions."
-    },
     "/serviceOrders/{orderId}": {
       "schema": {
         "$ref": "#/entities/ServiceOrder"
       },
       "description": "Write-only paid service package orders and MoMo Pay 156833 proof submissions."
     },
-    "/ticketEvents/{eventId}": {
+    "/jobAlertSubscribers/{subscriberId}": {
       "schema": {
-        "$ref": "#/entities/TicketEvent"
+        "$ref": "#/entities/JobAlertSubscription"
       },
-      "description": "Publicly listed Rwanda events, concerts, summits, and expos on Imyanya Tickets."
-    },
-    "/ticketPasses/{passId}": {
-      "schema": {
-        "$ref": "#/entities/TicketPass"
-      },
-      "description": "Zero-PII scannable QR ticket passes used for single-use gate redemption."
-    },
-    "/ticketOrders/{orderId}": {
-      "schema": {
-        "$ref": "#/entities/TicketOrder"
-      },
-      "description": "Write-only attendee ticket purchase orders and MoMo Pay 156833 transaction proofs."
-    },
-    "/busTrips/{tripId}": {
-      "schema": {
-        "$ref": "#/entities/BusTrip"
-      },
-      "description": "Publicly drawn and scheduled Rwanda bus routes with real-time seat inventory and holder contact info."
-    },
-    "/busStopAlerts/{alertId}": {
-      "schema": {
-        "$ref": "#/entities/BusStopAlert"
-      },
-      "description": "Live bus-stop conductor, ticket-holder, and commuter alerts along active routes."
-    },
-    "/busPasses/{passId}": {
-      "schema": {
-        "$ref": "#/entities/BusPass"
-      },
-      "description": "Zero-site-fee scannable digital QR bus boarding handoff cards for conductors and travelers."
-    },
-    "/busOrders/{orderId}": {
-      "schema": {
-        "$ref": "#/entities/BusOrder"
-      },
-      "description": "Write-only private bus seat coordination logs between traveler and ticket holder (zero site payments)."
+      "description": "Write-only daily email alert subscriptions for job seekers in Rwanda."
     }
   }
 }

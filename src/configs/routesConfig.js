@@ -90,9 +90,6 @@ const TermsOfUsePage = lazy(() =>
 const VerificationPolicyPage = lazy(() =>
   import("../pages/defaultPages/VerificationPolicyPage")
 );
-const YouTubeVideosPage = lazy(() =>
-  import("../pages/defaultPages/YouTubeVideosPage")
-);
 const OpportunitiesPage = lazy(() =>
   import("../pages/defaultPages/OpportunitiesPage")
 );
@@ -102,14 +99,8 @@ const TalentPage = lazy(() =>
 const TalentDetailPage = lazy(() =>
   import("../pages/defaultPages/TalentDetailPage")
 );
-const IbibanzaPage = lazy(() =>
-  import("../pages/defaultPages/IbibanzaPage")
-);
 const PaidPackagesPage = lazy(() =>
   import("../pages/defaultPages/PaidPackagesPage")
-);
-const TicketsPage = lazy(() =>
-  import("../pages/defaultPages/TicketsPage")
 );
 
 const AccountPage = lazy(() =>
@@ -358,26 +349,6 @@ const routesConfig = {
               element: JobsByJobTypePage,
             },
             {
-              path: ROUTES.JOB_SEEKER.PLACES_FOR_SALE,
-              element: YouTubeVideosPage,
-            },
-            {
-              path: ROUTES.JOB_SEEKER.YOUTUBE_VIDEOS,
-              element: YouTubeVideosPage,
-            },
-            {
-              path: ROUTES.JOB_SEEKER.IBIBANZA,
-              element: IbibanzaPage,
-            },
-            {
-              path: "plots-for-sale",
-              element: IbibanzaPage,
-            },
-            {
-              path: "land-for-sale-rwanda",
-              element: IbibanzaPage,
-            },
-            {
               path: ROUTES.JOB_SEEKER.PAID_SERVICES,
               element: PaidPackagesPage,
             },
@@ -388,22 +359,6 @@ const routesConfig = {
             {
               path: "services-packages",
               element: PaidPackagesPage,
-            },
-            {
-              path: ROUTES.JOB_SEEKER.TICKETS,
-              element: TicketsPage,
-            },
-            {
-              path: "events",
-              element: TicketsPage,
-            },
-            {
-              path: "imyanya-tickets",
-              element: TicketsPage,
-            },
-            {
-              path: "tickets-rwanda",
-              element: TicketsPage,
             },
           ],
         },

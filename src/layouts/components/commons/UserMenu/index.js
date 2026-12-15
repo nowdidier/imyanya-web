@@ -2,9 +2,7 @@ import React from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { Box, Button, Divider, Menu, Stack, Typography } from "@mui/material";
-import ConfirmationNumberOutlinedIcon from "@mui/icons-material/ConfirmationNumberOutlined";
 import DashboardOutlinedIcon from "@mui/icons-material/DashboardOutlined";
-import LandscapeOutlinedIcon from "@mui/icons-material/LandscapeOutlined";
 import LogoutIcon from "@mui/icons-material/Logout";
 
 import { confirmModal } from "../../../../utils/sweetalert2Modal";
@@ -142,42 +140,6 @@ const UserMenu = ({ anchorElUser, open, handleCloseUserMenu }) => {
             </Button>
           );
         })}
-
-        <Button
-          component={Link}
-          to={`/${ROUTES.JOB_SEEKER.IBIBANZA}`}
-          onClick={handleCloseUserMenu}
-          color="inherit"
-          variant="text"
-          startIcon={<LandscapeOutlinedIcon fontSize="small" color="success" />}
-          sx={{
-            textTransform: "none",
-            fontWeight: 600,
-            justifyContent: "flex-start",
-            borderRadius: 1.5,
-          }}
-          fullWidth
-        >
-          Imyanya y&apos;ibibanza
-        </Button>
-
-        <Button
-          component={Link}
-          to={`/${ROUTES.JOB_SEEKER.TICKETS}`}
-          onClick={handleCloseUserMenu}
-          color="inherit"
-          variant="text"
-          startIcon={<ConfirmationNumberOutlinedIcon fontSize="small" color="warning" />}
-          sx={{
-            textTransform: "none",
-            fontWeight: 600,
-            justifyContent: "flex-start",
-            borderRadius: 1.5,
-          }}
-          fullWidth
-        >
-          Bus Tickets &amp; QR Passes
-        </Button>
 
         <Divider sx={{ my: 0.5 }} />
 

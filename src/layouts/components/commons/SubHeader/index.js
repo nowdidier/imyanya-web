@@ -10,7 +10,6 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faListUl } from '@fortawesome/free-solid-svg-icons';
 import SubHeaderDialog from '../SubHeaderDialog';
 import commonService from '../../../../services/commonService';
-import errorHandling from '../../../../utils/errorHandling';
 import { useTheme } from '@mui/material/styles';
 
 import { searchJobPost } from '../../../../redux/filterSlice';
@@ -22,6 +21,8 @@ const listItems = (items, handleFilter) => (
     spacing={0.5}
     alignItems="center"
     sx={{
+      flex: 1,
+      minWidth: 0,
       overflowX: 'auto',
       scrollbarWidth: 'none',
       '&::-webkit-scrollbar': { display: 'none' },
@@ -73,8 +74,8 @@ const SubHeader = () => {
       try {
         const resData = await commonService.getTop10Careers();
         setTopCareers(resData.data);
-      } catch (error) {
-        errorHandling(error);
+      } catch {
+        setTopCareers([]);
       }
     };
 

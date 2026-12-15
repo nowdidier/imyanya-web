@@ -9,7 +9,7 @@ const jobSearchStrategies = [
       {
         heading: "Rwanda's Job Market Landscape",
         paragraphs: [
-          "Rwanda's formal sector employs approximately 1.2 million people, with 50,000+ graduates entering annually. Competition is fierce, especially in Kigali. A systematic job search strategy is essential.",
+          "Formal corporate, NGO, and public-sector openings in Kigali and secondary cities attract thousands of educated applicants each graduation cycle. Having a structured, multi-channel job search strategy sets disciplined applicants apart.",
           "Key sectors hiring: Technology, banking/finance, telecommunications, NGOs/development, government, hospitality, and FMCG. Tech and fintech are fastest-growing.",
         ],
       },
@@ -28,7 +28,7 @@ const jobSearchStrategies = [
       {
         heading: "Networking Strategy",
         paragraphs: [
-          "70-80% of jobs in Rwanda are filled through networking — they're never publicly advertised.",
+          "Many mid-career and specialist roles in Rwanda are filled through referrals, alumni contacts, and direct professional recommendations alongside public advertisements.",
           "Alumni networks: Your university alumni are your strongest network. Attend reunions, join alumni WhatsApp groups.",
           "Professional associations: RSCP, IPAR, ICT Chamber, Rwanda Bar Association events.",
           "Business events: Rwanda events are major networking opportunities. Attend regularly.",
@@ -48,7 +48,7 @@ const jobSearchStrategies = [
       },
     ],
     takeaways: [
-      "70-80% of jobs are filled through networking — never publicly advertised",
+      "Combine public job portals with alumni referrals and direct employer research",
       "Use multiple platforms: Imyanya, LinkedIn, company websites, NGO sites",
       "Alumni networks are your strongest connection",
       "Attend professional events regularly",
@@ -233,7 +233,7 @@ const jobSearchStrategies = [
       {
         heading: "The Fresh Graduate Reality",
         paragraphs: [
-          "Over 30,000 graduates enter Rwanda's job market annually, competing for limited formal sector positions. Unemployment among graduates is approximately 22%.",
+          "Tens of thousands of university and TVET graduates enter Rwanda's job market annually, making competition keen for formal entry-level roles (see NISR Labour Force Survey reports for official employment figures).",
           "The key: Start early, build experience while studying, and be strategic about your search.",
         ],
       },

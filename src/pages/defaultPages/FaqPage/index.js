@@ -29,8 +29,8 @@ const servicesText = services
 const faqs = [
   {
     question:
-      "Is 'Need help applying?' free? (Nkeneye ubufasha bwo gusaba — how do I pay?)",
-    answer: `No — hands-on application assistance is NOT free. Paid packages: ${servicesText}. Pay first using MTN MoMo Pay Merchant ID 156833 (imyanya (Didier iradukunda)), scan the QR code, dial *182*8*1*156833*1000#, or remit via MoMo Line 0789 690 247 (Abroad / Global), then attach your Transaction ID or screenshot in the payment form. Do NOT email or message our inbox asking for help applying without paying first — unpaid inbox messages receive zero reply. The fee covers our service only — it is not a guarantee that you will get the job.`,
+      "Is applying on Imyanya free, and what is optional 1-on-1 application assistance?",
+    answer: `Applying to jobs, browsing employers, building Word (.docx) CVs, using cover letter tools, and running RRA PAYE salary calculations are 100% free for every candidate. For applicants who prefer personalized hands-on preparation, optional packages include: ${servicesText} via MTN MoMo Pay Merchant ID 156833 (imyanya (Didier iradukunda)) or 0789 690 247. Optional coaching or writing fees cover preparation support only and do not guarantee hiring decisions.`,
     helpCta: true,
   },
   {

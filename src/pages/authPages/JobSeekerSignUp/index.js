@@ -111,7 +111,7 @@ const JobSeekerSignUp = () => {
         role="jobSeeker"
         mode="signup"
         title="Create your single Imyanya account"
-        subtitle="Sign up once to access Jobs, Imyanya y'ibibanza, Tickets, CV tools, and Paid Packages without another registration."
+        subtitle="Sign up once to access Jobs, Give Directly, CV tools, and Paid Packages without another registration."
         querySuffix={redirectParam}
         footer={
           <Typography variant="body2" color="text.secondary" align="center">

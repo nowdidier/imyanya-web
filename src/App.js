@@ -31,19 +31,17 @@ import { LanguageProvider, useLanguage } from "./contexts/LanguageContext";
 import AppRoutes from "./routes/AppRouter";
 
 import SeoManager from "./components/SeoManager";
-import LiveActivityToast from "./components/LiveActivityToast";
 import { WhatsAppContactButton } from "./whatsapp";
 import HelpToApplyProvider from "./components/HelpToApply";
 import Feedback from "./components/Feedback";
 import ScrollToTop from "./components/ScrollToTop";
-import SignupNudge from "./components/SignupNudge";
 import { captureInboundReferral } from "./utils/referral";
 import { syncSignedUpUserProfile } from "./services/publicProfilesService";
 import { startOpportunitiesAutoPipeline } from "./services/opportunitiesAggregatorService";
 import jobSeekerProfileService from "./services/jobSeekerProfileService";
 import tokenService from "./services/tokenService";
 
-import { CV_TYPES, ROLES_NAME, ROUTES, isEmployerHost } from "./configs/constants";
+import { CV_TYPES, ROLES_NAME, ROUTES } from "./configs/constants";
 
 const PUBLIC_BOOTSTRAP_TIMEOUT_MS = 2500;
 const PRIVATE_BOOTSTRAP_TIMEOUT_MS = 12000;
@@ -254,13 +252,7 @@ function AppShell() {
               <>
                 {!isAuthRoute && <Feedback />}
 
-                {!isEmployerHost() && !isAuthRoute && <LiveActivityToast />}
-
                 <WhatsAppContactButton />
-
-                {!isAuthenticated && !isEmployerHost() && !isAuthRoute && (
-                  <SignupNudge variant="sticky" />
-                )}
               </>
             )}
           </HelpToApplyProvider>

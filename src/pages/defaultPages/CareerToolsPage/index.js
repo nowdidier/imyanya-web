@@ -32,18 +32,12 @@ import CompareArrowsOutlinedIcon from "@mui/icons-material/CompareArrowsOutlined
 import TrendingUpOutlinedIcon from "@mui/icons-material/TrendingUpOutlined";
 import HomeWorkOutlinedIcon from "@mui/icons-material/HomeWorkOutlined";
 import BuildCircleOutlinedIcon from "@mui/icons-material/BuildCircleOutlined";
-import QrCode2Icon from "@mui/icons-material/QrCode2";
 import WorkOutlineOutlinedIcon from "@mui/icons-material/WorkOutlineOutlined";
 
 import { TabTitle } from "../../../utils/generalFunction";
-import {
-  APP_NAME,
-  HELP_TO_APPLY_CONFIG,
-  ROUTES,
-} from "../../../configs/constants";
+import { APP_NAME, ROUTES } from "../../../configs/constants";
 import { getAllTools, getCategories } from "../../../data/content/tools";
 import { useLanguage } from "../../../contexts/LanguageContext";
-import { useOptionalHelpToApply, helpPriceLabel } from "../../../components/HelpToApply";
 import {
   COVER_LETTER_DRAFT_STORAGE_KEY,
   CV_DRAFT_STORAGE_KEY,
@@ -80,8 +74,6 @@ const toolIcon = (name) =>
 const CareerToolsPage = () => {
   const { t } = useLanguage();
   TabTitle(`${t("pages.careerToolsTitle")} | ${APP_NAME}`);
-  const helpContext = useOptionalHelpToApply();
-  const openHelp = helpContext?.openHelp;
 
   const [category, setCategory] = React.useState("All");
   const [query, setQuery] = React.useState("");
@@ -101,8 +93,6 @@ const CareerToolsPage = () => {
     () => Boolean(readBuilderDraft(COVER_LETTER_DRAFT_STORAGE_KEY)?.form?.fullName),
     []
   );
-
-  const cvFullService = HELP_TO_APPLY_CONFIG.SERVICES.CV_LETTER_SUBMIT;
 
   return (
     <Box sx={{ bgcolor: "background.default", py: { xs: 4, md: 6 } }}>
@@ -643,7 +633,7 @@ const CareerToolsPage = () => {
           )}
         </Box>
 
-        {/* Bottom Conversion Strip: Jobs + Paid MoMo 156833 Hands-On Help */}
+        {/* Bottom Next Steps Strip: Rwanda Jobs & Career Guides */}
         <Box
           sx={{
             p: { xs: 2.5, md: 3.5 },
@@ -655,17 +645,15 @@ const CareerToolsPage = () => {
         >
           <Grid container spacing={3} alignItems="center">
             <Grid item xs={12} md={7}>
-              <Stack direction="row" spacing={1} alignItems="center" sx={{ mb: 0.75 }}>
-                <QrCode2Icon color="warning" fontSize="small" />
-                <Typography
-                  variant="caption"
-                  className="font-mono-label"
-                  fontWeight={800}
-                  color="warning.main"
-                >
-                  PAID HANDS-ON WRITING &amp; SUBMISSION · MOMO PAY {HELP_TO_APPLY_CONFIG.MOMO_MERCHANT_ID}
-                </Typography>
-              </Stack>
+              <Typography
+                variant="caption"
+                className="font-mono-label"
+                fontWeight={800}
+                color="primary.main"
+                sx={{ display: "block", mb: 0.75 }}
+              >
+                NEXT STEPS · RWANDA CAREERS
+              </Typography>
               <Typography
                 variant="h5"
                 sx={{
@@ -674,13 +662,18 @@ const CareerToolsPage = () => {
                   mb: 0.75,
                 }}
               >
-                Want our Kigali team to write your CV, cover letter, and apply for you?
+                Ready to put your CV and salary plan to work?
               </Typography>
               <Typography variant="body2" color="text.secondary" sx={{ lineHeight: 1.65 }}>
-                Free tools stay 100% free. For hands-on writing &amp; submission,
-                pay first via MTN MoMo Pay 156833 (starting at 1,000 RWF, or{" "}
-                {helpPriceLabel(cvFullService.price)} for CV + letter + submit) and
-                attach your payment proof for same-day handling.
+                All 21 calculators and document builders on this page are free to use.
+                Explore current Rwanda job listings, read verified career guides, or review{" "}
+                <RouterLink
+                  to="/paid-services"
+                  style={{ color: "inherit", fontWeight: 600 }}
+                >
+                  optional hands-on application support
+                </RouterLink>{" "}
+                if you want direct editorial assistance.
               </Typography>
             </Grid>
             <Grid item xs={12} md={5}>
@@ -689,33 +682,26 @@ const CareerToolsPage = () => {
                 spacing={1.25}
                 justifyContent={{ md: "flex-end" }}
               >
-                {openHelp && (
-                  <Button
-                    disableElevation
-                    variant="contained"
-                    color="warning"
-                    onClick={() =>
-                      openHelp({
-                        source: "cv-builder",
-                        preselectService: cvFullService.id,
-                      })
-                    }
-                    sx={{
-                      textTransform: "none",
-                      fontWeight: 800,
-                      color: "#111827",
-                      borderRadius: 2,
-                      whiteSpace: "nowrap",
-                    }}
-                  >
-                    Pay MoMo 156833 &amp; Get Help
-                  </Button>
-                )}
                 <Button
                   component={RouterLink}
                   to={`/${ROUTES.JOB_SEEKER.JOBS}`}
-                  variant="outlined"
+                  disableElevation
+                  variant="contained"
                   startIcon={<WorkOutlineOutlinedIcon />}
+                  sx={{
+                    textTransform: "none",
+                    fontWeight: 700,
+                    borderRadius: 2,
+                    whiteSpace: "nowrap",
+                  }}
+                >
+                  Browse Rwanda Jobs
+                </Button>
+                <Button
+                  component={RouterLink}
+                  to={`/${ROUTES.JOB_SEEKER.CAREER_ADVICE}`}
+                  variant="outlined"
+                  endIcon={<ArrowForwardIcon />}
                   sx={{
                     textTransform: "none",
                     fontWeight: 700,
@@ -724,7 +710,7 @@ const CareerToolsPage = () => {
                     whiteSpace: "nowrap",
                   }}
                 >
-                  Browse Rwanda Jobs
+                  Read Career Guides
                 </Button>
               </Stack>
             </Grid>

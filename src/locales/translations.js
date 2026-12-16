@@ -192,7 +192,7 @@ export const TRANSLATIONS = {
       careerToolsTitle: "Free Career Tools & CV Builders",
       careerAdviceTitle: "Rwanda Career Guides, PAYE & Employment Advice",
       careerAdviceSubtitle:
-        "135+ original Rwanda career, MIFOTRA public-sector, RRA tax, scholarship, and salary benchmarks reviewed in Kigali.",
+        "Verified Rwanda career, MIFOTRA public-sector, RRA tax, scholarship, and salary guides reviewed in Kigali.",
       aboutTitle: "About Imyanya",
       faqTitle: "Frequently Asked Questions",
       faqSubtitle:
@@ -429,7 +429,7 @@ export const TRANSLATIONS = {
       careerToolsTitle: "Ibikoresho byo Gukora CV ku Buntu",
       careerAdviceTitle: "Inyandiko n'Inama ku Mwuga n'Imishahara mu Rwanda",
       careerAdviceSubtitle:
-        "Inyandiko 135+ ziteguwe mu Rwanda ku mikorere ya MIFOTRA, imisoro ya RRA, RSSB, amakuru y'imishahara n'inama ku mwuga.",
+        "Inyandiko zigenzuwe mu Rwanda ku mikorere ya MIFOTRA, imisoro ya RRA, RSSB, amakuru y'imishahara n'inama ku mwuga.",
       aboutTitle: "Ibyerekeye Imyanya",
       faqTitle: "Ibibazo Bikunze Kubazwa",
       faqSubtitle:
@@ -667,7 +667,7 @@ export const TRANSLATIONS = {
       careerToolsTitle: "Outils de carrière & Créateur de CV gratuit",
       careerAdviceTitle: "Guides Carrière, Salaires & Fiscalité au Rwanda",
       careerAdviceSubtitle:
-        "Plus de 135 guides originaux sur les recrutements MIFOTRA, la fiscalité RRA, la RSSB, les CV et le marché du travail au Rwanda.",
+        "Guides vérifiés sur les recrutements MIFOTRA, la fiscalité RRA, la RSSB, les CV et le marché du travail au Rwanda.",
       aboutTitle: "À propos d'Imyanya",
       faqTitle: "Foire aux questions",
       faqSubtitle:

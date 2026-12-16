@@ -247,15 +247,15 @@ const AuthShell = ({
                       fontWeight={800}
                       sx={{ color: '#fde68a', letterSpacing: '0.02em' }}
                     >
-                      PAID HANDS-ON DESK · MOMO 156833
+                      OPTIONAL CONCIERGE DESK · MOMO {HELP_TO_APPLY_CONFIG.MOMO_MERCHANT_ID}
                     </Typography>
                   </Stack>
                   <Typography
                     variant="caption"
                     sx={{ color: '#cbd5e1', display: 'block', lineHeight: 1.5, mb: 1 }}
                   >
-                    Want Imyanya staff to apply or shortlist candidates for you? Pay upfront via Merchant ID{' '}
-                    {HELP_TO_APPLY_CONFIG.MOMO_MERCHANT_ID}. Unpaid inbox requests receive zero reply.
+                    Accounts and direct job applications are always free. Need optional hands-on CV or shortlisting help? Confirm via MoMo Merchant ID{' '}
+                    {HELP_TO_APPLY_CONFIG.MOMO_MERCHANT_ID} when booking.
                   </Typography>
                   <Button
                     type="button"

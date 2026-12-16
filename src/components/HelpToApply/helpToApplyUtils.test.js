@@ -135,7 +135,7 @@ test("validatePaymentProofSubmission & validateProofFile enforce payment proof b
   assert.ok(/inbox/i.test(unconfirmedPay.errors.confirmedPaid));
   assert.ok(/inbox/i.test(missingProof.errors.proof));
   assert.ok(
-    PAY_FIRST_HIGHLIGHTS.some((h) => /not inbox without payment/i.test(h.title))
+    PAY_FIRST_HIGHLIGHTS.some((h) => /payment verification/i.test(h.title))
   );
 });
 

@@ -472,12 +472,12 @@ export default function HomePage() {
                       to: `/${ROUTES.JOB_SEEKER.CAREER_ADVICE}/how-to-write-a-winning-cv-for-rwanda-jobs`,
                     },
                     {
-                      title: "MIFOTRA & NGO Jobs Guide",
-                      to: `/${ROUTES.JOB_SEEKER.CAREER_ADVICE}/government-ngo-jobs-rwanda-guide`,
+                      title: "Government Jobs in Rwanda Guide",
+                      to: `/${ROUTES.JOB_SEEKER.CAREER_ADVICE}/government-jobs-rwanda-how-to-apply`,
                     },
                     {
-                      title: "RRA Tax Guide for Freelancers",
-                      to: `/${ROUTES.JOB_SEEKER.CAREER_ADVICE}/rra-tax-guide-freelancers-small-businesses-rwanda`,
+                      title: "RRA PAYE & Salary Tax Guide",
+                      to: `/${ROUTES.JOB_SEEKER.CAREER_ADVICE}/tax-calculations-rwanda-salary`,
                     },
                   ].map((guide) => (
                     <Grid item xs={12} sm={6} key={guide.to}>
@@ -508,7 +508,7 @@ export default function HomePage() {
                     size="small"
                     sx={{ textTransform: "none", fontWeight: 700, boxShadow: "none" }}
                   >
-                    Read All 135+ Career Guides
+                    Read Verified Career Guides
                   </Button>
                   <Button
                     component={RouterLink}

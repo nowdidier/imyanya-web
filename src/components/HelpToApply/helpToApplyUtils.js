@@ -13,7 +13,7 @@ export const PAYMENT_METHODS = [
     ussdLabel: "Dial USSD",
     ussdPrefix: "*182*8*1",
     helper:
-      "Scan the MTN MoMo Pay 156833 QR code, dial Quick USSD, or pay Merchant ID 156833 (imyanya (Didier iradukunda)) first. We only reply to who paid.",
+      "Scan the MTN MoMo Pay 156833 QR code, dial Quick USSD, or pay Merchant ID 156833 (imyanya (Didier iradukunda)), then enter your Transaction ID so our desk can verify your order.",
   },
   {
     id: "abroad-global",
@@ -155,8 +155,8 @@ export const PAY_FIRST_HIGHLIGHTS = [
   },
   {
     id: 'guaranteed-reply',
-    title: 'Do Not Inbox Without Payment',
-    detail: 'Entering our inbox (email or WhatsApp) for help applying without paying first is not allowed — unpaid messages receive zero reply.',
+    title: 'Clear Payment Verification',
+    detail: 'Attaching your MoMo Pay 156833 Transaction ID or receipt lets our desk match and start your hands-on request without back-and-forth delays. General support via Contact remains free.',
   },
 ];
 
@@ -199,13 +199,13 @@ export const validatePaymentProofSubmission = ({
     const hasProof = Boolean(proofFile) || cleanTxId.length >= 4;
     if (!hasProof) {
       errors.proof =
-        "Do NOT enter our inbox without paying first. Attach your payment screenshot OR MoMo Pay 156833 Transaction ID — unpaid requests receive zero reply.";
+        "Attach your payment screenshot or enter your MoMo Pay 156833 Transaction ID before submitting to our support inbox.";
     }
   }
 
   if (confirmedPaid === false) {
     errors.confirmedPaid =
-      "Payment is required BEFORE entering our inbox. Pay via MoMo Pay 156833 / 0789 690 247 first and tick the box.";
+      "Please confirm your MoMo Pay 156833 / 0789 690 247 payment before submitting to our support inbox.";
   }
 
   return {

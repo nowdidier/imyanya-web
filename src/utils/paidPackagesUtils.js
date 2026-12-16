@@ -234,7 +234,7 @@ export const validateServiceOrder = (draft = {}) => {
 
   if (requiresUpfrontPayment && txId.length < 4 && !draft.proofFileName) {
     errors.txId =
-      "Do NOT submit unpaid requests to our inbox. Pay MoMo Merchant 156833 first and enter your Transaction ID.";
+      "Enter your MoMo Merchant 156833 Transaction ID after payment so our desk can verify and process your package.";
   }
 
   if (!draft.confirmedPolicy) {

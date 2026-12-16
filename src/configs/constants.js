@@ -145,11 +145,11 @@ const HELP_TO_APPLY_CONFIG = {
     contact: "Contact page",
   },
   RULES: [
-    "STRICT INBOX POLICY: Do NOT email or message our inbox asking for help applying without paying FIRST. Unpaid inbox messages are ignored with zero reply.",
-    "We ONLY reply to who paid: pay via MTN MoMo Pay Merchant ID 156833 (imyanya (Didier iradukunda)) or scan QR / dial *182*8*1*156833*1000# and attach your Transaction ID or payment screenshot.",
+    "Browsing jobs, applying directly, and free career tools on Imyanya require no payment. Optional hands-on application support begins once MoMo Pay Merchant ID 156833 payment proof is confirmed.",
+    "Pay via MTN MoMo Pay Merchant ID 156833 (imyanya (Didier iradukunda)) or scan QR / dial *182*8*1*156833*1000# and attach your Transaction ID or payment screenshot below.",
     "Abroad / Global applicants: remit to MoMo Line 0789 690 247 (imyanya (Didier iradukunda)), pay Merchant ID 156833, or request a Visa/Mastercard link first.",
-    "The fee covers our hands-on service only — it is not a guarantee that you will get the job.",
-    "One free correction round on your CV or letter is included.",
+    "The fee covers our hands-on preparation and submission service only — it does not guarantee hiring or interview selection.",
+    "One free correction round on your CV or cover letter is included.",
   ],
 };
 
@@ -221,11 +221,11 @@ const EMPLOYER_HELP_CONFIG = {
     footer: "Footer",
   },
   RULES: [
-    "STRICT INBOX POLICY: Do NOT email or message our inbox for hands-on recruitment help without paying FIRST — unpaid requests receive zero reply.",
+    "Standard employer registration and self-serve job posting follow our standard review process. Optional hands-on hiring assistance begins once MoMo Pay Merchant ID 156833 payment proof is verified.",
     "Pay via MTN MoMo Pay Merchant ID 156833 (imyanya (Didier iradukunda)), MoMo Line 0789 690 247, or attach your payment screenshot/Transaction ID below.",
     "We verify each employer (business name, RDB certificate or a phone call) before posting or searching on your behalf.",
-    "For full recruitment we take a 50% deposit before we start; the balance is agreed on WhatsApp.",
-    "The fee covers our service only — it does not guarantee that a candidate will accept your offer.",
+    "For full recruitment we take a 50% deposit before we start; the balance is agreed in writing before launch.",
+    "The fee covers our screening and coordination service only — it does not guarantee that a candidate will accept your offer.",
   ],
 };
 
@@ -372,8 +372,6 @@ const ICONS = {
 };
 
 const LINKS = {
-  CHPLAY_LINK: "https://play.google.com/store/",
-  APPSTORE_LINK: "https://www.apple.com/app-store/",
   CERTIFICATE_LINK: "https://rdb.rw/",
   INSTAGRAM_LINK: "https://www.instagram.com/imyanya.rw/",
   FACEBOOK_LINK: "https://www.facebook.com/profile.php?id=61560204704738",

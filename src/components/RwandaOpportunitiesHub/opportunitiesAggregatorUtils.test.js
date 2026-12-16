@@ -334,9 +334,13 @@ test("verifyOpportunityRecord and reconcileUpdatedOpportunities enforce verifica
       slug: "opp-valid-1",
       title: "Data Analyst — Kigali",
       organization: "Zipline",
+      organizationDomain: "flyzipline.com",
+      locationLabel: "Kigali, Rwanda",
+      eligibility: "Bachelor degree in Data Science, Statistics, or related field.",
       url: "https://www.zipline.com/careers/1",
       deadlineLabel: "2026-12-30",
-      summary: "Work with medical delivery analytics in Kigali.",
+      summary:
+        "Work with medical delivery analytics in Kigali, building dashboards, forecasting demand, and supporting drone logistics operations across Rwanda.",
     },
     { now }
   );
@@ -376,10 +380,15 @@ test("verifyOpportunityRecord and reconcileUpdatedOpportunities enforce verifica
       {
         id: "new-2",
         slug: "opp-new-2",
-        title: "Grants Officer",
+        title: "Grants Officer — East Africa",
         organization: "GiveDirectly",
+        organizationDomain: "givedirectly.org",
+        locationLabel: "Kigali, Rwanda",
+        eligibility: "2+ years in grants management or humanitarian programs.",
         url: "https://www.givedirectly.org/careers/2",
         deadlineLabel: "Open now",
+        summary:
+          "Manage donor reporting, grant compliance, and partner coordination across unconditional cash transfer programs operating in Rwanda.",
       },
       {
         id: "bad-url",
@@ -477,13 +486,27 @@ test("XML/Atom parser, multi-ATS normalizers, URL auto-detection, non-blank synt
       slug: "opp-cached-from-failed-source",
       title: "Senior Programme Officer",
       organization: "UN Partner",
+      organizationDomain: "un.org",
       sourceName: "Failed Feed Source",
+      locationLabel: "Kigali, Rwanda",
+      eligibility: "Master degree and 5+ years of development programme experience.",
       url: "https://example.org/un-role",
       deadlineLabel: "Open now",
+      summary:
+        "Lead programme delivery, monitoring and evaluation, and government stakeholder coordination in Rwanda.",
     },
   ];
   const preserved = reconcileUpdatedOpportunities(
-    [leverJob],
+    [
+      {
+        ...leverJob,
+        locationLabel: "Kigali, Rwanda",
+        eligibility: "3+ years operations leadership experience.",
+        deadlineLabel: "Open now",
+        summary:
+          "Lead regional logistics, partner coordination, and daily field operations across Rwanda from Kigali headquarters.",
+      },
+    ],
     prevCached,
     {
       now: new Date("2026-12-03T00:00:00Z"),

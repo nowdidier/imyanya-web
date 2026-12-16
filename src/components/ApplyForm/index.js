@@ -113,7 +113,7 @@ const ApplyForm = ({
                 sx={{ flexWrap: 'wrap', rowGap: 0.5 }}
               >
                 <Typography color="GrayText" variant="caption" sx={{ flex: 1, minWidth: 200 }}>
-                  Paid application help (from 1,000 RWF via MoMo 156833 — do not inbox without payment):
+                  Applying directly on Imyanya is free. Optional hands-on application help starts from 1,000 RWF via MoMo 156833:
                 </Typography>
                 <Button
                   type="button"

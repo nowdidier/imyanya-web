@@ -1,15 +1,15 @@
 import React from 'react';
+import { Link as RouterLink } from 'react-router-dom';
 import {
   Box,
   Button,
   Card,
-  CardMedia,
   InputBase,
   Paper,
   Stack,
   Typography,
 } from '@mui/material';
-import { IMAGES, LINKS } from '../../configs/constants';
+import { ROUTES } from '../../configs/constants';
 import toastMessages from '../../utils/toastMessages';
 import myjobService from '../../services/myjobService';
 import BackdropLoading from '../loading/BackdropLoading';
@@ -53,12 +53,11 @@ const AppIntroductionCard = () => {
       <Card sx={{ p: 3 }}>
         <Stack spacing={3} alignItems="center">
           <Box>
-            <Typography variant="h5">Download the App for Free</Typography>
+            <Typography variant="h5">Use Imyanya Directly on Mobile Web</Typography>
           </Box>
           <Box>
             <Typography>
-              Find work faster by downloading IMYANYA on your mobile device and staying
-              start receiving job offers today!
+              Browse daily jobs in Rwanda, build a free Word (.docx) CV, and get SMS alerts on any smartphone browser—no app download needed.
             </Typography>
           </Box>
           <Box component="form" onSubmit={handleSendSMS}>
@@ -76,10 +75,10 @@ const AppIntroductionCard = () => {
             >
               <InputBase
                 sx={{ ml: 1, flex: 1 }}
-                inputProps={{ 'aria-label': 'search' }}
+                inputProps={{ 'aria-label': 'Phone number for SMS link' }}
                 value={value}
                 onChange={(e) => setValue(e.target.value)}
-                placeholder="Enter phone number"
+                placeholder="Enter Rwanda phone number"
               />
               <Button
                 variant="contained"
@@ -92,35 +91,23 @@ const AppIntroductionCard = () => {
             </Paper>
           </Box>
           <Box>
-            <Stack direction="row" spacing={2}>
-              <a
-                href={LINKS.CHPLAY_LINK}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Get Imyanya on Google Play"
+            <Stack direction="row" spacing={1.5} flexWrap="wrap" justifyContent="center">
+              <Button
+                component={RouterLink}
+                to={`/${ROUTES.JOB_SEEKER.JOBS_EN}`}
+                variant="contained"
+                sx={{ textTransform: 'none', fontWeight: 700, borderRadius: 2, boxShadow: 'none' }}
               >
-                <CardMedia
-                  height="50"
-                  width="150"
-                  component="img"
-                  image={IMAGES.chPlayDownload}
-                  alt="Get it on Google Play"
-                />
-              </a>
-              <a
-                href={LINKS.APPSTORE_LINK}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Download Imyanya on the App Store"
+                Browse Jobs in Rwanda
+              </Button>
+              <Button
+                component={RouterLink}
+                to={`/${ROUTES.JOB_SEEKER.CV_BUILDER}`}
+                variant="outlined"
+                sx={{ textTransform: 'none', fontWeight: 700, borderRadius: 2 }}
               >
-                <CardMedia
-                  height="50"
-                  width="150"
-                  component="img"
-                  image={IMAGES.appStoreDownload}
-                  alt="Download on the App Store"
-                />
-              </a>
+                Open Free CV Builder
+              </Button>
             </Stack>
           </Box>
         </Stack>

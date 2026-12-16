@@ -120,8 +120,8 @@ const getHelpMode = (mode, isDark = false) => {
       ? "Dukeneye gufashwa gushaka umukozi"
       : "Nkeneye ubufasha bwo gusaba",
     subtitle: isEmployer
-      ? "NOT FREE — Do NOT enter our inbox without paying first via MoMo Pay 156833 & QR. Unpaid messages receive zero reply."
-      : "NOT FREE — Do NOT enter our inbox without paying first via MoMo Pay 156833 & QR. Unpaid requests receive zero reply.",
+      ? "Optional hands-on recruitment support via MoMo Pay 156833 & QR. Self-serve employer registration and job review remain free."
+      : "Optional hands-on CV & application support via MoMo Pay 156833 & QR. Browsing and applying to jobs directly is always free.",
     accentColor: isEmployer
       ? isDark
         ? "#a78bfa"
@@ -286,14 +286,14 @@ const HelpToApplyModal = () => {
       ? [
           `Reference: ${orderRef} (${helpPriceLabel(service.price)}).`,
           "Enter your full name and email/phone below to request a Visa / Mastercard payment link.",
-          "Hands-on work starts ONLY after payment clears — we only reply to paid requests.",
+          "Hands-on work starts once payment clears and your reference is matched.",
         ]
       : [
           ussdCode
             ? `Pay ${helpPriceLabel(service.price)} via QR scan, Quick Dial (${ussdCode}), Merchant ID ${config.MOMO_MERCHANT_ID} (${config.MOMO_OWNER}), or MoMo Line ${config.MOMO_NUMBER_DISPLAY}.`
             : `Send ${helpPriceLabel(service.price)} to ${config.MOMO_NUMBER_DISPLAY} (${config.MOMO_OWNER}) or Merchant ID ${config.MOMO_MERCHANT_ID}.`,
           "Enter your Transaction ID OR upload your payment confirmation screenshot below.",
-          `Submit below (${config.SUPPORT_INBOX_EMAIL}) — we only reply to who paid.`,
+          `Submit below to notify ${config.SUPPORT_INBOX_EMAIL} for payment verification and follow-up.`,
         ];
 
   const handleCopyText = async (value, successMsg) => {
@@ -356,7 +356,7 @@ const HelpToApplyModal = () => {
     if (!validation.valid) {
       setErrors(validation.errors);
       toastMessages.error(
-        "Complete payment via MoMo Pay 156833 first, enter Proof of Payment, and tick confirmation. We only reply to who paid."
+        "Please complete MoMo Pay 156833 payment proof and tick the confirmation box before submitting."
       );
       return;
     }
@@ -472,8 +472,8 @@ const HelpToApplyModal = () => {
 
               <Alert severity="info" sx={{ width: "100%", textAlign: "left", borderRadius: 2 }}>
                 <Typography variant="caption" sx={{ lineHeight: 1.6, display: "block" }}>
-                  Reminder: We only reply to confirmed payments. Keep your Transaction ID{" "}
-                  {txId ? `(${txId}) ` : ""}and Order Reference ({submissionResult.orderRef}) handy.
+                  Keep your Transaction ID{" "}
+                  {txId ? `(${txId}) ` : ""}and Order Reference ({submissionResult.orderRef}) handy while our team verifies payment. For general platform support, use our free Contact page anytime.
                 </Typography>
               </Alert>
 
@@ -552,15 +552,15 @@ const HelpToApplyModal = () => {
               )}
 
               <Alert
-                severity="warning"
+                severity="info"
                 data-testid="no-unpaid-inbox-warning"
                 sx={{ borderRadius: 2 }}
               >
                 <Typography variant="caption" sx={{ lineHeight: 1.55, display: "block" }}>
-                  <strong>Strict Inbox Policy — Do Not Message Without Paying First:</strong>{" "}
-                  Entering our inbox ({config.SUPPORT_INBOX_EMAIL} or WhatsApp) asking for help applying without paying via{" "}
-                  <strong>MoMo Pay {config.MOMO_MERCHANT_ID} ({config.MOMO_NUMBER_DISPLAY})</strong> first is not allowed.{" "}
-                  <strong>Unpaid inbox messages are ignored with zero reply.</strong>
+                  <strong>Optional Paid Concierge Desk:</strong>{" "}
+                  Browsing vacancies and applying directly on Imyanya is always free. If you choose our paid hands-on writing or recruitment desk, complete payment via{" "}
+                  <strong>MoMo Pay {config.MOMO_MERCHANT_ID} ({config.MOMO_NUMBER_DISPLAY})</strong>{" "}
+                  and include your Transaction ID or receipt so we can match and start your order promptly.
                 </Typography>
               </Alert>
 
@@ -833,7 +833,7 @@ const HelpToApplyModal = () => {
                       Step 2 — Customer Details &amp; Proof of Payment (Required Before Inbox Delivery)
                     </Typography>
                     <Typography variant="caption" color="text.secondary" sx={{ display: "block", mb: 1.5, lineHeight: 1.5 }}>
-                      Do not send or email our inbox ({config.SUPPORT_INBOX_EMAIL}) without valid payment proof. Unpaid requests receive zero reply.
+                      Attach your MoMo Pay / Airtel confirmation details so our team ({config.SUPPORT_INBOX_EMAIL}) can verify payment and start your service.
                     </Typography>
 
                     {(errors.contact || errors.proof || errors.confirmedPaid) && (

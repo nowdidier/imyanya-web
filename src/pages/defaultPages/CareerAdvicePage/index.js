@@ -1,5 +1,5 @@
 import React from "react";
-import { useNavigate, Link as RouterLink } from "react-router-dom";
+import { Link as RouterLink } from "react-router-dom";
 import {
   Box,
   Button,
@@ -25,7 +25,7 @@ import { APP_NAME, ROUTES } from "../../../configs/constants";
 import SeoBreadcrumbs from "../../../components/SeoBreadcrumbs";
 import careerArticles from "../../../data/rwandaCareerArticles";
 import { useLanguage } from "../../../contexts/LanguageContext";
-import { enrichCareerArticle } from "../../../utils/articleQualityUtils";
+import { enrichCareerArticle, evaluateArticleQuality } from "../../../utils/articleQualityUtils";
 import DailyJobAlertsBox from "../../../components/DailyJobAlertsBox";
 
 const categoryColors = {
@@ -50,23 +50,26 @@ const FEATURED_SLUGS = [
   "cost-of-living-rwanda-salary",
   "how-to-write-a-winning-cv-for-rwanda-jobs",
   "interview-preparation-guide-rwanda",
-  "rwanda-labour-law-guide-employees-employers",
-  "government-ngo-jobs-rwanda-guide",
-  "rra-tax-guide-freelancers-small-businesses-rwanda",
+  "ngos-development-sector-rwanda-hiring",
+  "government-jobs-rwanda-how-to-apply",
+  "tax-calculations-rwanda-salary",
 ];
 
 const CareerAdvicePage = () => {
   const { t } = useLanguage();
   TabTitle(`${t("pages.careerAdviceTitle")} | ${APP_NAME}`);
-  const nav = useNavigate();
 
   const [selectedCategory, setSelectedCategory] = React.useState("All");
   const [searchQuery, setSearchQuery] = React.useState("");
 
-  const enrichedArticles = React.useMemo(
-    () => careerArticles.map((article) => enrichCareerArticle(article, careerArticles)),
-    []
-  );
+  const enrichedArticles = React.useMemo(() => {
+    const indexableArticles = careerArticles.filter(
+      (article) => evaluateArticleQuality(article).indexable
+    );
+    return indexableArticles.map((article) =>
+      enrichCareerArticle(article, indexableArticles)
+    );
+  }, []);
 
   const featuredGuides = React.useMemo(
     () =>
@@ -187,8 +190,9 @@ const CareerAdvicePage = () => {
                 </Box>
                 <Stack direction={{ xs: "column", sm: "row" }} spacing={1.5}>
                   <Button
+                    component={RouterLink}
+                    to={`/${ROUTES.JOB_SEEKER.CV_BUILDER}`}
                     variant="contained"
-                    onClick={() => nav(`/${ROUTES.JOB_SEEKER.CV_BUILDER}`)}
                     sx={{
                       textTransform: "none",
                       fontWeight: 700,
@@ -202,8 +206,9 @@ const CareerAdvicePage = () => {
                     CV yo mu Rwanda
                   </Button>
                   <Button
+                    component={RouterLink}
+                    to={`/${ROUTES.JOB_SEEKER.CAREER_TOOLS}`}
                     variant="outlined"
-                    onClick={() => nav(`/${ROUTES.JOB_SEEKER.CAREER_TOOLS}`)}
                     sx={{
                       textTransform: "none",
                       fontWeight: 600,
@@ -244,10 +249,9 @@ const CareerAdvicePage = () => {
                     }}
                   >
                     <CardActionArea
-                      onClick={() =>
-                        nav(`/${ROUTES.JOB_SEEKER.CAREER_ADVICE}/${article.slug}`)
-                      }
-                      sx={{ height: "100%", display: "flex", flexDirection: "column", alignItems: "stretch" }}
+                      component={RouterLink}
+                      to={`/${ROUTES.JOB_SEEKER.CAREER_ADVICE}/${article.slug}`}
+                      sx={{ height: "100%", display: "flex", flexDirection: "column", alignItems: "stretch", textDecoration: "none", color: "inherit" }}
                     >
                       <CardContent sx={{ flexGrow: 1, display: "flex", flexDirection: "column" }}>
                         <Stack direction="row" spacing={1} sx={{ mb: 1.25 }}>
@@ -361,10 +365,9 @@ const CareerAdvicePage = () => {
                         }}
                       >
                         <CardActionArea
-                          onClick={() =>
-                            nav(`/${ROUTES.JOB_SEEKER.CAREER_ADVICE}/${article.slug}`)
-                          }
-                          sx={{ height: "100%", display: "flex", flexDirection: "column", alignItems: "stretch" }}
+                          component={RouterLink}
+                          to={`/${ROUTES.JOB_SEEKER.CAREER_ADVICE}/${article.slug}`}
+                          sx={{ height: "100%", display: "flex", flexDirection: "column", alignItems: "stretch", textDecoration: "none", color: "inherit" }}
                         >
                           <CardContent sx={{ flexGrow: 1, display: "flex", flexDirection: "column" }}>
                             <Stack direction="row" spacing={1} sx={{ mb: 1.5 }}>

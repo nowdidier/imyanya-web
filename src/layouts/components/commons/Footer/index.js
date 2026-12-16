@@ -1,5 +1,5 @@
 import React from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link as RouterLink, useNavigate } from 'react-router-dom';
 import Link from '@mui/material/Link';
 import {
   Box,
@@ -28,6 +28,18 @@ import { useEmployerHelp } from '../../../../components/HelpToApply';
 import { openFeedbackDialog } from '../../../../services/siteRatingsService';
 import { useLanguage } from '../../../../contexts/LanguageContext';
 
+const FooterRouteLink = ({ to, label }) => (
+  <ListItem>
+    <ListItemText
+      primary={
+        <Link component={RouterLink} to={to} color="inherit" underline="hover">
+          {label}
+        </Link>
+      }
+    />
+  </ListItem>
+);
+
 const Footer = () => {
   const nav = useNavigate();
   const { openEmployerHelp } = useEmployerHelp();
@@ -49,34 +61,10 @@ const Footer = () => {
                   sx={{ display: 'block' }}
                 />
               </ListItem>
-              <ListItem>
-                <ListItemText
-                  sx={{ cursor: 'pointer' }}
-                  onClick={() => nav(`/${ROUTES.JOB_SEEKER.ABOUT_US_EN}`)}
-                  primary={t('footer.aboutImyanya')}
-                />
-              </ListItem>
-              <ListItem>
-                <ListItemText
-                  sx={{ cursor: 'pointer' }}
-                  onClick={() => nav(`/${ROUTES.JOB_SEEKER.CAREER_ADVICE}`)}
-                  primary={t('footer.careerAdvice')}
-                />
-              </ListItem>
-              <ListItem>
-                <ListItemText
-                  sx={{ cursor: 'pointer' }}
-                  onClick={() => nav(`/${ROUTES.JOB_SEEKER.CONTACT}`)}
-                  primary={t('footer.contact')}
-                />
-              </ListItem>
-              <ListItem>
-                <ListItemText
-                  sx={{ cursor: 'pointer' }}
-                  onClick={() => nav(`/${ROUTES.JOB_SEEKER.FAQ}`)}
-                  primary={t('footer.faq')}
-                />
-              </ListItem>
+              <FooterRouteLink to={`/${ROUTES.JOB_SEEKER.ABOUT_US_EN}`} label={t('footer.aboutImyanya')} />
+              <FooterRouteLink to={`/${ROUTES.JOB_SEEKER.CAREER_ADVICE}`} label={t('footer.careerAdvice')} />
+              <FooterRouteLink to={`/${ROUTES.JOB_SEEKER.CONTACT}`} label={t('footer.contact')} />
+              <FooterRouteLink to={`/${ROUTES.JOB_SEEKER.FAQ}`} label={t('footer.faq')} />
               <ListItem>
                 <ListItemText
                   primary={
@@ -93,55 +81,11 @@ const Footer = () => {
                   }
                 />
               </ListItem>
-              <ListItem>
-                <ListItemText
-                  sx={{ cursor: 'pointer' }}
-                  onClick={() => nav(`/${ROUTES.JOB_SEEKER.EDITORIAL_POLICY}`)}
-                  primary={t('footer.editorial')}
-                />
-              </ListItem>
-              <ListItem>
-                <ListItemText
-                  sx={{ cursor: 'pointer' }}
-                  onClick={() => nav(`/${ROUTES.JOB_SEEKER.CORRECTION_POLICY}`)}
-                  primary={t('footer.correction')}
-                />
-              </ListItem>
-              <ListItem>
-                <ListItemText
-                  sx={{ cursor: 'pointer' }}
-                  onClick={() => nav(`/${ROUTES.JOB_SEEKER.VERIFICATION_POLICY}`)}
-                  primary={t('footer.verification')}
-                />
-              </ListItem>
-              <ListItem>
-                <ListItemText
-                  sx={{ cursor: 'pointer' }}
-                  primary={
-                    <Link
-                      href={`/${ROUTES.JOB_SEEKER.TERMS_OF_USE_EN}`}
-                      color="inherit"
-                      underline="hover"
-                    >
-                      {t('footer.terms')}
-                    </Link>
-                  }
-                />
-              </ListItem>
-              <ListItem>
-                <ListItemText
-                  sx={{ cursor: 'pointer' }}
-                  primary={
-                    <Link
-                      href={`/${ROUTES.JOB_SEEKER.PRIVACY_POLICY_EN}`}
-                      color="inherit"
-                      underline="hover"
-                    >
-                      {t('footer.privacy')}
-                    </Link>
-                  }
-                />
-              </ListItem>
+              <FooterRouteLink to={`/${ROUTES.JOB_SEEKER.EDITORIAL_POLICY}`} label={t('footer.editorial')} />
+              <FooterRouteLink to={`/${ROUTES.JOB_SEEKER.CORRECTION_POLICY}`} label={t('footer.correction')} />
+              <FooterRouteLink to={`/${ROUTES.JOB_SEEKER.VERIFICATION_POLICY}`} label={t('footer.verification')} />
+              <FooterRouteLink to={`/${ROUTES.JOB_SEEKER.TERMS_OF_USE_EN}`} label={t('footer.terms')} />
+              <FooterRouteLink to={`/${ROUTES.JOB_SEEKER.PRIVACY_POLICY_EN}`} label={t('footer.privacy')} />
             </List>
           </Grid>
           <Grid xs={12} sm={6} md={3} item>
@@ -186,13 +130,7 @@ const Footer = () => {
                   }
                 />
               </ListItem>
-              <ListItem>
-                <ListItemText
-                  sx={{ cursor: 'pointer' }}
-                  onClick={() => nav(`/${ROUTES.JOB_SEEKER.TALENT}`)}
-                  primary={t('nav.talent')}
-                />
-              </ListItem>
+              <FooterRouteLink to={`/${ROUTES.JOB_SEEKER.TALENT}`} label={t('nav.talent')} />
               <ListItem>
                 <ListItemText
                   primary={
@@ -262,69 +200,15 @@ const Footer = () => {
                   {t('footer.forJobSeekers')}
                 </Typography>
               </ListItem>
-              <ListItem>
-                <ListItemText
-                  sx={{ cursor: 'pointer' }}
-                  onClick={() => nav(`/${ROUTES.JOB_SEEKER.JOBS_EN}`)}
-                  primary={t('footer.jobs')}
-                />
-              </ListItem>
-              <ListItem>
-                <ListItemText
-                  sx={{ cursor: 'pointer' }}
-                  onClick={() => nav(`/${ROUTES.JOB_SEEKER.JOBS_EN}?tab=opportunities`)}
-                  primary={t('opp.all')}
-                />
-              </ListItem>
-              <ListItem>
-                <ListItemText
-                  sx={{ cursor: 'pointer' }}
-                  onClick={() => nav(`/${ROUTES.JOB_SEEKER.COMPANY_EN}`)}
-                  primary={t('footer.company')}
-                />
-              </ListItem>
-              <ListItem>
-                <ListItemText
-                  sx={{ cursor: 'pointer' }}
-                  onClick={() => nav(`/${ROUTES.JOB_SEEKER.TALENT}`)}
-                  primary={t('nav.talent')}
-                />
-              </ListItem>
-              <ListItem>
-                <ListItemText
-                  sx={{ cursor: 'pointer' }}
-                  onClick={() => nav(`/${ROUTES.JOB_SEEKER.CAREER_TOOLS}`)}
-                  primary="Free CV &amp; Salary Tools"
-                />
-              </ListItem>
-              <ListItem>
-                <ListItemText
-                  sx={{ cursor: 'pointer' }}
-                  onClick={() => nav(`/${ROUTES.JOB_SEEKER.CAREER_ADVICE}`)}
-                  primary="Rwanda Career &amp; PAYE Guides"
-                />
-              </ListItem>
-              <ListItem>
-                <ListItemText
-                  sx={{ cursor: 'pointer' }}
-                  onClick={() => nav(`/${ROUTES.JOB_SEEKER.DASHBOARD}`)}
-                  primary={t('footer.candidateMgmt')}
-                />
-              </ListItem>
-              <ListItem>
-                <ListItemText
-                  sx={{ cursor: 'pointer' }}
-                  onClick={() => nav(`/${ROUTES.JOB_SEEKER.CHAT}`)}
-                  primary={t('footer.messages')}
-                />
-              </ListItem>
-              <ListItem>
-                <ListItemText
-                  sx={{ cursor: 'pointer' }}
-                  onClick={() => nav(`/${ROUTES.JOB_SEEKER.DASHBOARD}/${ROUTES.JOB_SEEKER.NOTIFICATION}`)}
-                  primary={t('footer.notifications')}
-                />
-              </ListItem>
+              <FooterRouteLink to={`/${ROUTES.JOB_SEEKER.JOBS_EN}`} label={t('footer.jobs')} />
+              <FooterRouteLink to={`/${ROUTES.JOB_SEEKER.JOBS_EN}?tab=opportunities`} label={t('opp.all')} />
+              <FooterRouteLink to={`/${ROUTES.JOB_SEEKER.COMPANY_EN}`} label={t('footer.company')} />
+              <FooterRouteLink to={`/${ROUTES.JOB_SEEKER.TALENT}`} label={t('nav.talent')} />
+              <FooterRouteLink to={`/${ROUTES.JOB_SEEKER.CAREER_TOOLS}`} label="Free CV & Salary Tools" />
+              <FooterRouteLink to={`/${ROUTES.JOB_SEEKER.CAREER_ADVICE}`} label="Rwanda Career & PAYE Guides" />
+              <FooterRouteLink to={`/${ROUTES.JOB_SEEKER.DASHBOARD}`} label={t('footer.candidateMgmt')} />
+              <FooterRouteLink to={`/${ROUTES.JOB_SEEKER.CHAT}`} label={t('footer.messages')} />
+              <FooterRouteLink to={`/${ROUTES.JOB_SEEKER.DASHBOARD}/${ROUTES.JOB_SEEKER.NOTIFICATION}`} label={t('footer.notifications')} />
               <ListItem sx={{ mt: 2 }}>
                 <Typography
                   variant="subtitle1"
@@ -339,69 +223,15 @@ const Footer = () => {
                   {t('footer.popularSearches')}
                 </Typography>
               </ListItem>
-              <ListItem>
-                <ListItemText
-                  sx={{ cursor: 'pointer' }}
-                  onClick={() => nav(`/${ROUTES.JOB_SEEKER.JOBS_EN}`)}
-                  primary="Jobs in Rwanda — Open Vacancies"
-                />
-              </ListItem>
-              <ListItem>
-                <ListItemText
-                  sx={{ cursor: 'pointer' }}
-                  onClick={() => nav(`/${ROUTES.JOB_SEEKER.JOBS_EN}`)}
-                  primary="Kigali Jobs & Vacancies"
-                />
-              </ListItem>
-              <ListItem>
-                <ListItemText
-                  sx={{ cursor: 'pointer' }}
-                  onClick={() => nav(`/${ROUTES.JOB_SEEKER.JOBS_EN}?tab=opportunities`)}
-                  primary="Scholarships, Grants & Tenders"
-                />
-              </ListItem>
-              <ListItem>
-                <ListItemText
-                  sx={{ cursor: 'pointer' }}
-                  onClick={() => nav(`/${ROUTES.JOB_SEEKER.JOBS_BY_TYPE_EN}`)}
-                  primary="Internships in Rwanda"
-                />
-              </ListItem>
-              <ListItem>
-                <ListItemText
-                  sx={{ cursor: 'pointer' }}
-                  onClick={() => nav(`/${ROUTES.JOB_SEEKER.JOBS_BY_CITY_EN}`)}
-                  primary="Jobs by Location"
-                />
-              </ListItem>
-              <ListItem>
-                <ListItemText
-                  sx={{ cursor: 'pointer' }}
-                  onClick={() => nav(`/${ROUTES.JOB_SEEKER.JOBS_BY_CAREER_EN}`)}
-                  primary="Jobs by Career"
-                />
-              </ListItem>
-              <ListItem>
-                <ListItemText
-                  sx={{ cursor: 'pointer' }}
-                  onClick={() => nav(`/${ROUTES.JOB_SEEKER.CAREER_TOOLS}`)}
-                  primary="Free CV Builder Rwanda"
-                />
-              </ListItem>
-              <ListItem>
-                <ListItemText
-                  sx={{ cursor: 'pointer' }}
-                  onClick={() => nav(`/${ROUTES.JOB_SEEKER.CAREER_ADVICE}`)}
-                  primary="Rwanda Labour &amp; PAYE Guides"
-                />
-              </ListItem>
-              <ListItem>
-                <ListItemText
-                  sx={{ cursor: 'pointer' }}
-                  onClick={() => nav(`/${ROUTES.JOB_SEEKER.PAID_SERVICES}`)}
-                  primary="Paid Recruitment &amp; CV Packages"
-                />
-              </ListItem>
+              <FooterRouteLink to={`/${ROUTES.JOB_SEEKER.JOBS_EN}`} label="Jobs in Rwanda — Open Vacancies" />
+              <FooterRouteLink to={`/${ROUTES.JOB_SEEKER.JOBS_EN}`} label="Kigali Jobs & Vacancies" />
+              <FooterRouteLink to={`/${ROUTES.JOB_SEEKER.JOBS_EN}?tab=opportunities`} label="Scholarships, Grants & Tenders" />
+              <FooterRouteLink to={`/${ROUTES.JOB_SEEKER.JOBS_BY_TYPE_EN}`} label="Internships in Rwanda" />
+              <FooterRouteLink to={`/${ROUTES.JOB_SEEKER.JOBS_BY_CITY_EN}`} label="Jobs by Location" />
+              <FooterRouteLink to={`/${ROUTES.JOB_SEEKER.JOBS_BY_CAREER_EN}`} label="Jobs by Career" />
+              <FooterRouteLink to={`/${ROUTES.JOB_SEEKER.CAREER_TOOLS}`} label="Free CV Builder Rwanda" />
+              <FooterRouteLink to={`/${ROUTES.JOB_SEEKER.CAREER_ADVICE}`} label="Rwanda Labour & PAYE Guides" />
+              <FooterRouteLink to={`/${ROUTES.JOB_SEEKER.PAID_SERVICES}`} label="Paid Recruitment & CV Packages" />
               <ListItem>
                 <ListItemText
                   primary={
@@ -438,33 +268,17 @@ const Footer = () => {
                     borderBottom: '1px solid rgba(255,255,255,0.16)',
                   }}
                 >
-                  {t('footer.mobileApp')}
+                  Quick Web Access
                 </Typography>
               </ListItem>
-              <ListItem>
-                <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
-                  <Link href={LINKS.CHPLAY_LINK} target="_blank">
-                    <MuiImageCustom
-                      width={140}
-                      src={IMAGES.chPlayDownload}
-                      sx={{
-                        transition: 'transform 0.2s',
-                        '&:hover': { transform: 'scale(1.05)' },
-                      }}
-                    />
-                  </Link>
-                  <Link href={LINKS.APPSTORE_LINK} target="_blank">
-                    <MuiImageCustom
-                      width={140}
-                      src={IMAGES.appStoreDownload}
-                      sx={{
-                        transition: 'transform 0.2s',
-                        '&:hover': { transform: 'scale(1.05)' },
-                      }}
-                    />
-                  </Link>
-                </Stack>
+              <ListItem sx={{ pt: 0 }}>
+                <Typography variant="body2" sx={{ color: 'rgba(255,255,255,0.78)' }}>
+                  Use Imyanya directly in any mobile or desktop browser — no app store download required.
+                </Typography>
               </ListItem>
+              <FooterRouteLink to={`/${ROUTES.JOB_SEEKER.JOBS_EN}`} label="Search Rwanda Vacancies" />
+              <FooterRouteLink to={`/${ROUTES.JOB_SEEKER.CV_BUILDER}`} label="Free Word & PDF CV Builder" />
+              <FooterRouteLink to={`/${ROUTES.JOB_SEEKER.SALARY_CALCULATOR}`} label="RRA PAYE & Net Salary Calculator" />
 
               <ListItem sx={{ mt: 3 }}>
                 <Typography

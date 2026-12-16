@@ -345,7 +345,7 @@ const DirectoryCompanyView = ({ company }) => {
 
         <CompanyGoogleProfileCard
           profile={normalizeCompanyForGoogleProfile({
-            directoryCompany: company,
+            directoryCompany: { ...company, employeeReviews: undefined },
           })}
         />
 
@@ -381,27 +381,22 @@ const DirectoryCompanyView = ({ company }) => {
                     </Box>
                   </Box>
                 )}
-                {reviews.overallRating && (
+                {(reviews.pros || []).length > 0 && (
                   <Box>
                     <Typography
                       variant="h5"
                       gutterBottom
                       sx={{ fontFamily: '"Bricolage Grotesque", sans-serif', fontWeight: 700 }}
                     >
-                      Employee snapshot
+                      Employer &amp; workplace highlights
                     </Typography>
-                    <Typography color="text.secondary" sx={{ mb: 1 }}>
-                      Rated {reviews.overallRating}/5 from {reviews.reviewCount || "—"} reviews.
-                    </Typography>
-                    {(reviews.pros || []).length > 0 && (
-                      <Stack spacing={0.5}>
-                        {(reviews.pros || []).slice(0, 4).map((pro) => (
-                          <Typography key={pro} variant="body2" color="text.secondary">
-                            · {pro}
-                          </Typography>
-                        ))}
-                      </Stack>
-                    )}
+                    <Stack spacing={0.5}>
+                      {(reviews.pros || []).slice(0, 4).map((pro) => (
+                        <Typography key={pro} variant="body2" color="text.secondary">
+                          · {pro}
+                        </Typography>
+                      ))}
+                    </Stack>
                   </Box>
                 )}
                 <Box
@@ -976,11 +971,35 @@ const CompanyDetailPage = () => {
 
   React.useEffect(() => {
     let active = true;
-    setIsLoading(true);
+    const immediateDirectory = findDirectoryCompany(slug);
     setCompanyDetail(null);
-    setDirectoryCompany(null);
     setAggregatedOrg(null);
     setRppaCompany(null);
+
+    if (immediateDirectory) {
+      setDirectoryCompany(immediateDirectory);
+      TabTitle(immediateDirectory.companyName);
+      setContentNoindex(null);
+      const immHq = immediateDirectory.headquarters || {};
+      setCompanySeo({
+        companyName: immediateDirectory.companyName,
+        slug: immediateDirectory.slug,
+        description: stripHtml(
+          immediateDirectory.description ||
+            immediateDirectory.cultureDescription ||
+            immediateDirectory.tagline ||
+            ""
+        ),
+        location:
+          [immHq.address, immHq.city].filter(Boolean).join(", ") || "Rwanda",
+        imageUrl: null,
+        websiteUrl: immediateDirectory.website || null,
+      });
+      setIsLoading(false);
+    } else {
+      setDirectoryCompany(null);
+      setIsLoading(true);
+    }
 
     const resolveFallbackOrganisation = async (companySlug) => {
       const directory = findDirectoryCompany(companySlug);

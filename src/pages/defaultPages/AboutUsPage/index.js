@@ -37,7 +37,7 @@ const AboutUsPage = () => {
         "Explore opportunities in Kigali, Huye, Musanze, Rubavu, Muhanga, Rusizi, and Nyagatare on our interactive Rwanda jobs & talent map.",
     },
     {
-      title: "135+ original editorial guides",
+      title: "60+ verified editorial guides",
       icon: NotificationsNoneIcon,
       description:
         "Read curated guides written in Kigali covering MIFOTRA e-Recruitment, HEC degree equivalence, Rwanda Labour Law N° 66/2018, and entrepreneurship.",
@@ -95,7 +95,7 @@ const AboutUsPage = () => {
               variant="outlined"
               sx={{ textTransform: "none", fontWeight: 700, borderRadius: "20px" }}
             >
-              Read 135+ career guides
+              Read verified career guides
             </Button>
             <Button
               component={RouterLink}

@@ -4,6 +4,7 @@ import { evaluateArticleQuality } from "../../utils/articleQualityUtils.js";
 import { buildJobDetailSeo, isJobExpired } from "./jobSeoUtils";
 import { buildCompanyDetailSeo } from "./companySeoUtils";
 import { ALL_PAID_PACKAGES } from "../../utils/paidPackagesUtils";
+import { sampleCompanies } from "../../data/content/companies/index.js";
 
 export const MAIN_ORIGIN = "https://imyanya.rw";
 export const EMPLOYER_ORIGIN = "https://employers.imyanya.rw";
@@ -318,6 +319,7 @@ export const getSeoForPath = (pathname, runtime = {}) => {
       description: builtJobSeo.description,
       keywords: builtJobSeo.keywords,
       canonicalPath: builtJobSeo.canonicalPath,
+      noindex: true,
     };
   }
 
@@ -397,6 +399,38 @@ export const getSeoForPath = (pathname, runtime = {}) => {
     const isRppaSlug =
       /-tin-[a-z0-9]+$/i.test(segments[1]) || /^rppa-[a-z0-9]+$/i.test(segments[1]);
 
+    if (!isRppaSlug) {
+      const normalizedTarget = String(segments[1] || "").toLowerCase();
+      const directoryHit = Array.isArray(sampleCompanies)
+        ? sampleCompanies.find(
+            (c) =>
+              String(c?.slug || "").toLowerCase() === normalizedTarget ||
+              String(c?.id || "").toLowerCase() === normalizedTarget
+          )
+        : null;
+
+      if (directoryHit) {
+        const dirHq = directoryHit.headquarters || {};
+        const dirSeo = buildCompanyDetailSeo(
+          {
+            companyName: directoryHit.companyName,
+            slug: directoryHit.slug,
+            description: directoryHit.description || directoryHit.tagline || "",
+            location: [dirHq.address, dirHq.city].filter(Boolean).join(", ") || "Rwanda",
+            websiteUrl: directoryHit.website || null,
+          },
+          { pathname: path }
+        );
+        return {
+          title: dirSeo.title,
+          description: dirSeo.description,
+          keywords: dirSeo.keywords,
+          canonicalPath: dirSeo.canonicalPath,
+          noindex: false,
+        };
+      }
+    }
+
     return {
       title: builtCompanySeo.title,
       description: builtCompanySeo.description,
@@ -404,7 +438,7 @@ export const getSeoForPath = (pathname, runtime = {}) => {
       canonicalPath: path.startsWith("/cong-ty/")
         ? path.replace(/^\/cong-ty\//, "/companies/")
         : path,
-      ...(isRppaSlug ? { noindex: true } : {}),
+      noindex: true,
     };
   }
 

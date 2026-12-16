@@ -142,6 +142,9 @@ test("getSeoForPath enforces homepage Rwanda jobs focus, expired job noindex, an
   );
   assert.equal(articleSchemas.careerArticle?.["@type"], "Article");
 
+  assert.equal(getSeoForPath("/viec-lam/pending-or-missing-job").noindex, true);
+  assert.equal(getSeoForPath("/companies/pending-or-unknown-company").noindex, true);
+  assert.equal(Boolean(getSeoForPath("/companies/bank-of-kigali").noindex), false);
   assert.equal(getSeoForPath("/dang-nhap").noindex, true);
   assert.equal(getSeoForPath("/bang-dieu-khien").noindex, true);
   assert.equal(getSeoForPath("/ibibanza").noindex, true);

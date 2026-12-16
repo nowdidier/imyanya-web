@@ -778,7 +778,7 @@ const PaidPackagesPage = () => {
                   }
                   label={
                     <Typography variant="caption" color="text.secondary">
-                      I have already paid MoMo Merchant 156833 (or am registering an agreed commission/retainer mandate) and understand unpaid inbox requests receive no reply.
+                      I have completed payment via MoMo Merchant 156833 (or am registering an agreed commission/retainer mandate) so our team can verify and process this order.
                     </Typography>
                   }
                 />

@@ -567,8 +567,8 @@ const AggregatedOrganizationView = ({ org, onShare }) => {
         items={[
           { label: "Home", href: "/" },
           {
-            label: "All Opportunities",
-            href: `/${ROUTES.JOB_SEEKER.JOBS_EN}?tab=opportunities`,
+            label: "Jobs & Opportunities",
+            href: `/${ROUTES.JOB_SEEKER.OPPORTUNITIES}`,
           },
           { label: org.companyName },
         ]}
@@ -716,9 +716,13 @@ const AggregatedOrganizationView = ({ org, onShare }) => {
                   {org.openOpportunitiesCount === 1
                     ? "open opportunity"
                     : "open opportunities"}
-                  {" · "}
-                  {org.totalViews || 0}{" "}
-                  {(org.totalViews || 0) === 1 ? "view" : "views"}
+                  {Number(org.totalViews || 0) > 0 && (
+                    <>
+                      {" · "}
+                      {org.totalViews}{" "}
+                      {org.totalViews === 1 ? "view" : "views"}
+                    </>
+                  )}
                 </Typography>
               </Stack>
 
@@ -801,7 +805,7 @@ const AggregatedOrganizationView = ({ org, onShare }) => {
                     size="small"
                     variant="text"
                     onClick={() =>
-                      nav(`/${ROUTES.JOB_SEEKER.JOBS_EN}?tab=opportunities`)
+                      nav(`/${ROUTES.JOB_SEEKER.OPPORTUNITIES}`)
                     }
                     sx={{ textTransform: "none", fontWeight: 700 }}
                   >
@@ -842,7 +846,7 @@ const AggregatedOrganizationView = ({ org, onShare }) => {
                             SCOPE_LABEL_MAP[item.scope] ||
                             "Open"
                           }
-                          viewsCount={item.viewsCount ?? 0}
+                          viewsCount={item.viewsCount > 0 ? item.viewsCount : undefined}
                           summary={item.summary}
                           applyUrl={item.url || undefined}
                           applyButtonLabel="Open official link"

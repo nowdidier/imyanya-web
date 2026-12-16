@@ -741,14 +741,24 @@ const TalentPage = () => {
                         alignItems="center"
                         sx={{ mb: 1.15 }}
                       >
-                        <Typography
-                          variant="caption"
-                          color="text.secondary"
-                          sx={{ display: "flex", alignItems: "center", gap: 0.5 }}
-                        >
-                          <VisibilityOutlinedIcon sx={{ fontSize: 14 }} />
-                          {person.viewsCount} {t("opp.viewsLabel")}
-                        </Typography>
+                        {Number(person.viewsCount || 0) > 0 ? (
+                          <Typography
+                            variant="caption"
+                            color="text.secondary"
+                            sx={{ display: "flex", alignItems: "center", gap: 0.5 }}
+                          >
+                            <VisibilityOutlinedIcon sx={{ fontSize: 14 }} />
+                            {person.viewsCount} {t("opp.viewsLabel")}
+                          </Typography>
+                        ) : (
+                          <Typography
+                            variant="caption"
+                            color="success.main"
+                            sx={{ fontWeight: 700 }}
+                          >
+                            {person.availability || "Open to work"}
+                          </Typography>
+                        )}
                         <Button
                           type="button"
                           size="small"

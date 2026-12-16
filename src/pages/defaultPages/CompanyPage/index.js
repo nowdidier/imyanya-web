@@ -323,7 +323,7 @@ const CompanyPage = () => {
               <SectionHeader
                 eyebrow="OPERATING IN RWANDA"
                 title="Verified Registered & Active Businesses"
-                subtitle="Signed-up companies and open-source operating organisations active across Rwanda."
+                subtitle="Verified employers and active operating organisations across Rwanda."
               />
               <AllCompaniesCarousel />
             </Box>

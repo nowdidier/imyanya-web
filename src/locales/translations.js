@@ -46,9 +46,9 @@ export const TRANSLATIONS = {
       titleEmployers: "Registered & Operating Businesses in Rwanda",
       urgentTitle: "Urgent Jobs in Rwanda",
       urgentSubtitle: "Employers hiring right now — apply before deadlines pass",
-      eyebrowAllOpp: "All opportunities",
-      titleAllOpp: "All Opportunities for Rwandans",
-      viewAllOpp: "View all opportunities",
+      eyebrowAllOpp: "Jobs & Opportunities",
+      titleAllOpp: "Jobs, Vacancies & All Opportunities",
+      viewAllOpp: "Explore all jobs & opportunities",
       eyebrowCareers: "Careers",
       titleCareers: "Popular Job Categories in Rwanda",
       eyebrowHow: "How it works",
@@ -70,17 +70,17 @@ export const TRANSLATIONS = {
     },
     jobsPage: {
       breadcrumbHome: "Home",
-      breadcrumbJobs: "Jobs in Rwanda",
+      breadcrumbJobs: "Jobs & Opportunities",
       title: "Jobs & Opportunities in Rwanda",
       subtitle:
-        "Browse direct Rwanda job vacancies alongside live auto-refreshed opportunities — scholarships, fellowships, grants, tenders, internships, and remote global roles open to Rwandans.",
+        "Direct Rwanda job vacancies and live opportunities mixed together — browse local roles, scholarships, fellowships, grants, tenders, internships, and remote jobs in one place.",
       tabVacancies: "Jobs & Vacancies",
       vacanciesModeDesc:
         "Direct Rwanda employer vacancies with RWF salary, experience & contract filters",
       tabOpportunities: "All Opportunities",
-      tabOpportunitiesSub: "Open-Source Live Feed",
+      tabOpportunitiesSub: "Curated Live Board",
       opportunitiesModeDesc:
-        "Auto-discovered every 60s from open feeds — scholarships, grants, tenders & remote",
+        "Scholarships, grants, tenders, fellowships & remote roles open to Rwanda",
       readyTitle: "Ready to apply?",
       readySubAuth:
         "Browse jobs and apply through Imyanya or the official website when available.",
@@ -95,11 +95,11 @@ export const TRANSLATIONS = {
         "Click any green job pin to inspect direct employer openings across Kigali and every district.",
       mapOpportunitiesTitle: "Rwanda & Global Opportunities Map",
       mapOpportunitiesSubtitle:
-        "Explore live open-source opportunities offering roles to Rwanda alongside international fellowships and scholarships pinned by capital.",
+        "Explore verified opportunities offering roles in Rwanda alongside international fellowships and scholarships pinned by capital.",
       suggestedJobs: "Suggested jobs",
     },
     opp: {
-      all: "All opportunities",
+      all: "All jobs & opportunities",
       job: "Jobs in Rwanda",
       scholarship: "Scholarships",
       fellowship: "Fellowships & Exchanges",
@@ -115,21 +115,21 @@ export const TRANSLATIONS = {
         "Search jobs, scholarships, grants, tenders, or remote roles...",
       searchPlaceholderFull:
         "Search roles, scholarships, grants, tenders...",
-      livePipelineTitle: "Open-Source Rwanda Discovery Pipeline",
+      livePipelineTitle: "Curated Rwanda & Global Opportunities",
       livePipelineDesc:
-        "Continuously discovers, verifies, updates, and publishes opportunities open to Rwandans from Greenhouse boards, RSS feeds, remote boards, and Rwanda official portals.",
-      refreshAllSources: "Refresh all open sources",
-      refreshFeeds: "Refresh feeds",
+        "Browse verified jobs, fellowships, scholarships, grants, tenders, and remote roles open to candidates in Rwanda.",
+      refreshAllSources: "Refresh listings",
+      refreshFeeds: "Refresh",
       refreshing: "Refreshing…",
       refresh: "Refresh",
       updating: "Updating…",
       loading:
         "Loading local Rwanda jobs, scholarships, fellowships, grants, tenders, internships, and remote roles…",
       subtitleCount:
-        "{{count}} live opportunities from {{sources}} free public feeds and official Rwanda portals.",
-      searchResults: "Open-source opportunity feed",
+        "{{count}} verified opportunities across Rwanda and international categories.",
+      searchResults: "Verified opportunities",
       opportunitiesCount: "{{count}} opportunities",
-      sourcesConnected: "{{sources}} open sources active",
+      sourcesConnected: "Active directory",
       noMatch: "No opportunities matched your filters",
       resetFilters: "Reset filters",
       categoriesTitle: "Opportunity categories",
@@ -283,9 +283,9 @@ export const TRANSLATIONS = {
       titleEmployers: "Ibigo Byanditswe kandi Bikora mu Rwanda",
       urgentTitle: "Imyanya Yihutirwa mu Rwanda",
       urgentSubtitle: "Ibigo birashaka abakozi ubu — saba mbere y'uko itariki irangira",
-      eyebrowAllOpp: "Amahirwe yose",
-      titleAllOpp: "Amahirwe Yose ku Banyarwanda",
-      viewAllOpp: "Reba amahirwe yose",
+      eyebrowAllOpp: "Akazi n'Amahirwe",
+      titleAllOpp: "Imyanya y'Akazi n'Amahirwe Yose mu Rwanda",
+      viewAllOpp: "Reba akazi n'amahirwe yose",
       eyebrowCareers: "Imirimo",
       titleCareers: "Ibyiciro by'Akazi Bikunzwe mu Rwanda",
       eyebrowHow: "Uko bikora",
@@ -307,17 +307,17 @@ export const TRANSLATIONS = {
     },
     jobsPage: {
       breadcrumbHome: "Ahabanza",
-      breadcrumbJobs: "Imyanya y'akazi mu Rwanda",
+      breadcrumbJobs: "Akazi n'Amahirwe",
       title: "Akazi n'Amahirwe Yose mu Rwanda",
       subtitle:
-        "Reba imyanya y'akazi yagenzuwe mu Rwanda hamwe n'amahirwe avugururwa buri kanya — buruse, inkunga, amasoko ya Umucyo, imenyerezamwuga n'akazi ko kuri murandasi.",
+        "Reba imyanya y'akazi mu Rwanda ivanzwe hamwe n'amahirwe yose — buruse, inkunga, amasoko ya Umucyo, imenyerezamwuga n'akazi ko kuri murandasi ahantu hamwe.",
       tabVacancies: "Imyanya y'Akazi",
       vacanciesModeDesc:
         "Akazi mu Rwanda hamwe n'ibyiciro by'umushahara muri RWF n'uburambe",
       tabOpportunities: "Amahirwe Yose",
-      tabOpportunitiesSub: "Isoko ry'ubuntu buri 60s",
+      tabOpportunitiesSub: "Amahirwe yemejwe",
       opportunitiesModeDesc:
-        "Bishakishwa buri masegonda 60 — buruse, inkunga, amasoko n'akazi ko kuri murandasi",
+        "Buruse, inkunga, amasoko n'akazi ko kuri murandasi bigenewe abari mu Rwanda",
       readyTitle: "Witeguye gusaba akazi?",
       readySubAuth:
         "Hitamo umwanya ushaka maze usabe ukoresheje Imyanya cyangwa urubuga nyir'izina.",
@@ -332,11 +332,11 @@ export const TRANSLATIONS = {
         "Kanda ku ikimenyetso cy'akazi urebe imyanya iboneka i Kigali no mu tundi turere.",
       mapOpportunitiesTitle: "Ikarita y'Amahirwe mu Rwanda n'Isi",
       mapOpportunitiesSubtitle:
-        "Reba amahirwe avuye ku masoko y'ubuntu atangwa mu Rwanda n'ayo mu mahanga.",
+        "Reba amahirwe yemejwe atangwa mu Rwanda n'ayo mu mahanga ku ikarita.",
       suggestedJobs: "Imyanya yagufasha",
     },
     opp: {
-      all: "Amahirwe yose",
+      all: "Akazi n'amahirwe yose",
       job: "Akazi mu Rwanda",
       scholarship: "Buruse zo kwiga",
       fellowship: "Amahugurwa & Fellowship",
@@ -352,21 +352,21 @@ export const TRANSLATIONS = {
         "Shaka akazi, buruse, inkunga, amasoko cyangwa akazi ka kure...",
       searchPlaceholderFull:
         "Shaka akazi, buruse, inkunga, amasoko...",
-      livePipelineTitle: "Ishakisha ry'Amahirwe ku Masoko y'Ubuntu",
+      livePipelineTitle: "Amahirwe Yemejwe mu Rwanda n'Isi",
       livePipelineDesc:
-        "Bishakisha, bikagenzura kandi bikavugurura amahirwe agenerwa abari mu Rwanda avuye kuri Greenhouse, RSS, Remote n'imbuga za Leta.",
-      refreshAllSources: "Vugurura amasoko yose",
-      refreshFeeds: "Vugurura amakuru",
+        "Reba imyanya y'akazi, buruse, inkunga, amasoko n'akazi ko kuri murandasi byagenzuwe neza.",
+      refreshAllSources: "Vugurura amahirwe",
+      refreshFeeds: "Vugurura",
       refreshing: "Birimo kuvugururwa…",
       refresh: "Vugurura",
       updating: "Birimo…",
       loading:
         "Turimo gushakisha akazi mu Rwanda, buruse, amahugurwa, inkunga, amasoko n'akazi ko kuri murandasi…",
       subtitleCount:
-        "Amahirwe {{count}} aboneka ako kanya avuye ku masoko {{sources}} y'ubuntu n'imbuga zemewe mu Rwanda.",
-      searchResults: "Amahirwe avuye ku masoko y'ubuntu",
+        "Amahirwe {{count}} yemejwe mu Rwanda no mu mahanga.",
+      searchResults: "Amahirwe yemejwe",
       opportunitiesCount: "amahirwe {{count}}",
-      sourcesConnected: "Amasoko {{sources}} y'ubuntu arahujwe",
+      sourcesConnected: "Urutonde rwemejwe",
       noMatch: "Nta mahirwe ahuye n'ibyo washatse yabonetse",
       resetFilters: "Subira ku mimerere ya mbere",
       categoriesTitle: "Ibyiciro by'amahirwe",
@@ -521,9 +521,9 @@ export const TRANSLATIONS = {
       urgentTitle: "Emplois urgents au Rwanda",
       urgentSubtitle:
         "Entreprises qui recrutent maintenant — postulez avant la date limite",
-      eyebrowAllOpp: "Toutes les opportunités",
-      titleAllOpp: "Toutes les opportunités pour les Rwandais",
-      viewAllOpp: "Voir toutes les opportunités",
+      eyebrowAllOpp: "Emplois & Opportunités",
+      titleAllOpp: "Emplois, Offres & Toutes les Opportunités",
+      viewAllOpp: "Voir emplois et opportunités",
       eyebrowCareers: "Métiers",
       titleCareers: "Catégories populaires au Rwanda",
       eyebrowHow: "Comment ça marche",
@@ -545,17 +545,17 @@ export const TRANSLATIONS = {
     },
     jobsPage: {
       breadcrumbHome: "Accueil",
-      breadcrumbJobs: "Emplois au Rwanda",
+      breadcrumbJobs: "Emplois & Opportunités",
       title: "Emplois & Opportunités au Rwanda",
       subtitle:
-        "Parcourez les offres vérifiées au Rwanda ainsi que les opportunités actualisées en continu — bourses, subventions, marchés publics, stages et postes en télétravail.",
+        "Offres d'emploi locales et opportunités réunies — parcourez postes au Rwanda, bourses, subventions, marchés publics, stages et télétravail sur un seul tableau.",
       tabVacancies: "Emplois & Offres",
       vacanciesModeDesc:
         "Offres locales vérifiées avec filtres salaire RWF, expérience et contrat",
       tabOpportunities: "Toutes les opportunités",
-      tabOpportunitiesSub: "Flux open-source 60s",
+      tabOpportunitiesSub: "Offres vérifiées",
       opportunitiesModeDesc:
-        "Découverte automatique — bourses, subventions, appels d'offres et télétravail",
+        "Bourses, subventions, appels d'offres et postes en télétravail",
       readyTitle: "Prêt à postuler ?",
       readySubAuth:
         "Consultez les offres et postulez sur Imyanya ou via le site officiel.",
@@ -570,11 +570,11 @@ export const TRANSLATIONS = {
         "Cliquez sur une épingle verte pour consulter les offres locales à Kigali et dans chaque district.",
       mapOpportunitiesTitle: "Carte des opportunités Rwanda & Monde",
       mapOpportunitiesSubtitle:
-        "Explorez les flux open-source offrant des opportunités au Rwanda et à l'international.",
+        "Explorez les opportunités vérifiées au Rwanda et à l'international sur la carte.",
       suggestedJobs: "Emplois suggérés",
     },
     opp: {
-      all: "Toutes les opportunités",
+      all: "Emplois & opportunités",
       job: "Emplois au Rwanda",
       scholarship: "Bourses d'études",
       fellowship: "Bourses & Échanges",
@@ -590,21 +590,21 @@ export const TRANSLATIONS = {
         "Rechercher emplois, bourses, subventions, marchés ou télétravail...",
       searchPlaceholderFull:
         "Rechercher offres, bourses, subventions...",
-      livePipelineTitle: "Découverte Open-Source pour le Rwanda",
+      livePipelineTitle: "Opportunités Vérifiées — Rwanda & Monde",
       livePipelineDesc:
-        "Découvre, vérifie, met à jour et publie automatiquement les opportunités ouvertes au Rwanda depuis Greenhouse, flux RSS, télétravail et portails officiels.",
-      refreshAllSources: "Actualiser toutes les sources",
-      refreshFeeds: "Actualiser les flux",
+        "Consultez des emplois, bourses, subventions, marchés et postes en télétravail vérifiés pour les candidats au Rwanda.",
+      refreshAllSources: "Actualiser les offres",
+      refreshFeeds: "Actualiser",
       refreshing: "Actualisation…",
       refresh: "Actualiser",
       updating: "Mise à jour…",
       loading:
         "Chargement des emplois au Rwanda, bourses, subventions, appels d'offres, stages et télétravail…",
       subtitleCount:
-        "{{count}} opportunités actives issues de {{sources}} sources publiques gratuites et portails rwandais officiels.",
-      searchResults: "Flux d'opportunités open-source",
+        "{{count}} opportunités vérifiées au Rwanda et à l'international.",
+      searchResults: "Opportunités vérifiées",
       opportunitiesCount: "{{count}} opportunités",
-      sourcesConnected: "{{sources}} sources ouvertes actives",
+      sourcesConnected: "Répertoire actif",
       noMatch: "Aucune opportunité ne correspond à vos filtres",
       resetFilters: "Réinitialiser les filtres",
       categoriesTitle: "Catégories d'opportunités",

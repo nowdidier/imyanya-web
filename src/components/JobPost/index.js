@@ -414,12 +414,12 @@ const JobPost = ({
         <Box
           sx={{
             display: 'flex',
-            justifyContent: typeof viewsCount === 'number' ? 'space-between' : 'flex-end',
+            justifyContent: 'space-between',
             alignItems: 'center',
             gap: 1,
           }}
         >
-          {typeof viewsCount === 'number' && (
+          {typeof viewsCount === 'number' && viewsCount > 0 ? (
             <Box
               sx={{
                 display: 'flex',
@@ -445,6 +445,17 @@ const JobPost = ({
                 {viewsCount} {viewsCount === 1 ? 'view' : 'views'}
               </Typography>
             </Box>
+          ) : (
+            <Typography
+              variant="caption"
+              sx={{
+                fontWeight: 600,
+                fontSize: 11.5,
+                color: 'text.secondary',
+              }}
+            >
+              Active listing
+            </Typography>
           )}
           <Box
             sx={{

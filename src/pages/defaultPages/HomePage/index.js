@@ -48,22 +48,35 @@ export default function HomePage() {
   const nav = useNavigate();
   const { t } = useLanguage();
   const isGuest = !isAuthenticated;
+  const [hasUrgentJobs, setHasUrgentJobs] = React.useState(false);
 
   return (
     <>
-      {/* 1. Live Vacancies Map + Urgent Roles */}
+      {/* 1. Unified Jobs & Opportunities Map */}
       <Box sx={{ mt: { xs: 4, md: 6 } }} data-testid="home-map-section">
         <OrganisationsMap
           compact
           hideFilters
           hideDirectory
+          jobSpotFilter="all"
           defaultShow="jobs"
-          title={t("jobsPage.mapVacanciesTitle")}
-          subtitle={t("jobsPage.mapVacanciesSubtitle")}
+          title={t("jobsPage.mapTitle")}
+          subtitle={t("jobsPage.mapSubtitle")}
         />
       </Box>
 
+      {/* 2. Unified Mixed Jobs, Vacancies & All Opportunities Showcase */}
       <Box sx={{ mt: { xs: 6, md: 8 } }}>
+        <RwandaOpportunitiesHub compact showOpenHubLink />
+      </Box>
+
+      {/* Urgent employer spotlight (renders automatically whenever urgent postings are live) */}
+      <Box
+        sx={{
+          mt: hasUrgentJobs ? { xs: 6, md: 8 } : 0,
+          display: hasUrgentJobs ? "block" : "none",
+        }}
+      >
         <Card
           variant="outlined"
           sx={{
@@ -130,14 +143,13 @@ export default function HomePage() {
             </Button>
           </Box>
           <CardContent sx={{ p: { xs: 1.5, sm: 2.5, md: 3 } }}>
-            <FilterJobPostCard params={{ isUrgent: true }} />
+            <FilterJobPostCard
+              params={{ isUrgent: true }}
+              hideWhenEmpty
+              onCountChange={(nextCount) => setHasUrgentJobs(nextCount > 0)}
+            />
           </CardContent>
         </Card>
-      </Box>
-
-      {/* 2. Open-Source Live Opportunities + Verified Companies & Categories */}
-      <Box sx={{ mt: { xs: 6, md: 9 } }}>
-        <RwandaOpportunitiesHub compact showOpenHubLink />
       </Box>
 
       <Box sx={{ mt: { xs: 6, md: 9 } }}>
@@ -196,7 +208,7 @@ export default function HomePage() {
         <CareerCarousel />
       </Box>
 
-      {/* 3. Recommended Jobs (Auth) + Latest Rwanda Vacancies */}
+      {/* 3. Recommended Jobs (Auth) */}
       {isAuthenticated && currentUser?.roleName === ROLES_NAME.JOB_SEEKER && (
         <Box sx={{ mt: { xs: 6, md: 9 } }}>
           <Card
@@ -231,40 +243,6 @@ export default function HomePage() {
           </Card>
         </Box>
       )}
-
-      <Box sx={{ mt: { xs: 6, md: 9 } }}>
-        <SectionHeader
-          eyebrow={t("home.eyebrowAllJobs")}
-          title={t("home.titleLatestJobs")}
-          subtitle={
-            <>
-              Fresh direct vacancies across Kigali and every province. Use filters on{" "}
-              <Typography
-                component={RouterLink}
-                to={`/${ROUTES.JOB_SEEKER.JOBS_EN}`}
-                sx={{ color: "primary.main", fontWeight: 600, textDecoration: "none" }}
-              >
-                Jobs in Rwanda
-              </Typography>{" "}
-              to narrow by RWF salary, experience, or contract type.
-            </>
-          }
-          action={
-            <Button
-              component={RouterLink}
-              to={`/${ROUTES.JOB_SEEKER.JOBS_EN}`}
-              variant="contained"
-              startIcon={<SearchIcon />}
-              sx={{ fontWeight: 700 }}
-            >
-              {t("home.viewAllJobs")}
-            </Button>
-          }
-        />
-        <Card variant="outlined" sx={{ p: { xs: 1.5, sm: 2.5, md: 3 }, borderRadius: 3 }}>
-          <FilterJobPostCard params={{}} />
-        </Card>
-      </Box>
 
       {/* 4. How Imyanya Works (Asymmetric Studio Split) + Direct Community & Paid MoMo Assistance Bento */}
       <Box sx={{ mt: { xs: 7, md: 10 } }}>

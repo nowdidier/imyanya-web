@@ -431,7 +431,7 @@ const JobPostLarge = ({
                 <FontAwesomeIcon icon={faCalendarDays} style={{ opacity: 0.8 }} />
                 <span>{deadlineLabel}</span>
               </Box>
-              {typeof viewsCount === "number" && (
+              {typeof viewsCount === "number" && viewsCount > 0 && (
                 <Box
                   component="span"
                   sx={{

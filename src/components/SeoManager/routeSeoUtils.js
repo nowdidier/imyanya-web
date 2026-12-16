@@ -80,12 +80,12 @@ export const SEO_BY_PATH = {
   "/opportunities": {
     title: "Rwanda Jobs, Fellowships, Grants & Tenders | Imyanya",
     description:
-      "Browse open-source Rwanda jobs, MIFOTRA public service portals, fellowships, scholarships, grants, and remote opportunities synced live on Imyanya.",
+      "Browse verified Rwanda jobs, public service portals, fellowships, scholarships, grants, and remote opportunities on Imyanya.",
   },
   "/opportunities-rwanda": {
     title: "Rwanda Jobs, Fellowships, Grants & Tenders | Imyanya",
     description:
-      "Browse open-source Rwanda jobs, MIFOTRA public service portals, fellowships, scholarships, grants, and remote opportunities synced live on Imyanya.",
+      "Browse verified Rwanda jobs, public service portals, fellowships, scholarships, grants, and remote opportunities on Imyanya.",
     canonicalPath: "/opportunities",
   },
   "/cong-ty": {

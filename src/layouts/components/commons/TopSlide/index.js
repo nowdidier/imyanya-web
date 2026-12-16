@@ -37,17 +37,17 @@ const TopSlide = () => {
 
   const pathways = [
     {
-      index: "01 · IMYANYA Y'AKAZI",
-      title: t("jobsPage.tabVacancies") || "Jobs & Vacancies",
-      desc: t("jobsPage.vacanciesModeDesc") || "Direct Rwanda employer openings with RWF filters",
+      index: "01 · JOBS & OPPORTUNITIES",
+      title: t("jobsPage.title") || "Jobs & Opportunities in Rwanda",
+      desc: "Direct Rwanda employer vacancies, NGO roles, scholarships, grants, tenders & remote work in one feed",
       to: `/${ROUTES.JOB_SEEKER.JOBS_EN}`,
+      highlight: true,
     },
     {
-      index: "02 · ALL OPPORTUNITIES",
-      title: t("jobsPage.tabOpportunities") || "Scholarships, Grants & Tenders",
-      desc: "Curated fellowships, NGO contracts, MIFOTRA posts & remote international roles",
-      to: `/${ROUTES.JOB_SEEKER.OPPORTUNITIES}`,
-      highlight: true,
+      index: "02 · REGISTERED EMPLOYERS",
+      title: t("nav.company") || "Companies & RPPA Contractors",
+      desc: "Browse hiring organisations, company maps & official RPPA contractors with RRA TIN lookup",
+      to: `/${ROUTES.JOB_SEEKER.COMPANY_EN}`,
     },
     {
       index: "03 · FREE CAREER TOOLS",

@@ -187,7 +187,6 @@ const JobSpotPopup = ({ spot }) => (
             ) : (
               job.companyName
             )}
-            {job.sourceName ? ` · ${job.sourceName}` : ""}
           </Typography>
         </Box>
       ))}

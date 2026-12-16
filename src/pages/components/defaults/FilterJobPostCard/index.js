@@ -7,7 +7,7 @@ import NoDataCard from '../../../../components/NoDataCard';
 
 const pageSize = 12;
 
-const FilterJobPostCard = ({ params = {}}) => {
+const FilterJobPostCard = ({ params = {}, hideWhenEmpty = false, onCountChange }) => {
   const [isLoading, setIsLoading] = React.useState(true);
   const [jobPosts, setJobPosts] = React.useState([]);
   const [page, setPage] = React.useState(1);
@@ -42,20 +42,28 @@ const FilterJobPostCard = ({ params = {}}) => {
   const paramsKey = JSON.stringify(params);
 
   React.useEffect(() => {
-    const getJobPosts = async (params) => {
+    const getJobPosts = async (currentParams) => {
       setIsLoading(true);
-     try {
+      try {
         const resData = await jobService.getJobPosts({
-          ...params,
+          ...currentParams,
           pageSize: pageSize,
           page: page,
         });
-        const data = resData.data;
+        const data = resData.data || {};
+        const nextCount = Number(data.count || 0);
+        const nextResults = Array.isArray(data.results) ? data.results : [];
 
-        setCount(data.count);
-        setJobPosts(data.results);
+        setCount(nextCount);
+        setJobPosts(nextResults);
+        if (typeof onCountChange === 'function') {
+          onCountChange(nextCount);
+        }
       } catch (error) {
         console.error(error);
+        if (typeof onCountChange === 'function') {
+          onCountChange(0);
+        }
       } finally {
         setIsLoading(false);
       }
@@ -68,6 +76,10 @@ const FilterJobPostCard = ({ params = {}}) => {
   const handleChangePage = (event, newPage) => {
     setPage(newPage);
   };
+
+  if (hideWhenEmpty && !isLoading && jobPosts.length === 0) {
+    return null;
+  }
 
   return (
     <div id="filter-job-post-card">

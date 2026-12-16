@@ -428,6 +428,8 @@ export const normalizeImyanyaJob = (job, cityDict = {}) => {
       `${title} opportunity with ${companyName} in ${locationLabel}.`,
     descriptionHtml: sanitizeOpportunityHtml(description),
     eligibility: "Open to candidates applying in Rwanda.",
+    employmentType: job?.jobTypeDict?.name || "",
+    category: job?.careerDict?.name || "",
     isOfficialPortal: false,
     priority: 3,
     geo,
@@ -973,21 +975,21 @@ export const ensureNonBlankOpportunityFields = (item) => {
       : item.scope === "remote"
         ? "Remote Worldwide"
         : "Rwanda / International");
-  const sourceName = String(item.sourceName || organization).trim() || "Open Source Feed";
+  const sourceName = String(item.sourceName || organization).trim() || "Hiring Organisation";
   const kindLabel = KIND_LABEL_MAP[item.kind] || "Opportunity";
 
   const cleanSummary =
     String(item.summary || "").trim() ||
     buildOpportunityExcerpt(item.descriptionHtml || "", 240) ||
-    `${title} — ${kindLabel} offered by ${organization} (${locationLabel}). Synced automatically from ${sourceName}.`;
+    `${title} — ${kindLabel} offered by ${organization} (${locationLabel}).`;
 
   const hasDescriptionText = stripOpportunityHtml(item.descriptionHtml || "").length > 0;
   const descriptionHtml = hasDescriptionText
     ? item.descriptionHtml
     : [
-        `<p><strong>${escapeHtml(title)}</strong> is listed by <strong>${escapeHtml(
+        `<p><strong>${escapeHtml(title)}</strong> is offered by <strong>${escapeHtml(
           organization
-        )}</strong> (${escapeHtml(locationLabel)}) via ${escapeHtml(sourceName)}.</p>`,
+        )}</strong> (${escapeHtml(locationLabel)}).</p>`,
         `<p>${escapeHtml(cleanSummary)}</p>`,
         item.organizationAbout
           ? `<p><strong>About ${escapeHtml(organization)}:</strong> ${escapeHtml(
@@ -995,7 +997,7 @@ export const ensureNonBlankOpportunityFields = (item) => {
             )}</p>`
           : "",
         item.url
-          ? `<p>Review full requirements, deadlines, and instructions on the official source link before applying.</p>`
+          ? `<p>Review full requirements, deadlines, and instructions before submitting your application.</p>`
           : "",
       ]
         .filter(Boolean)
@@ -1545,7 +1547,7 @@ export const opportunityToJobDetail = (item) => {
     `<li><strong>Schedule / Deadline:</strong> ${escapeHtml(item.deadlineLabel || "Active call")}</li>`
   );
   benefitParts.push(
-    `<li><strong>Verified Feed / Portal:</strong> ${escapeHtml(item.sourceName || orgName)}</li>`
+    `<li><strong>Hiring Organisation:</strong> ${escapeHtml(orgName)}</li>`
   );
   const benefitsHtml = `<ul>${benefitParts.join("")}</ul>`;
 
@@ -1743,6 +1745,95 @@ export const dedupeAndSortOpportunities = (items = []) => {
   });
 };
 
+export const mixJobsAndOpportunities = (items = []) => {
+  if (!Array.isArray(items) || items.length <= 1) {
+    return Array.isArray(items) ? items : [];
+  }
+
+  const sortBucket = (list) =>
+    [...list].sort((a, b) => {
+      const aUrgent = a?.isUrgent ? 1 : 0;
+      const bUrgent = b?.isUrgent ? 1 : 0;
+      if (bUrgent !== aUrgent) return bUrgent - aUrgent;
+      const aDirect = a?.sourceName === "Imyanya" || (!a?.url && a?.internalPath) ? 1 : 0;
+      const bDirect = b?.sourceName === "Imyanya" || (!b?.url && b?.internalPath) ? 1 : 0;
+      if (bDirect !== aDirect) return bDirect - aDirect;
+      const dateA = new Date(a?.publishedAt || 0).getTime() || 0;
+      const dateB = new Date(b?.publishedAt || 0).getTime() || 0;
+      return dateB - dateA;
+    });
+
+  const liveItems = items.filter((item) => item && !item.isOfficialPortal);
+  const portals = items.filter((item) => item && item.isOfficialPortal);
+
+  const rwandaVacancies = sortBucket(
+    liveItems.filter(
+      (item) =>
+        (item.kind === "jobs" || item.kind === "internships") &&
+        (item.scope === "rwanda" || item.sourceName === "Imyanya")
+    )
+  );
+
+  const vacancyIds = new Set(rwandaVacancies.map((item) => item.id || item.slug));
+  const otherItems = liveItems.filter(
+    (item) => !vacancyIds.has(item.id || item.slug)
+  );
+
+  if (rwandaVacancies.length === 0 || otherItems.length === 0) {
+    return [...sortBucket(liveItems), ...portals];
+  }
+
+  // Group remaining opportunities by kind so scholarships, fellowships, grants, tenders, and remote rotate cleanly
+  const kindOrder = [
+    "scholarships",
+    "fellowships",
+    "grants",
+    "tenders",
+    "internships",
+    "remote",
+    "jobs",
+  ];
+  const queuesByKind = new Map();
+  for (const kind of kindOrder) {
+    queuesByKind.set(kind, []);
+  }
+  for (const item of otherItems) {
+    const bucketKey = queuesByKind.has(item.kind) ? item.kind : "jobs";
+    queuesByKind.get(bucketKey).push(item);
+  }
+  for (const [k, list] of queuesByKind.entries()) {
+    queuesByKind.set(k, sortBucket(list));
+  }
+
+  const rotatedOpportunities = [];
+  let remainingOther = true;
+  while (remainingOther) {
+    remainingOther = false;
+    for (const kind of kindOrder) {
+      const q = queuesByKind.get(kind);
+      if (q && q.length > 0) {
+        rotatedOpportunities.push(q.shift());
+        if (q.length > 0) remainingOther = true;
+      }
+    }
+  }
+
+  // Interleave local Rwanda Jobs & Vacancies with rotating Opportunities so every page shows both together
+  const mixed = [];
+  let vi = 0;
+  let oi = 0;
+  while (vi < rwandaVacancies.length || oi < rotatedOpportunities.length) {
+    if (vi < rwandaVacancies.length) {
+      mixed.push(rwandaVacancies[vi++]);
+    }
+    if (oi < rotatedOpportunities.length) {
+      mixed.push(rotatedOpportunities[oi++]);
+    }
+  }
+
+  return [...mixed, ...portals];
+};
+
 export const countOpportunitiesByKind = (items = []) => {
   const counts = { all: items.length };
   for (const kind of OPPORTUNITY_KINDS) {
@@ -1869,15 +1960,20 @@ export const filterOpportunities = (
       item.sourceName,
       item.summary,
       item.eligibility,
+      item.category,
+      item.employmentType,
       item.geo?.capital,
       item.geo?.country,
       item.organizationSector,
       KIND_LABEL_MAP[item.kind],
     ]
+      .filter(Boolean)
       .join(" ")
       .toLowerCase();
 
-    return haystack.includes(q);
+    if (haystack.includes(q)) return true;
+    const tokens = q.split(/\s+/).filter(Boolean);
+    return tokens.length > 1 && tokens.every((token) => haystack.includes(token));
   });
 };
 

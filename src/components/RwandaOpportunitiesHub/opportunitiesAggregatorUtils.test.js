@@ -13,6 +13,7 @@ import {
   filterOpportunities,
   getAggregatedOrganizationProfile,
   isRwandaEligibleLocation,
+  mixJobsAndOpportunities,
   normalizeArbeitnowJob,
   normalizeAshbyJob,
   normalizeGreenhouseJob,
@@ -542,5 +543,86 @@ test("XML/Atom parser, multi-ATS normalizers, URL auto-detection, non-blank synt
     filterOpportunities(filterPool, { jobType: "full-time", industry: "technology" }).map((i) => i.id),
     ["ft-tech"]
   );
+});
+
+test("mixJobsAndOpportunities interleaves Rwanda vacancies with scholarships, grants, tenders, fellowships, and remote roles, and supports multi-token search", () => {
+  const pool = [
+    {
+      id: "portal-1",
+      title: "Umucyo Rwanda Public Procurement Portal",
+      organization: "RPPA",
+      kind: "tenders",
+      scope: "rwanda",
+      isOfficialPortal: true,
+      publishedAt: "2026-12-03T12:00:00Z",
+    },
+    {
+      id: "vac-1",
+      title: "Senior Accountant Kigali",
+      organization: "Bank of Kigali",
+      kind: "jobs",
+      scope: "rwanda",
+      sourceName: "Imyanya",
+      internalPath: "/viec-lam/senior-accountant-kigali",
+      publishedAt: "2026-12-03T10:00:00Z",
+    },
+    {
+      id: "vac-2",
+      title: "Logistics Coordinator",
+      organization: "Zipline Rwanda",
+      kind: "jobs",
+      scope: "rwanda",
+      publishedAt: "2026-12-03T09:00:00Z",
+    },
+    {
+      id: "vac-3",
+      title: "Field Operations Officer",
+      organization: "One Acre Fund",
+      kind: "jobs",
+      scope: "rwanda",
+      publishedAt: "2026-12-03T08:00:00Z",
+    },
+    {
+      id: "sch-1",
+      title: "Mastercard Foundation Scholarship",
+      organization: "ALU Rwanda",
+      kind: "scholarships",
+      scope: "global",
+      publishedAt: "2026-12-03T07:00:00Z",
+    },
+    {
+      id: "gr-1",
+      title: "AgriTech Youth Seed Grant",
+      organization: "UNDP Rwanda",
+      kind: "grants",
+      scope: "global",
+      publishedAt: "2026-12-03T06:00:00Z",
+    },
+    {
+      id: "rem-1",
+      title: "Remote Frontend Engineer",
+      organization: "Canonical",
+      kind: "remote",
+      scope: "remote",
+      publishedAt: "2026-12-03T05:00:00Z",
+    },
+  ];
+
+  const mixed = mixJobsAndOpportunities(pool);
+  assert.equal(mixed.length, pool.length);
+
+  // Page 1 (first 4 items) mixes direct Rwanda vacancies with opportunities rather than stacking all vacancies or portals first
+  const firstFourIds = mixed.slice(0, 4).map((i) => i.id);
+  assert.equal(firstFourIds[0], "vac-1");
+  assert.equal(firstFourIds.includes("sch-1"), true);
+  assert.equal(firstFourIds.includes("vac-2"), true);
+  assert.equal(firstFourIds.includes("gr-1"), true);
+
+  // Official portal link is placed after live individual vacancies & opportunities
+  assert.equal(mixed[mixed.length - 1].id, "portal-1");
+
+  // Multi-word token matching works across non-adjacent title/location/category tokens
+  const tokenHits = filterOpportunities(pool, { query: "kigali jobs" });
+  assert.deepEqual(tokenHits.map((i) => i.id), ["vac-1"]);
 });
 

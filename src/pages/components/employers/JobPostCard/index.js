@@ -1,4 +1,5 @@
 import React from 'react';
+import { Link as RouterLink } from 'react-router-dom';
 import {
   Alert,
   AlertTitle,
@@ -13,7 +14,8 @@ import {
 } from '@mui/material';
 import AddIcon from '@mui/icons-material/Add';
 import FileDownloadOutlinedIcon from '@mui/icons-material/FileDownloadOutlined';
-import { getWhatsAppContactUrl } from '../../../../configs/constants';
+import GavelOutlinedIcon from '@mui/icons-material/GavelOutlined';
+import { ROUTES, getWhatsAppContactUrl } from '../../../../configs/constants';
 
 import {
   convertEditorStateToHTMLString,
@@ -384,6 +386,35 @@ const JobPostCard = () => {
           </Button>
         </Stack>
       </Stack>
+
+      {/* Prominent legal compliance and transparent job posting notice */}
+      <Alert
+        severity="info"
+        icon={<GavelOutlinedIcon />}
+        data-testid="employer-legal-compliance-banner"
+        sx={{
+          borderRadius: 2,
+          mt: 2,
+          border: '1px solid',
+          borderColor: 'primary.main',
+        }}
+      >
+        <AlertTitle sx={{ fontWeight: 700 }}>
+          Legal Compliance &amp; Transparent Job Posting Terms
+        </AlertTitle>
+        All vacancies published on Imyanya must represent real, active roles under
+        Rwandan labour law—with accurate RWF pay ranges, genuine application
+        deadlines, zero fees charged to applicants, and pre-publication editorial
+        review under our{' '}
+        <Link component={RouterLink} to={`/${ROUTES.JOB_SEEKER.TERMS_OF_USE_EN}`} target="_blank" rel="noopener noreferrer" underline="always" sx={{ fontWeight: 700 }}>
+          Terms of Use
+        </Link>{' '}
+        and{' '}
+        <Link component={RouterLink} to={`/${ROUTES.JOB_SEEKER.VERIFICATION_POLICY}`} target="_blank" rel="noopener noreferrer" underline="always" sx={{ fontWeight: 700 }}>
+          Verification Policy
+        </Link>
+        .
+      </Alert>
 
       {/* Payment + review reminder, right where employers land */}
       <Alert severity="warning" sx={{ borderRadius: 2, mt: 2 }}>

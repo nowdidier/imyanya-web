@@ -201,7 +201,7 @@ const Footer = () => {
                 </Typography>
               </ListItem>
               <FooterRouteLink to={`/${ROUTES.JOB_SEEKER.JOBS_EN}`} label={t('footer.jobs')} />
-              <FooterRouteLink to={`/${ROUTES.JOB_SEEKER.JOBS_EN}?tab=opportunities`} label={t('opp.all')} />
+              <FooterRouteLink to={`/${ROUTES.JOB_SEEKER.OPPORTUNITIES}`} label={t('opp.all')} />
               <FooterRouteLink to={`/${ROUTES.JOB_SEEKER.COMPANY_EN}`} label={t('footer.company')} />
               <FooterRouteLink to={`/${ROUTES.JOB_SEEKER.TALENT}`} label={t('nav.talent')} />
               <FooterRouteLink to={`/${ROUTES.JOB_SEEKER.CAREER_TOOLS}`} label="Free CV & Salary Tools" />
@@ -225,7 +225,7 @@ const Footer = () => {
               </ListItem>
               <FooterRouteLink to={`/${ROUTES.JOB_SEEKER.JOBS_EN}`} label="Jobs in Rwanda — Open Vacancies" />
               <FooterRouteLink to={`/${ROUTES.JOB_SEEKER.JOBS_EN}`} label="Kigali Jobs & Vacancies" />
-              <FooterRouteLink to={`/${ROUTES.JOB_SEEKER.JOBS_EN}?tab=opportunities`} label="Scholarships, Grants & Tenders" />
+              <FooterRouteLink to={`/${ROUTES.JOB_SEEKER.JOBS_EN}?kind=scholarships`} label="Scholarships, Grants & Tenders" />
               <FooterRouteLink to={`/${ROUTES.JOB_SEEKER.JOBS_BY_TYPE_EN}`} label="Internships in Rwanda" />
               <FooterRouteLink to={`/${ROUTES.JOB_SEEKER.JOBS_BY_CITY_EN}`} label="Jobs by Location" />
               <FooterRouteLink to={`/${ROUTES.JOB_SEEKER.JOBS_BY_CAREER_EN}`} label="Jobs by Career" />
@@ -278,7 +278,7 @@ const Footer = () => {
               </ListItem>
               <FooterRouteLink to={`/${ROUTES.JOB_SEEKER.JOBS_EN}`} label="Search Rwanda Vacancies" />
               <FooterRouteLink to={`/${ROUTES.JOB_SEEKER.CV_BUILDER}`} label="Free Word & PDF CV Builder" />
-              <FooterRouteLink to={`/${ROUTES.JOB_SEEKER.SALARY_CALCULATOR}`} label="RRA PAYE & Net Salary Calculator" />
+              <FooterRouteLink to={`/${ROUTES.JOB_SEEKER.CAREER_TOOLS}/salary-calculator`} label="RRA PAYE & Net Salary Calculator" />
 
               <ListItem sx={{ mt: 3 }}>
                 <Typography

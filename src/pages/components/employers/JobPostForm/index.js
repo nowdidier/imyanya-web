@@ -1,4 +1,5 @@
 import React from 'react';
+import { Link as RouterLink } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import { useForm, useWatch } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
@@ -7,9 +8,11 @@ import { Alert, AlertTitle, Box, Button, Card, CardContent, Chip, Grid, LinearPr
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import RadioButtonUncheckedIcon from '@mui/icons-material/RadioButtonUnchecked';
 import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
+import GavelOutlinedIcon from '@mui/icons-material/GavelOutlined';
 import {
   DATE_OPTIONS,
   REGEX_VATIDATE,
+  ROUTES,
   getWhatsAppContactUrl,
 } from '../../../../configs/constants';
 import useDebounce from '../../../../hooks/useDebounce';
@@ -629,6 +632,70 @@ const JobPostForm = ({ handleAddOrUpdate, editData, serverErrors }) => {
   return (
     <form id="modal-form" onSubmit={handleSubmit(handleSubmitData)}>
       <Stack spacing={2}>
+        <Alert
+          severity="info"
+          icon={<GavelOutlinedIcon />}
+          data-testid="job-post-legal-compliance-notice"
+          sx={{
+            borderRadius: 2,
+            border: '1px solid',
+            borderColor: 'primary.main',
+            bgcolor: (theme) =>
+              theme.palette.mode === 'dark'
+                ? 'rgba(59, 130, 246, 0.08)'
+                : 'rgba(26, 115, 232, 0.05)',
+          }}
+        >
+          <AlertTitle sx={{ fontWeight: 800 }}>
+            Legal Compliance, Transparency &amp; Job Posting Terms Notice
+          </AlertTitle>
+          <Typography variant="body2" sx={{ mb: 1, lineHeight: 1.6 }}>
+            To protect job seekers and ensure transparent hiring in Rwanda, all
+            submissions must comply with Rwandan labour law and Imyanya&apos;s
+            publishing standards:
+          </Typography>
+          <Box component="ul" sx={{ m: 0, pl: 2.25, mb: 1, fontSize: '0.875rem', '& li': { mb: 0.4 } }}>
+            <li>
+              <strong>Genuine &amp; Accurate Listings:</strong> Post only real, open
+              vacancies with truthful job titles, RWF salary ranges, work locations,
+              and valid application deadlines.
+            </li>
+            <li>
+              <strong>Zero Candidate Fees:</strong> Charging applicants
+              registration, processing, CV-screening, or interview fees is strictly
+              prohibited and leads to immediate rejection and account suspension.
+            </li>
+            <li>
+              <strong>Equal Opportunity &amp; Non-Discrimination:</strong> Listings
+              must avoid unlawful discriminatory requirements or misleading claims.
+            </li>
+            <li>
+              <strong>Pre-Publication Verification:</strong> Every submission
+              undergoes editorial verification before public indexing.
+            </li>
+          </Box>
+          <Typography variant="caption" color="text.secondary" sx={{ display: 'block', lineHeight: 1.5 }}>
+            By submitting this form, you confirm authority to advertise this role and
+            agree to our{' '}
+            <Link component={RouterLink} to={`/${ROUTES.JOB_SEEKER.TERMS_OF_USE_EN}`} target="_blank" rel="noopener noreferrer" underline="always" sx={{ fontWeight: 700 }}>
+              Terms of Use
+            </Link>
+            ,{' '}
+            <Link component={RouterLink} to={`/${ROUTES.JOB_SEEKER.VERIFICATION_POLICY}`} target="_blank" rel="noopener noreferrer" underline="always" sx={{ fontWeight: 700 }}>
+              Verification Policy
+            </Link>
+            ,{' '}
+            <Link component={RouterLink} to={`/${ROUTES.JOB_SEEKER.EDITORIAL_POLICY}`} target="_blank" rel="noopener noreferrer" underline="always" sx={{ fontWeight: 700 }}>
+              Editorial Policy
+            </Link>
+            , and{' '}
+            <Link component={RouterLink} to={`/${ROUTES.JOB_SEEKER.PRIVACY_POLICY_EN}`} target="_blank" rel="noopener noreferrer" underline="always" sx={{ fontWeight: 700 }}>
+              Privacy Policy
+            </Link>
+            .
+          </Typography>
+        </Alert>
+
         <EmployerHelpCard
           source="job-post-form"
           title="Ntushobora kuyuzuza? Tuyigufashemo."

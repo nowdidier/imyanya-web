@@ -265,14 +265,16 @@ const TalentDetailPage = () => {
                     color="success"
                     sx={{ fontWeight: 800 }}
                   />
-                  <Chip
-                    icon={<VisibilityOutlinedIcon sx={{ fontSize: 15 }} />}
-                    label={`${profile.viewsCount} ${t("opp.viewsLabel")}`}
-                    size="small"
-                    data-testid="talent-detail-views"
-                    variant="outlined"
-                    sx={{ fontWeight: 700 }}
-                  />
+                  {Number(profile.viewsCount || 0) > 0 && (
+                    <Chip
+                      icon={<VisibilityOutlinedIcon sx={{ fontSize: 15 }} />}
+                      label={`${profile.viewsCount} ${t("opp.viewsLabel")}`}
+                      size="small"
+                      data-testid="talent-detail-views"
+                      variant="outlined"
+                      sx={{ fontWeight: 700 }}
+                    />
+                  )}
                 </Stack>
               </Box>
             </Stack>

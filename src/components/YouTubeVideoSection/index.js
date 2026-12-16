@@ -32,7 +32,7 @@ import { LINKS, getWhatsAppContactUrl } from "../../configs/constants";
 import toastMessages from "../../utils/toastMessages";
 
 const formatViews = (count) => {
-  if (!count) return null;
+  if (!count || Number(count) <= 0) return null;
   if (count >= 1000000) return `${(count / 1000000).toFixed(1)}M views`;
   if (count >= 1000) return `${(count / 1000).toFixed(1)}K views`;
   return `${count} views`;

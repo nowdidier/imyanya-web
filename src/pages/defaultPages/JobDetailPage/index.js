@@ -1383,7 +1383,7 @@ const JobDetailPage = () => {
                             component={Link}
                             to={
                               jobPostDetail?.isAggregated
-                                ? `/${ROUTES.JOB_SEEKER.JOBS_EN}?tab=opportunities`
+                                ? `/${ROUTES.JOB_SEEKER.OPPORTUNITIES}`
                                 : `/${ROUTES.JOB_SEEKER.JOBS_BY_CITY_EN}`
                             }
                             sx={{
@@ -1401,11 +1401,8 @@ const JobDetailPage = () => {
                           {allConfig?.employeeSizeDict?.[jobPostDetail?.companyDict?.employeeSize]
                             ? `${allConfig.employeeSizeDict[jobPostDetail.companyDict.employeeSize]} · `
                             : ""}
-                          {jobPostDetail?.opportunityMeta?.sourceName
-                            ? `Source: ${jobPostDetail.opportunityMeta.sourceName} · `
-                            : ""}
                           Posted {dayjs(jobPostDetail?.createAt).isValid() ? dayjs(jobPostDetail.createAt).format("DD MMM YYYY") : "Current"}
-                          {typeof jobPostDetail?.views === "number"
+                          {typeof jobPostDetail?.views === "number" && jobPostDetail.views > 0
                             ? ` · ${jobPostDetail.views} ${jobPostDetail.views === 1 ? "view" : "views"}`
                             : ""}
                         </Typography>
@@ -1657,14 +1654,6 @@ const JobDetailPage = () => {
                           {allConfig.careerDict[jobPostDetail.career]}
                         </Box>
                       )}
-                      {jobPostDetail?.opportunityMeta?.sourceName && (
-                        <Box
-                          component="span"
-                          sx={{ color: "text.secondary", fontWeight: 600 }}
-                        >
-                          {jobPostDetail.opportunityMeta.sourceName}
-                        </Box>
-                      )}
                       {((jobPostDetail?.deadline && dayjs(jobPostDetail.deadline).isValid()) ||
                         jobPostDetail?.deadlineLabel) && (
                         <Box
@@ -1687,7 +1676,7 @@ const JobDetailPage = () => {
                     </Box>
 
                     <Stack direction="row" spacing={2.5} sx={{ mb: 2, flexWrap: "wrap", rowGap: 0.5 }}>
-                      {typeof jobPostDetail?.views === "number" && (
+                      {typeof jobPostDetail?.views === "number" && jobPostDetail.views > 0 && (
                         <Typography
                           variant="body2"
                           sx={{ display: "flex", alignItems: "center", color: "text.secondary", fontSize: 13, fontVariantNumeric: "tabular-nums" }}
@@ -1765,8 +1754,8 @@ const JobDetailPage = () => {
                       </Grid>
                       <Grid item xs={12} sm={6} md={3}>
                         {item(
-                          jobPostDetail?.isAggregated ? "Feed / Source" : "Experience",
-                          jobPostDetail?.opportunityMeta?.sourceName ||
+                          jobPostDetail?.isAggregated ? "Organisation" : "Experience",
+                          jobPostDetail?.companyDict?.companyName ||
                             allConfig?.experienceDict?.[jobPostDetail?.experience]
                         )}
                       </Grid>
@@ -1895,10 +1884,12 @@ const JobDetailPage = () => {
                       </Grid>
                       <Grid item xs={12} sm={6}>
                         {item(
-                          jobPostDetail?.isAggregated ? "Official Source" : "Education",
-                          allConfig?.academicLevelDict?.[
-                            jobPostDetail?.academicLevel
-                          ] || jobPostDetail?.opportunityMeta?.sourceName
+                          jobPostDetail?.isAggregated ? "Application Mode" : "Education",
+                          jobPostDetail?.isAggregated
+                            ? "Official Application Portal"
+                            : allConfig?.academicLevelDict?.[
+                                jobPostDetail?.academicLevel
+                              ]
                         )}
                       </Grid>
                       <Grid item xs={12} sm={6}>

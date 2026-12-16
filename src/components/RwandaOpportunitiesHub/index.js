@@ -1,12 +1,11 @@
 import * as React from "react";
 import { Link as RouterLink } from "react-router-dom";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import {
   Box,
   Button,
   Card,
   CardContent,
-  Divider,
   FormControl,
   Grid,
   InputAdornment,
@@ -19,32 +18,24 @@ import {
 } from "@mui/material";
 import SearchIcon from "@mui/icons-material/Search";
 import RefreshIcon from "@mui/icons-material/Refresh";
-import LaunchIcon from "@mui/icons-material/Launch";
 import AutorenewIcon from "@mui/icons-material/Autorenew";
 import PublicIcon from "@mui/icons-material/Public";
-import AddCircleOutlineIcon from "@mui/icons-material/AddCircleOutline";
-import CloseIcon from "@mui/icons-material/Close";
 
 import {
   AUTO_REFRESH_INTERVAL_MS,
   OPPS_AUTO_REFRESH_CHANGED_EVENT,
   OPPS_REFRESHED_EVENT,
   OPPS_VIEWS_UPDATED_EVENT,
-  addCustomOpenSource,
   fetchAllRwandaOpportunities,
-  getConfiguredOpenSourcesCount,
-  getCustomOpenSources,
   getLastOpportunitiesFetchTime,
   getOpportunitiesAutoRefresh,
   incrementAggregatedOpportunityView,
   readCachedAggregatedItems,
-  removeCustomOpenSource,
   setOpportunitiesAutoRefresh,
 } from "../../services/opportunitiesAggregatorService";
-import { OFFICIAL_RWANDA_OPPORTUNITY_PORTALS } from "../../data/rwandaOpportunitySources";
 import { ROUTES } from "../../configs/constants";
-import toastMessages from "../../utils/toastMessages";
 import { useLanguage } from "../../contexts/LanguageContext";
+import { resetSearchJobPostFilter } from "../../redux/filterSlice";
 import JobPost from "../JobPost";
 import JobPostLarge from "../JobPostLarge";
 import NoDataCard from "../NoDataCard";
@@ -60,6 +51,7 @@ import {
   SCOPE_LABEL_MAP,
   countOpportunitiesByKind,
   filterOpportunities,
+  mixJobsAndOpportunities,
 } from "./opportunitiesAggregatorUtils";
 
 const formatPublishedDate = (value, lang = "en") => {
@@ -101,34 +93,25 @@ const SCOPE_KEY_MAP = {
   global: "opp.scopeGlobal",
 };
 
+const normalizeKindParam = (value) =>
+  OPPORTUNITY_KINDS.some((k) => k.id === value) ? value : "all";
+
 const RwandaOpportunitiesHub = ({
   compact = false,
   showOpenHubLink = false,
+  defaultKind = "all",
 }) => {
   const { lang, t } = useLanguage();
+  const dispatch = useDispatch();
   const { allConfig } = useSelector((state) => state.config);
+  const { jobPostFilter } = useSelector((state) => state.filter);
   const cityDict = React.useMemo(() => allConfig?.cityDict || {}, [allConfig]);
+  const careerDict = React.useMemo(() => allConfig?.careerDict || {}, [allConfig]);
+  const jobTypeDict = React.useMemo(() => allConfig?.jobTypeDict || {}, [allConfig]);
 
   const [items, setItems] = React.useState(() => readCachedAggregatedItems());
   const itemsCountRef = React.useRef(items.length);
   itemsCountRef.current = items.length;
-  const [activeSourceCount, setActiveSourceCount] = React.useState(1);
-  const [customSources, setCustomSources] = React.useState(() =>
-    getCustomOpenSources()
-  );
-  const [customUrlInput, setCustomUrlInput] = React.useState("");
-  const [customNameInput, setCustomNameInput] = React.useState("");
-  const [customError, setCustomError] = React.useState("");
-  const configuredSourceCount = React.useMemo(
-    () => getConfiguredOpenSourcesCount(),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [customSources.length]
-  );
-  const [pipelineStats, setPipelineStats] = React.useState(() =>
-    items.length > 0
-      ? { verifiedCount: items.length, reviewCount: 0, rejectedCount: 0 }
-      : null
-  );
   const [lastUpdatedAt, setLastUpdatedAt] = React.useState("");
   const [autoRefreshEnabled, setAutoRefreshEnabled] = React.useState(() =>
     getOpportunitiesAutoRefresh()
@@ -136,13 +119,53 @@ const RwandaOpportunitiesHub = ({
   const [isLoading, setIsLoading] = React.useState(() => items.length === 0);
   const [isRefreshing, setIsRefreshing] = React.useState(false);
   const [query, setQuery] = React.useState("");
-  const [activeKind, setActiveKind] = React.useState("all");
+  const [activeKind, setActiveKind] = React.useState(() =>
+    normalizeKindParam(defaultKind)
+  );
   const [activeScope, setActiveScope] = React.useState("all");
   const [activeJobType, setActiveJobType] = React.useState("all");
   const [activeIndustry, setActiveIndustry] = React.useState("all");
   const [page, setPage] = React.useState(1);
 
   const pageSize = compact ? 9 : 12;
+
+  React.useEffect(() => {
+    setActiveKind(normalizeKindParam(defaultKind));
+  }, [defaultKind]);
+
+  React.useEffect(() => {
+    if (compact || !jobPostFilter) return;
+    const kwText = String(jobPostFilter.kw || "").trim();
+    const cityName = jobPostFilter.cityId
+      ? String(cityDict[jobPostFilter.cityId] || "").trim()
+      : "";
+    const careerName = jobPostFilter.careerId
+      ? String(careerDict[jobPostFilter.careerId] || "").trim()
+      : "";
+    const combinedQuery = [kwText, cityName, careerName].filter(Boolean).join(" ");
+    if (combinedQuery) {
+      setQuery(combinedQuery);
+    }
+
+    const rawJobTypeName = String(
+      jobTypeDict[jobPostFilter.jobTypeId] || jobPostFilter.jobTypePreset || ""
+    ).toLowerCase();
+    if (rawJobTypeName.includes("intern")) {
+      setActiveJobType("internship");
+    } else if (rawJobTypeName.includes("part")) {
+      setActiveJobType("part-time");
+    } else if (rawJobTypeName.includes("contract")) {
+      setActiveJobType("contract");
+    } else if (rawJobTypeName.includes("full")) {
+      setActiveJobType("full-time");
+    }
+  }, [
+    compact,
+    jobPostFilter,
+    cityDict,
+    careerDict,
+    jobTypeDict,
+  ]);
 
   const getKindLabel = React.useCallback(
     (kindId) => {
@@ -183,8 +206,6 @@ const RwandaOpportunitiesHub = ({
           forceRefresh,
         });
         setItems(result.items || []);
-        setActiveSourceCount(result.activeSourceCount || 0);
-        setPipelineStats(result.pipelineStats || null);
         setLastUpdatedAt(result.fetchedAt || new Date().toISOString());
       } finally {
         if (!background) {
@@ -247,12 +268,6 @@ const RwandaOpportunitiesHub = ({
       const payload = event?.detail;
       if (!payload || !Array.isArray(payload.items)) return;
       setItems(payload.items);
-      if (payload.activeSourceCount) {
-        setActiveSourceCount(payload.activeSourceCount);
-      }
-      if (payload.pipelineStats) {
-        setPipelineStats(payload.pipelineStats);
-      }
       if (payload.fetchedAt) {
         setLastUpdatedAt(payload.fetchedAt);
       }
@@ -293,33 +308,6 @@ const RwandaOpportunitiesHub = ({
     }
   }, [autoRefreshEnabled, cityDict, loadOpportunities]);
 
-  const handleAddCustomSource = async (event) => {
-    event?.preventDefault?.();
-    const res = addCustomOpenSource({
-      url: customUrlInput,
-      name: customNameInput,
-    });
-    if (!res.ok) {
-      setCustomError(res.error || "Invalid open-source URL.");
-      return;
-    }
-    setCustomError("");
-    setCustomSources(res.sources || []);
-    setCustomUrlInput("");
-    setCustomNameInput("");
-    toastMessages.success(
-      `Connected "${res.config.name}" (${res.config.type.toUpperCase()}). Syncing now...`
-    );
-    await loadOpportunities({ forceRefresh: true });
-  };
-
-  const handleRemoveCustomSource = async (sourceId) => {
-    const next = removeCustomOpenSource(sourceId);
-    setCustomSources(next);
-    toastMessages.info("Custom source removed. Refreshing feed...");
-    await loadOpportunities({ forceRefresh: true });
-  };
-
   const kindCounts = React.useMemo(
     () => countOpportunitiesByKind(items),
     [items]
@@ -327,13 +315,15 @@ const RwandaOpportunitiesHub = ({
 
   const filteredItems = React.useMemo(
     () =>
-      filterOpportunities(items, {
-        query,
-        kind: activeKind,
-        scope: activeScope,
-        jobType: activeJobType,
-        industry: activeIndustry,
-      }),
+      mixJobsAndOpportunities(
+        filterOpportunities(items, {
+          query,
+          kind: activeKind,
+          scope: activeScope,
+          jobType: activeJobType,
+          industry: activeIndustry,
+        })
+      ),
     [items, query, activeKind, activeScope, activeJobType, activeIndustry]
   );
 
@@ -355,6 +345,9 @@ const RwandaOpportunitiesHub = ({
     setActiveJobType("all");
     setActiveIndustry("all");
     setPage(1);
+    if (!compact) {
+      dispatch(resetSearchJobPostFilter());
+    }
   };
 
   const handleChangePage = (event, newPage) => {
@@ -384,14 +377,13 @@ const RwandaOpportunitiesHub = ({
               ? t("opp.loading")
               : t("opp.subtitleCount", {
                   count: items.length.toLocaleString(),
-                  sources: activeSourceCount,
                 })
           }
           action={
             showOpenHubLink ? (
               <Button
                 component={RouterLink}
-                to={`/${ROUTES.JOB_SEEKER.JOBS_EN}?tab=opportunities`}
+                to={`/${ROUTES.JOB_SEEKER.JOBS_EN}`}
                 variant="contained"
                 startIcon={<SearchIcon />}
                 sx={{
@@ -605,8 +597,8 @@ const RwandaOpportunitiesHub = ({
                           dateLabel={
                             item.deadlineLabel || published || "Open now"
                           }
-                          metaLabel={item.sourceName}
-                          viewsCount={item.viewsCount ?? 0}
+                          metaLabel={getScopeLabel(item.scope)}
+                          viewsCount={item.viewsCount > 0 ? item.viewsCount : undefined}
                           isUrgent={item.isUrgent}
                           isHot={item.isHot}
                         />
@@ -931,107 +923,6 @@ const RwandaOpportunitiesHub = ({
               </Button>
             )}
           </Stack>
-
-          <Box
-            component="form"
-            onSubmit={handleAddCustomSource}
-            data-testid="custom-open-source-form"
-            sx={{
-              mt: 2.25,
-              pt: 2,
-              borderTop: "1px dashed",
-              borderColor: "divider",
-            }}
-          >
-            <Typography variant="caption" fontWeight={700} color="text.secondary" sx={{ display: "block", mb: 1 }}>
-              Sync any open source (unlimited): paste an RSS / Atom feed, Greenhouse, Lever, Ashby, WordPress (/wp-json/), or JSON feed URL
-            </Typography>
-            <Stack direction={{ xs: "column", md: "row" }} spacing={1} alignItems={{ md: "center" }}>
-              <InputBase
-                value={customUrlInput}
-                onChange={(e) => {
-                  setCustomUrlInput(e.target.value);
-                  if (customError) setCustomError("");
-                }}
-                placeholder="https://example.org/feed/ or https://boards.greenhouse.io/company"
-                inputProps={{ "aria-label": "Open-source feed URL" }}
-                sx={{
-                  flex: 2,
-                  border: "1px solid",
-                  borderColor: customError ? "error.main" : "divider",
-                  borderRadius: 1.5,
-                  px: 1.5,
-                  py: 0.6,
-                  fontSize: 13.5,
-                  bgcolor: "background.paper",
-                }}
-              />
-              <InputBase
-                value={customNameInput}
-                onChange={(e) => setCustomNameInput(e.target.value)}
-                placeholder="Source label (optional)"
-                inputProps={{ "aria-label": "Custom source label" }}
-                sx={{
-                  flex: 1,
-                  border: "1px solid",
-                  borderColor: "divider",
-                  borderRadius: 1.5,
-                  px: 1.5,
-                  py: 0.6,
-                  fontSize: 13.5,
-                  bgcolor: "background.paper",
-                }}
-              />
-              <Button
-                type="submit"
-                size="small"
-                variant="outlined"
-                startIcon={<AddCircleOutlineIcon />}
-                sx={{
-                  textTransform: "none",
-                  fontWeight: 700,
-                  borderRadius: 1.5,
-                  height: 36,
-                  whiteSpace: "nowrap",
-                  borderColor: (theme) =>
-                    theme.palette.mode === "dark" ? "#2dd4bf" : "#0f766e",
-                  color: (theme) =>
-                    theme.palette.mode === "dark" ? "#2dd4bf" : "#0f766e",
-                }}
-              >
-                Sync open source
-              </Button>
-            </Stack>
-            {customError && (
-              <Typography variant="caption" color="error" sx={{ display: "block", mt: 0.5 }}>
-                {customError}
-              </Typography>
-            )}
-            {customSources.length > 0 && (
-              <Stack direction="row" spacing={0.75} flexWrap="wrap" useFlexGap sx={{ mt: 1 }}>
-                {customSources.map((src) => (
-                  <Button
-                    key={src.id}
-                    type="button"
-                    size="small"
-                    variant="outlined"
-                    endIcon={<CloseIcon sx={{ fontSize: 13 }} />}
-                    onClick={() => handleRemoveCustomSource(src.id)}
-                    sx={{
-                      textTransform: "none",
-                      fontSize: 11.5,
-                      fontWeight: 600,
-                      borderRadius: 1.5,
-                      py: 0.25,
-                      px: 1,
-                    }}
-                  >
-                    {src.name} ({src.type})
-                  </Button>
-                ))}
-              </Stack>
-            )}
-          </Box>
         </Box>
       </Card>
 
@@ -1079,31 +970,17 @@ const RwandaOpportunitiesHub = ({
                 </Typography>
               </Stack>
 
-              <Typography
-                variant="caption"
-                color="text.secondary"
-                sx={{ fontVariantNumeric: "tabular-nums" }}
-              >
-                {lastUpdatedAt
-                  ? `${t("opp.updatedAt", {
-                      time: formatClockTime(lastUpdatedAt, lang),
-                    })} · `
-                  : ""}
-                {t("opp.sourcesConnected", {
-                  sources: `${activeSourceCount}/${configuredSourceCount}`,
-                })}
-                {pipelineStats
-                  ? ` · Verified (${pipelineStats.verifiedCount ?? items.length}${
-                      pipelineStats.reviewCount > 0
-                        ? `, ${pipelineStats.reviewCount} in editorial review`
-                        : ""
-                    }${
-                      pipelineStats.rejectedCount > 0
-                        ? `, ${pipelineStats.rejectedCount} filtered`
-                        : ""
-                    })`
-                  : ""}
-              </Typography>
+              {lastUpdatedAt && (
+                <Typography
+                  variant="caption"
+                  color="text.secondary"
+                  sx={{ fontVariantNumeric: "tabular-nums" }}
+                >
+                  {t("opp.updatedAt", {
+                    time: formatClockTime(lastUpdatedAt, lang),
+                  })}
+                </Typography>
+              )}
             </Box>
 
             <Stack spacing={2}>
@@ -1145,7 +1022,6 @@ const RwandaOpportunitiesHub = ({
                         imageUrl={item.imageUrl}
                         jobName={item.title}
                         categoryLabel={getKindLabel(item.kind)}
-                        sourceLabel={item.sourceName}
                         locationLabel={item.locationLabel}
                         dateLabel={
                           item.deadlineLabel ||
@@ -1156,7 +1032,7 @@ const RwandaOpportunitiesHub = ({
                           getScopeLabel(item.scope) ||
                           "Open"
                         }
-                        viewsCount={item.viewsCount ?? 0}
+                        viewsCount={item.viewsCount > 0 ? item.viewsCount : undefined}
                         summary={item.summary}
                         applyUrl={item.url || undefined}
                         applyButtonLabel={t("opp.openOfficial")}
@@ -1240,62 +1116,11 @@ const RwandaOpportunitiesHub = ({
               </CardContent>
             </Card>
 
-            <Box sx={{ pb: 2 }}>
-              <Typography variant="h5" fontWeight={700}>
-                {t("opp.portalsTitle")}
-              </Typography>
-            </Box>
-
-            <Card variant="outlined" sx={{ borderRadius: 2.5, mb: 3 }}>
-              <CardContent sx={{ p: 2 }}>
-                <Stack spacing={1.25} divider={<Divider flexItem />}>
-                  {OFFICIAL_RWANDA_OPPORTUNITY_PORTALS.map((portal) => (
-                    <Box key={portal.id}>
-                      <Typography
-                        variant="subtitle2"
-                        fontWeight={700}
-                        sx={{ lineHeight: 1.35 }}
-                      >
-                        {portal.sourceName}
-                      </Typography>
-                      <Typography
-                        variant="caption"
-                        color="text.secondary"
-                        sx={{ display: "block", mb: 0.5 }}
-                      >
-                        {getKindLabel(portal.kind)} · {portal.locationLabel}
-                      </Typography>
-                      <Button
-                        component="a"
-                        href={portal.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        size="small"
-                        endIcon={<LaunchIcon sx={{ fontSize: 13 }} />}
-                        sx={{
-                          p: 0,
-                          textTransform: "none",
-                          fontWeight: 700,
-                          minWidth: 0,
-                          color: (theme) =>
-                            theme.palette.mode === "dark"
-                              ? "#2dd4bf"
-                              : "#0f766e",
-                        }}
-                      >
-                        {t("opp.visitPortal")}
-                      </Button>
-                    </Box>
-                  ))}
-                </Stack>
-              </CardContent>
-            </Card>
-
             <Box sx={{ mt: 2 }}>
               <NeedHelpSubscribe
                 compact
                 title="Optional Application Writing Desk"
-                subtitle="Every opportunity portal below is free to explore directly. Need optional 1-on-1 CV or cover letter help from 1,000 RWF? Attach your MoMo Pay 156833 receipt."
+                subtitle="Exploring opportunities and applying directly is free. Need optional 1-on-1 CV or cover letter help from 1,000 RWF? Attach your MoMo Pay 156833 receipt."
                 source="opportunities-hub"
               />
             </Box>

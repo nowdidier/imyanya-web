@@ -326,7 +326,7 @@ const Company = ({
                   titleAccess={
                     effectiveSignedUp
                       ? 'Signed-up employer on Imyanya'
-                      : 'Verified organisation posting open-source jobs'
+                      : 'Verified employer & hiring organisation'
                   }
                 />
               )}

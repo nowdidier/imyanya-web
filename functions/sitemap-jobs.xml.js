@@ -59,24 +59,43 @@ const fetchJobUrls = async (backend, request) => {
   return urls;
 };
 
-export async function onRequestGet({ request, env = {} }) {
-  const backend = env.BACKEND_URL || DEFAULT_BACKEND;
+const FALLBACK_JOB_HUB_PATHS = [
+  { path: "/jobs-in-rwanda", changefreq: "daily", priority: "0.9" },
+  { path: "/opportunities", changefreq: "daily", priority: "0.9" },
+  { path: "/jobs-by-career", changefreq: "weekly", priority: "0.7" },
+  { path: "/jobs-by-location", changefreq: "weekly", priority: "0.7" },
+  { path: "/jobs-by-type", changefreq: "weekly", priority: "0.7" },
+];
 
+export const buildSitemapJobsXml = (jobUrls = []) => {
   const header = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">`;
   const footer = `</urlset>`;
 
+  const entries =
+    Array.isArray(jobUrls) && jobUrls.length > 0
+      ? jobUrls
+          .map(({ slug, lastmod }) => {
+            const loc = escapeXml(`${SITE_ORIGIN}/viec-lam/${slug}`);
+            const last = lastmod ? `\n    <lastmod>${lastmod}</lastmod>` : "";
+            return `  <url>\n    <loc>${loc}</loc>${last}\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>`;
+          })
+          .join("\n")
+      : FALLBACK_JOB_HUB_PATHS.map(({ path, changefreq, priority }) => {
+          const loc = escapeXml(`${SITE_ORIGIN}${path}`);
+          return `  <url>\n    <loc>${loc}</loc>\n    <changefreq>${changefreq}</changefreq>\n    <priority>${priority}</priority>\n  </url>`;
+        }).join("\n");
+
+  return `${header}\n${entries}\n${footer}`;
+};
+
+export async function onRequestGet({ request, env = {} }) {
+  const backend = env.BACKEND_URL || DEFAULT_BACKEND;
+
   try {
     const jobUrls = await fetchJobUrls(backend, request);
+    const body = buildSitemapJobsXml(jobUrls);
 
-    const entries = jobUrls
-      .map(({ slug, lastmod }) => {
-        const loc = escapeXml(`${SITE_ORIGIN}/viec-lam/${slug}`);
-        const last = lastmod ? `\n    <lastmod>${lastmod}</lastmod>` : "";
-        return `  <url>\n    <loc>${loc}</loc>${last}\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>`;
-      })
-      .join("\n");
-
-    return new Response(`${header}\n${entries}\n${footer}`, {
+    return new Response(body, {
       status: 200,
       headers: {
         "content-type": "application/xml; charset=utf-8",
@@ -84,7 +103,7 @@ export async function onRequestGet({ request, env = {} }) {
       },
     });
   } catch (error) {
-    return new Response(`${header}\n${footer}`, {
+    return new Response(buildSitemapJobsXml([]), {
       status: 200,
       headers: {
         "content-type": "application/xml; charset=utf-8",

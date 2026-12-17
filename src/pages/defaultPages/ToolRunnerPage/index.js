@@ -40,6 +40,7 @@ import { TabTitle } from "../../../utils/generalFunction";
 import toastMessages from "../../../utils/toastMessages";
 import { APP_NAME, ROUTES } from "../../../configs/constants";
 import NoDataCard from "../../../components/NoDataCard";
+import { setContentNoindex } from "../../../components/SeoManager/contentFlag";
 import RwandaCostOfLivingWorkspace from "../../../components/RwandaCostOfLivingWorkspace";
 import { getRelatedTools, getToolBySlug } from "../../../data/content/tools";
 import { computeToolResults, fmtInt, fmtPct, fmtRwf, hasRequiredInputs, num } from "../../../utils/toolEngines";
@@ -218,6 +219,10 @@ const ToolRunnerPage = () => {
     setEntries(Array.isArray(stored.entries) ? stored.entries : []);
     setDraft({});
   }, [slug]);
+
+  React.useEffect(() => {
+    setContentNoindex(tool ? null : "tool-not-found");
+  }, [tool]);
 
   if (!tool) {
     TabTitle(`Career Tools | ${APP_NAME}`);

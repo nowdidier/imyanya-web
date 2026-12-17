@@ -363,6 +363,7 @@ export const getSeoForPath = (pathname, runtime = {}) => {
       description:
         "Free career tools for Rwandan job seekers: calculators, checklists, planners and CV builders.",
       canonicalPath,
+      noindex: true,
     };
   }
 

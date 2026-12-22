@@ -23,8 +23,6 @@ import SentimentVerySatisfiedIcon from "@mui/icons-material/SentimentVerySatisfi
 import WhatsAppIcon from "@mui/icons-material/WhatsApp";
 import TelegramIcon from "@mui/icons-material/Telegram";
 import EmailOutlinedIcon from "@mui/icons-material/EmailOutlined";
-import PhoneInTalkOutlinedIcon from "@mui/icons-material/PhoneInTalkOutlined";
-import SmsOutlinedIcon from "@mui/icons-material/SmsOutlined";
 import OpenInNewIcon from "@mui/icons-material/OpenInNew";
 import { QRCode } from "antd";
 
@@ -37,7 +35,6 @@ import * as yup from "yup";
 import {
   FEEDBACK_IMAGES,
   TELEGRAM_CONFIG,
-  WHATSAPP_CONFIG,
   getTelegramContactUrl,
   getWhatsAppContactUrl,
 } from "../../configs/constants";
@@ -62,11 +59,9 @@ const FEEDBACK_SCHEMA = yup.object().shape({
 });
 
 const CHANNEL_ICONS = {
-  whatsapp_direct: <WhatsAppIcon sx={{ fontSize: 18, color: "#16a34a" }} />,
   whatsapp_group: <WhatsAppIcon sx={{ fontSize: 18, color: "#15803d" }} />,
   telegram: <TelegramIcon sx={{ fontSize: 18, color: "#0284c7" }} />,
   email: <EmailOutlinedIcon sx={{ fontSize: 18, color: "primary.main" }} />,
-  sms_call: <SmsOutlinedIcon sx={{ fontSize: 18, color: "warning.main" }} />,
 };
 
 const Feedback = () => {
@@ -182,7 +177,6 @@ const Feedback = () => {
       getFeedbackChannels({
         rating: currentRating,
         message: currentContent,
-        whatsappPhone: WHATSAPP_CONFIG.PHONE,
         whatsappGroupUrl: getWhatsAppContactUrl(),
         telegramHandle: TELEGRAM_CONFIG.HANDLE,
         telegramUrl: getTelegramContactUrl(),
@@ -443,18 +437,6 @@ const Feedback = () => {
                     </Stack>
 
                     <Stack direction="row" spacing={0.75} flexShrink={0}>
-                      {ch.telHref && (
-                        <Button
-                          component="a"
-                          href={ch.telHref}
-                          size="small"
-                          variant="text"
-                          startIcon={<PhoneInTalkOutlinedIcon sx={{ fontSize: 14 }} />}
-                          sx={{ textTransform: "none", fontWeight: 700 }}
-                        >
-                          Call
-                        </Button>
-                      )}
                       <Button
                         component="a"
                         href={ch.href}
@@ -465,7 +447,7 @@ const Feedback = () => {
                         endIcon={ch.external ? <OpenInNewIcon sx={{ fontSize: 13 }} /> : null}
                         sx={{ textTransform: "none", fontWeight: 700, borderRadius: 1.25 }}
                       >
-                        Open
+                        {ch.requiresJoinGate ? "Read Rules" : "Open"}
                       </Button>
                     </Stack>
                   </Stack>

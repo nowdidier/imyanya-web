@@ -174,6 +174,22 @@ service cloud.firestore {
         data.updatedAt is timestamp;
     }
 
+    function isValidDateKey(dateKey) {
+      return dateKey is string && dateKey.matches('^\\d{4}-\\d{2}-\\d{2}$');
+    }
+
+    function isValidDailySiteVisitor(data, dateKey) {
+      return data.keys().hasAll(['dateKey', 'visitors', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['dateKey', 'visitors', 'createdAt', 'updatedAt']) &&
+        isValidDateKey(dateKey) &&
+        data.dateKey == dateKey &&
+        data.visitors is int &&
+        data.visitors >= 1 &&
+        data.visitors <= 10000000 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
     match /test/{docId} {
       allow get: if isValidId(docId);
     }
@@ -332,6 +348,26 @@ service cloud.firestore {
         isValidJobAlertSubscriber(incoming(), subscriberId) &&
         incoming().createdAt == request.time &&
         incoming().updatedAt == request.time;
+    }
+
+    match /dailySiteVisitors/{dateKey} {
+      allow get: if isValidDateKey(dateKey);
+
+      allow list: if resource.data.visitors >= 1;
+
+      allow create: if isValidDateKey(dateKey) &&
+        isValidDailySiteVisitor(incoming(), dateKey) &&
+        incoming().visitors == 1 &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isValidDateKey(dateKey) &&
+        isValidDailySiteVisitor(incoming(), dateKey) &&
+        incoming().dateKey == existing().dateKey &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['visitors', 'updatedAt']) &&
+        incoming().visitors == existing().visitors + 1;
     }
   }
 }

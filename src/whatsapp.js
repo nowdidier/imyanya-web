@@ -6,14 +6,27 @@ import {
   getTelegramContactUrl,
   getWhatsAppContactUrl,
 } from "./configs/constants";
+import { useOptionalCommunityJoin } from "./components/CommunityJoinGate";
 
 export const WhatsAppContactButton = () => {
+  const communityJoin = useOptionalCommunityJoin();
   const whatsappHref = getWhatsAppContactUrl();
   const telegramHref = getTelegramContactUrl();
 
   if (!whatsappHref && !telegramHref) {
     return null;
   }
+
+  const handleOpenGate = (platform, url) => (event) => {
+    if (communityJoin?.openCommunityJoin) {
+      event.preventDefault();
+      communityJoin.openCommunityJoin({
+        platform,
+        url,
+        source: `floating-${platform}-btn`,
+      });
+    }
+  };
 
   return (
     <Stack
@@ -27,14 +40,15 @@ export const WhatsAppContactButton = () => {
       }}
     >
       {telegramHref && (
-        <Tooltip title="Join Telegram for direct jobs" placement="left" arrow>
+        <Tooltip title="Telegram channel (read rules & MoMo Pay 156833 info first)" placement="left" arrow>
           <Fab
             component="a"
             href={telegramHref}
             target="_blank"
             rel="noopener noreferrer"
+            onClick={handleOpenGate("telegram", telegramHref)}
             size="medium"
-            aria-label="Join Telegram channel for direct jobs"
+            aria-label="Join Telegram channel for direct jobs (read rules first)"
             data-testid="floating-telegram-btn"
             sx={{
               color: "common.white",
@@ -54,13 +68,14 @@ export const WhatsAppContactButton = () => {
       )}
 
       {whatsappHref && (
-        <Tooltip title="Join our WhatsApp group for direct jobs" placement="left" arrow>
+        <Tooltip title="WhatsApp group (read rules & MoMo Pay 156833 info first)" placement="left" arrow>
           <Fab
             component="a"
             href={whatsappHref}
             target="_blank"
             rel="noopener noreferrer"
-            aria-label="Join our WhatsApp group for direct jobs"
+            onClick={handleOpenGate("whatsapp", whatsappHref)}
+            aria-label="Join our WhatsApp group for direct jobs (read rules first)"
             data-testid="floating-whatsapp-btn"
             sx={{
               color: "common.white",

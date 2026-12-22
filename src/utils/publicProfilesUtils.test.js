@@ -27,7 +27,7 @@ import {
 test("formatRwandaWhatsappDigits normalizes local and international Rwandan phones", () => {
   assert.equal(formatRwandaWhatsappDigits("0788412910"), "250788412910");
   assert.equal(formatRwandaWhatsappDigits("788412910"), "250788412910");
-  assert.equal(formatRwandaWhatsappDigits("+250 789 690 247"), "250789690247");
+  assert.equal(formatRwandaWhatsappDigits("+250 780 123 456"), "250780123456");
   assert.equal(formatRwandaWhatsappDigits(""), "");
 });
 

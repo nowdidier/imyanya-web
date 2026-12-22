@@ -33,11 +33,13 @@ import AppRoutes from "./routes/AppRouter";
 import SeoManager from "./components/SeoManager";
 import { WhatsAppContactButton } from "./whatsapp";
 import HelpToApplyProvider from "./components/HelpToApply";
+import CommunityJoinProvider from "./components/CommunityJoinGate";
 import Feedback from "./components/Feedback";
 import ScrollToTop from "./components/ScrollToTop";
 import { captureInboundReferral } from "./utils/referral";
 import { syncSignedUpUserProfile } from "./services/publicProfilesService";
 import { startOpportunitiesAutoPipeline } from "./services/opportunitiesAggregatorService";
+import { recordDailySiteVisit } from "./services/siteVisitorsService";
 import jobSeekerProfileService from "./services/jobSeekerProfileService";
 import tokenService from "./services/tokenService";
 
@@ -96,6 +98,7 @@ function AppShell() {
     isBlockingRoute(location.pathname)
   );
   const bootstrapStartedRef = React.useRef(false);
+  const lastAccessKeyRef = React.useRef("");
 
   const { isAllowVerifyEmail } = useSelector((state) => state.auth || {});
 
@@ -142,6 +145,15 @@ function AppShell() {
     captureInboundReferral();
     removeInitialLoader();
   }, []);
+
+  React.useEffect(() => {
+    const accessKey = `${location.pathname}${location.search || ""}`;
+    if (lastAccessKeyRef.current === accessKey) {
+      return;
+    }
+    lastAccessKeyRef.current = accessKey;
+    recordDailySiteVisit();
+  }, [location.pathname, location.search]);
 
   React.useEffect(() => {
     if (bootstrapStartedRef.current) {
@@ -236,26 +248,28 @@ function AppShell() {
         <ThemeProvider theme={theme}>
           <CssBaseline enableColorScheme />
 
-          <HelpToApplyProvider>
-            <SeoManager />
+          <CommunityJoinProvider>
+            <HelpToApplyProvider>
+              <SeoManager />
 
-            <AppRoutes settings={settings} />
+              <AppRoutes settings={settings} />
 
-            <ToastContainer
-              autoClose={1300}
-              position="top-right"
-              style={{ top: "74px" }}
-              theme={isDark ? "dark" : "light"}
-            />
+              <ToastContainer
+                autoClose={1300}
+                position="top-right"
+                style={{ top: "74px" }}
+                theme={isDark ? "dark" : "light"}
+              />
 
-            {!hideChatFeatures && (
-              <>
-                {!isAuthRoute && <Feedback />}
+              {!hideChatFeatures && (
+                <>
+                  {!isAuthRoute && <Feedback />}
 
-                <WhatsAppContactButton />
-              </>
-            )}
-          </HelpToApplyProvider>
+                  <WhatsAppContactButton />
+                </>
+              )}
+            </HelpToApplyProvider>
+          </CommunityJoinProvider>
         </ThemeProvider>
       </ConfigProvider>
 

@@ -4,7 +4,7 @@ const ALLOWED_PROOF_EXTENSIONS = /\.(png|jpe?g|webp|gif|pdf)$/i;
 
 export const MOMO_PAY_MERCHANT_ID = "156833";
 export const MOMO_MERCHANT_NAME = "imyanya (Didier iradukunda)";
-export const MOMO_LINE_DISPLAY = "0789 690 247";
+export const MOMO_LINE_DISPLAY = "";
 
 export const PAYMENT_METHODS = [
   {
@@ -13,7 +13,7 @@ export const PAYMENT_METHODS = [
     ussdLabel: "Dial USSD",
     ussdPrefix: "*182*8*1",
     helper:
-      "Scan the MTN MoMo Pay 156833 QR code, dial Quick USSD, or pay Merchant ID 156833 (imyanya (Didier iradukunda)), then enter your Transaction ID so our desk can verify your order.",
+      "Pay FIRST before reaching out to admin: scan the MTN MoMo Pay 156833 QR code, dial Quick USSD (*182*8*1*156833*amount#), or pay Merchant ID 156833 (imyanya (Didier iradukunda)), then attach your Transaction ID below.",
   },
   {
     id: "abroad-global",
@@ -21,15 +21,7 @@ export const PAYMENT_METHODS = [
     ussdLabel: "Dial USSD",
     ussdPrefix: "*182*8*1",
     helper:
-      "Abroad / Global: send via WorldRemit, Remitly, Wise, or MTN Global MoMo to MoMo Line 0789 690 247 (imyanya (Didier iradukunda)) or MoMo Pay 156833, then attach proof below.",
-  },
-  {
-    id: "airtel-money",
-    label: "Airtel Money",
-    ussdLabel: "Dial Airtel Money",
-    ussdPrefix: "*182*2*2*1",
-    helper:
-      "Send via Airtel Money (*500# / Airtel Money app) to MoMo Line 0789 690 247, then attach your Transaction ID or screenshot below.",
+      "Abroad / Global: have a local contact pay MTN MoMo Pay Merchant ID 156833 (imyanya (Didier iradukunda)) via *182*8*1*156833*amount#, then attach proof below before contacting admin.",
   },
   {
     id: "payment-link",
@@ -37,7 +29,7 @@ export const PAYMENT_METHODS = [
     ussdLabel: "",
     ussdPrefix: "",
     helper:
-      "Need a Visa / Mastercard link from abroad? Enter your details below to request your link — hands-on work begins only after payment clears.",
+      "Need a Visa / Mastercard link from abroad or an alternative payment option? Submit your details below to request your link — hands-on work starts only after payment clears.",
   },
 ];
 
@@ -205,7 +197,7 @@ export const validatePaymentProofSubmission = ({
 
   if (confirmedPaid === false) {
     errors.confirmedPaid =
-      "Please confirm your MoMo Pay 156833 / 0789 690 247 payment before submitting to our support inbox.";
+      "Please confirm you paid MoMo Pay 156833 FIRST before reaching out to admin or submitting to our support inbox.";
   }
 
   return {
@@ -255,7 +247,7 @@ export const buildApplicantMessage = ({
   lines.push(`Price: ${helpPriceLabel(service?.price)}`);
   lines.push(`Payment method: ${methodObj.label}`);
   lines.push(
-    `MoMo Pay Merchant: ${MOMO_PAY_MERCHANT_ID} — ${MOMO_MERCHANT_NAME} (Line ${MOMO_LINE_DISPLAY})`
+    `MoMo Pay Merchant: ${MOMO_PAY_MERCHANT_ID} — ${MOMO_MERCHANT_NAME}`
   );
 
   if (String(fullName || "").trim()) {
@@ -342,7 +334,7 @@ export const buildEmployerMessage = ({
     lines.push(`Igiciro: ${helpPriceLabel(service.price)}`);
     lines.push(`Uburyo bwo kwishyura: ${methodObj.label}`);
     lines.push(
-      `MoMo Pay Merchant: ${MOMO_PAY_MERCHANT_ID} — ${MOMO_MERCHANT_NAME} (Line ${MOMO_LINE_DISPLAY})`
+      `MoMo Pay Merchant: ${MOMO_PAY_MERCHANT_ID} — ${MOMO_MERCHANT_NAME}`
     );
     if (String(fullName || "").trim()) {
       lines.push(`Contact name: ${String(fullName).trim()}`);
@@ -464,7 +456,6 @@ export const buildInboxEmailMailtoUrl = ({
   const bodyLines = [
     `Order Reference: ${orderRef}`,
     `MoMo Pay Merchant ID: ${MOMO_PAY_MERCHANT_ID} (${MOMO_MERCHANT_NAME})`,
-    `MoMo Line: ${MOMO_LINE_DISPLAY}`,
     `Type: ${isEmployer ? "Employer Paid Service" : "Job Seeker Paid Service"}`,
     `Service: ${service?.label || ""}`,
     `Amount: ${amountLabel}`,

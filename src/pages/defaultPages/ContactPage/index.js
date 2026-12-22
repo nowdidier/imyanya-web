@@ -31,7 +31,7 @@ import {
   useHelpToApply,
 } from "../../../components/HelpToApply";
 import { openFeedbackDialog } from "../../../services/siteRatingsService";
-import { buildMailtoFeedbackUrl, buildWhatsAppFeedbackUrl } from "../../../utils/siteRatingsUtils";
+import { buildMailtoFeedbackUrl } from "../../../utils/siteRatingsUtils";
 import { useLanguage } from "../../../contexts/LanguageContext";
 
 const supportAreas = [
@@ -99,16 +99,28 @@ const ContactPage = () => {
                     </Link>
                   </Box>
                   <Box>
-                    <Typography fontWeight={700}>WhatsApp</Typography>
+                    <Typography fontWeight={700}>WhatsApp Group &amp; Telegram</Typography>
                     <Link
                       href={getWhatsAppContactUrl()}
                       target="_blank"
                       rel="noopener noreferrer"
                       underline="hover"
                     >
-                      Join our WhatsApp group
+                      Join our WhatsApp group (read rules first)
                     </Link>
                   </Box>
+                  <Alert
+                    severity="warning"
+                    data-testid="contact-pay-first-alert"
+                    sx={{ borderRadius: 2 }}
+                  >
+                    <Typography variant="caption" sx={{ lineHeight: 1.6, display: "block" }}>
+                      <strong>Pay BEFORE Reaching Out to Admin (MoMo Pay 156833 Only):</strong>{" "}
+                      No personal phone number, calls, or SMS line is listed. For any hands-on admin service, pay MTN MoMo Pay Merchant ID{" "}
+                      <strong>156833</strong> (<strong>imyanya (Didier iradukunda)</strong>) FIRST via{" "}
+                      <code>*182*8*1*156833*amount#</code> and keep your Transaction ID.
+                    </Typography>
+                  </Alert>
                   <Alert
                     severity="info"
                     data-testid="contact-support-scope-alert"
@@ -119,7 +131,7 @@ const ContactPage = () => {
                       General questions about accounts, privacy, factual errors, suspicious job
                       reports, and company verification are always handled free at{" "}
                       <strong>nowdidier@gmail.com</strong>. Optional 1-on-1 CV writing or done-for-you
-                      application packages are processed below once confirmed.
+                      application packages are processed below once payment proof is attached.
                     </Typography>
                   </Alert>
 
@@ -136,8 +148,8 @@ const ContactPage = () => {
                       are free to use yourself. For candidates who prefer hands-on preparation,
                       optional packages start at 1,000 RWF (Submit only), 2,000 RWF (Letter + submit),
                       or 3,000 RWF (CV + letter + submit) via MoMo Pay Merchant ID{" "}
-                      <strong>156833</strong> (<strong>imyanya (Didier iradukunda)</strong>) or{" "}
-                      <strong>0789 690 247</strong>, with order receipt attached in the form below.
+                      <strong>156833</strong> (<strong>imyanya (Didier iradukunda)</strong>) ONLY —
+                      pay FIRST and attach your receipt in the form below before reaching out to admin.
                     </Typography>
                     <Button
                       variant="outlined"
@@ -236,7 +248,7 @@ const ContactPage = () => {
                           </Button>
                           <Button
                             component="a"
-                            href={buildWhatsAppFeedbackUrl()}
+                            href={getWhatsAppContactUrl()}
                             target="_blank"
                             rel="noopener noreferrer"
                             variant="outlined"
@@ -244,7 +256,7 @@ const ContactPage = () => {
                             startIcon={<WhatsAppIcon />}
                             sx={{ textTransform: "none", fontWeight: 700 }}
                           >
-                            WhatsApp Feedback
+                            WhatsApp Group
                           </Button>
                           <Button
                             component="a"
@@ -267,15 +279,6 @@ const ContactPage = () => {
                             sx={{ textTransform: "none", fontWeight: 700 }}
                           >
                             Email Feedback
-                          </Button>
-                          <Button
-                            component="a"
-                            href="sms:+250789690247?body=Imyanya%20Website%20Feedback%3A%20"
-                            variant="outlined"
-                            size="small"
-                            sx={{ textTransform: "none", fontWeight: 700 }}
-                          >
-                            SMS 0789 690 247
                           </Button>
                         </Stack>
                       </Box>

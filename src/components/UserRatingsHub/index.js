@@ -19,8 +19,6 @@ import StarBorderIcon from "@mui/icons-material/StarBorder";
 import WhatsAppIcon from "@mui/icons-material/WhatsApp";
 import TelegramIcon from "@mui/icons-material/Telegram";
 import EmailOutlinedIcon from "@mui/icons-material/EmailOutlined";
-import PhoneInTalkOutlinedIcon from "@mui/icons-material/PhoneInTalkOutlined";
-import SmsOutlinedIcon from "@mui/icons-material/SmsOutlined";
 import QrCode2OutlinedIcon from "@mui/icons-material/QrCode2Outlined";
 import RateReviewOutlinedIcon from "@mui/icons-material/RateReviewOutlined";
 import OpenInNewIcon from "@mui/icons-material/OpenInNew";
@@ -32,7 +30,6 @@ import {
   ICONS,
   LINKS,
   TELEGRAM_CONFIG,
-  WHATSAPP_CONFIG,
   getTelegramContactUrl,
   getWhatsAppContactUrl,
 } from "../../configs/constants";
@@ -65,11 +62,9 @@ const QUICK_STARTERS = [
 ];
 
 const CHANNEL_ICONS = {
-  whatsapp_direct: <WhatsAppIcon sx={{ fontSize: 18, color: "#16a34a" }} />,
   whatsapp_group: <WhatsAppIcon sx={{ fontSize: 18, color: "#15803d" }} />,
   telegram: <TelegramIcon sx={{ fontSize: 18, color: "#0284c7" }} />,
   email: <EmailOutlinedIcon sx={{ fontSize: 18, color: "primary.main" }} />,
-  sms_call: <SmsOutlinedIcon sx={{ fontSize: 18, color: "warning.main" }} />,
 };
 
 const UserRatingsHub = ({
@@ -151,7 +146,6 @@ const UserRatingsHub = ({
       getFeedbackChannels({
         rating,
         message: comment,
-        whatsappPhone: WHATSAPP_CONFIG.PHONE,
         whatsappGroupUrl: getWhatsAppContactUrl(),
         telegramHandle: TELEGRAM_CONFIG.HANDLE,
         telegramUrl: getTelegramContactUrl(),
@@ -861,7 +855,7 @@ const UserRatingsHub = ({
                         startIcon={<WhatsAppIcon sx={{ fontSize: 16 }} />}
                         sx={{ textTransform: "none", fontWeight: 700, borderRadius: 1.5 }}
                       >
-                        Message on WhatsApp
+                        Message in WhatsApp Group
                       </Button>
                     </>
                   )}
@@ -942,7 +936,7 @@ const UserRatingsHub = ({
               All Ways to Leave Feedback on Imyanya
             </Typography>
             <Typography variant="body2" color="text.secondary">
-              Prefer messaging on mobile, voice call, email, or QR? Pick whichever channel works best for you.
+              Prefer joining our community channels, sending email, or scanning QR? Pick whichever channel works best for you.
             </Typography>
           </Box>
           <Button
@@ -1008,20 +1002,8 @@ const UserRatingsHub = ({
                       fontSize: 12,
                     }}
                   >
-                    {ch.id === "sms_call" ? "Send SMS" : "Send Feedback"}
+                    {ch.requiresJoinGate ? "Read Rules & Join" : "Send Email"}
                   </Button>
-                  {ch.telHref && (
-                    <Button
-                      component="a"
-                      href={ch.telHref}
-                      size="small"
-                      variant="text"
-                      startIcon={<PhoneInTalkOutlinedIcon sx={{ fontSize: 14 }} />}
-                      sx={{ textTransform: "none", fontWeight: 700, fontSize: 12 }}
-                    >
-                      Call Now
-                    </Button>
-                  )}
                 </Stack>
               </Card>
             </Grid>

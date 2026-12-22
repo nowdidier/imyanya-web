@@ -30,8 +30,13 @@ const faqs = [
   {
     question:
       "Is applying on Imyanya free, and what is optional 1-on-1 application assistance?",
-    answer: `Applying to jobs, browsing employers, building Word (.docx) CVs, using cover letter tools, and running RRA PAYE salary calculations are 100% free for every candidate. For applicants who prefer personalized hands-on preparation, optional packages include: ${servicesText} via MTN MoMo Pay Merchant ID 156833 (imyanya (Didier iradukunda)) or 0789 690 247. Optional coaching or writing fees cover preparation support only and do not guarantee hiring decisions.`,
+    answer: `Applying to jobs, browsing employers, building Word (.docx) CVs, using cover letter tools, and running RRA PAYE salary calculations are 100% free for every candidate. For applicants who prefer personalized hands-on preparation, optional packages include: ${servicesText} via MTN MoMo Pay Merchant ID 156833 (imyanya (Didier iradukunda)) ONLY — dial *182*8*1*156833*amount#. You MUST pay BEFORE reaching out to admin and attach your Transaction ID or receipt. No personal phone number is listed. Optional preparation fees never guarantee hiring decisions.`,
     helpCta: true,
+  },
+  {
+    question: "What should I know before joining the Imyanya WhatsApp group or Telegram channel?",
+    answer:
+      "1) Browsing jobs, applying directly, and free career tools cost 0 RWF. 2) Hands-on admin services (submitting for you, writing CVs/letters, posting/shortlisting for employers) require payment FIRST via MoMo Pay Merchant ID 156833 (imyanya (Didier iradukunda)) before reaching out to admin — keep your Transaction ID. 3) No personal phone number, calls, or SMS line is used. 4) Listings combine direct employer submissions with curated public Rwanda opportunities — always verify employers on RDB/RPPA and never pay any third party to apply for a job. 5) No spam, scams, or unrelated promotions are allowed.",
   },
   {
     question: "What kind of jobs can I find on Imyanya?",

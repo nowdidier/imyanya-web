@@ -36,7 +36,7 @@ const MomoPayQrCard = ({
   amount = 1000,
   merchantId = HELP_TO_APPLY_CONFIG.MOMO_MERCHANT_ID || "156833",
   merchantName = HELP_TO_APPLY_CONFIG.MOMO_OWNER || "imyanya (Didier iradukunda)",
-  momoLine = HELP_TO_APPLY_CONFIG.MOMO_NUMBER_DISPLAY || "0789 690 247",
+  momoLine = "",
   abroadMode = false,
   onToggleAbroad,
   compact = false,
@@ -218,52 +218,22 @@ const MomoPayQrCard = ({
               </Stack>
             </Box>
 
-            <Stack direction={{ xs: "column", sm: "row" }} spacing={1}>
-              <Box
-                sx={{
-                  flex: 1,
-                  p: 1,
-                  borderRadius: 1.5,
-                  bgcolor: "background.paper",
-                  border: "1px solid",
-                  borderColor: "divider",
-                }}
-              >
-                <Typography variant="caption" color="text.secondary" sx={{ display: "block" }}>
-                  Merchant Name
-                </Typography>
-                <Typography variant="body2" fontWeight={800}>
-                  {merchantName}
-                </Typography>
-              </Box>
-              <Box
-                sx={{
-                  p: 1,
-                  borderRadius: 1.5,
-                  bgcolor: "background.paper",
-                  border: "1px solid",
-                  borderColor: "divider",
-                }}
-              >
-                <Typography variant="caption" color="text.secondary" sx={{ display: "block" }}>
-                  MoMo Line
-                </Typography>
-                <Stack direction="row" spacing={0.75} alignItems="center">
-                  <Typography variant="body2" fontWeight={800} sx={{ fontVariantNumeric: "tabular-nums" }}>
-                    {momoLine}
-                  </Typography>
-                  <Button
-                    type="button"
-                    size="small"
-                    variant="text"
-                    onClick={() => copyToClipboard(momoLine, `MoMo line ${momoLine} copied.`)}
-                    sx={{ minWidth: 0, px: 0.5, textTransform: "none", fontWeight: 700, fontSize: 11.5 }}
-                  >
-                    Copy
-                  </Button>
-                </Stack>
-              </Box>
-            </Stack>
+            <Box
+              sx={{
+                p: 1,
+                borderRadius: 1.5,
+                bgcolor: "background.paper",
+                border: "1px solid",
+                borderColor: "divider",
+              }}
+            >
+              <Typography variant="caption" color="text.secondary" sx={{ display: "block" }}>
+                Merchant Name (MoMo Pay Only)
+              </Typography>
+              <Typography variant="body2" fontWeight={800}>
+                {merchantName}
+              </Typography>
+            </Box>
 
             <Box
               sx={{
@@ -327,9 +297,10 @@ const MomoPayQrCard = ({
             <Divider />
             <Alert severity="info" icon={<PublicIcon fontSize="small" />} sx={{ borderRadius: 1.5, py: 0.5 }}>
               <Typography variant="caption" sx={{ display: "block", lineHeight: 1.55 }}>
-                <strong>Abroad / Global Payment:</strong> Send via WorldRemit, Remitly, Wise Mobile Money, or MTN MoMo Global to{" "}
-                <strong>{momoLine}</strong> (Beneficiary: <strong>{merchantName}</strong>) or have a local contact pay Merchant ID{" "}
-                <strong>{merchantId}</strong> via <strong>{ussdCode}</strong>. Upload your receipt or Transaction ID below — we only reply to paid requests.
+                <strong>Abroad / Global Payment:</strong> Have a local contact pay MTN MoMo Pay Merchant ID{" "}
+                <strong>{merchantId}</strong> (<strong>{merchantName}</strong>) via{" "}
+                <strong>{ussdCode}</strong>, or choose the Card / Payment Link option to request a Visa/Mastercard link by email.{" "}
+                <strong>Always pay FIRST before reaching out to admin.</strong>
               </Typography>
             </Alert>
           </>
@@ -347,11 +318,11 @@ const MomoPayQrCard = ({
                 : "rgba(180, 83, 9, 0.22)",
             color: (theme) =>
               theme.palette.mode === "dark" ? "#fcd34d" : "#92400e",
-            fontWeight: 600,
+            fontWeight: 700,
             lineHeight: 1.5,
           }}
         >
-          Receipt Tip: After completing payment to Merchant {merchantId}, include your Transaction ID or screenshot above so our concierge team verifies and responds quickly.
+          Pay Before Contacting Admin: Complete payment to MoMo Pay Merchant {merchantId} FIRST, then attach your Transaction ID or receipt screenshot before reaching out.
         </Typography>
       </Stack>
     </Paper>

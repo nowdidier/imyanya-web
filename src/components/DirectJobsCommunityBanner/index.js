@@ -1,5 +1,6 @@
 import React from "react";
 import {
+  Alert,
   Box,
   Button,
   Card,
@@ -17,12 +18,25 @@ import {
 } from "../../configs/constants";
 import { useLanguage } from "../../contexts/LanguageContext";
 import toastMessages from "../../utils/toastMessages";
+import { useOptionalCommunityJoin } from "../CommunityJoinGate";
 
 const DirectJobsCommunityBanner = ({ variant = "banner" }) => {
   const { t } = useLanguage();
+  const communityJoin = useOptionalCommunityJoin();
   const whatsappUrl = getWhatsAppContactUrl();
   const telegramUrl = getTelegramContactUrl();
   const [copied, setCopied] = React.useState(false);
+
+  const handleJoinClick = (platform, url) => (event) => {
+    if (communityJoin?.openCommunityJoin) {
+      event.preventDefault();
+      communityJoin.openCommunityJoin({
+        platform,
+        url,
+        source: `community-banner-${variant}`,
+      });
+    }
+  };
 
   if (!whatsappUrl && !telegramUrl) {
     return null;
@@ -78,6 +92,11 @@ const DirectJobsCommunityBanner = ({ variant = "banner" }) => {
             <Typography variant="caption" color="text.secondary" sx={{ lineHeight: 1.55 }}>
               {t("community.subtitle")}
             </Typography>
+            <Alert severity="warning" sx={{ py: 0.25, px: 1.25, borderRadius: 1.5 }}>
+              <Typography variant="caption" sx={{ lineHeight: 1.45, fontWeight: 600 }}>
+                Before joining: Browsing jobs is free. For hands-on admin services, pay FIRST via MoMo Pay <strong>156833</strong> before reaching out to admin (no personal phone).
+              </Typography>
+            </Alert>
             <Stack direction="row" spacing={1} sx={{ flexWrap: "wrap", rowGap: 1 }}>
               {whatsappUrl && (
                 <Button
@@ -85,6 +104,7 @@ const DirectJobsCommunityBanner = ({ variant = "banner" }) => {
                   href={whatsappUrl}
                   target="_blank"
                   rel="noopener noreferrer"
+                  onClick={handleJoinClick("whatsapp", whatsappUrl)}
                   variant="contained"
                   size="small"
                   startIcon={<FaWhatsapp />}
@@ -110,6 +130,7 @@ const DirectJobsCommunityBanner = ({ variant = "banner" }) => {
                   href={telegramUrl}
                   target="_blank"
                   rel="noopener noreferrer"
+                  onClick={handleJoinClick("telegram", telegramUrl)}
                   variant="contained"
                   size="small"
                   startIcon={<FaTelegramPlane />}
@@ -193,6 +214,12 @@ const DirectJobsCommunityBanner = ({ variant = "banner" }) => {
               )
             )}
           </Stack>
+          <Alert severity="warning" sx={{ mt: 2, borderRadius: 2 }}>
+            <Typography variant="caption" sx={{ display: "block", lineHeight: 1.55, fontWeight: 600 }}>
+              <strong>Before You Join:</strong> Job browsing &amp; direct apply are free. Hands-on admin services MUST be paid FIRST via{" "}
+              <strong>MoMo Pay 156833</strong> (<code>*182*8*1*156833*amount#</code>) before reaching out to admin. No personal phone number is used. Click below to read full rules before entering.
+            </Typography>
+          </Alert>
         </Box>
 
         <Stack spacing={1.15}>
@@ -202,6 +229,7 @@ const DirectJobsCommunityBanner = ({ variant = "banner" }) => {
               href={whatsappUrl}
               target="_blank"
               rel="noopener noreferrer"
+              onClick={handleJoinClick("whatsapp", whatsappUrl)}
               variant="contained"
               size="large"
               fullWidth
@@ -231,6 +259,7 @@ const DirectJobsCommunityBanner = ({ variant = "banner" }) => {
               href={telegramUrl}
               target="_blank"
               rel="noopener noreferrer"
+              onClick={handleJoinClick("telegram", telegramUrl)}
               variant="contained"
               size="large"
               fullWidth

@@ -28,13 +28,10 @@ import {
   Typography,
   useTheme,
 } from "@mui/material";
-import WhatsAppIcon from "@mui/icons-material/WhatsApp";
 import ContentCopyIcon from "@mui/icons-material/ContentCopy";
 import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutline";
 import ShieldOutlinedIcon from "@mui/icons-material/ShieldOutlined";
-import PhoneIphoneIcon from "@mui/icons-material/PhoneIphone";
 import WorkOutlineOutlinedIcon from "@mui/icons-material/WorkOutlineOutlined";
-import DialpadIcon from "@mui/icons-material/Dialpad";
 import ReceiptLongOutlinedIcon from "@mui/icons-material/ReceiptLongOutlined";
 import CloudUploadIcon from "@mui/icons-material/CloudUpload";
 import DeleteOutlineIcon from "@mui/icons-material/DeleteOutline";
@@ -42,7 +39,6 @@ import EmailOutlinedIcon from "@mui/icons-material/EmailOutlined";
 import MarkEmailReadOutlinedIcon from "@mui/icons-material/MarkEmailReadOutlined";
 
 import toastMessages from "../../utils/toastMessages";
-import { buildWhatsAppUrl } from "../../utils/funcUtils";
 import {
   EMPLOYER_HELP_CONFIG,
   HELP_TO_APPLY_CONFIG,
@@ -55,7 +51,6 @@ import {
   buildApplicantMessage,
   buildEmployerMessage,
   buildInboxEmailMailtoUrl,
-  buildMomoTelUri,
   buildMomoUssdCode,
   buildPaymentProofPayload,
   generateHelpOrderRef,
@@ -220,11 +215,10 @@ const HelpToApplyModal = () => {
     ? ""
     : buildMomoUssdCode(
         paymentMethod,
-        config.MOMO_NUMBER_DISPLAY,
+        "",
         service.price,
         config.MOMO_MERCHANT_ID
       );
-  const telUri = buildMomoTelUri(ussdCode);
 
   const formattedMessage = isEmployer
     ? buildEmployerMessage({
@@ -259,11 +253,6 @@ const HelpToApplyModal = () => {
         notes,
       });
 
-  const whatsappUrl = buildWhatsAppUrl(
-    config.SUPPORT_WHATSAPP_PHONE,
-    formattedMessage
-  );
-
   const mailtoUrl = buildInboxEmailMailtoUrl({
     inboxEmail: config.SUPPORT_INBOX_EMAIL,
     orderRef,
@@ -286,14 +275,14 @@ const HelpToApplyModal = () => {
       ? [
           `Reference: ${orderRef} (${helpPriceLabel(service.price)}).`,
           "Enter your full name and email/phone below to request a Visa / Mastercard payment link.",
-          "Hands-on work starts once payment clears and your reference is matched.",
+          "Hands-on work starts ONLY after payment clears and your reference is matched.",
         ]
       : [
           ussdCode
-            ? `Pay ${helpPriceLabel(service.price)} via QR scan, Quick Dial (${ussdCode}), Merchant ID ${config.MOMO_MERCHANT_ID} (${config.MOMO_OWNER}), or MoMo Line ${config.MOMO_NUMBER_DISPLAY}.`
-            : `Send ${helpPriceLabel(service.price)} to ${config.MOMO_NUMBER_DISPLAY} (${config.MOMO_OWNER}) or Merchant ID ${config.MOMO_MERCHANT_ID}.`,
+            ? `Pay FIRST via QR scan, Quick Dial (${ussdCode}), or MoMo Pay Merchant ID ${config.MOMO_MERCHANT_ID} (${config.MOMO_OWNER}) — ${helpPriceLabel(service.price)}.`
+            : `Pay FIRST: send ${helpPriceLabel(service.price)} to MoMo Pay Merchant ID ${config.MOMO_MERCHANT_ID} (${config.MOMO_OWNER}).`,
           "Enter your Transaction ID OR upload your payment confirmation screenshot below.",
-          `Submit below to notify ${config.SUPPORT_INBOX_EMAIL} for payment verification and follow-up.`,
+          `Submit below to notify ${config.SUPPORT_INBOX_EMAIL} — please pay BEFORE reaching out to admin.`,
         ];
 
   const handleCopyText = async (value, successMsg) => {
@@ -410,7 +399,6 @@ const HelpToApplyModal = () => {
       message: result.message,
       orderRef,
       mailtoUrl,
-      whatsappUrl,
     });
 
     if (result.ok) {
@@ -419,7 +407,7 @@ const HelpToApplyModal = () => {
       );
     } else {
       toastMessages.warn(
-        `Order ${orderRef} saved — click Open Email or Send on WhatsApp below to deliver your proof.`
+        `Order ${orderRef} saved — click Open Email below to deliver your payment proof.`
       );
     }
   };
@@ -480,32 +468,26 @@ const HelpToApplyModal = () => {
               <Stack direction={{ xs: "column", sm: "row" }} spacing={1.25} sx={{ width: "100%" }}>
                 <Button
                   component="a"
-                  href={submissionResult.whatsappUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  variant="contained"
-                  fullWidth
-                  startIcon={<WhatsAppIcon />}
-                  sx={{
-                    textTransform: "none",
-                    fontWeight: 700,
-                    color: "#fff",
-                    bgcolor: "#25D366",
-                    "&:hover": { bgcolor: "#1ebe5d" },
-                  }}
-                >
-                  Send Proof on WhatsApp
-                </Button>
-                <Button
-                  component="a"
                   href={submissionResult.mailtoUrl}
-                  variant={submissionResult.ok ? "outlined" : "contained"}
+                  variant="contained"
                   color="primary"
                   fullWidth
                   startIcon={<EmailOutlinedIcon />}
                   sx={{ textTransform: "none", fontWeight: 700 }}
                 >
                   Open Email ({config.SUPPORT_INBOX_EMAIL})
+                </Button>
+                <Button
+                  type="button"
+                  variant="outlined"
+                  fullWidth
+                  startIcon={<ContentCopyIcon />}
+                  onClick={() =>
+                    handleCopyText(formattedMessage, "Paid order summary copied.")
+                  }
+                  sx={{ textTransform: "none", fontWeight: 700 }}
+                >
+                  Copy Proof Summary
                 </Button>
               </Stack>
 
@@ -552,15 +534,15 @@ const HelpToApplyModal = () => {
               )}
 
               <Alert
-                severity="info"
+                severity="warning"
                 data-testid="no-unpaid-inbox-warning"
                 sx={{ borderRadius: 2 }}
               >
                 <Typography variant="caption" sx={{ lineHeight: 1.55, display: "block" }}>
-                  <strong>Optional Paid Concierge Desk:</strong>{" "}
-                  Browsing vacancies and applying directly on Imyanya is always free. If you choose our paid hands-on writing or recruitment desk, complete payment via{" "}
-                  <strong>MoMo Pay {config.MOMO_MERCHANT_ID} ({config.MOMO_NUMBER_DISPLAY})</strong>{" "}
-                  and include your Transaction ID or receipt so we can match and start your order promptly.
+                  <strong>Pay First Before Reaching Out to Admin:</strong>{" "}
+                  Browsing vacancies and applying directly on Imyanya is always free. For optional paid hands-on writing or recruitment support, pay via{" "}
+                  <strong>MoMo Pay Merchant ID {config.MOMO_MERCHANT_ID} ({config.MOMO_OWNER})</strong>{" "}
+                  FIRST and attach your Transaction ID or receipt below before contacting admin. No personal phone number is used.
                 </Typography>
               </Alert>
 
@@ -739,60 +721,12 @@ const HelpToApplyModal = () => {
                           amount={service.price}
                           merchantId={config.MOMO_MERCHANT_ID}
                           merchantName={config.MOMO_OWNER}
-                          momoLine={config.MOMO_NUMBER_DISPLAY}
                           abroadMode={paymentMethod === "abroad-global"}
                           onToggleAbroad={(next) =>
                             setPaymentMethod(next ? "abroad-global" : "mtn-momo")
                           }
                         />
                       </Box>
-                    )}
-
-                    {paymentMethod === "airtel-money" && (
-                      <Stack
-                        direction="row"
-                        alignItems="center"
-                        spacing={1}
-                        sx={{ flexWrap: "wrap", rowGap: 1, mb: 1.25 }}
-                      >
-                        <Chip
-                          icon={<PhoneIphoneIcon />}
-                          label={`${config.MOMO_NUMBER_DISPLAY} (${config.MOMO_OWNER})`}
-                          sx={{ fontWeight: 700 }}
-                        />
-                        <Button
-                          size="small"
-                          variant="outlined"
-                          startIcon={<ContentCopyIcon sx={{ fontSize: 14 }} />}
-                          onClick={() =>
-                            handleCopyText(
-                              config.MOMO_NUMBER_DISPLAY,
-                              "MoMo number copied to clipboard."
-                            )
-                          }
-                          sx={{ textTransform: "none", fontWeight: 600, borderRadius: 2 }}
-                        >
-                          Copy number
-                        </Button>
-                        {telUri && (
-                          <Button
-                            component="a"
-                            href={telUri}
-                            size="small"
-                            variant="contained"
-                            color="primary"
-                            startIcon={<DialpadIcon sx={{ fontSize: 15 }} />}
-                            sx={{
-                              textTransform: "none",
-                              fontWeight: 700,
-                              borderRadius: 2,
-                              boxShadow: "none",
-                            }}
-                          >
-                            Dial {ussdCode}
-                          </Button>
-                        )}
-                      </Stack>
                     )}
 
                     <List dense disablePadding>
@@ -1039,7 +973,7 @@ const HelpToApplyModal = () => {
                           <Typography variant="caption" sx={{ lineHeight: 1.5, fontWeight: 600 }}>
                             {paymentMethod === "payment-link"
                               ? "I understand Imyanya only starts hands-on work and replies after my payment link clears."
-                              : `I have paid via MoMo Pay ${config.MOMO_MERCHANT_ID} / ${config.MOMO_NUMBER_DISPLAY} first — I understand Imyanya only starts and replies once payment proof is verified.`}
+                              : `I have paid via MoMo Pay Merchant ${config.MOMO_MERCHANT_ID} FIRST before reaching out to admin — I understand work starts only once payment proof is verified.`}
                           </Typography>
                         }
                       />
@@ -1100,24 +1034,18 @@ const HelpToApplyModal = () => {
             {isQuoteOnly ? (
               <Button
                 component="a"
-                href={whatsappUrl}
-                target="_blank"
-                rel="noopener noreferrer"
+                href={mailtoUrl}
                 variant="contained"
-                startIcon={<WhatsAppIcon />}
+                startIcon={<EmailOutlinedIcon />}
                 onClick={handleQuoteDispatch}
                 sx={{
                   flex: 1,
                   minWidth: 210,
                   textTransform: "none",
                   fontWeight: 700,
-                  color: "#fff",
-                  backgroundColor: "#25D366",
-                  boxShadow: "0 6px 18px rgba(37, 211, 102, 0.35)",
-                  "&:hover": { backgroundColor: "#1ebe5d", boxShadow: "none" },
                 }}
               >
-                Tuvugane kuri WhatsApp
+                Request Quote by Email
               </Button>
             ) : (
               <Button

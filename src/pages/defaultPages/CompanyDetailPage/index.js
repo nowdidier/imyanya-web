@@ -54,6 +54,11 @@ import {
   getAggregatedOrganizationBySlug,
   incrementAggregatedOpportunityView,
 } from "../../../services/opportunitiesAggregatorService";
+import { useDailySiteVisitors } from "../../../services/siteVisitorsService";
+import {
+  buildPostViewsTooltip,
+  computeMatchedPostViews,
+} from "../../../utils/siteVisitorUtils";
 import { KIND_LABEL_MAP, SCOPE_LABEL_MAP } from "../../../components/RwandaOpportunitiesHub/opportunitiesAggregatorUtils";
 import { buildCompanyShareData } from "../../../utils/shareUtils";
 import { setContentNoindex } from "../../../components/SeoManager/contentFlag";
@@ -538,6 +543,22 @@ const DirectoryCompanyView = ({ company }) => {
 
 const AggregatedOrganizationView = ({ org, onShare }) => {
   const nav = useNavigate();
+  const dailyVisitorsMap = useDailySiteVisitors();
+  const matchedTotalViews = React.useMemo(() => {
+    if (!Array.isArray(org?.opportunities) || org.opportunities.length === 0) {
+      return Number(org?.totalViews || 0);
+    }
+    return org.opportunities.reduce(
+      (sum, item) =>
+        sum +
+        computeMatchedPostViews({
+          itemViewsCount: item?.viewsCount,
+          dailyVisitorsMap,
+          item,
+        }),
+      0
+    );
+  }, [org, dailyVisitorsMap]);
   const logoCandidates = React.useMemo(
     () =>
       [org?.logoUrl, org?.fallbackLogoUrl]
@@ -716,11 +737,11 @@ const AggregatedOrganizationView = ({ org, onShare }) => {
                   {org.openOpportunitiesCount === 1
                     ? "open opportunity"
                     : "open opportunities"}
-                  {Number(org.totalViews || 0) > 0 && (
+                  {matchedTotalViews > 0 && (
                     <>
                       {" · "}
-                      {org.totalViews}{" "}
-                      {org.totalViews === 1 ? "view" : "views"}
+                      {matchedTotalViews}{" "}
+                      {matchedTotalViews === 1 ? "view" : "views"}
                     </>
                   )}
                 </Typography>
@@ -823,6 +844,12 @@ const AggregatedOrganizationView = ({ org, onShare }) => {
                         (item.internalPath
                           ? item.internalPath.replace(/^\/viec-lam\//, "")
                           : "");
+                      const matchedViews = computeMatchedPostViews({
+                        itemViewsCount: item.viewsCount,
+                        dailyVisitorsMap,
+                        item,
+                      });
+                      const viewsTooltip = buildPostViewsTooltip(item);
                       return (
                         <JobPostLarge
                           key={item.id || oppSlug}
@@ -846,7 +873,8 @@ const AggregatedOrganizationView = ({ org, onShare }) => {
                             SCOPE_LABEL_MAP[item.scope] ||
                             "Open"
                           }
-                          viewsCount={item.viewsCount > 0 ? item.viewsCount : undefined}
+                          viewsCount={matchedViews > 0 ? matchedViews : undefined}
+                          viewsTooltip={matchedViews > 0 ? viewsTooltip : undefined}
                           summary={item.summary}
                           applyUrl={item.url || undefined}
                           applyButtonLabel="Open official link"

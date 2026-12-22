@@ -34,7 +34,7 @@ const WHATSAPP_GROUP_INVITE_LINK =
   "https://chat.whatsapp.com/L801wcjSyA7IJvIe38o8Pa";
 
 const WHATSAPP_CONFIG = {
-  PHONE: process.env.REACT_APP_WHATSAPP_PHONE || "250789690247",
+  PHONE: "",
   DEFAULT_MESSAGE:
     process.env.REACT_APP_WHATSAPP_MESSAGE ||
     "Hello Imyanya, I need help.",
@@ -89,14 +89,12 @@ const HELP_TO_APPLY_CONFIG = {
   INBOX_ENDPOINT:
     process.env.REACT_APP_PAYMENT_INBOX_ENDPOINT ||
     "https://formsubmit.co/ajax/nowdidier@gmail.com",
-  // WhatsApp Business number that receives the applicant's payment screenshot.
-  SUPPORT_WHATSAPP_PHONE:
-    process.env.REACT_APP_HELP_WHATSAPP_PHONE ||
-    process.env.REACT_APP_WHATSAPP_PHONE ||
-    "250789690247",
-  // MTN MoMo Pay Merchant ID + registered name + direct MoMo line.
+  // No personal phone number is exposed publicly; paid requests go to the
+  // support inbox after paying via MoMo Pay Merchant ID 156833 only.
+  SUPPORT_WHATSAPP_PHONE: "",
+  // MTN MoMo Pay Merchant ID + registered name (MoMo Pay only).
   MOMO_MERCHANT_ID: process.env.REACT_APP_MOMO_MERCHANT_ID || "156833",
-  MOMO_NUMBER_DISPLAY: process.env.REACT_APP_MOMO_NUMBER || "0789 690 247",
+  MOMO_NUMBER_DISPLAY: "",
   MOMO_OWNER:
     process.env.REACT_APP_MOMO_OWNER &&
     process.env.REACT_APP_MOMO_OWNER.trim().toLowerCase() !== "imyanya"
@@ -145,9 +143,10 @@ const HELP_TO_APPLY_CONFIG = {
     contact: "Contact page",
   },
   RULES: [
-    "Browsing jobs, applying directly, and free career tools on Imyanya require no payment. Optional hands-on application support begins once MoMo Pay Merchant ID 156833 payment proof is confirmed.",
-    "Pay via MTN MoMo Pay Merchant ID 156833 (imyanya (Didier iradukunda)) or scan QR / dial *182*8*1*156833*1000# and attach your Transaction ID or payment screenshot below.",
-    "Abroad / Global applicants: remit to MoMo Line 0789 690 247 (imyanya (Didier iradukunda)), pay Merchant ID 156833, or request a Visa/Mastercard link first.",
+    "Browsing jobs, applying directly, and free career tools on Imyanya require no payment. For any hands-on admin assistance, you MUST pay FIRST via MoMo Pay Merchant ID 156833 before reaching out to admin.",
+    "MoMo Pay ONLY — pay MTN MoMo Pay Merchant ID 156833 (imyanya (Didier iradukunda)), scan the QR code, or dial *182*8*1*156833*amount#, then attach your Transaction ID or payment screenshot.",
+    "Abroad / Global applicants: ask someone locally to pay Merchant ID 156833 or request a Visa/Mastercard payment link by email (nowdidier@gmail.com) first — work begins only after payment clears.",
+    "No personal phone calls or SMS support line are listed. All paid order proofs are verified through the form or support email.",
     "The fee covers our hands-on preparation and submission service only — it does not guarantee hiring or interview selection.",
     "One free correction round on your CV or cover letter is included.",
   ],
@@ -155,8 +154,8 @@ const HELP_TO_APPLY_CONFIG = {
 
 /**
  * Paid "Help to hire" (Dukeneye gufashwa gushaka umukozi) service for employers.
- * Employers pick a service, pay the fixed amount to MoMo Merchant ID 156833 or 0789 690 247,
- * then attach payment proof so our team replies and starts immediately.
+ * Employers pick a service, pay the fixed amount to MoMo Pay Merchant ID 156833 ONLY,
+ * then attach payment proof before reaching out to admin.
  */
 const EMPLOYER_HELP_CONFIG = {
   SUPPORT_INBOX_EMAIL: HELP_TO_APPLY_CONFIG.SUPPORT_INBOX_EMAIL,
@@ -221,9 +220,9 @@ const EMPLOYER_HELP_CONFIG = {
     footer: "Footer",
   },
   RULES: [
-    "Standard employer registration and self-serve job posting follow our standard review process. Optional hands-on hiring assistance begins once MoMo Pay Merchant ID 156833 payment proof is verified.",
-    "Pay via MTN MoMo Pay Merchant ID 156833 (imyanya (Didier iradukunda)), MoMo Line 0789 690 247, or attach your payment screenshot/Transaction ID below.",
-    "We verify each employer (business name, RDB certificate or a phone call) before posting or searching on your behalf.",
+    "Standard employer registration and self-serve job posting follow our standard review process. For optional hands-on hiring assistance, you MUST pay FIRST via MoMo Pay Merchant ID 156833 before reaching out to admin.",
+    "MoMo Pay ONLY — pay MTN MoMo Pay Merchant ID 156833 (imyanya (Didier iradukunda)) via QR or *182*8*1*156833*amount# and attach your payment screenshot or Transaction ID below.",
+    "We verify each employer (business name, RDB certificate, or email verification) before posting or searching on your behalf.",
     "For full recruitment we take a 50% deposit before we start; the balance is agreed in writing before launch.",
     "The fee covers our screening and coordination service only — it does not guarantee that a candidate will accept your offer.",
   ],

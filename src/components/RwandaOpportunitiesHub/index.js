@@ -36,6 +36,11 @@ import {
 import { ROUTES } from "../../configs/constants";
 import { useLanguage } from "../../contexts/LanguageContext";
 import { resetSearchJobPostFilter } from "../../redux/filterSlice";
+import { useDailySiteVisitors } from "../../services/siteVisitorsService";
+import {
+  buildPostViewsTooltip,
+  computeMatchedPostViews,
+} from "../../utils/siteVisitorUtils";
 import JobPost from "../JobPost";
 import JobPostLarge from "../JobPostLarge";
 import NoDataCard from "../NoDataCard";
@@ -126,6 +131,7 @@ const RwandaOpportunitiesHub = ({
   const [activeJobType, setActiveJobType] = React.useState("all");
   const [activeIndustry, setActiveIndustry] = React.useState("all");
   const [page, setPage] = React.useState(1);
+  const dailyVisitorsMap = useDailySiteVisitors();
 
   const pageSize = compact ? 9 : 12;
 
@@ -576,6 +582,12 @@ const RwandaOpportunitiesHub = ({
                       item.publishedAt,
                       lang
                     );
+                    const matchedViews = computeMatchedPostViews({
+                      itemViewsCount: item.viewsCount,
+                      dailyVisitorsMap,
+                      item,
+                    });
+                    const viewsTooltip = buildPostViewsTooltip(item);
                     return (
                       <Grid item xs={12} sm={6} md={4} key={item.id}>
                         <JobPost
@@ -598,7 +610,8 @@ const RwandaOpportunitiesHub = ({
                             item.deadlineLabel || published || "Open now"
                           }
                           metaLabel={getScopeLabel(item.scope)}
-                          viewsCount={item.viewsCount > 0 ? item.viewsCount : undefined}
+                          viewsCount={matchedViews > 0 ? matchedViews : undefined}
+                          viewsTooltip={matchedViews > 0 ? viewsTooltip : undefined}
                           isUrgent={item.isUrgent}
                           isHot={item.isHot}
                         />
@@ -1011,6 +1024,12 @@ const RwandaOpportunitiesHub = ({
                       item.publishedAt,
                       lang
                     );
+                    const matchedViews = computeMatchedPostViews({
+                      itemViewsCount: item.viewsCount,
+                      dailyVisitorsMap,
+                      item,
+                    });
+                    const viewsTooltip = buildPostViewsTooltip(item);
                     return (
                       <JobPostLarge
                         key={item.id}
@@ -1032,7 +1051,8 @@ const RwandaOpportunitiesHub = ({
                           getScopeLabel(item.scope) ||
                           "Open"
                         }
-                        viewsCount={item.viewsCount > 0 ? item.viewsCount : undefined}
+                        viewsCount={matchedViews > 0 ? matchedViews : undefined}
+                        viewsTooltip={matchedViews > 0 ? viewsTooltip : undefined}
                         summary={item.summary}
                         applyUrl={item.url || undefined}
                         applyButtonLabel={t("opp.openOfficial")}

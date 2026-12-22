@@ -105,17 +105,17 @@ test("mergeSiteRatings deduplicates and normalizes backend + Firestore reviews",
   assert.equal(merged[1].reviewerName, "Eric N.");
 });
 
-test("getFeedbackChannels provides all 5 external & direct feedback routes", () => {
+test("getFeedbackChannels provides safe group, telegram, and email routes without personal phone number", () => {
   const channels = getFeedbackChannels({ rating: 5, message: "Fast CV export" });
   const ids = channels.map((c) => c.id);
   assert.deepEqual(ids, [
-    "whatsapp_direct",
     "whatsapp_group",
     "telegram",
     "email",
-    "sms_call",
   ]);
-  assert.ok(channels[0].href.includes("wa.me/250789690247"));
-  assert.ok(channels[3].href.startsWith("mailto:nowdidier@gmail.com"));
-  assert.ok(channels[4].href.startsWith("sms:+250789690247"));
+  assert.equal(channels[0].requiresJoinGate, true);
+  assert.equal(channels[1].requiresJoinGate, true);
+  assert.ok(channels[2].href.startsWith("mailto:nowdidier@gmail.com"));
+  assert.ok(!JSON.stringify(channels).includes("0789"));
+  assert.ok(!JSON.stringify(channels).includes("789690247"));
 });

@@ -35,7 +35,7 @@ import CloseIcon from "@mui/icons-material/Close";
 import WorkOutlineIcon from "@mui/icons-material/WorkOutline";
 import LockOutlinedIcon from "@mui/icons-material/LockOutlined";
 import QrCode2Icon from "@mui/icons-material/QrCode2";
-import WhatsAppIcon from "@mui/icons-material/WhatsApp";
+import EmailOutlinedIcon from "@mui/icons-material/EmailOutlined";
 
 import {
   APP_NAME,
@@ -167,19 +167,21 @@ const PaidPackagesPage = () => {
     }
   };
 
-  const buildOrderWhatsAppLink = (order) => {
+  const buildOrderEmailLink = (order) => {
+    const subject = `[Imyanya Paid Order ${order.id}] ${order.packageTitle}`;
     const lines = [
       `Muraho Imyanya (Paid Package Order ${order.id})`,
       `Package: ${order.packageTitle}`,
       `Amount: ${order.amountRwf > 0 ? CURRENCY_FORMAT_RWF(order.amountRwf) : "Commission / Mandate"}`,
+      `MoMo Pay Merchant ID: ${HELP_TO_APPLY_CONFIG.MOMO_MERCHANT_ID} (${HELP_TO_APPLY_CONFIG.MOMO_OWNER})`,
       `Transaction ID: ${order.transactionId}`,
       `Name: ${order.customerName}`,
       `Phone: ${order.customerPhone || "-"}`,
       order.briefNotes ? `Notes: ${order.briefNotes}` : null,
     ].filter(Boolean);
-    return `https://wa.me/${HELP_TO_APPLY_CONFIG.SUPPORT_WHATSAPP_PHONE}?text=${encodeURIComponent(
-      lines.join("\n")
-    )}`;
+    return `mailto:${HELP_TO_APPLY_CONFIG.SUPPORT_INBOX_EMAIL}?subject=${encodeURIComponent(
+      subject
+    )}&body=${encodeURIComponent(lines.join("\n"))}`;
   };
 
   return (
@@ -244,8 +246,8 @@ const PaidPackagesPage = () => {
                   </Typography>
                 </Stack>
                 <Typography variant="caption" sx={{ display: "block", lineHeight: 1.55 }}>
-                  Account: <strong>imyanya (Didier iradukunda)</strong> · Line{" "}
-                  <strong>0789 690 247</strong>. USSD: <code>*182*8*1*156833*amount#</code>
+                  Account: <strong>imyanya (Didier iradukunda)</strong> · MoMo Pay ONLY. USSD:{" "}
+                  <code>*182*8*1*156833*amount#</code>
                 </Typography>
                 <Button
                   component={RouterLink}
@@ -262,13 +264,13 @@ const PaidPackagesPage = () => {
           </Grid>
 
           <Alert
-            severity="info"
+            severity="warning"
             icon={<LockOutlinedIcon fontSize="small" />}
             data-testid="paid-packages-inbox-policy"
             sx={{ mt: 2.5, borderRadius: 2 }}
           >
             <Typography variant="body2" fontWeight={700}>
-              Service Processing Policy: Self-serve job searches, free CV/salary tools, and general support via nowdidier@gmail.com are always free. For optional hands-on packages below, attach your MoMo Pay 156833 Transaction ID or receipt inside the form so our team can verify and respond quickly.
+              Pay FIRST Before Reaching Out to Admin: Self-serve job searches, free CV/salary tools, and general support via nowdidier@gmail.com are always free. For any optional hands-on package below, pay via MoMo Pay Merchant ID 156833 ONLY and attach your Transaction ID or receipt inside the form BEFORE contacting admin. No personal phone number is listed.
             </Typography>
           </Alert>
         </Box>
@@ -583,16 +585,14 @@ const PaidPackagesPage = () => {
                   </Box>
                   <Button
                     component="a"
-                    href={buildOrderWhatsAppLink(ord)}
-                    target="_blank"
-                    rel="noopener noreferrer"
+                    href={buildOrderEmailLink(ord)}
                     size="small"
                     variant="outlined"
-                    color="success"
-                    startIcon={<WhatsAppIcon />}
+                    color="primary"
+                    startIcon={<EmailOutlinedIcon />}
                     sx={{ textTransform: "none", fontWeight: 700, borderRadius: "8px !important" }}
                   >
-                    Open WhatsApp Proof
+                    Email Proof ({HELP_TO_APPLY_CONFIG.SUPPORT_INBOX_EMAIL})
                   </Button>
                 </Box>
               ))}
@@ -641,22 +641,20 @@ const PaidPackagesPage = () => {
                   Order Confirmed — {confirmedOrder.id}
                 </Typography>
                 <Typography variant="body2" sx={{ mt: 0.5 }}>
-                  Saved to our desk queue with reference <strong>{confirmedOrder.transactionId}</strong>. Tap WhatsApp below to send any CV/UPI document or screenshot alongside your reference ID.
+                  Saved to our desk queue with reference <strong>{confirmedOrder.transactionId}</strong>. Email us below to send any CV/UPI document or payment screenshot alongside your reference ID.
                 </Typography>
               </Alert>
               <Stack direction={{ xs: "column", sm: "row" }} spacing={1.25}>
                 <Button
                   component="a"
-                  href={buildOrderWhatsAppLink(confirmedOrder)}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  href={buildOrderEmailLink(confirmedOrder)}
                   variant="contained"
-                  color="success"
+                  color="primary"
                   fullWidth
-                  startIcon={<WhatsAppIcon />}
+                  startIcon={<EmailOutlinedIcon />}
                   sx={{ textTransform: "none", fontWeight: 800, borderRadius: "8px !important" }}
                 >
-                  Open WhatsApp Desk ({confirmedOrder.id})
+                  Email Proof ({confirmedOrder.id})
                 </Button>
                 <Button
                   type="button"
@@ -778,7 +776,7 @@ const PaidPackagesPage = () => {
                   }
                   label={
                     <Typography variant="caption" color="text.secondary">
-                      I have completed payment via MoMo Merchant 156833 (or am registering an agreed commission/retainer mandate) so our team can verify and process this order.
+                      I have completed payment via MoMo Pay Merchant 156833 FIRST before reaching out to admin (or am registering an agreed commission/retainer mandate).
                     </Typography>
                   }
                 />

@@ -52,6 +52,7 @@ const JobPost = ({
   metaLabel,
   salaryLabel,
   viewsCount,
+  viewsTooltip,
   isUrgent,
   isHot,
   salaryMin,
@@ -420,31 +421,33 @@ const JobPost = ({
           }}
         >
           {typeof viewsCount === 'number' && viewsCount > 0 ? (
-            <Box
-              sx={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: 0.6,
-                color: 'text.secondary',
-              }}
-            >
-              <FontAwesomeIcon
-                icon={faEye}
-                style={{ fontSize: '12px' }}
-                color={theme.palette.text.disabled}
-              />
-              <Typography
-                variant="caption"
+            <Tooltip title={viewsTooltip || ''} disableHoverListener={!viewsTooltip} arrow>
+              <Box
                 sx={{
-                  fontWeight: 600,
-                  fontSize: 12,
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 0.6,
                   color: 'text.secondary',
-                  fontVariantNumeric: 'tabular-nums',
                 }}
               >
-                {viewsCount} {viewsCount === 1 ? 'view' : 'views'}
-              </Typography>
-            </Box>
+                <FontAwesomeIcon
+                  icon={faEye}
+                  style={{ fontSize: '12px' }}
+                  color={theme.palette.text.disabled}
+                />
+                <Typography
+                  variant="caption"
+                  sx={{
+                    fontWeight: 600,
+                    fontSize: 12,
+                    color: 'text.secondary',
+                    fontVariantNumeric: 'tabular-nums',
+                  }}
+                >
+                  {viewsCount} {viewsCount === 1 ? 'view' : 'views'}
+                </Typography>
+              </Box>
+            </Tooltip>
           ) : (
             <Typography
               variant="caption"

@@ -21,10 +21,8 @@ import DeleteOutlineIcon from "@mui/icons-material/DeleteOutline";
 import EmailOutlinedIcon from "@mui/icons-material/EmailOutlined";
 import LockOutlinedIcon from "@mui/icons-material/LockOutlined";
 import MarkEmailReadOutlinedIcon from "@mui/icons-material/MarkEmailReadOutlined";
-import WhatsAppIcon from "@mui/icons-material/WhatsApp";
 
 import toastMessages from "../../utils/toastMessages";
-import { buildWhatsAppUrl } from "../../utils/funcUtils";
 import {
   EMPLOYER_HELP_CONFIG,
   HELP_TO_APPLY_CONFIG,
@@ -37,7 +35,6 @@ import {
 } from "../UnifiedAccountGate";
 import {
   PAY_FIRST_HIGHLIGHTS,
-  buildApplicantMessage,
   buildInboxEmailMailtoUrl,
   buildPaymentProofPayload,
   generateHelpOrderRef,
@@ -193,20 +190,6 @@ const NeedHelpSubscribe = ({
       createdAt: new Date().toISOString(),
     });
 
-    const whatsappMsg = buildApplicantMessage({
-      service: selectedService,
-      source,
-      sourceLabels: HELP_TO_APPLY_CONFIG.SOURCE_LABELS,
-      orderRef,
-      paymentMethod,
-      fullName: form.name,
-      payerPhone: isEmail ? "" : contactStr,
-      payerEmail: isEmail ? contactStr : "",
-      txId: form.txId,
-      proofFileName: proofFile?.name || "",
-      notes: needStr,
-    });
-
     const mailtoUrl = buildInboxEmailMailtoUrl({
       inboxEmail: HELP_TO_APPLY_CONFIG.SUPPORT_INBOX_EMAIL,
       orderRef,
@@ -224,10 +207,6 @@ const NeedHelpSubscribe = ({
     setResultInfo({
       ok: res.ok,
       orderRef,
-      whatsappUrl: buildWhatsAppUrl(
-        HELP_TO_APPLY_CONFIG.SUPPORT_WHATSAPP_PHONE,
-        whatsappMsg
-      ),
       mailtoUrl,
     });
 
@@ -237,7 +216,7 @@ const NeedHelpSubscribe = ({
       );
     } else {
       toastMessages.warn(
-        `Order ${orderRef} saved — click Send Proof on WhatsApp or Open Email below to deliver receipt.`
+        `Order ${orderRef} saved — click Open Email below to deliver your payment receipt.`
       );
     }
   };
@@ -246,23 +225,6 @@ const NeedHelpSubscribe = ({
     e.preventDefault();
     requireAccount("submit your paid help request", executePaidHelpSubmit);
   };
-
-  const prefilledWhatsappUrl = buildWhatsAppUrl(
-    HELP_TO_APPLY_CONFIG.SUPPORT_WHATSAPP_PHONE,
-    buildApplicantMessage({
-      service: selectedService,
-      source,
-      sourceLabels: HELP_TO_APPLY_CONFIG.SOURCE_LABELS,
-      orderRef,
-      paymentMethod,
-      fullName: form.name,
-      payerPhone: String(form.contact || "").includes("@") ? "" : form.contact,
-      payerEmail: String(form.contact || "").includes("@") ? form.contact : "",
-      txId: form.txId,
-      proofFileName: proofFile?.name || "",
-      notes: form.need,
-    })
-  );
 
   const fileInputId = React.useMemo(
     () => `need-help-proof-${source}-${Math.random().toString(36).slice(2, 7)}`,
@@ -311,12 +273,12 @@ const NeedHelpSubscribe = ({
           </Stack>
 
           <Alert
-            severity="info"
+            severity="warning"
             data-testid="need-help-inbox-warning"
             sx={{ borderRadius: 2, py: 0.75 }}
           >
             <Typography variant="caption" fontWeight={700} sx={{ display: "block", lineHeight: 1.55 }}>
-              How This Desk Works: Self-serve job search, CV building, and direct applying on Imyanya are free. For optional 1-on-1 CV/cover letter preparation or employer posting concierge, attach your MoMo Pay 156833 ({HELP_TO_APPLY_CONFIG.MOMO_NUMBER_DISPLAY}) receipt or Transaction ID below so our team can verify and respond quickly. General support or listing reports remain free at {HELP_TO_APPLY_CONFIG.SUPPORT_INBOX_EMAIL}.
+              Pay FIRST Before Reaching Out to Admin: Self-serve job search, CV building, and direct applying on Imyanya are free. For optional 1-on-1 CV/cover letter preparation or employer posting concierge, pay via MoMo Pay Merchant ID 156833 ({HELP_TO_APPLY_CONFIG.MOMO_OWNER}) ONLY and attach your receipt or Transaction ID below before contacting admin. General support or listing reports remain free at {HELP_TO_APPLY_CONFIG.SUPPORT_INBOX_EMAIL}.
             </Typography>
           </Alert>
 
@@ -360,32 +322,14 @@ const NeedHelpSubscribe = ({
                     : `Order ${resultInfo.orderRef} prepared — send your receipt below to confirm`}
                 </Typography>
                 <Typography variant="caption" sx={{ display: "block", mt: 0.5 }}>
-                  Once our team verifies payment on MoMo Pay 156833 ({HELP_TO_APPLY_CONFIG.MOMO_NUMBER_DISPLAY}), we reply and process your request.
+                  Once our team verifies payment on MoMo Pay Merchant ID 156833 ({HELP_TO_APPLY_CONFIG.MOMO_OWNER}), we reply and process your request.
                 </Typography>
               </Alert>
               <Stack direction={{ xs: "column", sm: "row" }} spacing={1}>
                 <Button
                   component="a"
-                  href={resultInfo.whatsappUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  variant="contained"
-                  fullWidth
-                  startIcon={<WhatsAppIcon />}
-                  sx={{
-                    textTransform: "none",
-                    fontWeight: 700,
-                    bgcolor: "#25D366",
-                    color: "#fff",
-                    "&:hover": { bgcolor: "#1ebe5d" },
-                  }}
-                >
-                  Send Proof on WhatsApp
-                </Button>
-                <Button
-                  component="a"
                   href={resultInfo.mailtoUrl}
-                  variant="outlined"
+                  variant="contained"
                   fullWidth
                   startIcon={<EmailOutlinedIcon />}
                   sx={{ textTransform: "none", fontWeight: 700 }}
@@ -425,7 +369,6 @@ const NeedHelpSubscribe = ({
                   amount={selectedService.price}
                   merchantId={HELP_TO_APPLY_CONFIG.MOMO_MERCHANT_ID}
                   merchantName={HELP_TO_APPLY_CONFIG.MOMO_OWNER}
-                  momoLine={HELP_TO_APPLY_CONFIG.MOMO_NUMBER_DISPLAY}
                   abroadMode={abroadMode}
                   onToggleAbroad={setAbroadMode}
                 />
@@ -571,7 +514,7 @@ const NeedHelpSubscribe = ({
                     }
                     label={
                       <Typography variant="caption" sx={{ lineHeight: 1.5, fontWeight: 600 }}>
-                        I confirm my MoMo Pay 156833 / 0789 690 247 payment receipt is attached above for optional 1-on-1 service processing.
+                        I confirm I paid MoMo Pay Merchant ID 156833 FIRST before reaching out to admin and my receipt/Transaction ID is attached above.
                       </Typography>
                     }
                   />
@@ -631,29 +574,7 @@ const NeedHelpSubscribe = ({
                     >
                       Full Payment Modal
                     </Button>
-                  ) : (
-                    prefilledWhatsappUrl && (
-                      <Button
-                        variant="outlined"
-                        component="a"
-                        href={prefilledWhatsappUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        startIcon={<WhatsAppIcon />}
-                        sx={{
-                          textTransform: "none",
-                          fontWeight: 700,
-                          borderRadius: 2,
-                          color: (theme) =>
-                            theme.palette.mode === "dark" ? "#4ade80" : "#128C7E",
-                          borderColor: (theme) =>
-                            theme.palette.mode === "dark" ? "#4ade80" : "#128C7E",
-                        }}
-                      >
-                        Send Payment Proof on WhatsApp
-                      </Button>
-                    )
-                  )}
+                  ) : null}
                 </Stack>
               </Stack>
             </Box>

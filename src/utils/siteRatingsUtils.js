@@ -1,7 +1,7 @@
 export const SITE_URL = "https://imyanya.rw";
 export const OPEN_FEEDBACK_EVENT = "imyanya:open-feedback";
 export const SITE_RATINGS_UPDATED_EVENT = "imyanya:site-ratings-updated";
-export const DEFAULT_WHATSAPP_PHONE = "250789690247";
+export const DEFAULT_WHATSAPP_PHONE = "";
 export const DEFAULT_WHATSAPP_GROUP_URL =
   "https://chat.whatsapp.com/L801wcjSyA7IJvIe38o8Pa";
 export const DEFAULT_TELEGRAM_HANDLE = "@imyanya_rw";
@@ -221,25 +221,9 @@ export const computeRatingStats = (ratings = []) => {
 };
 
 export const buildWhatsAppFeedbackUrl = ({
-  rating = null,
-  message = "",
-  whatsappPhone = DEFAULT_WHATSAPP_PHONE,
   whatsappGroupUrl = DEFAULT_WHATSAPP_GROUP_URL,
 } = {}) => {
-  const phone = String(whatsappPhone || DEFAULT_WHATSAPP_PHONE).replace(/[^\d]/g, "");
-  const ratingNote = rating ? `${rating}/5 stars` : "";
-  const custom = String(message || "").trim();
-  const text = [
-    "Hello Imyanya team, here is my website feedback & rating",
-    ratingNote ? `(${ratingNote})` : "",
-    custom ? `— ${custom}` : "",
-    `via ${SITE_URL}`,
-  ]
-    .filter(Boolean)
-    .join(" ");
-
-  if (!phone) return whatsappGroupUrl;
-  return `https://wa.me/${phone}?text=${encodeURIComponent(text)}`;
+  return whatsappGroupUrl || DEFAULT_WHATSAPP_GROUP_URL;
 };
 
 export const buildMailtoFeedbackUrl = ({
@@ -269,53 +253,37 @@ export const buildMailtoFeedbackUrl = ({
 export const getFeedbackChannels = ({
   rating = null,
   message = "",
-  whatsappPhone = DEFAULT_WHATSAPP_PHONE,
   whatsappGroupUrl = DEFAULT_WHATSAPP_GROUP_URL,
   telegramHandle = DEFAULT_TELEGRAM_HANDLE,
   telegramUrl = DEFAULT_TELEGRAM_URL,
   supportEmail = DEFAULT_SUPPORT_EMAIL,
 } = {}) => {
-  const phoneRaw = String(whatsappPhone || DEFAULT_WHATSAPP_PHONE).replace(/[^\d]/g, "");
-  const telPhone = phoneRaw.startsWith("250") ? `+${phoneRaw}` : `+${DEFAULT_WHATSAPP_PHONE}`;
-
   return [
     {
-      id: "whatsapp_direct",
-      label: "WhatsApp Direct",
-      detail: "Send quick website rating or bug report",
-      href: buildWhatsAppFeedbackUrl({ rating, message, whatsappPhone, whatsappGroupUrl }),
-      external: true,
-    },
-    {
       id: "whatsapp_group",
-      label: "WhatsApp Community",
-      detail: "Discuss jobs & features with members",
+      label: "WhatsApp Community Group",
+      detail: "Read group rules first before joining",
       href: whatsappGroupUrl,
       external: true,
+      requiresJoinGate: true,
+      platform: "whatsapp",
     },
     {
       id: "telegram",
       label: `Telegram ${telegramHandle}`,
-      detail: "Message our community channel",
+      detail: "Read channel rules first before joining",
       href: telegramUrl,
       external: true,
+      requiresJoinGate: true,
+      platform: "telegram",
     },
     {
       id: "email",
-      label: "Email Feedback",
+      label: "Email Feedback (Free)",
       detail: supportEmail,
       href: buildMailtoFeedbackUrl({ rating, message, supportEmail }),
       external: false,
-    },
-    {
-      id: "sms_call",
-      label: "SMS / Phone",
-      detail: "0789 690 247",
-      href: `sms:${telPhone}?body=${encodeURIComponent(
-        `Imyanya Website Feedback (${rating || 5}/5): `
-      )}`,
-      telHref: `tel:${telPhone}`,
-      external: false,
+      requiresJoinGate: false,
     },
   ];
 };

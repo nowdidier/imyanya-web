@@ -17,6 +17,7 @@ import {
   Stack,
   Tab,
   Tabs,
+  Tooltip,
   Typography,
   useTheme,
 } from "@mui/material";
@@ -53,6 +54,11 @@ import {
   isAggregatedOpportunitySaved,
   toggleSavedAggregatedOpportunity,
 } from "../../../services/opportunitiesAggregatorService";
+import { useDailySiteVisitors } from "../../../services/siteVisitorsService";
+import {
+  buildPostViewsTooltip,
+  computeMatchedPostViews,
+} from "../../../utils/siteVisitorUtils";
 import { opportunityToJobDetail } from "../../../components/RwandaOpportunitiesHub/opportunitiesAggregatorUtils";
 import ApplyCard from "../../../components/ApplyCard";
 import OrganisationImagesCard from "../../../components/OrganisationImagesCard";
@@ -705,6 +711,21 @@ const JobDetailPage = () => {
   const [isLoadingLogos, setIsLoadingLogos] = React.useState(false);
   const [headerLogoAttempt, setHeaderLogoAttempt] = React.useState(0);
   const incrementedSlugRef = React.useRef("");
+  const dailyVisitorsMap = useDailySiteVisitors();
+
+  const displayedJobViews = React.useMemo(
+    () =>
+      computeMatchedPostViews({
+        itemViewsCount: jobPostDetail?.views,
+        dailyVisitorsMap,
+        item: jobPostDetail,
+      }),
+    [jobPostDetail, dailyVisitorsMap]
+  );
+  const displayedJobViewsTooltip = React.useMemo(
+    () => buildPostViewsTooltip(jobPostDetail),
+    [jobPostDetail]
+  );
 
   const headerLogoCandidates = React.useMemo(
     () =>
@@ -1402,8 +1423,8 @@ const JobDetailPage = () => {
                             ? `${allConfig.employeeSizeDict[jobPostDetail.companyDict.employeeSize]} · `
                             : ""}
                           Posted {dayjs(jobPostDetail?.createAt).isValid() ? dayjs(jobPostDetail.createAt).format("DD MMM YYYY") : "Current"}
-                          {typeof jobPostDetail?.views === "number" && jobPostDetail.views > 0
-                            ? ` · ${jobPostDetail.views} ${jobPostDetail.views === 1 ? "view" : "views"}`
+                          {displayedJobViews > 0
+                            ? ` · ${displayedJobViews} ${displayedJobViews === 1 ? "view" : "views"}`
                             : ""}
                         </Typography>
                       </Box>
@@ -1676,14 +1697,16 @@ const JobDetailPage = () => {
                     </Box>
 
                     <Stack direction="row" spacing={2.5} sx={{ mb: 2, flexWrap: "wrap", rowGap: 0.5 }}>
-                      {typeof jobPostDetail?.views === "number" && jobPostDetail.views > 0 && (
-                        <Typography
-                          variant="body2"
-                          sx={{ display: "flex", alignItems: "center", color: "text.secondary", fontSize: 13, fontVariantNumeric: "tabular-nums" }}
-                        >
-                          <FontAwesomeIcon icon={faEye} style={{ marginRight: 6, fontSize: 13 }} />
-                          {jobPostDetail.views} {jobPostDetail.views === 1 ? "view" : "views"}
-                        </Typography>
+                      {displayedJobViews > 0 && (
+                        <Tooltip title={displayedJobViewsTooltip} arrow>
+                          <Typography
+                            variant="body2"
+                            sx={{ display: "flex", alignItems: "center", color: "text.secondary", fontSize: 13, fontVariantNumeric: "tabular-nums" }}
+                          >
+                            <FontAwesomeIcon icon={faEye} style={{ marginRight: 6, fontSize: 13 }} />
+                            {displayedJobViews} {displayedJobViews === 1 ? "view" : "views"}
+                          </Typography>
+                        </Tooltip>
                       )}
                       <Typography
                         variant="body2"

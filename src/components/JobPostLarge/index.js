@@ -9,6 +9,7 @@ import {
   Card,
   Skeleton,
   Stack,
+  Tooltip,
   Typography,
 } from "@mui/material";
 import OpenInNewIcon from "@mui/icons-material/OpenInNew";
@@ -62,6 +63,7 @@ const JobPostLarge = ({
   dateLabel,
   salaryLabel,
   viewsCount,
+  viewsTooltip,
   summary,
   applyButtonLabel = "Apply on official website",
   onSelect,
@@ -432,19 +434,21 @@ const JobPostLarge = ({
                 <span>{deadlineLabel}</span>
               </Box>
               {typeof viewsCount === "number" && viewsCount > 0 && (
-                <Box
-                  component="span"
-                  sx={{
-                    display: "inline-flex",
-                    alignItems: "center",
-                    gap: 0.6,
-                  }}
-                >
-                  <FontAwesomeIcon icon={faEye} style={{ opacity: 0.7 }} />
-                  <span>
-                    {viewsCount} {viewsCount === 1 ? "view" : "views"}
-                  </span>
-                </Box>
+                <Tooltip title={viewsTooltip || ""} disableHoverListener={!viewsTooltip} arrow>
+                  <Box
+                    component="span"
+                    sx={{
+                      display: "inline-flex",
+                      alignItems: "center",
+                      gap: 0.6,
+                    }}
+                  >
+                    <FontAwesomeIcon icon={faEye} style={{ opacity: 0.7 }} />
+                    <span>
+                      {viewsCount} {viewsCount === 1 ? "view" : "views"}
+                    </span>
+                  </Box>
+                </Tooltip>
               )}
             </Stack>
 

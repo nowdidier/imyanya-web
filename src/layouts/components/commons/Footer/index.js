@@ -26,6 +26,7 @@ import { FaTelegramPlane, FaWhatsapp } from 'react-icons/fa';
 import MuiImageCustom from '../../../../components/MuiImageCustom';
 import { useEmployerHelp } from '../../../../components/HelpToApply';
 import { openFeedbackDialog } from '../../../../services/siteRatingsService';
+import { openPrivacyPreferences } from '../../../../utils/consentUtils';
 import { useLanguage } from '../../../../contexts/LanguageContext';
 
 const FooterRouteLink = ({ to, label }) => (
@@ -86,6 +87,23 @@ const Footer = () => {
               <FooterRouteLink to={`/${ROUTES.JOB_SEEKER.VERIFICATION_POLICY}`} label={t('footer.verification')} />
               <FooterRouteLink to={`/${ROUTES.JOB_SEEKER.TERMS_OF_USE_EN}`} label={t('footer.terms')} />
               <FooterRouteLink to={`/${ROUTES.JOB_SEEKER.PRIVACY_POLICY_EN}`} label={t('footer.privacy')} />
+              <ListItem>
+                <ListItemText
+                  primary={
+                    <Link
+                      component="button"
+                      type="button"
+                      color="inherit"
+                      underline="hover"
+                      onClick={openPrivacyPreferences}
+                      data-testid="footer-privacy-preferences-btn"
+                      sx={{ textAlign: 'left' }}
+                    >
+                      Cookie &amp; Ad Preferences
+                    </Link>
+                  }
+                />
+              </ListItem>
             </List>
           </Grid>
           <Grid xs={12} sm={6} md={3} item>

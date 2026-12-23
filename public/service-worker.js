@@ -40,6 +40,7 @@ self.addEventListener("fetch", (event) => {
   // Only handle same-origin requests; never touch the jobs/auth API.
   if (url.origin !== self.location.origin) return;
   if (url.pathname.startsWith("/api/")) return;
+  if (url.pathname === "/sw.js") return;
 
   // Page navigations: try network, fall back to cached home offline.
   if (request.mode === "navigate") {

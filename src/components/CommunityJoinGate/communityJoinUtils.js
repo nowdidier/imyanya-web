@@ -2,6 +2,65 @@ export const MOMO_PAY_ID = "156833";
 export const MOMO_PAY_OWNER = "imyanya (Didier iradukunda)";
 export const SUPPORT_INBOX_EMAIL = "nowdidier@gmail.com";
 
+export const OFFICIAL_COMMUNITY_PLATFORMS = Object.freeze([
+  {
+    id: "whatsapp",
+    label: "WhatsApp Group",
+    actionLabel: "Join",
+    url: "https://chat.whatsapp.com/L801wcjSyA7IJvIe38o8Pa",
+    color: "#16a34a",
+    hoverColor: "#15803d",
+  },
+  {
+    id: "telegram",
+    label: "Telegram Channel",
+    actionLabel: "Subscribe",
+    url: "https://t.me/imyanya_rw",
+    color: "#0284c7",
+    hoverColor: "#0369a1",
+  },
+  {
+    id: "youtube",
+    label: "YouTube (@imyanyarw)",
+    actionLabel: "Subscribe",
+    url: "https://www.youtube.com/@imyanyarw",
+    color: "#dc2626",
+    hoverColor: "#b91c1c",
+  },
+  {
+    id: "instagram",
+    label: "Instagram (@imyanya.rw)",
+    actionLabel: "Follow",
+    url: "https://www.instagram.com/imyanya.rw/",
+    color: "#c026d3",
+    hoverColor: "#a21caf",
+  },
+  {
+    id: "facebook",
+    label: "Facebook (Imyanya)",
+    actionLabel: "Follow",
+    url: "https://www.facebook.com/profile.php?id=61560204704738",
+    color: "#2563eb",
+    hoverColor: "#1d4ed8",
+  },
+  {
+    id: "linkedin",
+    label: "LinkedIn (Imyanya)",
+    actionLabel: "Follow",
+    url: "https://www.linkedin.com/company/imyanya/",
+    color: "#0a66c2",
+    hoverColor: "#004182",
+  },
+  {
+    id: "twitter",
+    label: "X / Twitter (@imyanya_rw)",
+    actionLabel: "Follow",
+    url: "https://x.com/imyanya_rw",
+    color: "#111827",
+    hoverColor: "#030712",
+  },
+]);
+
 export const COMMUNITY_PLATFORMS = Object.freeze({
   whatsapp: {
     id: "whatsapp",
@@ -13,13 +72,53 @@ export const COMMUNITY_PLATFORMS = Object.freeze({
   telegram: {
     id: "telegram",
     label: "Telegram Channel",
-    continueLabel: "I Understand — Join Telegram Channel",
+    continueLabel: "I Understand — Subscribe on Telegram",
     color: "#0284c7",
     hoverColor: "#0369a1",
+  },
+  youtube: {
+    id: "youtube",
+    label: "YouTube Channel",
+    continueLabel: "I Understand — Subscribe on YouTube",
+    color: "#dc2626",
+    hoverColor: "#b91c1c",
+  },
+  instagram: {
+    id: "instagram",
+    label: "Instagram",
+    continueLabel: "I Understand — Follow on Instagram",
+    color: "#c026d3",
+    hoverColor: "#a21caf",
+  },
+  facebook: {
+    id: "facebook",
+    label: "Facebook",
+    continueLabel: "I Understand — Follow on Facebook",
+    color: "#2563eb",
+    hoverColor: "#1d4ed8",
+  },
+  linkedin: {
+    id: "linkedin",
+    label: "LinkedIn",
+    continueLabel: "I Understand — Follow on LinkedIn",
+    color: "#0a66c2",
+    hoverColor: "#004182",
+  },
+  twitter: {
+    id: "twitter",
+    label: "X / Twitter",
+    continueLabel: "I Understand — Follow on X",
+    color: "#111827",
+    hoverColor: "#030712",
   },
 });
 
 export const COMMUNITY_PRE_JOIN_DISCLOSURES = Object.freeze([
+  {
+    id: "user-choice",
+    title: "Your Choice: Subscribe, Follow, or Pay",
+    body: "You choose how to stay updated or get support: subscribe/follow any of Imyanya's free official platforms above, apply directly for free, or optionally pay for hands-on admin services.",
+  },
   {
     id: "free-vs-paid",
     title: "What Is Free on Imyanya",
@@ -57,6 +156,11 @@ export const resolveCommunityPlatformFromUrl = (rawUrl = "") => {
   if (!url) return null;
   if (url.includes("chat.whatsapp.com/")) return "whatsapp";
   if (url.includes("t.me/imyanya")) return "telegram";
+  if (url.includes("youtube.com/@imyanyarw")) return "youtube";
+  if (url.includes("instagram.com/imyanya.rw")) return "instagram";
+  if (url.includes("facebook.com/profile.php?id=61560204704738")) return "facebook";
+  if (url.includes("linkedin.com/company/imyanya")) return "linkedin";
+  if (url.includes("x.com/imyanya_rw") || url.includes("twitter.com/imyanya_rw")) return "twitter";
   return null;
 };
 

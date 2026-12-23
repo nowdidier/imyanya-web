@@ -25,7 +25,6 @@ import OrganisationsMap from "../../../components/OrganisationsMap";
 import RwandaOpportunitiesHub from "../../../components/RwandaOpportunitiesHub";
 import AppIntroductionCard from "../../../components/AppIntroductionCard";
 import DailyJobAlertsBox from "../../../components/DailyJobAlertsBox";
-import DirectJobsCommunityBanner from "../../../components/DirectJobsCommunityBanner";
 
 const resolveInitialKind = (searchParams) => {
   const kind = searchParams.get("kind");
@@ -228,10 +227,6 @@ const JobPage = ({ isOpportunitiesRoute = false }) => {
 
         <Box sx={{ mt: 4 }}>
           <DailyJobAlertsBox source="jobs_page" variant="full" />
-        </Box>
-
-        <Box sx={{ mt: 4 }}>
-          <DirectJobsCommunityBanner />
         </Box>
       </Box>
 

@@ -24,6 +24,7 @@ import {
   ROLES_NAME,
   ROUTES,
   APP_NAME,
+  HELP_TO_APPLY_CONFIG,
 } from "../../../configs/constants";
 import { rwandaJobSearchSteps } from "../../../data/rwandaCareerContent";
 import { useLanguage } from "../../../contexts/LanguageContext";
@@ -37,7 +38,6 @@ import SuggestedJobPostCard from "../../components/defaults/SuggestedJobPostCard
 import SignupNudge from "../../../components/SignupNudge";
 import SeoContent from "../../../components/SeoContent";
 import RwandaOpportunitiesHub from "../../../components/RwandaOpportunitiesHub";
-import DirectJobsCommunityBanner from "../../../components/DirectJobsCommunityBanner";
 import OrganisationsMap from "../../../components/OrganisationsMap";
 import DailyJobAlertsBox from "../../../components/DailyJobAlertsBox";
 import careerCvStudioImg from "../../../assets/images/home_career_cv_studio_1796380082848.jpg";
@@ -409,10 +409,7 @@ export default function HomePage() {
 
       <Box sx={{ mt: { xs: 5, md: 7 } }}>
         <Grid container spacing={3} alignItems="stretch">
-          <Grid item xs={12} md={5}>
-            <DirectJobsCommunityBanner />
-          </Grid>
-          <Grid item xs={12} md={7}>
+          <Grid item xs={12}>
             <Card
               variant="outlined"
               data-testid="home-editorial-resources-card"
@@ -496,6 +493,61 @@ export default function HomePage() {
                     sx={{ textTransform: "none", fontWeight: 700 }}
                   >
                     Optional Concierge Writing Services →
+                  </Button>
+                </Stack>
+              </CardContent>
+            </Card>
+          </Grid>
+          <Grid item xs={12}>
+            <Card
+              variant="outlined"
+              data-testid="home-paid-services-strip"
+              sx={{
+                borderRadius: 3,
+                borderColor: "divider",
+                bgcolor: "background.paper",
+              }}
+            >
+              <CardContent sx={{ p: { xs: 2.25, sm: 3 } }}>
+                <Stack
+                  direction={{ xs: "column", md: "row" }}
+                  spacing={2}
+                  alignItems={{ xs: "flex-start", md: "center" }}
+                  justifyContent="space-between"
+                >
+                  <Box sx={{ maxWidth: 720 }}>
+                    <Typography
+                      variant="overline"
+                      color="primary"
+                      fontWeight={800}
+                      sx={{ letterSpacing: 1.1 }}
+                    >
+                      OPTIONAL PAID SERVICES · MOMO PAY ONLY
+                    </Typography>
+                    <Typography variant="h6" fontWeight={800} sx={{ mt: 0.25, mb: 0.5 }}>
+                      Need Hands-On Application Writing or Employer Job Promotion?
+                    </Typography>
+                    <Typography variant="body2" color="text.secondary" sx={{ lineHeight: 1.65 }}>
+                      Browsing jobs and applying directly are 100% free. Optional paid support starts
+                      at 1,000 RWF for job seekers and 5,000 RWF for employers. Pay first via MoMo Pay
+                      Merchant ID <strong>{HELP_TO_APPLY_CONFIG.MOMO_MERCHANT_ID}</strong> (
+                      {HELP_TO_APPLY_CONFIG.MOMO_OWNER}) before reaching out to admin.
+                    </Typography>
+                  </Box>
+                  <Button
+                    component={RouterLink}
+                    to={`/${ROUTES.JOB_SEEKER.PAID_SERVICES}`}
+                    variant="outlined"
+                    endIcon={<ArrowForwardIcon fontSize="small" />}
+                    sx={{
+                      textTransform: "none",
+                      fontWeight: 700,
+                      borderRadius: 2,
+                      flexShrink: 0,
+                      whiteSpace: "nowrap",
+                    }}
+                  >
+                    View Paid Packages
                   </Button>
                 </Stack>
               </CardContent>

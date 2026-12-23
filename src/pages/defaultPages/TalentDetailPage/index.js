@@ -47,7 +47,6 @@ import {
 } from "../../../services/publicProfilesService";
 import SeoBreadcrumbs from "../../../components/SeoBreadcrumbs";
 import Map from "../../../components/Map";
-import DirectJobsCommunityBanner from "../../../components/DirectJobsCommunityBanner";
 import TalentContactDialog from "../../../components/TalentContactDialog";
 
 const TalentDetailPage = () => {
@@ -119,9 +118,6 @@ const TalentDetailPage = () => {
             Back to Public Profiles
           </Button>
         </Card>
-        <Box sx={{ mt: 3 }}>
-          <DirectJobsCommunityBanner />
-        </Box>
       </Box>
     );
   }
@@ -530,8 +526,6 @@ const TalentDetailPage = () => {
                 </Stack>
               </CardContent>
             </Card>
-
-            <DirectJobsCommunityBanner variant="compact" />
           </Stack>
         </Grid>
       </Grid>

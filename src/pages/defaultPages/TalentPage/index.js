@@ -57,7 +57,6 @@ import {
   useUnifiedAccountGate,
 } from "../../../components/UnifiedAccountGate";
 import OrganisationsMap from "../../../components/OrganisationsMap";
-import DirectJobsCommunityBanner from "../../../components/DirectJobsCommunityBanner";
 import TalentContactDialog from "../../../components/TalentContactDialog";
 import ManpowerQuickModal from "../../../components/ManpowerQuickModal";
 
@@ -872,11 +871,6 @@ const TalentPage = () => {
           })}
         </Grid>
       )}
-
-      {/* Encourage Users to Join WhatsApp & Telegram for Direct Jobs */}
-      <Box id="direct-jobs-community" sx={{ mb: 4 }}>
-        <DirectJobsCommunityBanner />
-      </Box>
 
       <TalentContactDialog
         open={Boolean(contactProfile)}

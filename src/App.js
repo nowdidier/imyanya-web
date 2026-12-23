@@ -34,6 +34,8 @@ import SeoManager from "./components/SeoManager";
 import { WhatsAppContactButton } from "./whatsapp";
 import HelpToApplyProvider from "./components/HelpToApply";
 import CommunityJoinProvider from "./components/CommunityJoinGate";
+import MonetagAds from "./components/ads/MonetagAds";
+import PrivacyConsentBanner from "./components/PrivacyConsentBanner";
 import Feedback from "./components/Feedback";
 import ScrollToTop from "./components/ScrollToTop";
 import { captureInboundReferral } from "./utils/referral";
@@ -251,6 +253,7 @@ function AppShell() {
           <CommunityJoinProvider>
             <HelpToApplyProvider>
               <SeoManager />
+              <MonetagAds />
 
               <AppRoutes settings={settings} />
 
@@ -270,6 +273,8 @@ function AppShell() {
               )}
             </HelpToApplyProvider>
           </CommunityJoinProvider>
+
+          <PrivacyConsentBanner />
         </ThemeProvider>
       </ConfigProvider>
 

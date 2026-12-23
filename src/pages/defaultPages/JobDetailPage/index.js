@@ -452,199 +452,154 @@ const ActionComponent = ({
         />
       )}
 
-      <Stack
-        direction="row"
-        spacing={1.5}
-        sx={{ flexWrap: "wrap", rowGap: 1.5, alignItems: "center" }}
+      <Typography
+        variant="caption"
+        sx={{
+          fontWeight: 700,
+          letterSpacing: "0.04em",
+          textTransform: "uppercase",
+          color: "text.secondary",
+          fontSize: 11,
+        }}
       >
-        {isAggregated ? (
-          <>
-            {companyWebsiteUrl && (
-              <Button
-                variant="contained"
-                size="large"
-                component="a"
-                href={companyWebsiteUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                endIcon={<OpenInNewIcon sx={{ fontSize: 16 }} />}
-                sx={{
-                  textTransform: "none",
-                  borderRadius: 1.5,
-                  px: 3.5,
-                  fontWeight: 700,
-                  backgroundColor: "#1a73e8",
-                  backgroundImage: "none",
-                  color: "#ffffff",
-                  boxShadow: "none",
-                  "&:hover": { backgroundColor: "#1b66c9", backgroundImage: "none", boxShadow: "none" },
-                }}
-              >
-                Apply via official link
-              </Button>
-            )}
-            <LoadingButton
-              onClick={handleSave}
-              startIcon={isSaved ? <FavoriteIcon /> : <FavoriteBorderIcon />}
-              loading={isLoadingSave}
-              loadingPosition="start"
-              variant="outlined"
-              size="large"
-              sx={{
-                textTransform: "none",
-                borderRadius: 1.5,
-                px: 3,
-                fontWeight: 600,
-                borderColor: "divider",
-                color: isSaved ? actionBlue : "text.primary",
-                backgroundColor: isSaved
-                  ? isDark
-                    ? "rgba(96, 165, 250, 0.16)"
-                    : "#e8f0fe"
-                  : "background.paper",
-                "&:hover": { borderColor: actionBlue, bgcolor: "action.hover" },
-              }}
-            >
-              <span>{isSaved ? "Saved" : "Save"}</span>
-            </LoadingButton>
-            <Button
-              variant="outlined"
-              size="large"
-              sx={{
-                textTransform: "none",
-                borderRadius: 1.5,
-                px: 3,
-                fontWeight: 600,
-                borderColor: actionBlue,
+        Choose how to apply
+      </Typography>
+
+      <Stack
+        direction={{ xs: "column", sm: "row" }}
+        spacing={1.25}
+        sx={{ flexWrap: "wrap", rowGap: 1.25, alignItems: { xs: "stretch", sm: "center" } }}
+        data-testid="job-apply-options"
+      >
+        {/* Option 1: Sign in to apply (guest) OR Apply on Imyanya (signed-in job seeker on direct job) */}
+        {isJobSeeker && !isAggregated ? (
+          <Button
+            variant="contained"
+            size="large"
+            data-testid="apply-option-direct"
+            sx={{
+              textTransform: "none",
+              borderRadius: 1.5,
+              px: 3,
+              fontWeight: 700,
+              backgroundColor: "#1a73e8",
+              backgroundImage: "none",
+              color: "#ffffff",
+              boxShadow: "none",
+              "&:hover": { backgroundColor: "#1b66c9", backgroundImage: "none", boxShadow: "none" },
+              "&.Mui-disabled": {
+                backgroundColor: isDark ? "rgba(96, 165, 250, 0.16)" : "#e8f0fe",
                 color: actionBlue,
-                "&:hover": { borderColor: actionBlue, bgcolor: "action.hover" },
-              }}
-              onClick={handleOpenHelp}
-            >
-              Help to apply
-            </Button>
-          </>
-        ) : (
-          <>
-            {isJobSeeker ? (
-              <Button
-                variant="contained"
-                size="large"
-                sx={{
-                  textTransform: "none",
-                  borderRadius: 1.5,
-                  px: 4,
-                  fontWeight: 600,
-                  backgroundColor: "#1a73e8",
-                  backgroundImage: "none",
-                  color: "#ffffff",
-                  boxShadow: "none",
-                  "&:hover": { backgroundColor: "#1b66c9", backgroundImage: "none", boxShadow: "none" },
-                  "&.Mui-disabled": {
-                    backgroundColor: isDark ? "rgba(96, 165, 250, 0.16)" : "#e8f0fe",
-                    color: actionBlue,
-                  },
-                }}
-                disabled={isApplied}
-                onClick={handleShowApplyForm}
-              >
-                {isApplied ? "Applied" : "Apply on Imyanya"}
-              </Button>
-            ) : (
-              <Stack
-                direction={{ xs: "column", sm: "row" }}
-                spacing={1.5}
-                sx={{ width: { xs: "100%", sm: "auto" }, flexWrap: "wrap" }}
-                useFlexGap
-              >
-                <Button
-                  variant="contained"
-                  size="large"
-                  startIcon={<LoginIcon />}
-                  sx={{
-                    textTransform: "none",
-                    borderRadius: 1.5,
-                    px: 3,
-                    fontWeight: 600,
+              },
+            }}
+            disabled={isApplied}
+            onClick={handleShowApplyForm}
+          >
+            {isApplied ? "Applied" : "Apply on Imyanya"}
+          </Button>
+        ) : !isJobSeeker ? (
+          <Button
+            variant="contained"
+            size="large"
+            startIcon={<LoginIcon />}
+            data-testid="apply-option-signin"
+            sx={{
+              textTransform: "none",
+              borderRadius: 1.5,
+              px: 3,
+              fontWeight: 700,
+              backgroundColor: "#1a73e8",
+              backgroundImage: "none",
+              color: "#ffffff",
+              boxShadow: "none",
+              "&:hover": { backgroundColor: "#1b66c9", backgroundImage: "none", boxShadow: "none" },
+            }}
+            onClick={handleSignIn}
+          >
+            Sign in to apply
+          </Button>
+        ) : null}
+
+        {/* Option 2: Apply via official link */}
+        {companyWebsiteUrl && (
+          <Button
+            variant={isAggregated && isJobSeeker ? "contained" : "outlined"}
+            size="large"
+            component="a"
+            href={companyWebsiteUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            data-testid="apply-option-official"
+            endIcon={<OpenInNewIcon sx={{ fontSize: 16 }} />}
+            sx={{
+              textTransform: "none",
+              borderRadius: 1.5,
+              px: 3,
+              fontWeight: 700,
+              ...(isAggregated && isJobSeeker
+                ? {
                     backgroundColor: "#1a73e8",
                     backgroundImage: "none",
                     color: "#ffffff",
                     boxShadow: "none",
                     "&:hover": { backgroundColor: "#1b66c9", backgroundImage: "none", boxShadow: "none" },
-                  }}
-                  onClick={handleSignIn}
-                >
-                  Sign in to apply
-                </Button>
-                <Button
-                  variant="outlined"
-                  size="large"
-                  sx={{
-                    textTransform: "none",
-                    borderRadius: 1.5,
-                    px: 3,
-                    fontWeight: 600,
+                  }
+                : {
                     borderColor: actionBlue,
                     color: actionBlue,
                     "&:hover": { borderColor: actionBlue, bgcolor: "action.hover" },
-                  }}
-                  onClick={handleOpenHelp}
-                >
-                  Help to apply
-                </Button>
-              </Stack>
-            )}
+                  }),
+            }}
+          >
+            Apply via official link
+          </Button>
+        )}
 
-            {isJobSeeker && (
-              <LoadingButton
-                onClick={handleSave}
-                startIcon={isSaved ? <FavoriteIcon /> : <FavoriteBorderIcon />}
-                loading={isLoadingSave}
-                loadingPosition="start"
-                variant="outlined"
-                size="large"
-                sx={{
-                  textTransform: "none",
-                  borderRadius: 1.5,
-                  px: 3,
-                  fontWeight: 600,
-                  borderColor: "divider",
-                  color: isSaved ? actionBlue : "text.primary",
-                  backgroundColor: isSaved
-                    ? isDark
-                      ? "rgba(96, 165, 250, 0.16)"
-                      : "#e8f0fe"
-                    : "background.paper",
-                  "&:hover": { borderColor: actionBlue, bgcolor: "action.hover" },
-                }}
-              >
-                <span>{isSaved ? "Saved" : "Save"}</span>
-              </LoadingButton>
-            )}
+        {/* Option 3: Get help applying (optional paid MoMo Pay 156833 service) */}
+        <Button
+          variant="outlined"
+          size="large"
+          data-testid="apply-option-help"
+          sx={{
+            textTransform: "none",
+            borderRadius: 1.5,
+            px: 3,
+            fontWeight: 600,
+            borderColor: "divider",
+            color: "text.primary",
+            bgcolor: "background.paper",
+            "&:hover": { borderColor: actionBlue, color: actionBlue, bgcolor: "action.hover" },
+          }}
+          onClick={handleOpenHelp}
+        >
+          Get help applying
+        </Button>
 
-            {companyWebsiteUrl && (
-              <Button
-                variant="outlined"
-                size="large"
-                component="a"
-                href={companyWebsiteUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                endIcon={<OpenInNewIcon sx={{ fontSize: 16 }} />}
-                sx={{
-                  textTransform: "none",
-                  borderRadius: 1.5,
-                  px: 3,
-                  fontWeight: 600,
-                  borderColor: "divider",
-                  color: actionBlue,
-                  "&:hover": { borderColor: actionBlue, bgcolor: "action.hover" },
-                }}
-              >
-                Apply via official link
-              </Button>
-            )}
-          </>
+        {(isJobSeeker || isAggregated) && (
+          <LoadingButton
+            onClick={handleSave}
+            startIcon={isSaved ? <FavoriteIcon /> : <FavoriteBorderIcon />}
+            loading={isLoadingSave}
+            loadingPosition="start"
+            variant="outlined"
+            size="large"
+            sx={{
+              textTransform: "none",
+              borderRadius: 1.5,
+              px: 2.5,
+              fontWeight: 600,
+              borderColor: "divider",
+              color: isSaved ? actionBlue : "text.primary",
+              backgroundColor: isSaved
+                ? isDark
+                  ? "rgba(96, 165, 250, 0.16)"
+                  : "#e8f0fe"
+                : "background.paper",
+              "&:hover": { borderColor: actionBlue, bgcolor: "action.hover" },
+            }}
+          >
+            <span>{isSaved ? "Saved" : "Save"}</span>
+          </LoadingButton>
         )}
 
         <Button
@@ -1729,7 +1684,12 @@ const JobDetailPage = () => {
                       handleShowApplyForm={handleShowApplyForm}
                       handleSignIn={handleSignIn}
                       handleOpenHelp={handleOpenHelpToApply}
-                      companyWebsiteUrl={companyWebsiteUrl}
+                      companyWebsiteUrl={
+                        companyWebsiteUrl ||
+                        toWwwUrl(jobPostDetail?.websiteUrl) ||
+                        toWwwUrl(jobPostDetail?.companyDict?.websiteUrl) ||
+                        null
+                      }
                       imageSearchName={jobPostDetail?.jobName || ""}
                       companyName={
                         jobPostDetail?.companyDict?.companyName ||
@@ -2276,13 +2236,38 @@ const JobDetailPage = () => {
                         />
                       </Stack>
 
-                      <Stack direction={{ xs: "column", sm: "row" }} spacing={1.5} sx={{ mt: 2.5 }}>
-                        {companyWebsiteUrl && (
+                      <Stack direction={{ xs: "column", sm: "row" }} spacing={1.5} sx={{ mt: 2.5, flexWrap: "wrap", rowGap: 1.25 }}>
+                        {!isJobSeekerUser && (
+                          <Button
+                            variant="contained"
+                            startIcon={<LoginIcon />}
+                            onClick={handleSignIn}
+                            sx={{
+                              textTransform: "none",
+                              borderRadius: 1.5,
+                              fontWeight: 700,
+                              backgroundColor: "#1a73e8",
+                              backgroundImage: "none",
+                              color: "#ffffff",
+                              boxShadow: "none",
+                              "&:hover": { backgroundColor: "#1b66c9", backgroundImage: "none", boxShadow: "none" },
+                            }}
+                          >
+                            Sign in to apply
+                          </Button>
+                        )}
+                        {(companyWebsiteUrl ||
+                          toWwwUrl(jobPostDetail?.websiteUrl) ||
+                          toWwwUrl(jobPostDetail?.companyDict?.websiteUrl)) && (
                           <Button
                             variant="outlined"
                             startIcon={<OpenInNewIcon />}
                             component="a"
-                            href={companyWebsiteUrl}
+                            href={
+                              companyWebsiteUrl ||
+                              toWwwUrl(jobPostDetail?.websiteUrl) ||
+                              toWwwUrl(jobPostDetail?.companyDict?.websiteUrl)
+                            }
                             target="_blank"
                             rel="noopener noreferrer"
                             sx={{
@@ -2294,7 +2279,7 @@ const JobDetailPage = () => {
                               "&:hover": { bgcolor: "action.hover", borderColor: linkBlue },
                             }}
                           >
-                            Apply on official website
+                            Apply via official link
                           </Button>
                         )}
                         <Button
@@ -2831,77 +2816,113 @@ const JobDetailPage = () => {
             boxShadow: "0 -2px 12px rgba(0,0,0,0.16)",
           }}
         >
-          {jobPostDetail?.isAggregated && companyWebsiteUrl ? (
+          {!isJobSeekerUser ? (
             <Button
               variant="contained"
-              fullWidth
-              size="large"
+              size="medium"
+              onClick={handleSignIn}
+              sx={{
+                flex: 1,
+                minWidth: 0,
+                textTransform: "none",
+                borderRadius: 1.5,
+                fontWeight: 700,
+                fontSize: 12.5,
+                px: 1,
+                backgroundColor: "#1a73e8",
+                backgroundImage: "none",
+                color: "#ffffff",
+                boxShadow: "none",
+                "&:hover": { backgroundColor: "#1b66c9", backgroundImage: "none", boxShadow: "none" },
+              }}
+            >
+              Sign in
+            </Button>
+          ) : !jobPostDetail?.isAggregated ? (
+            <Button
+              variant="contained"
+              size="medium"
+              disabled={jobPostDetail?.isApplied}
+              onClick={handleShowApplyForm}
+              sx={{
+                flex: 1,
+                minWidth: 0,
+                textTransform: "none",
+                borderRadius: 1.5,
+                fontWeight: 700,
+                fontSize: 12.5,
+                px: 1,
+                backgroundColor: "#1a73e8",
+                backgroundImage: "none",
+                color: "#ffffff",
+                boxShadow: "none",
+                "&:hover": { backgroundColor: "#1b66c9", backgroundImage: "none", boxShadow: "none" },
+              }}
+            >
+              {jobPostDetail?.isApplied ? "Applied" : "Apply"}
+            </Button>
+          ) : null}
+          {(companyWebsiteUrl ||
+            toWwwUrl(jobPostDetail?.websiteUrl) ||
+            toWwwUrl(jobPostDetail?.companyDict?.websiteUrl)) && (
+            <Button
+              variant={isJobSeekerUser && jobPostDetail?.isAggregated ? "contained" : "outlined"}
+              size="medium"
               component="a"
-              href={companyWebsiteUrl}
+              href={
+                companyWebsiteUrl ||
+                toWwwUrl(jobPostDetail?.websiteUrl) ||
+                toWwwUrl(jobPostDetail?.companyDict?.websiteUrl)
+              }
               target="_blank"
               rel="noopener noreferrer"
-              endIcon={<OpenInNewIcon sx={{ fontSize: 16 }} />}
+              endIcon={<OpenInNewIcon sx={{ fontSize: 14 }} />}
               sx={{
+                flex: 1.15,
+                minWidth: 0,
                 textTransform: "none",
                 borderRadius: 1.5,
                 fontWeight: 700,
-                backgroundColor: "#1a73e8",
-                backgroundImage: "none",
-                color: "#ffffff",
-                boxShadow: "none",
-                "&:hover": { backgroundColor: "#1b66c9", backgroundImage: "none", boxShadow: "none" },
+                fontSize: 12.5,
+                px: 1,
+                whiteSpace: "nowrap",
+                ...(isJobSeekerUser && jobPostDetail?.isAggregated
+                  ? {
+                      backgroundColor: "#1a73e8",
+                      backgroundImage: "none",
+                      color: "#ffffff",
+                      boxShadow: "none",
+                      "&:hover": { backgroundColor: "#1b66c9", backgroundImage: "none", boxShadow: "none" },
+                    }
+                  : {
+                      borderColor: linkBlue,
+                      color: linkBlue,
+                    }),
               }}
             >
-              Apply via official link
-            </Button>
-          ) : (
-            <Button
-              variant="contained"
-              fullWidth
-              size="large"
-              disabled={isJobSeekerUser && jobPostDetail?.isApplied}
-              onClick={isJobSeekerUser ? handleShowApplyForm : handleSignIn}
-              sx={{
-                textTransform: "none",
-                borderRadius: 1.5,
-                fontWeight: 700,
-                backgroundColor: "#1a73e8",
-                backgroundImage: "none",
-                color: "#ffffff",
-                boxShadow: "none",
-                "&:hover": { backgroundColor: "#1b66c9", backgroundImage: "none", boxShadow: "none" },
-              }}
-            >
-              {isJobSeekerUser
-                ? jobPostDetail?.isApplied
-                  ? "Applied"
-                  : "Apply now"
-                : "Sign in to apply"}
+              Official link
             </Button>
           )}
-          {(isJobSeekerUser || jobPostDetail?.isAggregated) && (
-            <LoadingButton
-              onClick={handleSave}
-              loading={isLoadingSave}
-              variant="outlined"
-              size="large"
-              sx={{
-                textTransform: "none",
-                borderRadius: 1.5,
-                minWidth: 110,
-                fontWeight: 600,
-                borderColor: "divider",
-                color: jobPostDetail?.isSaved ? linkBlue : "text.primary",
-                backgroundColor: jobPostDetail?.isSaved
-                  ? isDark
-                    ? "rgba(96, 165, 250, 0.16)"
-                    : "#e8f0fe"
-                  : "background.paper",
-              }}
-            >
-              {jobPostDetail?.isSaved ? "Saved" : "Save"}
-            </LoadingButton>
-          )}
+          <Button
+            variant="outlined"
+            size="medium"
+            onClick={handleOpenHelpToApply}
+            sx={{
+              flex: 1,
+              minWidth: 0,
+              textTransform: "none",
+              borderRadius: 1.5,
+              fontWeight: 700,
+              fontSize: 12.5,
+              px: 1,
+              whiteSpace: "nowrap",
+              borderColor: "divider",
+              color: "text.primary",
+              bgcolor: "background.paper",
+            }}
+          >
+            Get help
+          </Button>
         </Box>
       )}
     </>

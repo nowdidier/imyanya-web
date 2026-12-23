@@ -9,6 +9,7 @@ import {
   DialogContent,
   DialogTitle,
   FormControlLabel,
+  Grid,
   List,
   ListItem,
   ListItemIcon,
@@ -22,7 +23,16 @@ import ContentCopyIcon from "@mui/icons-material/ContentCopy";
 import GavelOutlinedIcon from "@mui/icons-material/GavelOutlined";
 import OpenInNewIcon from "@mui/icons-material/OpenInNew";
 import PaymentsOutlinedIcon from "@mui/icons-material/PaymentsOutlined";
-import { FaTelegramPlane, FaWhatsapp } from "react-icons/fa";
+import SubscriptionsOutlinedIcon from "@mui/icons-material/SubscriptionsOutlined";
+import {
+  FaFacebookF,
+  FaInstagram,
+  FaLinkedinIn,
+  FaTelegramPlane,
+  FaWhatsapp,
+  FaYoutube,
+} from "react-icons/fa";
+import { FaXTwitter } from "react-icons/fa6";
 
 import {
   getTelegramContactUrl,
@@ -33,11 +43,44 @@ import {
   COMMUNITY_PRE_JOIN_DISCLOSURES,
   MOMO_PAY_ID,
   MOMO_PAY_OWNER,
+  OFFICIAL_COMMUNITY_PLATFORMS,
   formatCommunityUssdCode,
   getCommunityPlatformMeta,
   resolveCommunityPlatformFromUrl,
   validateCommunityJoinRequest,
 } from "./communityJoinUtils";
+
+const PLATFORM_ICON_MAP = {
+  whatsapp: <FaWhatsapp size={16} />,
+  telegram: <FaTelegramPlane size={15} />,
+  youtube: <FaYoutube size={16} />,
+  instagram: <FaInstagram size={15} />,
+  facebook: <FaFacebookF size={14} />,
+  linkedin: <FaLinkedinIn size={14} />,
+  twitter: <FaXTwitter size={14} />,
+};
+
+const FOLLOWED_LS_KEY = "imyanya-followed-platforms-v1";
+
+const readFollowedIds = () => {
+  if (typeof window === "undefined" || !window.localStorage) return [];
+  try {
+    const raw = window.localStorage.getItem(FOLLOWED_LS_KEY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+};
+
+const writeFollowedIds = (ids) => {
+  if (typeof window === "undefined" || !window.localStorage) return;
+  try {
+    window.localStorage.setItem(FOLLOWED_LS_KEY, JSON.stringify(ids));
+  } catch {
+    // ignore storage errors
+  }
+};
 
 const CommunityJoinContext = React.createContext(null);
 
@@ -56,10 +99,12 @@ export const useCommunityJoin = () => {
 
 const CommunityJoinDialog = ({ request, onClose }) => {
   const [acknowledged, setAcknowledged] = React.useState(false);
+  const [followedIds, setFollowedIds] = React.useState(() => readFollowedIds());
 
   React.useEffect(() => {
     if (request) {
       setAcknowledged(false);
+      setFollowedIds(readFollowedIds());
     }
   }, [request]);
 
@@ -71,7 +116,15 @@ const CommunityJoinDialog = ({ request, onClose }) => {
     url: request.url,
     acknowledged,
   });
-  const isTelegram = platformMeta.id === "telegram";
+
+  const markPlatformFollowed = (platformId) => {
+    setFollowedIds((prev) => {
+      if (prev.includes(platformId)) return prev;
+      const next = [...prev, platformId];
+      writeFollowedIds(next);
+      return next;
+    });
+  };
 
   const copyText = async (value, label) => {
     try {
@@ -81,6 +134,10 @@ const CommunityJoinDialog = ({ request, onClose }) => {
       toastMessages.warn("Copy failed. Please copy it manually.");
     }
   };
+
+  const followedCount = OFFICIAL_COMMUNITY_PLATFORMS.filter((p) =>
+    followedIds.includes(p.id)
+  ).length;
 
   return (
     <Dialog
@@ -107,7 +164,7 @@ const CommunityJoinDialog = ({ request, onClose }) => {
               flexShrink: 0,
             }}
           >
-            {isTelegram ? <FaTelegramPlane size={19} /> : <FaWhatsapp size={21} />}
+            {PLATFORM_ICON_MAP[platformMeta.id] || <FaWhatsapp size={19} />}
           </Box>
           <Box>
             <Typography
@@ -117,10 +174,10 @@ const CommunityJoinDialog = ({ request, onClose }) => {
               fontWeight={800}
               sx={{ lineHeight: 1.2 }}
             >
-              Read Before Joining Our {platformMeta.label}
+              Read Before Joining {platformMeta.label}
             </Typography>
             <Typography variant="caption" color="text.secondary">
-              Everything you need to know about free jobs, paid services, and group rules
+              Your choice: subscribe or follow official channels, or pay for hands-on support
             </Typography>
           </Box>
         </Stack>
@@ -128,16 +185,130 @@ const CommunityJoinDialog = ({ request, onClose }) => {
 
       <DialogContent dividers sx={{ pt: 2 }}>
         <Stack spacing={2}>
+          {/* User Choice: Subscribe / Follow Every Official Platform */}
+          <Paper
+            variant="outlined"
+            sx={{ p: 1.5, borderRadius: 2 }}
+            data-testid="community-all-platforms-box"
+          >
+            <Stack
+              direction="row"
+              justifyContent="space-between"
+              alignItems="center"
+              sx={{ mb: 1, flexWrap: "wrap", rowGap: 0.5 }}
+            >
+              <Stack direction="row" spacing={0.75} alignItems="center">
+                <SubscriptionsOutlinedIcon fontSize="small" color="primary" />
+                <Typography variant="subtitle2" fontWeight={800}>
+                  Subscribe or Follow Our Platforms (Optional — Your Choice)
+                </Typography>
+              </Stack>
+              <Typography variant="caption" color="text.secondary" fontWeight={600}>
+                {followedCount}/{OFFICIAL_COMMUNITY_PLATFORMS.length} opened
+              </Typography>
+            </Stack>
+            <Typography
+              variant="caption"
+              color="text.secondary"
+              sx={{ display: "block", mb: 1.25, lineHeight: 1.45 }}
+            >
+              Pick whichever platforms you use to receive new job updates — subscribing, following, or paying is always your choice.
+            </Typography>
+            <Grid container spacing={1}>
+              {OFFICIAL_COMMUNITY_PLATFORMS.map((platform) => {
+                const isOpened = followedIds.includes(platform.id);
+                return (
+                  <Grid item xs={12} sm={6} key={platform.id}>
+                    <Button
+                      component="a"
+                      href={platform.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      data-community-confirmed="true"
+                      data-testid={`platform-choice-${platform.id}`}
+                      fullWidth
+                      size="small"
+                      variant={isOpened ? "contained" : "outlined"}
+                      onClick={() => markPlatformFollowed(platform.id)}
+                      startIcon={
+                        isOpened ? (
+                          <CheckCircleOutlineIcon sx={{ fontSize: 15 }} />
+                        ) : (
+                          PLATFORM_ICON_MAP[platform.id]
+                        )
+                      }
+                      endIcon={<OpenInNewIcon sx={{ fontSize: 12 }} />}
+                      sx={{
+                        justifyContent: "space-between",
+                        textTransform: "none",
+                        fontWeight: 700,
+                        fontSize: 12,
+                        py: 0.65,
+                        px: 1.25,
+                        borderRadius: 1.5,
+                        ...(isOpened
+                          ? {
+                              "&&": {
+                                bgcolor: "#16a34a",
+                                color: "#ffffff",
+                                boxShadow: "none",
+                              },
+                              "&&:hover": { bgcolor: "#15803d" },
+                            }
+                          : {
+                              borderColor: "divider",
+                              color: "text.primary",
+                              "&:hover": {
+                                borderColor: platform.color,
+                                color: platform.color,
+                                bgcolor: "action.hover",
+                              },
+                            }),
+                      }}
+                    >
+                      <Box
+                        component="span"
+                        sx={{
+                          flex: 1,
+                          textAlign: "left",
+                          overflow: "hidden",
+                          textOverflow: "ellipsis",
+                          whiteSpace: "nowrap",
+                        }}
+                      >
+                        {platform.label}
+                      </Box>
+                      <Box
+                        component="span"
+                        sx={{
+                          ml: 0.75,
+                          fontSize: 11,
+                          opacity: 0.85,
+                          flexShrink: 0,
+                        }}
+                      >
+                        {isOpened ? "Done" : platform.actionLabel}
+                      </Box>
+                    </Button>
+                  </Grid>
+                );
+              })}
+            </Grid>
+          </Paper>
+
+          {/* Optional Paid Service Notice */}
           <Alert
             severity="warning"
             icon={<PaymentsOutlinedIcon fontSize="small" />}
             sx={{ borderRadius: 2 }}
           >
             <Typography variant="body2" fontWeight={800} sx={{ mb: 0.5 }}>
-              Pay FIRST Before Reaching Out to Admin — MoMo Pay {MOMO_PAY_ID} Only
+              Or Pay for Hands-On Support (Optional) — MoMo Pay {MOMO_PAY_ID} Only
             </Typography>
             <Typography variant="caption" sx={{ display: "block", lineHeight: 1.55 }}>
-              Merchant ID: <strong>{MOMO_PAY_ID}</strong> ({MOMO_PAY_OWNER}) · Dial{" "}
+              If you want admin to write your CV/letter, apply for you, or post a job,{" "}
+              <strong>pay FIRST before reaching out to admin</strong>: Merchant ID{" "}
+              <strong>{MOMO_PAY_ID}</strong> ({MOMO_PAY_OWNER}) · Dial{" "}
               <strong>{formatCommunityUssdCode(1000)}</strong> (replace 1000 with your package price).{" "}
               <strong>No personal phone number, calls, or SMS line is used.</strong>
             </Typography>
@@ -169,6 +340,17 @@ const CommunityJoinDialog = ({ request, onClose }) => {
               >
                 Copy *182*8*1*156833*1000#
               </Button>
+              <Button
+                component="a"
+                href="/paid-services"
+                size="small"
+                variant="contained"
+                color="warning"
+                onClick={onClose}
+                sx={{ textTransform: "none", fontWeight: 700, borderRadius: 1.5, boxShadow: "none" }}
+              >
+                View Paid Services
+              </Button>
             </Stack>
           </Alert>
 
@@ -184,7 +366,7 @@ const CommunityJoinDialog = ({ request, onClose }) => {
                 <ListItem
                   key={item.id}
                   disableGutters
-                  sx={{ alignItems: "flex-start", py: 0.5 }}
+                  sx={{ alignItems: "flex-start", py: 0.4 }}
                 >
                   <ListItemIcon sx={{ minWidth: 26, mt: 0.35 }}>
                     <CheckCircleOutlineIcon
@@ -201,7 +383,7 @@ const CommunityJoinDialog = ({ request, onClose }) => {
                     }}
                     secondaryTypographyProps={{
                       variant: "caption",
-                      sx: { display: "block", lineHeight: 1.5, mt: 0.15 },
+                      sx: { display: "block", lineHeight: 1.45, mt: 0.15 },
                     }}
                   />
                 </ListItem>
@@ -235,7 +417,7 @@ const CommunityJoinDialog = ({ request, onClose }) => {
               }
               label={
                 <Typography variant="caption" sx={{ fontWeight: 700, lineHeight: 1.5 }}>
-                  I have read everything above and understand the group rules, that browsing is free, and that hands-on admin services require payment to MoMo Pay {MOMO_PAY_ID} BEFORE reaching out to admin.
+                  I have read everything above and understand the group rules, that browsing, subscribing, and following are my choice, and that hands-on admin services require payment to MoMo Pay {MOMO_PAY_ID} BEFORE reaching out to admin.
                 </Typography>
               }
             />
@@ -258,6 +440,7 @@ const CommunityJoinDialog = ({ request, onClose }) => {
             variant="contained"
             endIcon={<OpenInNewIcon sx={{ fontSize: 16 }} />}
             onClick={() => {
+              markPlatformFollowed(platformMeta.id);
               setTimeout(onClose, 150);
             }}
             sx={{
@@ -317,8 +500,8 @@ export const CommunityJoinProvider = ({ children }) => {
     setRequest(null);
   }, []);
 
-  // Intercept every unconfirmed WhatsApp group / Telegram channel link click globally
-  // so nothing bypasses the pre-join disclosure gate.
+  // Intercept every unconfirmed Imyanya group/channel/social link click globally
+  // so users always see their subscribe, follow, or pay choices + rules first.
   React.useEffect(() => {
     if (typeof document === "undefined") return undefined;
 

@@ -10,7 +10,7 @@
     RewriteBase /
     
     # Always allow crawler verification and sitemap files directly
-    RewriteRule ^(ads\.txt|robots\.txt|sitemap.*\.xml)$ - [L]
+    RewriteRule ^(ads\.txt|robots\.txt|sw\.js|sitemap.*\.xml)$ - [L]
 
     # Remove .html extension only when the backing .html file exists
     RewriteCond %{REQUEST_FILENAME} !-f

@@ -1,8 +1,9 @@
 import * as React from "react";
-import { Box, Container, Link, Stack, Typography } from "@mui/material";
+import { Box, Button, Container, Link, Stack, Typography } from "@mui/material";
 
 import { TabTitle } from "../../../utils/generalFunction";
 import { APP_NAME } from "../../../configs/constants";
+import { openPrivacyPreferences } from "../../../utils/consentUtils";
 
 const sections = [
   {
@@ -23,12 +24,12 @@ const sections = [
   {
     title: "Advertising, Cookies, and Analytics",
     body:
-      "We may use Google AdSense, Google advertising services, analytics tools, cookies, web beacons, IP addresses, browser identifiers, and similar technologies to operate the site, understand traffic, protect the service, and show or measure ads. Third parties, including Google, may place and read cookies on your browser or use web beacons and IP addresses as a result of ad serving on Imyanya.",
+      "We use Google AdSense, Google Consent Mode v2, and Monetag (when enabled) to help keep Imyanya free for job seekers. Advertising scripts such as Monetag and personalized Google ads are only activated when you grant Advertising consent in our privacy banner. We also keep aggregate daily site access counters to match post view counts with website traffic; these counters record only daily totals without storing names, emails, IP addresses, or personal identifiers.",
   },
   {
     title: "Your Choices",
     body:
-      "You can use browser controls to block or delete cookies. If a feature requires cookies for sign-in, security, or session management, blocking cookies may limit how that feature works. Where consent is required by law for advertising or analytics cookies, we aim to request and respect that consent.",
+      "On your first visit, our privacy banner defaults non-essential advertising and analytics storage to denied until you choose to Accept all, Reject non-essential, or Customize your settings. You can change or withdraw your consent at any time using the button below, the Cookie & Ad Preferences link in our footer, or your browser cookie controls. Essential cookies remain active only where needed for sign-in, security, and core site features.",
   },
   {
     title: "Data Security and Retention",
@@ -73,6 +74,18 @@ const PrivacyPolicyPage = () => {
               </Typography>
             </Box>
           ))}
+
+          <Box>
+            <Button
+              type="button"
+              variant="outlined"
+              onClick={openPrivacyPreferences}
+              data-testid="privacy-page-manage-consent-btn"
+              sx={{ textTransform: "none", fontWeight: 700, borderRadius: 2 }}
+            >
+              Manage Cookie &amp; Advertising Preferences
+            </Button>
+          </Box>
 
           <Box>
             <Typography variant="h5" component="h2" fontWeight={700} gutterBottom>

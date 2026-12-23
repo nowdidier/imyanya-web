@@ -2,6 +2,50 @@
 <html lang="en-RW">
   <head>
     <meta charset="utf-8" />
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() {
+        window.dataLayer.push(arguments);
+      }
+      gtag("consent", "default", {
+        ad_storage: "denied",
+        ad_user_data: "denied",
+        ad_personalization: "denied",
+        analytics_storage: "denied",
+        functionality_storage: "granted",
+        security_storage: "granted",
+        wait_for_update: 500,
+      });
+      try {
+        var rawConsent = window.localStorage.getItem("imyanya-privacy-consent-v1");
+        if (rawConsent) {
+          var parsedConsent = JSON.parse(rawConsent);
+          var updatedMs = Date.parse(String((parsedConsent && parsedConsent.updatedAt) || ""));
+          var maxAgeMs = 180 * 24 * 60 * 60 * 1000;
+          var nowMs = Date.now();
+          if (
+            parsedConsent &&
+            Number(parsedConsent.version) === 1 &&
+            typeof parsedConsent.analytics === "boolean" &&
+            typeof parsedConsent.advertising === "boolean" &&
+            isFinite(updatedMs) &&
+            updatedMs <= nowMs + 60000 &&
+            nowMs - updatedMs <= maxAgeMs
+          ) {
+            var adState = parsedConsent.advertising ? "granted" : "denied";
+            var analyticsState = parsedConsent.analytics ? "granted" : "denied";
+            gtag("consent", "update", {
+              ad_storage: adState,
+              ad_user_data: adState,
+              ad_personalization: adState,
+              analytics_storage: analyticsState,
+              functionality_storage: "granted",
+              security_storage: "granted",
+            });
+          }
+        }
+      } catch (e) {}
+    </script>
     <meta name="google-adsense-account" content="ca-pub-1257502818810103" />
     <script
       async

@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Box, Button, Container, Link, Stack, Typography } from "@mui/material";
+import { Box, Button, Container, Stack, Typography } from "@mui/material";
 
 import { TabTitle } from "../../../utils/generalFunction";
 import { APP_NAME } from "../../../configs/constants";
@@ -24,7 +24,7 @@ const sections = [
   {
     title: "Advertising, Cookies, and Analytics",
     body:
-      "We use Google AdSense, Google Consent Mode v2, and Monetag (when enabled) to help keep Imyanya free for job seekers. Advertising scripts such as Monetag and personalized Google ads are only activated when you grant Advertising consent in our privacy banner. We also keep aggregate daily site access counters to match post view counts with website traffic; these counters record only daily totals without storing names, emails, IP addresses, or personal identifiers.",
+      "We use Monetag advertising to help keep Imyanya free for job seekers. You can manage your cookie and advertising preferences anytime using our privacy banner. Additional advertising formats (such as Vignette banners on job detail and article pages) are only activated when you grant Advertising consent. We also keep per-post view counters and aggregate daily site access totals without storing names, emails, IP addresses, or personal identifiers.",
   },
   {
     title: "Your Choices",
@@ -85,31 +85,6 @@ const PrivacyPolicyPage = () => {
             >
               Manage Cookie &amp; Advertising Preferences
             </Button>
-          </Box>
-
-          <Box>
-            <Typography variant="h5" component="h2" fontWeight={700} gutterBottom>
-              Google Advertising Disclosure &amp; Ad Personalization Controls
-            </Typography>
-            <Typography sx={{ lineHeight: 1.75 }}>
-              Google explains how it uses data when users visit partner sites at{" "}
-              <Link
-                href="https://policies.google.com/technologies/partner-sites"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                policies.google.com/technologies/partner-sites
-              </Link>
-              . You can also manage or opt out of personalized Google advertising at{" "}
-              <Link
-                href="https://adssettings.google.com/"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                adssettings.google.com
-              </Link>{" "}
-              or through your browser cookie controls.
-            </Typography>
           </Box>
 
           <Box>

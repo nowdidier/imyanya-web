@@ -190,6 +190,18 @@ service cloud.firestore {
         data.updatedAt is timestamp;
     }
 
+    function isValidPostView(data, postKey) {
+      return data.keys().hasAll(['postKey', 'views', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['postKey', 'views', 'createdAt', 'updatedAt']) &&
+        isValidId(postKey) &&
+        data.postKey == postKey &&
+        data.views is int &&
+        data.views >= 1 &&
+        data.views <= 10000000 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
     match /test/{docId} {
       allow get: if isValidId(docId);
     }
@@ -368,6 +380,26 @@ service cloud.firestore {
         incoming().updatedAt == request.time &&
         incoming().diff(existing()).affectedKeys().hasOnly(['visitors', 'updatedAt']) &&
         incoming().visitors == existing().visitors + 1;
+    }
+
+    match /postViews/{postKey} {
+      allow get: if isValidId(postKey);
+
+      allow list: if resource.data.views >= 1;
+
+      allow create: if isValidId(postKey) &&
+        isValidPostView(incoming(), postKey) &&
+        incoming().views == 1 &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isValidId(postKey) &&
+        isValidPostView(incoming(), postKey) &&
+        incoming().postKey == existing().postKey &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['views', 'updatedAt']) &&
+        incoming().views == existing().views + 1;
     }
   }
 }

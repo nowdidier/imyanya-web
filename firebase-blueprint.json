@@ -549,6 +549,18 @@
         "updatedAt": { "type": "string", "format": "date-time" }
       },
       "required": ["dateKey", "visitors", "createdAt", "updatedAt"]
+    },
+    "PostView": {
+      "title": "PostView",
+      "description": "Aggregate non-PII real view counter for an individual job or opportunity post keyed by sanitized post slug.",
+      "type": "object",
+      "properties": {
+        "postKey": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "views": { "type": "integer", "minimum": 1, "maximum": 10000000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["postKey", "views", "createdAt", "updatedAt"]
     }
   },
   "firestore": {
@@ -617,6 +629,12 @@
         "$ref": "#/entities/DailySiteVisitor"
       },
       "description": "Public aggregate website access counts by day (no personal data)."
+    },
+    "/postViews/{postKey}": {
+      "schema": {
+        "$ref": "#/entities/PostView"
+      },
+      "description": "Public aggregate real view counts per individual job or opportunity post (no personal data)."
     }
   }
 }

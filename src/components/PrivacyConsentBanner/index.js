@@ -106,7 +106,7 @@ export default function PrivacyConsentBanner() {
                       Your Privacy Choices
                     </Typography>
                     <Typography variant="caption" color="text.secondary" sx={{ display: "block", lineHeight: 1.5 }}>
-                      We use essential cookies to keep sign-in, job browsing, and payments working. With your permission, we also use analytics and advertising partners (Google AdSense and Monetag) to keep Imyanya free for job seekers. You can accept, reject non-essential cookies, or customize anytime.{" "}
+                      We use essential cookies to keep sign-in, job browsing, and payments working. With your permission, we also use analytics and advertising partners (Monetag) to keep Imyanya free for job seekers. You can accept, reject non-essential cookies, or customize anytime.{" "}
                       <Link
                         component={RouterLink}
                         to={`/${ROUTES.JOB_SEEKER.PRIVACY_POLICY_EN}`}
@@ -226,10 +226,10 @@ export default function PrivacyConsentBanner() {
               <Stack direction="row" justifyContent="space-between" alignItems="center">
                 <Box sx={{ pr: 2 }}>
                   <Typography variant="subtitle2" fontWeight={700}>
-                    Advertising (Google AdSense &amp; Monetag)
+                    Advertising (Monetag)
                   </Typography>
                   <Typography variant="caption" color="text.secondary">
-                    Allows advertising partners to show and measure relevant ads that help keep Imyanya free. Disabling this turns off Monetag scripts and personalized Google ads.
+                    Allows advertising partners to show and measure relevant ads that help keep Imyanya free. Disabling this turns off optional Monetag scripts such as Vignette banners on job detail and article pages.
                   </Typography>
                 </Box>
                 <Switch

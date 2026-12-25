@@ -27,6 +27,7 @@ import careerArticles from "../../../data/rwandaCareerArticles";
 import { useLanguage } from "../../../contexts/LanguageContext";
 import { enrichCareerArticle, evaluateArticleQuality } from "../../../utils/articleQualityUtils";
 import DailyJobAlertsBox from "../../../components/DailyJobAlertsBox";
+import MonetagAds from "../../../components/ads/MonetagAds";
 
 const categoryColors = {
   "CV & Cover Letters": "primary",
@@ -416,6 +417,7 @@ const CareerAdvicePage = () => {
             );
           })
         )}
+        <MonetagAds placement="career-advice" />
       </Box>
     </Container>
   );

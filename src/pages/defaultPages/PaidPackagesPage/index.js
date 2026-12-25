@@ -36,12 +36,14 @@ import WorkOutlineIcon from "@mui/icons-material/WorkOutline";
 import LockOutlinedIcon from "@mui/icons-material/LockOutlined";
 import QrCode2Icon from "@mui/icons-material/QrCode2";
 import EmailOutlinedIcon from "@mui/icons-material/EmailOutlined";
+import OpenInNewIcon from "@mui/icons-material/OpenInNew";
 
 import {
   APP_NAME,
   HELP_TO_APPLY_CONFIG,
   ROUTES,
 } from "../../../configs/constants";
+import { getMonetagDirectLinkUrl } from "../../../configs/ads";
 import { TabTitle } from "../../../utils/generalFunction";
 import SeoBreadcrumbs from "../../../components/SeoBreadcrumbs";
 import {
@@ -388,6 +390,98 @@ const PaidPackagesPage = () => {
             </Grid>
           ))}
         </Grid>
+
+        {/* Free Alternatives for Users Who Cannot Pay Cash */}
+        <Card
+          variant="outlined"
+          data-testid="free-alternatives-card"
+          sx={{
+            borderRadius: 2.5,
+            mb: 5,
+            borderColor: "success.main",
+            bgcolor: (theme) =>
+              theme.palette.mode === "dark" ? "rgba(34,197,94,0.06)" : "#f0fdf4",
+          }}
+        >
+          <CardContent sx={{ p: { xs: 2.5, md: 3 } }}>
+            <Typography variant="overline" color="success.main" fontWeight={800} sx={{ letterSpacing: 1.1 }}>
+              CAN&apos;T PAY RIGHT NOW? ALWAYS FREE OPTIONS
+            </Typography>
+            <Typography variant="h5" fontWeight={800} sx={{ mt: 0.25, mb: 1 }}>
+              Apply Directly &amp; Use Imyanya Career Tools for Free
+            </Typography>
+            <Typography variant="body2" color="text.secondary" sx={{ lineHeight: 1.65, mb: 2, maxWidth: 820 }}>
+              You never have to pay to browse jobs or apply yourself on Imyanya. Watching or clicking ads
+              does <strong>not</strong> replace MoMo Pay 156833 for paid 1-on-1 writing services (and we
+              never ask visitors to click or rewatch ads repeatedly). Instead, use these free self-serve
+              tools anytime:
+            </Typography>
+            <Stack direction="row" spacing={1.25} flexWrap="wrap" useFlexGap>
+              <Button
+                component={RouterLink}
+                to={`/${ROUTES.JOB_SEEKER.JOBS_EN}`}
+                variant="contained"
+                color="success"
+                size="small"
+                sx={{ textTransform: "none", fontWeight: 700, borderRadius: "8px !important", boxShadow: "none" }}
+              >
+                Apply Free via Official Links
+              </Button>
+              <Button
+                component={RouterLink}
+                to={`/${ROUTES.JOB_SEEKER.CV_BUILDER}`}
+                variant="outlined"
+                color="success"
+                size="small"
+                sx={{ textTransform: "none", fontWeight: 700, borderRadius: "8px !important" }}
+              >
+                Free CV Builder
+              </Button>
+              <Button
+                component={RouterLink}
+                to={`/${ROUTES.JOB_SEEKER.COVER_LETTER_BUILDER}`}
+                variant="outlined"
+                color="success"
+                size="small"
+                sx={{ textTransform: "none", fontWeight: 700, borderRadius: "8px !important" }}
+              >
+                Free Cover Letter Builder
+              </Button>
+              <Button
+                component={RouterLink}
+                to={`/${ROUTES.JOB_SEEKER.CAREER_ADVICE}`}
+                variant="outlined"
+                color="success"
+                size="small"
+                sx={{ textTransform: "none", fontWeight: 700, borderRadius: "8px !important" }}
+              >
+                Free Application Guides
+              </Button>
+              {getMonetagDirectLinkUrl() && (
+                <Button
+                  component="a"
+                  href={getMonetagDirectLinkUrl()}
+                  target="_blank"
+                  rel="noopener noreferrer sponsored"
+                  variant="text"
+                  size="small"
+                  endIcon={<OpenInNewIcon fontSize="small" />}
+                  data-testid="optional-sponsor-link-btn"
+                  sx={{ textTransform: "none", fontWeight: 700, color: "text.secondary" }}
+                >
+                  Optional Sponsored Link
+                </Button>
+              )}
+            </Stack>
+            {getMonetagDirectLinkUrl() && (
+              <Typography variant="caption" color="text.secondary" sx={{ display: "block", mt: 1.25 }}>
+                Note: The optional sponsored link above opens a third-party advertisement in a new tab to
+                help keep Imyanya free; clicking it is strictly voluntary and does not unlock paid
+                packages or grant credit toward MoMo Pay 156833 services.
+              </Typography>
+            )}
+          </CardContent>
+        </Card>
 
         {/* Interactive Commission Revenue & Closing Fee Estimator */}
         <Card variant="outlined" sx={{ borderRadius: 2.5, mb: 5 }}>

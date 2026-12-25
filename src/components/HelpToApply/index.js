@@ -1,4 +1,5 @@
 import React from "react";
+import { Link as RouterLink } from "react-router-dom";
 import { useSelector } from "react-redux";
 import {
   Alert,
@@ -37,12 +38,15 @@ import CloudUploadIcon from "@mui/icons-material/CloudUpload";
 import DeleteOutlineIcon from "@mui/icons-material/DeleteOutline";
 import EmailOutlinedIcon from "@mui/icons-material/EmailOutlined";
 import MarkEmailReadOutlinedIcon from "@mui/icons-material/MarkEmailReadOutlined";
+import OpenInNewIcon from "@mui/icons-material/OpenInNew";
 
 import toastMessages from "../../utils/toastMessages";
 import {
   EMPLOYER_HELP_CONFIG,
   HELP_TO_APPLY_CONFIG,
+  ROUTES,
 } from "../../configs/constants";
+import { getMonetagDirectLinkUrl } from "../../configs/ads";
 import MomoPayQrCard from "./MomoPayQrCard";
 import { extractPrefillFromUser } from "../../utils/authSessionUtils";
 import {
@@ -321,11 +325,11 @@ const HelpToApplyModal = () => {
       amount: null,
       paymentMethod: activeMethod.label,
       jobTitle: request.jobTitle || company || "Service quote",
-      inboxStatus: "whatsapp-quote",
+      inboxStatus: "email-quote",
       createdAt: new Date().toISOString(),
     });
     setSavedOrders(next);
-    toastMessages.success(`Quote reference ${orderRef} prepared for WhatsApp.`);
+    toastMessages.success(`Quote reference ${orderRef} prepared for email.`);
   };
 
   const handleSubmitToInbox = async (event) => {
@@ -576,6 +580,78 @@ const HelpToApplyModal = () => {
                 </Stack>
               </Paper>
 
+              {!isEmployer && (
+                <Paper
+                  variant="outlined"
+                  data-testid="help-free-alternatives-box"
+                  sx={{
+                    p: 1.5,
+                    borderRadius: 2,
+                    borderColor: "success.main",
+                    bgcolor: isDark
+                      ? "rgba(34, 197, 94, 0.06)"
+                      : "#f0fdf4",
+                  }}
+                >
+                  <Typography variant="subtitle2" fontWeight={800} color="success.main" sx={{ mb: 0.5 }}>
+                    Can&apos;t pay right now? Apply yourself for free
+                  </Typography>
+                  <Typography variant="caption" color="text.secondary" sx={{ display: "block", mb: 1, lineHeight: 1.5 }}>
+                    Ads do not replace MoMo Pay {config.MOMO_MERCHANT_ID} for paid hands-on work. You can always use our free tools to apply yourself:
+                  </Typography>
+                  <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
+                    <Button
+                      component={RouterLink}
+                      to={`/${ROUTES.JOB_SEEKER.CV_BUILDER}`}
+                      onClick={closeHelp}
+                      size="small"
+                      variant="outlined"
+                      color="success"
+                      sx={{ textTransform: "none", fontWeight: 700, borderRadius: 1.5 }}
+                    >
+                      Free CV Builder
+                    </Button>
+                    <Button
+                      component={RouterLink}
+                      to={`/${ROUTES.JOB_SEEKER.COVER_LETTER_BUILDER}`}
+                      onClick={closeHelp}
+                      size="small"
+                      variant="outlined"
+                      color="success"
+                      sx={{ textTransform: "none", fontWeight: 700, borderRadius: 1.5 }}
+                    >
+                      Free Cover Letter
+                    </Button>
+                    <Button
+                      component={RouterLink}
+                      to={`/${ROUTES.JOB_SEEKER.CAREER_ADVICE}`}
+                      onClick={closeHelp}
+                      size="small"
+                      variant="text"
+                      color="success"
+                      sx={{ textTransform: "none", fontWeight: 700 }}
+                    >
+                      Career Guides
+                    </Button>
+                    {getMonetagDirectLinkUrl() && (
+                      <Button
+                        component="a"
+                        href={getMonetagDirectLinkUrl()}
+                        target="_blank"
+                        rel="noopener noreferrer sponsored"
+                        size="small"
+                        variant="text"
+                        endIcon={<OpenInNewIcon sx={{ fontSize: 14 }} />}
+                        data-testid="help-optional-sponsor-link"
+                        sx={{ textTransform: "none", fontWeight: 700, color: "text.secondary" }}
+                      >
+                        Optional Sponsor Link
+                      </Button>
+                    )}
+                  </Stack>
+                </Paper>
+              )}
+
               <RadioGroup
                 name="help-service"
                 value={serviceId}
@@ -666,7 +742,7 @@ const HelpToApplyModal = () => {
               {isQuoteOnly ? (
                 <Alert severity="info" sx={{ borderRadius: 2 }}>
                   <Typography variant="body2" sx={{ lineHeight: 1.7 }}>
-                    Ntukishyure ubu. Kanda &quot;Tuvugane kuri WhatsApp&quot; tuvugane
+                    Ntukishyure ubu. Kanda &quot;Request Quote by Email&quot; tuvugane
                     ku giciro. Recruitment yuzuye isaba deposit ya 50% mbere yo
                     gutangira.
                   </Typography>

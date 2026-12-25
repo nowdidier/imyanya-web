@@ -38,6 +38,7 @@ import { TabTitle } from "../../../utils/generalFunction";
 import { APP_NAME, ROUTES } from "../../../configs/constants";
 import { getAllTools, getCategories } from "../../../data/content/tools";
 import { useLanguage } from "../../../contexts/LanguageContext";
+import MonetagAds from "../../../components/ads/MonetagAds";
 import {
   COVER_LETTER_DRAFT_STORAGE_KEY,
   CV_DRAFT_STORAGE_KEY,
@@ -716,6 +717,7 @@ const CareerToolsPage = () => {
             </Grid>
           </Grid>
         </Box>
+        <MonetagAds placement="career-tools" />
       </Container>
     </Box>
   );

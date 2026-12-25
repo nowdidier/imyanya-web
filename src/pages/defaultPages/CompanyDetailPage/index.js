@@ -54,11 +54,11 @@ import {
   getAggregatedOrganizationBySlug,
   incrementAggregatedOpportunityView,
 } from "../../../services/opportunitiesAggregatorService";
-import { useDailySiteVisitors } from "../../../services/siteVisitorsService";
+import { recordPostView, usePostViews } from "../../../services/postViewsService";
 import {
-  buildPostViewsTooltip,
-  computeMatchedPostViews,
-} from "../../../utils/siteVisitorUtils";
+  buildPerPostViewsTooltip,
+  resolvePerPostViewCount,
+} from "../../../utils/postViewsUtils";
 import { KIND_LABEL_MAP, SCOPE_LABEL_MAP } from "../../../components/RwandaOpportunitiesHub/opportunitiesAggregatorUtils";
 import { buildCompanyShareData } from "../../../utils/shareUtils";
 import { setContentNoindex } from "../../../components/SeoManager/contentFlag";
@@ -543,22 +543,27 @@ const DirectoryCompanyView = ({ company }) => {
 
 const AggregatedOrganizationView = ({ org, onShare }) => {
   const nav = useNavigate();
-  const dailyVisitorsMap = useDailySiteVisitors();
+  const postViewsMap = usePostViews();
   const matchedTotalViews = React.useMemo(() => {
     if (!Array.isArray(org?.opportunities) || org.opportunities.length === 0) {
       return Number(org?.totalViews || 0);
     }
-    return org.opportunities.reduce(
-      (sum, item) =>
+    return org.opportunities.reduce((sum, item) => {
+      const oppSlug =
+        item?.slug ||
+        (item?.internalPath
+          ? item.internalPath.replace(/^\/viec-lam\//, "")
+          : "");
+      return (
         sum +
-        computeMatchedPostViews({
+        resolvePerPostViewCount({
+          slug: oppSlug,
           itemViewsCount: item?.viewsCount,
-          dailyVisitorsMap,
-          item,
-        }),
-      0
-    );
-  }, [org, dailyVisitorsMap]);
+          postViewsMap,
+        })
+      );
+    }, 0);
+  }, [org, postViewsMap]);
   const logoCandidates = React.useMemo(
     () =>
       [org?.logoUrl, org?.fallbackLogoUrl]
@@ -844,12 +849,12 @@ const AggregatedOrganizationView = ({ org, onShare }) => {
                         (item.internalPath
                           ? item.internalPath.replace(/^\/viec-lam\//, "")
                           : "");
-                      const matchedViews = computeMatchedPostViews({
+                      const postViews = resolvePerPostViewCount({
+                        slug: oppSlug,
                         itemViewsCount: item.viewsCount,
-                        dailyVisitorsMap,
-                        item,
+                        postViewsMap,
                       });
-                      const viewsTooltip = buildPostViewsTooltip(item);
+                      const viewsTooltip = buildPerPostViewsTooltip(postViews);
                       return (
                         <JobPostLarge
                           key={item.id || oppSlug}
@@ -873,17 +878,18 @@ const AggregatedOrganizationView = ({ org, onShare }) => {
                             SCOPE_LABEL_MAP[item.scope] ||
                             "Open"
                           }
-                          viewsCount={matchedViews > 0 ? matchedViews : undefined}
-                          viewsTooltip={matchedViews > 0 ? viewsTooltip : undefined}
+                          viewsCount={postViews > 0 ? postViews : undefined}
+                          viewsTooltip={postViews > 0 ? viewsTooltip : undefined}
                           summary={item.summary}
                           applyUrl={item.url || undefined}
                           applyButtonLabel="Open official link"
-                          onExternalAction={(clickedSlug) =>
-                            incrementAggregatedOpportunityView(
+                          onExternalAction={(clickedSlug) => {
+                            recordPostView(clickedSlug || oppSlug);
+                            return incrementAggregatedOpportunityView(
                               clickedSlug,
                               item.viewsCount
-                            )
-                          }
+                            );
+                          }}
                           isUrgent={item.isUrgent}
                           isHot={item.isHot}
                         />

@@ -35,6 +35,7 @@ import { TabTitle } from "../../../utils/generalFunction";
 import { APP_NAME, ROUTES } from "../../../configs/constants";
 import careerArticles from "../../../data/rwandaCareerArticles";
 import { enrichCareerArticle } from "../../../utils/articleQualityUtils";
+import MonetagAds from "../../../components/ads/MonetagAds";
 
 const isNumericCell = (val) => /^[~+]?[\d,.\-%]+(\s*(RWF|USD|%))?$/i.test(String(val || "").trim());
 
@@ -624,6 +625,7 @@ const CareerArticlePage = () => {
             Browse Jobs
           </Button>
         </Stack>
+        <MonetagAds placement="article" />
       </Box>
     </Container>
   );

@@ -3,7 +3,7 @@
 //
 // Listing/detail pages fetch from the API. When the API returns no results
 // (or a record is not found) those pages are thin and should be noindexed so
-// AdSense / Google don't index low-value empty pages.
+// Google doesn't index low-value empty pages.
 
 let noindexReason = null;
 const listeners = new Set();

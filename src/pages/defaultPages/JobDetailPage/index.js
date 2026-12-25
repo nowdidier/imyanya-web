@@ -54,11 +54,11 @@ import {
   isAggregatedOpportunitySaved,
   toggleSavedAggregatedOpportunity,
 } from "../../../services/opportunitiesAggregatorService";
-import { useDailySiteVisitors } from "../../../services/siteVisitorsService";
+import { recordPostView, usePostViews } from "../../../services/postViewsService";
 import {
-  buildPostViewsTooltip,
-  computeMatchedPostViews,
-} from "../../../utils/siteVisitorUtils";
+  buildPerPostViewsTooltip,
+  resolvePerPostViewCount,
+} from "../../../utils/postViewsUtils";
 import { opportunityToJobDetail } from "../../../components/RwandaOpportunitiesHub/opportunitiesAggregatorUtils";
 import ApplyCard from "../../../components/ApplyCard";
 import OrganisationImagesCard from "../../../components/OrganisationImagesCard";
@@ -666,20 +666,20 @@ const JobDetailPage = () => {
   const [isLoadingLogos, setIsLoadingLogos] = React.useState(false);
   const [headerLogoAttempt, setHeaderLogoAttempt] = React.useState(0);
   const incrementedSlugRef = React.useRef("");
-  const dailyVisitorsMap = useDailySiteVisitors();
+  const postViewsMap = usePostViews();
 
   const displayedJobViews = React.useMemo(
     () =>
-      computeMatchedPostViews({
+      resolvePerPostViewCount({
+        slug: slug || jobPostDetail?.slug || jobPostDetail?.id || "",
         itemViewsCount: jobPostDetail?.views,
-        dailyVisitorsMap,
-        item: jobPostDetail,
+        postViewsMap,
       }),
-    [jobPostDetail, dailyVisitorsMap]
+    [slug, jobPostDetail, postViewsMap]
   );
   const displayedJobViewsTooltip = React.useMemo(
-    () => buildPostViewsTooltip(jobPostDetail),
-    [jobPostDetail]
+    () => buildPerPostViewsTooltip(displayedJobViews),
+    [displayedJobViews]
   );
 
   const headerLogoCandidates = React.useMemo(
@@ -829,6 +829,7 @@ const JobDetailPage = () => {
                 nextViews
               );
               incrementedSlugRef.current = jobPostSlug;
+              recordPostView(jobPostSlug);
             }
             data = {
               ...detail,
@@ -841,6 +842,11 @@ const JobDetailPage = () => {
         if (!active) return;
 
         setJobPostDetail(data);
+
+        if (data && jobPostSlug && incrementedSlugRef.current !== jobPostSlug) {
+          incrementedSlugRef.current = jobPostSlug;
+          recordPostView(jobPostSlug);
+        }
 
         if (!data) {
           setContentNoindex("not-found");

@@ -25,6 +25,7 @@ import OrganisationsMap from "../../../components/OrganisationsMap";
 import RwandaOpportunitiesHub from "../../../components/RwandaOpportunitiesHub";
 import AppIntroductionCard from "../../../components/AppIntroductionCard";
 import DailyJobAlertsBox from "../../../components/DailyJobAlertsBox";
+import MonetagAds from "../../../components/ads/MonetagAds";
 
 const resolveInitialKind = (searchParams) => {
   const kind = searchParams.get("kind");
@@ -229,6 +230,8 @@ const JobPage = ({ isOpportunitiesRoute = false }) => {
           <DailyJobAlertsBox source="jobs_page" variant="full" />
         </Box>
       </Box>
+
+      <MonetagAds placement={isOpportunitiesPath ? "opportunities" : "jobs"} />
 
       <Box sx={{ mt: 4 }}>
         <AppIntroductionCard />

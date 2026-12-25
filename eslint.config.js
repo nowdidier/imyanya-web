@@ -18,6 +18,7 @@ module.exports = [
       'coverage/**',
       'node_modules/**',
       '.tmp/**',
+      '.aistudio/**',
     ],
   },
   firebaseRulesPlugin.flatRecommended,
